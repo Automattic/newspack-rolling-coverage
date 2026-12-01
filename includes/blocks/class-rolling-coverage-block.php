@@ -4605,8 +4605,9 @@ class Rolling_Coverage_Block {
 			$config     = get_option( $legacy_key );
 
 			if ( is_array( $config ) && isset( $config['template'] ) ) {
-				update_option( $option_key, $config, false );
-				delete_option( $legacy_key );
+				if ( update_option( $option_key, $config, false ) ) {
+					delete_option( $legacy_key );
+				}
 			}
 		}
 
