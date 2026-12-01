@@ -61,7 +61,7 @@ Ten blocks ship with the plugin (namespace `newspack-rolling-coverage`). Each bl
 
 Nine page patterns in the `rolling-coverage-pages` block pattern category are registered by `Page_Patterns`. Each holds its Rolling Coverage blocks' layouts as inner blocks, with no liveblog, and none is offered in the new-page "Choose a pattern" window. See [Page patterns](../src/blocks/rolling-coverage/DEVELOPMENT.md#layouts).
 
-Once a site turns on Settings > General > Reader Analytics (`Reader_Analytics`, off by default), the feed also sends analytics events as readers see entries and when a poll fails (`coverage_entry_seen`, `coverage_poll_error`, in `src/blocks/rolling-coverage/analytics.ts`). It pushes them to `dataLayer`, and to Site Kit's GA4 tag when Site Kit places one. Users who can edit posts are never tracked.
+Once a site turns on Settings > General > Reader Analytics (`Reader_Analytics`, off by default), the feed also sends analytics events as readers see entries and when a poll fails (`coverage_entry_seen`, `coverage_poll_error`, in `src/blocks/rolling-coverage/analytics.ts`). It pushes them to `dataLayer`, and to Site Kit's GA4 tag when Site Kit places one. Users who can edit posts are never tracked. The page carries the choice as `readerAnalyticsEnabled`; pages cached by versions up to 0.3.0 carry the old `readerTrackingEnabled`, which the view script ignores, so they send nothing. Turning the setting off reaches cached pages once the page cache refreshes, like any other setting.
 
 ### Slack ingestion
 

@@ -1350,7 +1350,10 @@ class Rolling_Coverage_Block {
 		}
 
 		// Reader events reach analytics only once the site opts in, and
-		// never for the site's own staff.
+		// never for the site's own staff. The flag is named apart from the
+		// `readerTrackingEnabled` that versions up to 0.3.0 printed, which
+		// pages cached before the update still carry and the view script no
+		// longer reads, so those pages send nothing.
 		$can_edit_posts             = current_user_can( 'edit_posts' );
 		$should_track_reader_events = ! $can_edit_posts && Reader_Analytics::is_enabled();
 
@@ -1359,12 +1362,12 @@ class Rolling_Coverage_Block {
 				$handle,
 				'newspackRollingCoverageFrontend',
 				[
-					'readerTrackingEnabled' => $should_track_reader_events,
-					'siteKitGa4Enabled'     => $should_track_reader_events && self::is_site_kit_ga4_tracking_ready(),
+					'readerAnalyticsEnabled' => $should_track_reader_events,
+					'siteKitGa4Enabled'      => $should_track_reader_events && self::is_site_kit_ga4_tracking_ready(),
 					// The view script requests entries past the caches for these users.
-					'canEditPosts'          => $can_edit_posts,
+					'canEditPosts'           => $can_edit_posts,
 					// For the site's current day, which shows or hides entries' earlier-day dates.
-					'timezone'              => [
+					'timezone'               => [
 						'string' => (string) get_option( 'timezone_string' ),
 						'offset' => (float) get_option( 'gmt_offset' ),
 					],

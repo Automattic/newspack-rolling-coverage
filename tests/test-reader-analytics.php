@@ -46,7 +46,7 @@ class Test_Reader_Analytics extends Rolling_Coverage_TestCase {
 		wp_scripts()->add_data( $handle, 'data', '' );
 		Rolling_Coverage_Block::localize_frontend_config();
 
-		return str_contains( (string) wp_scripts()->get_data( $handle, 'data' ), '"readerTrackingEnabled":"1"' );
+		return str_contains( (string) wp_scripts()->get_data( $handle, 'data' ), '"readerAnalyticsEnabled":"1"' );
 	}
 
 	/**
