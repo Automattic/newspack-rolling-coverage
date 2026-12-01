@@ -15,13 +15,32 @@ use Newspack_Rolling_Coverage\Rolling_Coverage_Block;
 class Test_Reader_Analytics extends Rolling_Coverage_TestCase {
 
 	/**
+	 * The block's view script handle. Without the build, the block is
+	 * registered from its arguments, with a stand-in view script.
+	 *
+	 * @return string
+	 */
+	private function view_script_handle(): string {
+		$this->register_feed_block();
+
+		$block_type = WP_Block_Type_Registry::get_instance()->get_registered( Rolling_Coverage_Block::BLOCK_NAME );
+
+		if ( empty( $block_type->view_script_handles ) ) {
+			wp_register_script( 'newspack-rolling-coverage-test-view', false, [], '1', true );
+			$block_type->view_script_handles = [ 'newspack-rolling-coverage-test-view' ];
+		}
+
+		return $block_type->view_script_handles[0];
+	}
+
+	/**
 	 * Whether the frontend config the block's view script gets turns
 	 * reader tracking on.
 	 *
 	 * @return bool
 	 */
-	private static function is_tracking_on(): bool {
-		$handle = WP_Block_Type_Registry::get_instance()->get_registered( Rolling_Coverage_Block::BLOCK_NAME )->view_script_handles[0];
+	private function is_tracking_on(): bool {
+		$handle = $this->view_script_handle();
 
 		// wp_localize_script() appends, so read only this call's config.
 		wp_scripts()->add_data( $handle, 'data', '' );
@@ -58,11 +77,11 @@ class Test_Reader_Analytics extends Rolling_Coverage_TestCase {
 			self::log_in_as( $role );
 		}
 
-		$this->assertFalse( self::is_tracking_on(), 'Tracking is off until the site opts in.' );
+		$this->assertFalse( $this->is_tracking_on(), 'Tracking is off until the site opts in.' );
 
 		update_option( Reader_Analytics::OPTION_KEY, true );
 
-		$this->assertSame( $is_tracked, self::is_tracking_on() );
+		$this->assertSame( $is_tracked, $this->is_tracking_on() );
 	}
 
 	/**
