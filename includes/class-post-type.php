@@ -3871,9 +3871,10 @@ class Post_Type {
 
 		// Step 3: Coverage no longer exists — create or reuse a recovery term.
 		if ( ! $coverage_id ) {
-			// Creating or reassigning a coverage is an editorial action, so a
-			// user without `manage_categories` must not reach it.
-			if ( ! current_user_can( 'manage_categories' ) ) {
+			// Creating a coverage is an editorial action: a user who may edit
+			// the entry but not create liveblogs (an author editing their own
+			// entry) must not reach it.
+			if ( ! current_user_can( get_taxonomy( Taxonomy::TAXONOMY_SLUG )->cap->edit_terms ) ) {
 				return new \WP_Error(
 					'rolling_coverage_coverage_deleted',
 					__( 'This entry\'s liveblog was deleted. An editor needs to restore it.', 'newspack-rolling-coverage' ),

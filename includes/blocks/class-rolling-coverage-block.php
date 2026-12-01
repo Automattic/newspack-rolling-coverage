@@ -79,8 +79,13 @@ class Rolling_Coverage_Block {
 	// Level of a title from a Slack message in a layout that shows no titles: the level most layouts give entry titles.
 	const MESSAGE_TITLE_HEADING_LEVEL = 4;
 
-	// Option name prefix for persisted entry templates: rc_tpl_{coverage_id}_{hash}.
-	const TEMPLATE_OPTION_PREFIX = 'rc_tpl_';
+	// Option name prefix for persisted entry templates: newspack_rolling_coverage_tpl_{coverage_id}_{hash}.
+	const TEMPLATE_OPTION_PREFIX = 'newspack_rolling_coverage_tpl_';
+
+	// The prefix versions up to 0.3.0 stored templates under. Pages cached
+	// before an update still poll with those keys, so load_block_config()
+	// moves each one to the current prefix the first time it is read.
+	const LEGACY_TEMPLATE_OPTION_PREFIX = 'rc_tpl_';
 
 	/**
 	 * How many stored block configs to keep per coverage: far more than one
@@ -1344,8 +1349,10 @@ class Rolling_Coverage_Block {
 			return;
 		}
 
+		// Reader events reach analytics only once the site opts in, and
+		// never for the site's own staff.
 		$can_edit_posts             = current_user_can( 'edit_posts' );
-		$should_track_reader_events = ! $can_edit_posts;
+		$should_track_reader_events = ! $can_edit_posts && Reader_Analytics::is_enabled();
 
 		foreach ( $block_type->view_script_handles as $handle ) {
 			wp_localize_script(
@@ -4540,6 +4547,7 @@ class Rolling_Coverage_Block {
 
 		if ( false === get_option( $option_key ) ) {
 			update_option( $option_key, $config, false );
+			delete_option( self::LEGACY_TEMPLATE_OPTION_PREFIX . $coverage_id . '_' . $hash );
 		}
 
 		// Pages still in the page cache poll with an older config's key, and
@@ -4563,6 +4571,7 @@ class Rolling_Coverage_Block {
 
 		foreach ( array_splice( $hashes, 0, max( 0, count( $hashes ) - self::CONFIGS_KEPT ) ) as $old_hash ) {
 			delete_option( self::TEMPLATE_OPTION_PREFIX . $coverage_id . '_' . $old_hash );
+			delete_option( self::LEGACY_TEMPLATE_OPTION_PREFIX . $coverage_id . '_' . $old_hash );
 		}
 
 		update_term_meta( $coverage_id, $meta_key, $hashes );
@@ -4590,6 +4599,16 @@ class Rolling_Coverage_Block {
 
 		$option_key = self::TEMPLATE_OPTION_PREFIX . $coverage_id . '_' . $template_key;
 		$config     = get_option( $option_key );
+
+		if ( false === $config ) {
+			$legacy_key = self::LEGACY_TEMPLATE_OPTION_PREFIX . $coverage_id . '_' . $template_key;
+			$config     = get_option( $legacy_key );
+
+			if ( is_array( $config ) && isset( $config['template'] ) ) {
+				update_option( $option_key, $config, false );
+				delete_option( $legacy_key );
+			}
+		}
 
 		if ( ! is_array( $config ) || ! isset( $config['template'] ) ) {
 			return null;
@@ -4625,8 +4644,9 @@ class Rolling_Coverage_Block {
 
 		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->prepare(
-				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
-				$wpdb->esc_like( self::TEMPLATE_OPTION_PREFIX . $term_id . '_' ) . '%'
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+				$wpdb->esc_like( self::TEMPLATE_OPTION_PREFIX . $term_id . '_' ) . '%',
+				$wpdb->esc_like( self::LEGACY_TEMPLATE_OPTION_PREFIX . $term_id . '_' ) . '%'
 			)
 		);
 	}

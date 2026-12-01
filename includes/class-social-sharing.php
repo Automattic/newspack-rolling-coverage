@@ -30,7 +30,7 @@ class Social_Sharing {
 	public static function init() {
 		add_filter( 'query_vars', [ __CLASS__, 'register_query_var' ] );
 		add_action( 'template_redirect', [ __CLASS__, 'redirect_entry_to_canonical' ] );
-		add_action( 'wp_head', [ __CLASS__, 'inject_redirect_script' ] );
+		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue_redirect_script' ] );
 	}
 
 	/**
@@ -50,7 +50,12 @@ class Social_Sharing {
 	}
 
 	/**
-	 * Inject a client-side redirect script in <head> when an entry is
+	 * Script handle of the client-side redirect, printed in <head>.
+	 */
+	const REDIRECT_SCRIPT_HANDLE = 'newspack-rolling-coverage-share-redirect';
+
+	/**
+	 * Enqueue a client-side redirect script in <head> when an entry is
 	 * visited with an `rc_source` query var.
 	 *
 	 * Social crawlers (Facebook, Twitter, LinkedIn, etc.) do not execute
@@ -59,7 +64,7 @@ class Social_Sharing {
 	 * to the source page with the deep-link query var, where the feed opens
 	 * at that entry.
 	 */
-	public static function inject_redirect_script(): void {
+	public static function enqueue_redirect_script(): void {
 		if ( ! is_singular( Post_Type::CPT_SLUG ) ) {
 			return;
 		}
@@ -108,7 +113,9 @@ class Social_Sharing {
 			$source_url
 		) . '#' . Rolling_Coverage_Block::MARKUP_PREFIX . '-entry-' . $entry->ID;
 
-		echo '<script>window.location.replace(' . wp_json_encode( $redirect_url ) . ');</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		wp_register_script( self::REDIRECT_SCRIPT_HANDLE, false, [], NEWSPACK_ROLLING_COVERAGE_VERSION, false );
+		wp_enqueue_script( self::REDIRECT_SCRIPT_HANDLE );
+		wp_add_inline_script( self::REDIRECT_SCRIPT_HANDLE, 'window.location.replace(' . wp_json_encode( $redirect_url ) . ');' );
 	}
 
 	/**
@@ -123,7 +130,7 @@ class Social_Sharing {
 	 * single entry template renders as a fallback.
 	 *
 	 * Requests carrying `rc_source` come from the share button and are handled
-	 * by the client-side {@see inject_redirect_script()} flow, so they are
+	 * by the client-side {@see enqueue_redirect_script()} flow, so they are
 	 * skipped here.
 	 */
 	public static function redirect_entry_to_canonical(): void {

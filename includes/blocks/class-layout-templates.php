@@ -98,9 +98,9 @@ class Layout_Templates {
 	}
 
 	/**
-	 * What the tokens other than translations stand for on this site.
+	 * What the tokens stand for on this site, translations included.
 	 *
-	 * @return array{time_format: string, date_format: string, muted_color: ?string, font_sizes: string[], all_updates: string}
+	 * @return array{time_format: string, date_format: string, muted_color: ?string, font_sizes: string[], all_updates: string, strings: array<string, string>}
 	 */
 	private static function site_values(): array {
 		$palette = wp_get_global_settings( [ 'color', 'palette' ] );
@@ -127,6 +127,59 @@ class Layout_Templates {
 				? __( 'See all entries', 'newspack-rolling-coverage' )
 				/* translators: %s: the site's name for several liveblog entries, as it reads mid-sentence, e.g. "updates". */
 				: sprintf( __( 'See all %s', 'newspack-rolling-coverage' ), $plural ),
+			'strings'     => self::strings(),
+		];
+	}
+
+	/**
+	 * The words built-in layouts name in `{{i18n:...}}` tokens, translated.
+	 *
+	 * Each string is written out so translation tools find it. The editor's
+	 * script translates the same strings, and `tests/test-layout-templates.php`
+	 * fails when a layout names one that is missing here.
+	 *
+	 * @return array<string, string> Translations keyed by the template's words.
+	 */
+	public static function strings(): array {
+		return [
+			'Arrow'             => __( 'Arrow', 'newspack-rolling-coverage' ),
+			'Author'            => __( 'Author', 'newspack-rolling-coverage' ),
+			'Author + Date'     => __( 'Author + Date', 'newspack-rolling-coverage' ),
+			'Avatar'            => __( 'Avatar', 'newspack-rolling-coverage' ),
+			'Bar'               => __( 'Bar', 'newspack-rolling-coverage' ),
+			'Body'              => __( 'Body', 'newspack-rolling-coverage' ),
+			'Byline'            => __( 'Byline', 'newspack-rolling-coverage' ),
+			'Card'              => __( 'Card', 'newspack-rolling-coverage' ),
+			'Dates'             => __( 'Dates', 'newspack-rolling-coverage' ),
+			'Details'           => __( 'Details', 'newspack-rolling-coverage' ),
+			'Entry'             => __( 'Entry', 'newspack-rolling-coverage' ),
+			'Feed'              => __( 'Feed', 'newspack-rolling-coverage' ),
+			'Footer'            => __( 'Footer', 'newspack-rolling-coverage' ),
+			'Full Story Entry'  => __( 'Full Story Entry', 'newspack-rolling-coverage' ),
+			'Full Story Label'  => __( 'Full Story Label', 'newspack-rolling-coverage' ),
+			'Full story'        => __( 'Full story', 'newspack-rolling-coverage' ),
+			'Header'            => __( 'Header', 'newspack-rolling-coverage' ),
+			'Image'             => __( 'Image', 'newspack-rolling-coverage' ),
+			'Label Row'         => __( 'Label Row', 'newspack-rolling-coverage' ),
+			'Links'             => __( 'Links', 'newspack-rolling-coverage' ),
+			'Live coverage'     => __( 'Live coverage', 'newspack-rolling-coverage' ),
+			'Liveblog Name'     => __( 'Liveblog Name', 'newspack-rolling-coverage' ),
+			'Load More'         => __( 'Load More', 'newspack-rolling-coverage' ),
+			'Load more'         => __( 'Load more', 'newspack-rolling-coverage' ),
+			'Marks'             => __( 'Marks', 'newspack-rolling-coverage' ),
+			'Meta'              => __( 'Meta', 'newspack-rolling-coverage' ),
+			'Pinned'            => __( 'Pinned', 'newspack-rolling-coverage' ),
+			'Pinned Entry'      => __( 'Pinned Entry', 'newspack-rolling-coverage' ),
+			'Pinned Full Story' => __( 'Pinned Full Story', 'newspack-rolling-coverage' ),
+			'Read More'         => __( 'Read More', 'newspack-rolling-coverage' ),
+			'Read more'         => __( 'Read more', 'newspack-rolling-coverage' ),
+			'Row'               => __( 'Row', 'newspack-rolling-coverage' ),
+			'Share'             => __( 'Share', 'newspack-rolling-coverage' ),
+			'Side'              => __( 'Side', 'newspack-rolling-coverage' ),
+			'Summary'           => __( 'Summary', 'newspack-rolling-coverage' ),
+			'Text'              => __( 'Text', 'newspack-rolling-coverage' ),
+			'Time'              => __( 'Time', 'newspack-rolling-coverage' ),
+			'Updated'           => __( 'Updated', 'newspack-rolling-coverage' ),
 		];
 	}
 
@@ -142,7 +195,7 @@ class Layout_Templates {
 		switch ( $name ) {
 			case 'i18n':
 				// The template's words, which the editor's script translates too.
-				return __( $argument, 'newspack-rolling-coverage' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText
+				return $site['strings'][ $argument ] ?? $argument;
 			case 'all_updates':
 			case 'time_format':
 			case 'date_format':

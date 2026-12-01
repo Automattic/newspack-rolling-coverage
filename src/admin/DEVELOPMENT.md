@@ -92,8 +92,9 @@ Each tab is made of two-column sections (`Grid`, `SectionHeader`, a `Stack` of f
 | Jump to Latest | Button label | `rolling-coverage/v1/settings/latest-label` |
 | Full Story | Full story label | `rolling-coverage/v1/settings/breakout-label` |
 | Coverage Status | Live label, Paused label, Ended label | `rolling-coverage/v1/settings/status-labels` |
+| Reader Analytics | Send reader events to analytics | `rolling-coverage/v1/settings/reader-analytics` |
 
-The tab loads all four, then shows the form, and Save sends only the ones that changed. The two single-label sections share `fetchLabelSetting()` and `saveLabelSetting()` (`src/admin/utils/label-setting-api.ts`). It refuses an entry name with one word and not the other before sending anything. A failed save shows the first error above the sections and keeps the edits; the sections that saved are no longer marked as changed. A save that succeeds shows a "Settings saved." snackbar.
+The tab loads all five, then shows the form, and Save sends only the ones that changed. The two single-label sections share `fetchLabelSetting()` and `saveLabelSetting()` (`src/admin/utils/label-setting-api.ts`). It refuses an entry name with one word and not the other before sending anything. A failed save shows the first error above the sections and keeps the edits; the sections that saved are no longer marked as changed. A save that succeeds shows a "Settings saved." snackbar.
 
 The options, their limits and what reads them are documented with the blocks: the entry name, the Jump to Latest label and the Full story label in `src/blocks/rolling-coverage/DEVELOPMENT.md`, the status labels in `src/blocks/coverage-status/DEVELOPMENT.md`.
 

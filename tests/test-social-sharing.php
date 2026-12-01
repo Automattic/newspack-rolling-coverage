@@ -16,7 +16,7 @@ use Newspack_Rolling_Coverage\Social_Sharing;
 class Test_Social_Sharing extends Rolling_Coverage_TestCase {
 
 	/**
-	 * `inject_redirect_script()` reflects a published source's URL, and emits
+	 * `enqueue_redirect_script()` reflects a published source's URL, and emits
 	 * nothing for an unpublished source in any status.
 	 */
 	public function test_rc_source_only_reflects_published_posts() {
@@ -53,7 +53,7 @@ class Test_Social_Sharing extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * Render `inject_redirect_script()` for a queried entry and source ID.
+	 * Print the redirect script `enqueue_redirect_script()` adds for a queried entry and source ID.
 	 *
 	 * @param int $entry_id  Entry post ID to query.
 	 * @param int $source_id rc_source value.
@@ -67,9 +67,10 @@ class Test_Social_Sharing extends Rolling_Coverage_TestCase {
 		$_GET = [];
 		set_query_var( Social_Sharing::SOURCE_QUERY_VAR, (string) $source_id );
 
-		ob_start();
-		Social_Sharing::inject_redirect_script();
-		$output = (string) ob_get_clean();
+		$GLOBALS['wp_scripts'] = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Each render starts from an empty registry.
+		Social_Sharing::enqueue_redirect_script();
+		$output = get_echo( [ wp_scripts(), 'do_items' ], [ [ Social_Sharing::REDIRECT_SCRIPT_HANDLE ] ] );
+		$GLOBALS['wp_scripts'] = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Leave no registry behind.
 
 		set_query_var( Social_Sharing::SOURCE_QUERY_VAR, '' );
 
