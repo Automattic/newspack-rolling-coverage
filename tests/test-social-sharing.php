@@ -53,18 +53,50 @@ class Test_Social_Sharing extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * The redirect carries a share link's campaign parameters on to the
+	 * source page as sanitized, URL-encoded text, and drops parameters whose
+	 * name or value isn't plain.
+	 */
+	public function test_redirect_carries_only_sanitized_campaign_params() {
+		$entry_id  = self::create_entry( self::create_coverage() );
+		$source_id = self::factory()->post->create( [ 'post_status' => 'publish' ] );
+
+		$output = $this->render_redirect(
+			$entry_id,
+			$source_id,
+			[
+				'utm_source'                     => 'news<b>letter</b> & more',
+				'utm_medium'                     => [ 'nested' ],
+				'bad"name'                       => 'x',
+				Social_Sharing::SOURCE_QUERY_VAR => (string) $source_id,
+			]
+		);
+
+		preg_match( '/window\.location\.replace\((".*?")\);/', $output, $match );
+		$redirect_url = json_decode( $match[1] );
+		wp_parse_str( (string) wp_parse_url( $redirect_url, PHP_URL_QUERY ), $redirect_query );
+
+		$this->assertSame( 'newsletter & more', $redirect_query['utm_source'] );
+		$this->assertStringContainsString( 'utm_source=newsletter%20%26%20more', $redirect_url );
+		$this->assertArrayNotHasKey( 'utm_medium', $redirect_query );
+		$this->assertArrayNotHasKey( Social_Sharing::SOURCE_QUERY_VAR, $redirect_query );
+		$this->assertStringNotContainsString( 'bad', $redirect_url );
+	}
+
+	/**
 	 * Print the redirect script `enqueue_redirect_script()` adds for a queried entry and source ID.
 	 *
-	 * @param int $entry_id  Entry post ID to query.
-	 * @param int $source_id rc_source value.
+	 * @param int   $entry_id  Entry post ID to query.
+	 * @param int   $source_id rc_source value.
+	 * @param array $query     Query parameters the share link carries.
 	 * @return string Emitted markup.
 	 */
-	private function render_redirect( int $entry_id, int $source_id ): string {
+	private function render_redirect( int $entry_id, int $source_id, array $query = [] ): string {
 		$this->go_to( get_permalink( $entry_id ) );
 
 		// Plain permalinks put the entry's own `p` in $_GET; drop it so the
 		// forwarded-params behavior can't mask what the source resolves to.
-		$_GET = [];
+		$_GET = $query;
 		set_query_var( Social_Sharing::SOURCE_QUERY_VAR, (string) $source_id );
 
 		$GLOBALS['wp_scripts'] = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Each render starts from an empty registry.
@@ -73,6 +105,7 @@ class Test_Social_Sharing extends Rolling_Coverage_TestCase {
 		$GLOBALS['wp_scripts'] = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Leave no registry behind.
 
 		set_query_var( Social_Sharing::SOURCE_QUERY_VAR, '' );
+		$_GET = [];
 
 		return $output;
 	}

@@ -460,7 +460,7 @@ class Rolling_Coverage_Block {
 			return false;
 		}
 
-		$request_uri  = wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$request_uri  = esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ) );
 		$request_path = untrailingslashit( rawurldecode( (string) wp_parse_url( $request_uri, PHP_URL_PATH ) ) );
 		$target_path  = untrailingslashit( rawurldecode( (string) ( $target['path'] ?? '' ) ) );
 

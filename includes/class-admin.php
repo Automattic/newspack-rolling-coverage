@@ -157,12 +157,36 @@ class Admin {
 	}
 
 	/**
+	 * The named query parameters of the current request, unslashed and
+	 * sanitized as text. Parameters that are missing or not a single value
+	 * are left out.
+	 *
+	 * The admin redirects only compare these values or cast them to IDs, and
+	 * change nothing, so no nonce is needed.
+	 *
+	 * @param string[] $names Parameter names.
+	 * @return array<string, string>
+	 */
+	private static function get_query_params( array $names ): array {
+		$params = [];
+
+		foreach ( $names as $name ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation; see above.
+			if ( isset( $_GET[ $name ] ) && is_scalar( $_GET[ $name ] ) ) {
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation; see above.
+				$params[ $name ] = sanitize_text_field( wp_unslash( (string) $_GET[ $name ] ) );
+			}
+		}
+
+		return $params;
+	}
+
+	/**
 	 * Send the old AI page to the Settings page's AI tab, so existing links
 	 * and bookmarks keep working.
 	 */
 	public static function redirect_legacy_ai_page(): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only navigation check; the value is only compared.
-		$target = self::get_legacy_ai_redirect( wp_unslash( $_GET ) );
+		$target = self::get_legacy_ai_redirect( self::get_query_params( [ 'page' ] ) );
 
 		if ( $target ) {
 			wp_safe_redirect( $target );
@@ -300,12 +324,11 @@ class Admin {
 	 * Send the entries list that core hides to the coverages screen.
 	 */
 	public static function redirect_entry_list(): void {
-		if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'GET' !== $_SERVER['REQUEST_METHOD'] ) {
+		if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'GET' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) {
 			return;
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only navigation check; values are only compared and cast.
-		$target = self::get_entry_list_redirect( wp_unslash( $_GET ) );
+		$target = self::get_entry_list_redirect( self::get_query_params( [ 'post_type', 'action', 'action2', 'ids', 'trashed' ] ) );
 
 		if ( $target ) {
 			wp_safe_redirect( $target );

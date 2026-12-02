@@ -103,19 +103,50 @@ class Social_Sharing {
 			return;
 		}
 
-		// Carry utm_* and other campaign params, dropping rc_source and the entry var we set ourselves.
-		$incoming_params = array_map( 'strval', array_filter( $_GET, 'is_scalar' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		// Carry utm_* and other campaign params on to the source page.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Public share link; get_forwarded_params() validates and sanitizes each name and value.
+		$incoming_params = self::get_forwarded_params( wp_unslash( $_GET ) );
 
-		unset( $incoming_params[ self::SOURCE_QUERY_VAR ], $incoming_params[ self::ENTRY_QUERY_VAR ] );
-
-		$redirect_url = add_query_arg(
-			array_merge( [ self::ENTRY_QUERY_VAR => $slug ], $incoming_params ),
-			$source_url
-		) . '#' . Rolling_Coverage_Block::MARKUP_PREFIX . '-entry-' . $entry->ID;
+		// The slug is stored URL-encoded already.
+		$redirect_url = esc_url_raw(
+			add_query_arg(
+				array_merge( [ self::ENTRY_QUERY_VAR => $slug ], $incoming_params ),
+				$source_url
+			) . '#' . Rolling_Coverage_Block::MARKUP_PREFIX . '-entry-' . $entry->ID
+		);
 
 		wp_register_script( self::REDIRECT_SCRIPT_HANDLE, false, [], NEWSPACK_ROLLING_COVERAGE_VERSION, false );
 		wp_enqueue_script( self::REDIRECT_SCRIPT_HANDLE );
 		wp_add_inline_script( self::REDIRECT_SCRIPT_HANDLE, 'window.location.replace(' . wp_json_encode( $redirect_url ) . ');' );
+	}
+
+	/**
+	 * The query parameters a share link carries on to the source page, such
+	 * as utm_* campaign tags, ready for add_query_arg().
+	 *
+	 * Only scalar parameters with a plain name (letters, digits, `_` and `-`)
+	 * are kept; anything else is dropped rather than repaired. Values are
+	 * sanitized as text. Both are URL-encoded, since add_query_arg() doesn't
+	 * encode what it's given. The share link's own source and the entry
+	 * parameter are dropped, since the redirect sets the entry itself.
+	 *
+	 * @param array $query Unslashed query parameters.
+	 * @return array<string, string>
+	 */
+	public static function get_forwarded_params( array $query ): array {
+		unset( $query[ self::SOURCE_QUERY_VAR ], $query[ self::ENTRY_QUERY_VAR ] );
+
+		$params = [];
+
+		foreach ( $query as $name => $value ) {
+			if ( ! is_string( $name ) || ! is_scalar( $value ) || ! preg_match( '/^[A-Za-z0-9_-]{1,64}$/', $name ) ) {
+				continue;
+			}
+
+			$params[ rawurlencode( $name ) ] = rawurlencode( sanitize_text_field( (string) $value ) );
+		}
+
+		return $params;
 	}
 
 	/**
