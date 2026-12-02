@@ -14,14 +14,15 @@ defined( 'ABSPATH' ) || exit;
 <!-- /wp:paragraph -->
 
 <?php
-// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Block markup from serialize_block().
-echo Page_Patterns::feed(
-	'flash',
-	[
-		'latestOnly'    => true,
-		'latestCount'   => 1,
-		'hideWhenEnded' => true,
-	]
+echo wp_kses_post(
+	Page_Patterns::feed(
+		'flash',
+		[
+			'latestOnly'    => true,
+			'latestCount'   => 1,
+			'hideWhenEnded' => true,
+		]
+	)
 );
 ?>
 

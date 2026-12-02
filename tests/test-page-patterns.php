@@ -156,6 +156,42 @@ class Test_Page_Patterns extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * The patterns print their block markup through wp_kses_post(), so every
+	 * layout a pattern can hold, and every piece the patterns build, must
+	 * come through it whole. kses only writes a void tag's closing `/>` as
+	 * ` />`, which the editor reads as the same markup.
+	 */
+	public function test_pattern_markup_survives_escaping() {
+		$pieces = [
+			'follow'     => Page_Patterns::follow(),
+			'status'     => Page_Patterns::status( [ 'medium' ] ),
+			'heading'    => Page_Patterns::heading( 'Latest updates', [ 'x-large', 'large' ], 2, '60' ),
+			'scoreboard' => Page_Patterns::scoreboard(
+				[
+					'accent'       => true,
+					'stacked'      => true,
+					'outline'      => true,
+					'status_first' => true,
+				]
+			),
+		];
+
+		foreach ( glob( dirname( __DIR__ ) . '/includes/blocks/layouts/*.html' ) as $file ) {
+			$layout                     = basename( $file, '.html' );
+			$pieces[ "{$layout} feed" ] = Page_Patterns::feed( $layout );
+		}
+
+		foreach ( $pieces as $name => $markup ) {
+			$this->assertNotSame( '', $markup, "{$name} has markup." );
+			$this->assertSame(
+				preg_replace( '#(?<! )/>#', ' />', $markup ),
+				preg_replace( '#(?<! )/>#', ' />', wp_kses_post( $markup ) ),
+				"wp_kses_post() changes the {$name} markup."
+			);
+		}
+	}
+
+	/**
 	 * The pattern's layout is the built-in template, filled in for the site.
 	 */
 	public function test_embedded_layout_matches_the_built_in_template() {
@@ -234,16 +270,15 @@ class Test_Page_Patterns extends Rolling_Coverage_TestCase {
 	 * side column second from tablet width up; without it, they have no style.
 	 */
 	public function test_side_columns_use_the_newspack_blocks_order_style() {
-		foreach ( [ true, false ] as $reorder ) {
-			$markup  = Page_Patterns::side_columns_open( $reorder ) . '<!-- wp:column /--></div><!-- /wp:columns -->';
-			$columns = parse_blocks( $markup )[0];
+		// The mock below stays loaded for the rest of the run.
+		if ( ! class_exists( 'Newspack_Blocks' ) ) {
+			foreach ( [ 'live-page-side-column', 'match-side' ] as $slug ) {
+				$columns = self::find( parse_blocks( self::pattern( $slug )['content'] ), 'core/columns' )[0];
 
-			$this->assertSame( 'wide', $columns['attrs']['align'] );
-			$this->assertSame( $reorder, Page_Patterns::FIRST_COLUMN_TO_SECOND === ( $columns['attrs']['className'] ?? '' ) );
-			$this->assertSame( $reorder, str_contains( $columns['innerHTML'], Page_Patterns::FIRST_COLUMN_TO_SECOND ) );
+				$this->assertSame( [ 'align' => 'wide' ], $columns['attrs'], $slug );
+				$this->assertStringNotContainsString( Page_Patterns::FIRST_COLUMN_TO_SECOND, $columns['innerHTML'], $slug );
+			}
 		}
-
-		$this->assertSame( class_exists( 'Newspack_Blocks' ), str_contains( self::pattern( 'match-side' )['content'], Page_Patterns::FIRST_COLUMN_TO_SECOND ) );
 
 		require_once __DIR__ . '/mocks/class-newspack-blocks.php';
 
