@@ -34,6 +34,30 @@ class Test_AI_Prompt_Entries extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * Password-protected entries stay out of the prompt, since the takeaways
+	 * it produces are published to everyone.
+	 */
+	public function test_prompt_leaves_out_password_protected_entries() {
+		$coverage_id = self::create_coverage();
+		self::create_titled_entry( $coverage_id, 'Open entry', '2026-01-01 10:00:00' );
+		self::create_entry(
+			$coverage_id,
+			[
+				'post_title'    => 'Protected entry',
+				'post_content'  => 'Secret source details.',
+				'post_password' => 'hunter2',
+				'post_date'     => '2026-01-01 11:00:00',
+			]
+		);
+
+		$prompt = AI_Service::get_entries_for_prompt( $coverage_id );
+
+		$this->assertStringContainsString( 'Open entry', $prompt );
+		$this->assertStringNotContainsString( 'Protected entry', $prompt );
+		$this->assertStringNotContainsString( 'Secret source', $prompt );
+	}
+
+	/**
 	 * Create a published entry with a title, at a fixed time.
 	 *
 	 * @param int    $coverage_id Coverage term ID.

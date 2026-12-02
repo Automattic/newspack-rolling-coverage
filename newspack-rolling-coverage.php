@@ -33,11 +33,3 @@ define( 'NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE', 'rolling-coverage/v1' );
 require_once __DIR__ . '/vendor/autoload.php';
 
 Newspack_Rolling_Coverage\Initializer::init();
-
-// Load language files.
-add_action(
-	'init',
-	function () {
-		load_plugin_textdomain( 'newspack-rolling-coverage', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- Loads translations bundled in languages/, since the plugin ships outside WordPress.org.
-	}
-);

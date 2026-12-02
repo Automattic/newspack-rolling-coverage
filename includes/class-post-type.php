@@ -2181,6 +2181,18 @@ class Post_Type {
 	}
 
 	/**
+	 * Whether the current user may read an entry's text in the admin list.
+	 * Authors see other authors' published entries there, but a
+	 * password-protected one's text is only for those who can edit it.
+	 *
+	 * @param WP_Post $post Entry.
+	 * @return bool
+	 */
+	private static function can_read_entry_text( WP_Post $post ): bool {
+		return '' === $post->post_password || current_user_can( 'edit_post', $post->ID );
+	}
+
+	/**
 	 * Map a WP_Post into the EntryViewRow shape.
 	 *
 	 * The title and summary are plain text, which the list shows as text,
@@ -2199,7 +2211,7 @@ class Post_Type {
 			'id'               => $post->ID,
 			'title'            => self::plain_title( $post->post_title ),
 			'slug'             => $post->post_name,
-			'summary'          => '' === trim( $post->post_title ) ? self::get_entry_summary( $post ) : '',
+			'summary'          => '' === trim( $post->post_title ) && self::can_read_entry_text( $post ) ? self::get_entry_summary( $post ) : '',
 			'date'             => mysql2date( 'c', $post->post_date, false ),
 			'modified'         => mysql2date( 'c', $post->post_modified, false ),
 			'status'           => $post->post_status,
@@ -2615,7 +2627,12 @@ class Post_Type {
 		// Untitled entries are listed by their first words, so match those too.
 		$like      = '%' . $wpdb->esc_like( $title ) . '%';
 		$html_like = '%' . $wpdb->esc_like( esc_html( $title ) ) . '%';
-		$where    .= $wpdb->prepare( " AND ( REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( {$wpdb->posts}.post_title, '&lt;', '<' ), '&gt;', '>' ), '&#091;', '[' ), '&#093;', ']' ), '&amp;', '&' ) LIKE %s OR ( {$wpdb->posts}.post_title = '' AND ( {$wpdb->posts}.post_content LIKE %s OR {$wpdb->posts}.post_content LIKE %s ) ) )", $typed_like, $like, $html_like );
+		// The text of another author's password-protected entry is not shown
+		// to users who can't edit it, so it can't be searched by them either.
+		$readable = current_user_can( self::EDIT_ENTRIES_CAP )
+			? ''
+			: $wpdb->prepare( " AND ( {$wpdb->posts}.post_password = '' OR {$wpdb->posts}.post_author = %d )", get_current_user_id() );
+		$where   .= $wpdb->prepare( " AND ( REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( {$wpdb->posts}.post_title, '&lt;', '<' ), '&gt;', '>' ), '&#091;', '[' ), '&#093;', ']' ), '&amp;', '&' ) LIKE %s OR ( {$wpdb->posts}.post_title = '' AND ( {$wpdb->posts}.post_content LIKE %s OR {$wpdb->posts}.post_content LIKE %s ){$readable} ) )", $typed_like, $like, $html_like ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $readable is prepared above.
 
 		return $where;
 	}
@@ -3871,9 +3888,10 @@ class Post_Type {
 
 		// Step 3: Coverage no longer exists — create or reuse a recovery term.
 		if ( ! $coverage_id ) {
-			// Creating or reassigning a coverage is an editorial action, so a
-			// user without `manage_categories` must not reach it.
-			if ( ! current_user_can( 'manage_categories' ) ) {
+			// Creating a coverage is an editorial action: a user who may edit
+			// the entry but not create liveblogs (an author editing their own
+			// entry) must not reach it.
+			if ( ! current_user_can( get_taxonomy( Taxonomy::TAXONOMY_SLUG )->cap->edit_terms ) ) {
 				return new \WP_Error(
 					'rolling_coverage_coverage_deleted',
 					__( 'This entry\'s liveblog was deleted. An editor needs to restore it.', 'newspack-rolling-coverage' ),
