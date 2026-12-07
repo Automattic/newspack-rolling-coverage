@@ -283,9 +283,9 @@ function StatusField( { canChangeStatus }: { canChangeStatus: boolean } ) {
 			value={
 				<Stack direction="row" gap="xs" align="flex-start">
 					{ info && (
-						<span className="newspack-rolling-coverage-summary-field__icon">
+						<span className="newspack-rolling-coverage-quick-edit-summary-field__icon">
 							<Icon
-								className="newspack-rolling-coverage-summary-field__glyph"
+								className="newspack-rolling-coverage-quick-edit-summary-field__glyph"
 								icon={ info.icon }
 							/>
 						</span>
@@ -338,36 +338,50 @@ function DateField( { canChangeStatus }: { canChangeStatus: boolean } ) {
  * from WordPress 7.2.
  */
 function AuthorValue() {
-	const author = useSelect( ( select ) => {
+	const { author, hasResolved } = useSelect( ( select ) => {
 		const authorId = (
 			select( editorStore ) as unknown as {
 				getEditedPostAttribute: ( attribute: string ) => number;
 			}
 		 ).getEditedPostAttribute( 'author' );
 		if ( ! authorId ) {
-			return null;
+			return { author: null, hasResolved: true };
 		}
-		return (
-			(
-				select( coreStore ) as unknown as {
-					getEntityRecords: (
-						kind: string,
-						name: string,
-						query: Record< string, unknown >
-					) => Array< {
-						name: string;
-						avatar_urls?: Record< string, string >;
-					} > | null;
-				}
-			 ).getEntityRecords( 'root', 'user', {
-				include: [ authorId ],
-				who: 'authors',
-				context: 'view',
-			} )?.[ 0 ] ?? null
-		);
+		const query = {
+			include: [ authorId ],
+			who: 'authors',
+			context: 'view',
+		};
+		const { getEntityRecords, hasFinishedResolution } = select(
+			coreStore
+		) as unknown as {
+			getEntityRecords: (
+				kind: string,
+				name: string,
+				query: Record< string, unknown >
+			) => Array< {
+				name: string;
+				avatar_urls?: Record< string, string >;
+			} > | null;
+			hasFinishedResolution: (
+				selector: string,
+				args: unknown[]
+			) => boolean;
+		};
+		return {
+			author: getEntityRecords( 'root', 'user', query )?.[ 0 ] ?? null,
+			hasResolved: hasFinishedResolution( 'getEntityRecords', [
+				'root',
+				'user',
+				query,
+			] ),
+		};
 	}, [] );
 
 	if ( ! author?.name ) {
+		if ( ! hasResolved ) {
+			return null;
+		}
 		return (
 			<span className="dataforms-layouts-panel__field-placeholder">
 				{ __( '(no author)', 'newspack-rolling-coverage' ) }
@@ -380,13 +394,13 @@ function AuthorValue() {
 	return (
 		<Stack direction="row" gap="xs" align="flex-start">
 			{ avatarUrl && (
-				<span className="newspack-rolling-coverage-summary-field__avatar">
+				<span className="newspack-rolling-coverage-quick-edit-summary-field__avatar">
 					<Avatar.Root size="xs" aria-hidden="true">
-						<Avatar.Image src={ avatarUrl } alt="" />
+						<Avatar.Image src={ avatarUrl } alt="" keepMounted />
 					</Avatar.Root>
 				</span>
 			) }
-			<span className="newspack-rolling-coverage-summary-field__name">
+			<span className="newspack-rolling-coverage-quick-edit-summary-field__name">
 				{ decodeEntities( author.name ) }
 			</span>
 		</Stack>
@@ -416,7 +430,7 @@ function AuthorField() {
 						<Author />
 					</div>
 				) }
-				contentClassName="editor-post-author__panel-dialog"
+				contentClassName="dataforms-layouts-panel__field-dropdown"
 			/>
 		</AuthorCheck>
 	);

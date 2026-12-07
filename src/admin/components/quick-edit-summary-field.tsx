@@ -44,7 +44,7 @@ function QuickEditSummaryField( {
 	);
 	const controlId = useInstanceId(
 		QuickEditSummaryField,
-		'dataforms-layouts-panel__field-control'
+		'newspack-rolling-coverage-quick-edit-summary-field__control'
 	) as string;
 
 	const renderTrigger = ( isOpen = false, onToggle?: () => void ) => (
