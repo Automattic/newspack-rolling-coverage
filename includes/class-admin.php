@@ -637,6 +637,7 @@ class Admin {
 			'page'                   => $page,
 			'adminTitleSuffix'       => self::$admin_title_suffix,
 			'supportsHandoff'        => class_exists( '\Newspack\Handoff_Banner' ),
+			'usesSummaryFields'      => function_exists( 'wp_register_entity_fields' ),
 			'restBase'               => array(
 				'entries' => Post_Type::REST_BASE,
 				'slack'   => Slack::REST_NAMESPACE,
