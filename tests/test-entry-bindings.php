@@ -191,7 +191,7 @@ class Test_Entry_Bindings extends Rolling_Coverage_TestCase {
 	 */
 	public function test_titles_with_their_own_link_stay_as_they_are() {
 		$coverage_id = self::create_coverage();
-		$with_link   = self::create_entry( $coverage_id, [ 'post_title' => 'See <a href="https://example.com/">the map</a>' ] );
+		$with_link   = self::create_entry( $coverage_id, [ 'post_title' => 'See <a href="https://yourgroovydomain.com/">the map</a>' ] );
 		$broken_out  = self::create_entry( $coverage_id, [ 'post_title' => 'Map published' ] );
 		$paragraph   = self::create_entry( $coverage_id, [ 'post_title' => 'Repair plan announced' ] );
 		$breakout_id = self::add_breakout( $paragraph, 'publish', [ 'post_title' => 'Repair plan announced' ] );
@@ -199,14 +199,14 @@ class Test_Entry_Bindings extends Rolling_Coverage_TestCase {
 
 		$html = Rolling_Coverage_Block::render_entry( get_post( $with_link ), parse_blocks( '<!-- wp:post-title {"className":"newspack-rolling-coverage-entry-link"} /-->' ) );
 
-		$this->assertStringContainsString( 'href="https://example.com/"', $html, "The title's own link should be kept." );
+		$this->assertStringContainsString( 'href="https://yourgroovydomain.com/"', $html, "The title's own link should be kept." );
 		$this->assertSame( 1, substr_count( $html, '<a ' ), 'No second link should be added.' );
 
-		add_filter( 'the_title', fn( $title ) => in_array( $title, [ 'The map', 'See the map' ], true ) ? 'See <a href="https://example.com/">the map</a>' : $title, 30 );
+		add_filter( 'the_title', fn( $title ) => in_array( $title, [ 'The map', 'See the map' ], true ) ? 'See <a href="https://yourgroovydomain.com/">the map</a>' : $title, 30 );
 
 		$html = Rolling_Coverage_Block::render_entry( get_post( $broken_out ), parse_blocks( '<!-- wp:post-title /-->' ) );
 
-		$this->assertStringContainsString( 'href="https://example.com/"', $html, "A breakout title's own link should be kept." );
+		$this->assertStringContainsString( 'href="https://yourgroovydomain.com/"', $html, "A breakout title's own link should be kept." );
 		$this->assertSame( 1, substr_count( $html, '<a ' ), 'No link to the breakout should be added around it.' );
 
 		$this->assertStringContainsString(
@@ -269,6 +269,41 @@ class Test_Entry_Bindings extends Rolling_Coverage_TestCase {
 		) )->render();
 
 		$this->assertStringNotContainsString( 'data-rc-relative', $html, 'A relative date outside an entry should not be marked.' );
+	}
+
+	/**
+	 * An entry's absolute date opts out of Newspack's site-wide relative
+	 * dates before newspack-plugin's conversion at priority 10 reads it; a
+	 * relative one, or any date outside an entry, does not.
+	 */
+	public function test_absolute_entry_dates_opt_out_of_relative_dates() {
+		$entry_id = self::create_entry( self::create_coverage() );
+		$entry    = get_post( $entry_id );
+		$absolute = parse_blocks( '<!-- wp:post-date {"format":"g:i a"} /-->' );
+		$default  = parse_blocks( '<!-- wp:post-date /-->' );
+		$relative = parse_blocks( '<!-- wp:post-date {"format":"human-diff"} /-->' );
+		$marker   = '#<div [^>]*data-newspack-absolute-date=""[^>]*class="wp-block-post-date[^"]*"[^>]*><time#';
+
+		$this->assertLessThan( 10, has_filter( 'render_block_core/post-date', [ Rolling_Coverage_Block::class, 'mark_absolute_entry_date' ] ), 'The marker should be in place before newspack-plugin converts dates at priority 10.' );
+		$this->assertMatchesRegularExpression( $marker, Rolling_Coverage_Block::render_entry( $entry, $absolute ), 'An absolute entry date should carry the marker on its wrapper.' );
+		$this->assertMatchesRegularExpression( $marker, Rolling_Coverage_Block::render_entry( $entry, $default ), 'An entry date in the default format should carry the marker.' );
+		$this->assertStringNotContainsString( 'data-newspack-absolute-date', Rolling_Coverage_Block::render_entry( $entry, $relative ), 'A relative entry date should not carry the marker.' );
+
+		$html = ( new WP_Block(
+			$absolute[0],
+			[
+				'postId'   => self::factory()->post->create(),
+				'postType' => 'post',
+			]
+		) )->render();
+
+		$this->assertStringNotContainsString( 'data-newspack-absolute-date', $html, 'An absolute date outside an entry should not carry the marker.' );
+
+		$query_loop = parse_blocks( '<!-- wp:query {"queryId":1,"query":{"postType":"post","perPage":1,"inherit":false}} --><!-- wp:post-template --><!-- wp:post-date {"format":"g:i a"} /--><!-- /wp:post-template --><!-- /wp:query -->' );
+		$html       = Rolling_Coverage_Block::render_entry( $entry, $query_loop );
+
+		$this->assertStringContainsString( 'wp-block-post-date', $html, 'The Query Loop should render a post date.' );
+		$this->assertStringNotContainsString( 'data-newspack-absolute-date', $html, 'A date of another post inside an entry should not carry the marker.' );
 	}
 
 	/**
@@ -1121,11 +1156,11 @@ class Test_Entry_Bindings extends Rolling_Coverage_TestCase {
 		$html = self::render_feed_block(
 			[
 				'coverageId'            => $coverage_id,
-				'archivedNoticeLinkUrl' => 'https://example.com/story',
+				'archivedNoticeLinkUrl' => 'https://yourgroovydomain.com/story',
 			]
 		);
 
-		$this->assertStringContainsString( 'href="https://example.com/story"', $html, "The block's URL should be used." );
+		$this->assertStringContainsString( 'href="https://yourgroovydomain.com/story"', $html, "The block's URL should be used." );
 		$this->assertStringNotContainsString( esc_url( get_permalink( $breakout_id ) ), $html, 'The breakout post should not be linked.' );
 	}
 
@@ -1227,7 +1262,7 @@ class Test_Entry_Bindings extends Rolling_Coverage_TestCase {
 		$attributes = [
 			'coverageId'            => $coverage_id,
 			'archivedNotice'        => 'Coverage ended.',
-			'archivedNoticeLinkUrl' => 'https://example.com/story',
+			'archivedNoticeLinkUrl' => 'https://yourgroovydomain.com/story',
 		];
 
 		$this->assertStringContainsString( 'class="newspack-rolling-coverage-archived-notice"', self::render_feed_block( $attributes ), 'The notice shows by default.' );
@@ -1248,12 +1283,12 @@ class Test_Entry_Bindings extends Rolling_Coverage_TestCase {
 		$attributes = [
 			'coverageId'              => $coverage_id,
 			'archivedNotice'          => 'Coverage ended.',
-			'archivedNoticeLinkUrl'   => 'https://example.com/story?a=1&b=2',
+			'archivedNoticeLinkUrl'   => 'https://yourgroovydomain.com/story?a=1&b=2',
 			'archivedNoticeLinkLabel' => 'Follow <em>the</em> story',
 		];
 
 		$this->assertStringContainsString(
-			'<p class="newspack-rolling-coverage-archived-notice">Coverage ended. <a class="newspack-rolling-coverage-archived-notice__link" href="https://example.com/story?a=1&#038;b=2">Follow &lt;em&gt;the&lt;/em&gt; story</a></p>',
+			'<p class="newspack-rolling-coverage-archived-notice">Coverage ended. <a class="newspack-rolling-coverage-archived-notice__link" href="https://yourgroovydomain.com/story?a=1&#038;b=2">Follow &lt;em&gt;the&lt;/em&gt; story</a></p>',
 			self::render_feed_block( $attributes ),
 			"The link should carry the block's text."
 		);
@@ -1261,7 +1296,7 @@ class Test_Entry_Bindings extends Rolling_Coverage_TestCase {
 		$attributes['archivedNoticeLinkLabel'] = '';
 
 		$this->assertStringContainsString(
-			'Coverage ended. <a class="newspack-rolling-coverage-archived-notice__link" href="https://example.com/story?a=1&#038;b=2">Read more</a></p>',
+			'Coverage ended. <a class="newspack-rolling-coverage-archived-notice__link" href="https://yourgroovydomain.com/story?a=1&#038;b=2">Read more</a></p>',
 			self::render_feed_block( $attributes ),
 			'Without text, the link should read "Read more".'
 		);
@@ -1283,13 +1318,13 @@ class Test_Entry_Bindings extends Rolling_Coverage_TestCase {
 
 		$this->assertStringContainsString( '<p class="newspack-rolling-coverage-archived-notice">Coverage ended.</p>', self::render_feed_block( $attributes ), 'No link to the breakout post.' );
 
-		$attributes['archivedNoticeLinkUrl'] = 'https://example.com/story';
+		$attributes['archivedNoticeLinkUrl'] = 'https://yourgroovydomain.com/story';
 
 		$this->assertStringContainsString( '<p class="newspack-rolling-coverage-archived-notice">Coverage ended.</p>', self::render_feed_block( $attributes ), "No link to the block's URL." );
 
 		$attributes['archivedNoticeShowLink'] = true;
 
-		$this->assertStringContainsString( 'href="https://example.com/story"', self::render_feed_block( $attributes ), "Turned back on, the block's URL is linked." );
+		$this->assertStringContainsString( 'href="https://yourgroovydomain.com/story"', self::render_feed_block( $attributes ), "Turned back on, the block's URL is linked." );
 	}
 
 	/**
@@ -1620,7 +1655,7 @@ class Test_Entry_Bindings extends Rolling_Coverage_TestCase {
 		$breakout_id = self::add_breakout( $entry_id, 'publish' );
 		$html        = self::render_markup( $entry_id, $markup );
 
-		$this->assertMatchesRegularExpression( '#<div class="wp-block-column[^"]*" style="flex-basis:6rem"><div class="wp-block-post-date"><time#', $html );
+		$this->assertMatchesRegularExpression( '#<div class="wp-block-column[^"]*" style="flex-basis:6rem"><div [^>]*class="wp-block-post-date"><time#', $html );
 		$this->assertMatchesRegularExpression( '#<p class="[^"]*newspack-rolling-coverage-read-more[^"]*"><a href="' . preg_quote( esc_url( get_permalink( $breakout_id ) ), '#' ) . '">Read more</a></p>#', $html );
 	}
 
@@ -1688,9 +1723,9 @@ class Test_Entry_Bindings extends Rolling_Coverage_TestCase {
 		$entry_id = self::create_entry( self::create_coverage() );
 		self::add_breakout( $entry_id, 'publish' );
 
-		$html = self::render_markup( $entry_id, self::read_more_paragraph( 'newspack-rolling-coverage-read-more', '<a href="https://example.com/">Elsewhere</a>' ) );
+		$html = self::render_markup( $entry_id, self::read_more_paragraph( 'newspack-rolling-coverage-read-more', '<a href="https://yourgroovydomain.com/">Elsewhere</a>' ) );
 
-		$this->assertStringContainsString( '<a href="https://example.com/">Elsewhere</a></p>', $html );
+		$this->assertStringContainsString( '<a href="https://yourgroovydomain.com/">Elsewhere</a></p>', $html );
 		$this->assertSame( 1, substr_count( $html, '<a ' ) );
 	}
 
@@ -2082,8 +2117,8 @@ class Test_Entry_Bindings extends Rolling_Coverage_TestCase {
 		$this->assertSame( 1, substr_count( $html, 'newspack-rolling-coverage-all-updates' ), 'The link should render once.' );
 		$this->assertStringContainsString( '<a href="https://example.org/election-night/">See all updates</a>', $html );
 		$this->assertGreaterThan( strrpos( $html, '</article>' ), strpos( $html, 'newspack-rolling-coverage-all-updates' ), 'The footer should follow the last entry.' );
-		$this->assertSame( 1, substr_count( $html, '>Follow</button>' ), 'Follow should render once, in the footer.' );
-		$this->assertGreaterThan( strrpos( $html, '</article>' ), strpos( $html, '>Follow</button>' ) );
+		$this->assertSame( 1, substr_count( $html, 'data-rc-label="off">Follow</span>' ), 'Follow should render once, in the footer.' );
+		$this->assertGreaterThan( strrpos( $html, '</article>' ), strpos( $html, 'data-rc-label="off">Follow</span>' ) );
 	}
 
 	/**
@@ -2112,7 +2147,7 @@ class Test_Entry_Bindings extends Rolling_Coverage_TestCase {
 		$html = self::render_coverage_items( $attributes, $entry_group . $footer );
 
 		$this->assertStringContainsString( 'digest-footer', $html );
-		$this->assertStringContainsString( '>Follow</button>', $html );
+		$this->assertStringContainsString( 'data-rc-label="off">Follow</span>', $html );
 	}
 
 	/**

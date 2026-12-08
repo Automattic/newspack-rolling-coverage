@@ -3,8 +3,8 @@
  */
 import { Tooltip } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
-import { Link, Stack, VisuallyHidden } from '@wordpress/ui';
-import { Icon, pinSmall, wordpress } from '@wordpress/icons';
+import { Badge, Link, Stack, VisuallyHidden } from '@wordpress/ui';
+import { Icon, pin, wordpress } from '@wordpress/icons';
 
 /**
  * Internal dependencies
@@ -75,8 +75,19 @@ function getEntryFields( config: AdminConfig ): Field< Entry >[] {
 					item.summary ||
 					__( '(no title)', 'newspack-rolling-coverage' );
 				const isFromSlack = getEntrySource( item ) === SOURCE_SLACK;
+				const isPinnedFirst = item.pinned || item.isSummary;
 				let sourceLabel;
-				if ( item.pinned ) {
+				if ( item.isSummary ) {
+					sourceLabel = isFromSlack
+						? __(
+								'Summary, from Slack',
+								'newspack-rolling-coverage'
+							)
+						: __(
+								'Summary, from WordPress',
+								'newspack-rolling-coverage'
+							);
+				} else if ( isPinnedFirst ) {
 					sourceLabel = isFromSlack
 						? __(
 								'Pinned, from Slack',
@@ -93,7 +104,7 @@ function getEntryFields( config: AdminConfig ): Field< Entry >[] {
 				}
 
 				let marker;
-				if ( item.pinned ) {
+				if ( isPinnedFirst ) {
 					marker = (
 						<Icon
 							className={
@@ -101,8 +112,8 @@ function getEntryFields( config: AdminConfig ): Field< Entry >[] {
 									? 'newspack-rolling-coverage-entry-title__pin newspack-rolling-coverage-entry-title__pin--slack'
 									: 'newspack-rolling-coverage-entry-title__pin'
 							}
-							icon={ pinSmall }
-							size={ 24 }
+							icon={ pin }
+							size={ 18 }
 						/>
 					);
 				} else if ( isFromSlack ) {
@@ -127,7 +138,19 @@ function getEntryFields( config: AdminConfig ): Field< Entry >[] {
 								{ sourceLabel }
 							</VisuallyHidden>
 						</span>
-						{ title }
+						{ item.isSummary ? (
+							<span>
+								{ title }{ ' ' }
+								<Badge intent="informational">
+									{ __(
+										'Summary',
+										'newspack-rolling-coverage'
+									) }
+								</Badge>
+							</span>
+						) : (
+							title
+						) }
 					</Stack>
 				);
 			},
@@ -349,14 +372,7 @@ const defaultEntryView: ViewState = {
 	sort: { field: 'date', direction: 'desc' },
 	search: '',
 	filters: [ { field: 'status', operator: 'isNot', value: 'trash' } ],
-	fields: [
-		'status',
-		'author',
-		'breakout',
-		'categories',
-		'tags',
-		'modified',
-	],
+	fields: [ 'status', 'author', 'breakout', 'categories', 'modified' ],
 	titleField: 'title',
 };
 

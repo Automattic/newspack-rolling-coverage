@@ -15,7 +15,7 @@ The Liveblog panel appears only outside a Rolling Coverage block.
 
 | Setting | What it does |
 | --- | --- |
-| Automatic | "Counts down to the next check of the liveblog on this page." Uses the first Rolling Coverage block in this post or page's content, or a breakout post's liveblog. |
+| Automatic | "Counts down to the next check of the liveblog on this page." Uses the first Rolling Coverage block in this post or page's content that shows every entry, else, on a breakout post, the liveblog the post came from, else the first one that shows only the latest entries. |
 | Custom | "Always counts down for this liveblog." Pick the liveblog from the list. |
 
 The timer counts down a Rolling Coverage block's own checks, so it appears only when a Rolling Coverage block for the same liveblog is on the page. If a liveblog you chose is deleted, the block falls back to the page's liveblog, or stays hidden if the page has none. The editor shows a notice.
@@ -27,6 +27,7 @@ The Settings panel holds one setting.
 | Setting | Options | What it does |
 | --- | --- | --- |
 | Ring | Show, Hide | "Fills beside the countdown until the next check, then spins while the check runs. It doesn’t spin for readers who ask their device for reduced motion." Hide leaves the text on its own. Show is the default. |
+| Ring position | Before, After | Shown while the ring is on. "After keeps the ring in place when the timer sits at the end of a row, as the countdown changes length." Before is the default. |
 
 ## When it doesn't appear
 
@@ -46,7 +47,7 @@ The ring and the text take the block's text color, with the ring's track at 30% 
 ## What readers see
 
 - The seconds count down once a second, and the ring fills steadily over the same wait. Readers who ask their device for reduced motion see the ring fill but never spin: while the check runs it shows full and still.
-- "Entries" follows the entry name set in Rolling Coverage > All Liveblogs > Settings, for example "2 new updates".
+- "Entries" follows the entry name set in Rolling Coverage > Settings, on the General tab, for example "2 new updates".
 - Inside an Alert layout, or beside any feed that shows no entries, the timer never shows a count, since it can't tell what arrived.
 - Screen readers don't hear the countdown or the ring. The Rolling Coverage block already announces new entries.
 - If the site sets a minimum poll interval longer than the block's Poll interval, the timer counts down the longer one, as the page does.

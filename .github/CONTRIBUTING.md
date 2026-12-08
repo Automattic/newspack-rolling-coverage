@@ -8,6 +8,7 @@ For the contribution process (bug reports, feature requests, pull requests, and 
 
 - [Features](#features)
   - [Editorial workflow](#editorial-workflow)
+  - [Summary](#summary)
   - [Blocks](#blocks)
   - [Slack ingestion](#slack-ingestion)
   - [Ending a coverage](#ending-a-coverage)
@@ -35,23 +36,30 @@ How each feature works is documented next to its code; this section says what ea
 
 ### Editorial workflow
 
-The Rolling Coverage admin menu holds the coverages list, each coverage's entries list, Quick Edit, the Settings modal, and the Slack Connection and AI pages. The entries list picks up changes as they happen and offers row and bulk actions, among them Reassign, pinning, and restoring entries from its "Trashed" status filter. See [`src/admin/DEVELOPMENT.md`](../src/admin/DEVELOPMENT.md).
+The Rolling Coverage admin menu holds All Liveblogs (the coverages list, each coverage's entries list and Quick Edit), Slack Connection, and Settings. All Rolling Coverage settings are on one page, Rolling Coverage > Settings (`rolling-coverage-settings`), with General, Slack and AI tabs; each tab shows only to users with its capability, and the menu item to anyone who can open one. The entries list picks up changes as they happen and offers row and bulk actions, among them Reassign, pinning, and restoring entries from its "Trashed" status filter. Above it, editors set a match's score (Add Score), which the Scoreboard block shows. See [`src/admin/DEVELOPMENT.md`](../src/admin/DEVELOPMENT.md).
+
+### Summary
+
+Each coverage can hold one Summary: an entry flagged with `_rolling_coverage_summary` that the feed shows once, above every other entry, in the layout's summary card (a group with the class `newspack-rolling-coverage-summary-card`), and never as an entry. Every full built-in layout has the card; the capped ones don't, and a capped feed leaves it out. Polls carry the Summary, so open pages show a new, edited or removed one. The `Summary` class (`includes/class-summary.php`) holds the model and leaves the Summary out of every entry query, so it is never a new entry, never counts toward the coverage's entry count or its newest entry, never notifies followers, never takes the New label, and never reaches the structured data, key takeaways or Slack. See [Summary](../src/admin/DEVELOPMENT.md#summary) and [the summary card](../src/blocks/rolling-coverage/DEVELOPMENT.md#summary-card).
 
 ### Blocks
 
-Nine blocks ship with the plugin (namespace `newspack-rolling-coverage`). Each block's attributes are in its `block.json`.
+Ten blocks ship with the plugin (namespace `newspack-rolling-coverage`). Each block's attributes are in its `block.json`.
 
 | Block | Name | Purpose | Docs |
 | :--- | :--- | :--- | :--- |
 | Rolling Coverage | `rolling-coverage` | The live feed: shows a coverage's entries through a layout, checks for new ones, and loads older ones. | [README](../src/blocks/rolling-coverage/README.md), [DEVELOPMENT](../src/blocks/rolling-coverage/DEVELOPMENT.md) |
 | Breakout Post Link | `breakout-post-link` | Links an entry to its published breakout post. | [Share and Read more](../src/blocks/rolling-coverage/DEVELOPMENT.md#share-and-read-more) |
 | Share | `share` | Opens the device's share sheet for an entry's link, or copies the link where there is no share sheet. | [Share and Read more](../src/blocks/rolling-coverage/DEVELOPMENT.md#share-and-read-more) |
-| Follow Coverage | `coverage-follow` | Lets readers follow a coverage to get push notifications (requires OneSignal). | [README](../src/blocks/coverage-follow/README.md), [DEVELOPMENT](../src/blocks/coverage-follow/DEVELOPMENT.md) |
+| Follow Coverage | `coverage-follow` | Lets readers turn on push notification alerts for a coverage (requires OneSignal). | [README](../src/blocks/coverage-follow/README.md), [DEVELOPMENT](../src/blocks/coverage-follow/DEVELOPMENT.md) |
 | Coverage Status | `coverage-status` | Shows whether a coverage is Live, Paused, or Ended. | [README](../src/blocks/coverage-status/README.md), [DEVELOPMENT](../src/blocks/coverage-status/DEVELOPMENT.md) |
 | Check for Updates | `check-updates` | A button readers press to load new entries. A feed whose layout holds it stops checking for new entries on its own. | [README](../src/blocks/check-updates/README.md), [DEVELOPMENT](../src/blocks/check-updates/DEVELOPMENT.md) |
 | Update Timer | `update-timer` | Shows readers when the feed next checks for new entries, and what each check found. | [README](../src/blocks/update-timer/README.md), [DEVELOPMENT](../src/blocks/update-timer/DEVELOPMENT.md) |
+| Scoreboard | `scoreboard` | Shows a coverage's score, two teams and a status line, which can show as a Coverage Status badge, and keeps it current on open pages. Built from paragraphs bound to the `newspack-rolling-coverage/score` source. | [README](../src/blocks/scoreboard/README.md), [DEVELOPMENT](../src/blocks/scoreboard/DEVELOPMENT.md) |
 | Load More | `load-more` | The button that loads older entries, shown when the feed's Older entries setting is "Load more" button. | [README](../src/blocks/load-more/README.md), [DEVELOPMENT](../src/blocks/load-more/DEVELOPMENT.md) |
 | New Label | `new-label` | Marks an entry that arrives while the reader has the page open, until they've seen it. | [README](../src/blocks/new-label/README.md), [DEVELOPMENT](../src/blocks/new-label/DEVELOPMENT.md) |
+
+Nine page patterns in the `rolling-coverage-pages` block pattern category are registered by `Page_Patterns`. Each holds its Rolling Coverage blocks' layouts as inner blocks, with no liveblog, and none is offered in the new-page "Choose a pattern" window. See [Page patterns](../src/blocks/rolling-coverage/DEVELOPMENT.md#layouts).
 
 The feed also sends analytics events as readers see entries and when a poll fails (`coverage_entry_seen`, `coverage_poll_error`, in `src/blocks/rolling-coverage/analytics.ts`).
 
@@ -60,6 +68,7 @@ The feed also sends analytics events as readers see entries and when a poll fail
 Connect a Slack channel to a coverage, from the Slack Connection page or with the `/rolling-coverage-connect` slash command, and its messages become entries. Each channel's Publish Mode publishes them right away, saves them as drafts, or waits for an emoji reaction. The Slack sections of [`src/admin/DEVELOPMENT.md`](../src/admin/DEVELOPMENT.md) cover which messages become entries, Publish Mode, how authors are matched, titles and headings, slash commands, and webhooks. The rest:
 
 - **Ignore prefix** — in Auto-publish and Draft channels, messages beginning with a configurable prefix (default `~~`) are skipped.
+- **Settings**: the ignore prefix, the Publish and Draft emoji, Highest heading and the bot user are on the Slack tab of Rolling Coverage > Settings. Slack Connection holds the connect flow, Channel Mappings and Monitor.
 - **Content conversion** — the message's Slack rich text (or its `mrkdwn` as the fallback) is converted to Gutenberg blocks, with user/channel/link mentions turned into readable text. Images uploaded with a message are imported into the media library and added as image blocks; other uploads are left out.
 - **Slash commands** — `/rolling-coverage-connect`, `/rolling-coverage-unlink`, `/rolling-coverage-status`. They're recognized by the end of their names, so a site can rename them when another site's app in the workspace has the same ones, and every reply and every message the bot posts in a channel names the site it came from.
 - **Ended and trashed coverages** — messages for a coverage that has ended or is in the trash don't become entries, and the publish emoji leaves their drafts alone.
@@ -103,7 +112,7 @@ When [Newspack Ads](https://github.com/Automattic/newspack-ads) is active, Rolli
 When the WordPress AI plugin and a provider are configured:
 
 - A **Generate Key Takeaways** action in the block editor summarizes up to 20 published entries (pinned first) into a configurable number of takeaways (1–10), and copies the result to the clipboard.
-- Administrators edit the prompt on the **AI** admin page (`rolling-coverage-ai`), with a `{max_takeaways}` placeholder. The block's AI panel links to it for users who can `manage_options`. When key takeaways can't run, the page shows what to set up instead of the prompt.
+- Administrators edit the prompt on the **AI** tab of Rolling Coverage > Settings (`rolling-coverage-settings`, `#/settings/ai`), with a `{max_takeaways}` placeholder. The old `rolling-coverage-ai` page address redirects there. The block's AI panel links to it for users who can `manage_options`. When key takeaways can't run, the tab shows what to set up instead of the prompt.
 - Exposed both as a REST endpoint and as a WordPress Abilities API ability (`rolling-coverage/generate-key-takeaways`).
 - Prompt and entry context are capped, and the entries are wrapped in delimiters with an anti-prompt-injection instruction.
 
@@ -129,6 +138,7 @@ includes/
   class-archive-mode.php         Archive/lock rules and the entry archive endpoint
   class-placements.php           Finds and stores every published place the plugin's blocks show a coverage
   class-newest-entry.php         Keeps each coverage's newest-entry time in term meta
+  class-score.php                A coverage's score: term meta and the public score route
   class-poll-cursor.php          Poll cursors: which of a coverage's changes a page already holds
   class-breakout.php             Breakout post creation, linking, status sync
   class-social-sharing.php       Canonical redirects, share URLs, deep-link query vars
@@ -143,13 +153,15 @@ includes/
     class-ai-settings.php        Prompt settings + REST route
     class-abilities.php          WordPress Abilities API registration
     class-key-takeaways-feature.php  AI plugin per-feature model config
-  blocks/                        Server render callbacks for the nine blocks, entry bindings, shared layouts and their server copies (`layouts/`), breakout cards, status labels, entry name, Jump to Latest and Full story label settings, Lite Site feed support
+  class-page-patterns.php        The "Rolling Coverage - Pages" block pattern category and its nine page patterns
+  patterns/                      One file per page pattern: the block markup `Page_Patterns` registers by `filePath`
+  blocks/                        Server render callbacks for the ten blocks, entry bindings, shared layouts and their server copies (`layouts/`), breakout cards, status labels, entry name, Jump to Latest and Full story label settings, Lite Site feed support
   slack/                         Slack config, API client, content processor, media importer, author resolver, ingestion service, verifier, webhook controller, monitor
   sources/
     class-entry-ingestion-service.php  Generic ingestion + dedup/mutex
     class-source-event-payload.php     Normalized payload value object
 src/
-  admin/                         React/TypeScript admin app (DataViews, modals, Slack settings, AI page)
+  admin/                         React/TypeScript admin app (DataViews, drawers, Slack Connection, Settings)
   blocks/                        Block editor + frontend view sources (edit.tsx, view.ts, block.json)
   entry-editor/                  Entry editor script (Push Notifications panel, back-to-coverage link)
   breakout-editor/               Full story label field in a breakout post's settings sidebar
@@ -171,7 +183,8 @@ All PHP classes live under the `Newspack_Rolling_Coverage` namespace and are loa
 
 - REST base `rolling-coverage`, non-hierarchical, not publicly queryable or shown in menus.
 - The term description is an internal note: REST responses outside the `edit` context leave it out (`Taxonomy::filter_rest_response()`).
-- Term meta: `rolling_coverage_status`, `rolling_coverage_status_before_trash`, `rolling_coverage_canonical_url`, `created_at`, `modified_at`, `rolling_coverage_end_time`, `rolling_coverage_last_modified`, `rolling_coverage_slack_channel_id`, `rolling_coverage_slack_channel_name`, `rolling_coverage_source`, `rolling_coverage_source_ref`, `rolling_coverage_ads_disabled`, `rolling_coverage_template_hashes`, `rolling_coverage_newest_entry`, `rolling_coverage_change_marker`.
+- Term meta: `rolling_coverage_status`, `rolling_coverage_status_before_trash`, `rolling_coverage_canonical_url`, `created_at`, `modified_at`, `rolling_coverage_end_time`, `rolling_coverage_last_modified`, `rolling_coverage_slack_channel_id`, `rolling_coverage_slack_channel_name`, `rolling_coverage_source`, `rolling_coverage_source_ref`, `rolling_coverage_ads_disabled`, `rolling_coverage_template_hashes`, `rolling_coverage_newest_entry`, `rolling_coverage_change_marker`, `rolling_coverage_score`.
+- `rolling_coverage_score` is an object: `teams`, two of `{ name, score }` (a name of 1 to 40 characters, a whole score from 0 to 999), `status`, up to 40 characters, and `badge`, the Coverage Status badge style the status line takes when a Scoreboard shows it as a badge (`active`, `paused` or `archived`; `active` when missing). Absent means the coverage has no score. Anyone who can edit the coverage can write it through the coverages route; reading it is public. See the Scoreboard block's [DEVELOPMENT.md](../src/blocks/scoreboard/DEVELOPMENT.md#the-score).
 
 ### Entry post meta
 
@@ -192,6 +205,7 @@ All PHP classes live under the `Newspack_Rolling_Coverage` namespace and are loa
 | `rolling_coverage_breakout_status` | Cached breakout post status | edit only (as a REST field, not as meta) |
 | `_rolling_coverage_archived_at` | Entry archived timestamp (non-empty = archived) | — |
 | `_rolling_coverage_notify_on_publish` | Push-notification opt-in flag, read and cleared by the publish transition | edit only |
+| `_rolling_coverage_summary` | Set on the coverage's Summary (protected). Only `POST /coverages/{coverage_id}/entries` with `summary` sets it. | — (the `isSummary` REST field reports it) |
 
 Sensitive Slack/source meta (`RESTRICTED_META` in `Post_Type`) is stripped from REST responses outside the `edit` context. On entry post meta, WordPress does not gate reads by `auth_callback` — writes are gated by the post's `edit_post` capability; the strip filter is what protects those keys on read.
 
@@ -220,9 +234,10 @@ Namespace: **`rolling-coverage/v1`** (constant `NEWSPACK_ROLLING_COVERAGE_REST_N
 | Method | Route | Permission | Purpose |
 | :--- | :--- | :--- | :--- |
 | GET | `/coverages/{term_id}/entries-view` | `edit_posts` | Admin entries DataViews; page mode, or sync mode when `since` is passed. |
-| GET | `/coverages/{term_id}/entries` | public | Frontend poll/load-more feed. |
-| GET | `/coverages/{term_id}/entries-preview` | `edit_posts` | Entry IDs for editor previews. |
-| POST | `/coverages/{coverage_id}/entries` | `create_posts` on the entry type | Start a new entry in the coverage, for Quick Edit. |
+| GET | `/coverages/{term_id}/entries` | public | Frontend poll/load-more feed. Polls of a feed whose layout shows the summary card carry `summary` (`{ id, modified, updated, html }`, or null). |
+| GET | `/coverages/{term_id}/entries-preview` | `edit_posts` | Entry IDs for editor previews, led by the published Summary (`summary: true`) unless `latest_only`. |
+| GET | `/coverages/{term_id}/score` | public | The coverage's score (or null), status and the minimum poll interval, cached like a poll reply, for pages with a Scoreboard block and no feed of the coverage. |
+| POST | `/coverages/{coverage_id}/entries` | `create_posts` on the entry type; `edit_others_posts` with `summary` | Start a new entry in the coverage, for Quick Edit. Answers with its `id` and `preload`, the entry as the core entries route returns it in the `edit` context, keyed for api-fetch's preloading middleware. With `summary`, start a new auto-draft of the coverage's Summary; 409 (`rolling_coverage_summary_exists`) while it has a saved one outside the trash. |
 | POST | `/coverages/{coverage_id}/generate-key-takeaways` | `edit_posts` | AI summary generation. |
 | POST | `/coverages/{coverage_id}/trash` | `manage_categories` | Soft-delete a coverage. |
 | POST | `/coverages/{coverage_id}/restore` | `manage_categories` | Restore a trashed coverage to the status it had. |
@@ -262,6 +277,7 @@ Core WordPress routes are also used: `/wp/v2/rolling-coverage` (coverages) and `
 | Route | Field | Context | Value |
 | :--- | :--- | :--- | :--- |
 | Entries | `pinned` | view, edit | Whether the entry is pinned. |
+| Entries | `isSummary` | view, edit | Whether the entry is its coverage's Summary. The core route lists the Summary with the entries; saving it so its coverage would hold two outside the trash answers 409. |
 | Entries | `coverageStatus` | view, edit | The status of the entry's coverage. |
 | Entries | `rolling_coverage_breakout_status` | edit | The linked breakout post's status. |
 | Entries | `rolling_coverage_has_notifiable_coverage` | edit | Whether the entry's coverage has the page push notifications need. |
@@ -270,7 +286,7 @@ Core WordPress routes are also used: `/wp/v2/rolling-coverage` (coverages) and `
 | Coverages | `newestEntry` | view, edit | When the newest published entry went out (ISO 8601); null without `edit_posts`. |
 | Posts | `rolling_coverage_source_entry` | edit | The entry the post broke out of, or 0. |
 
-The `entries-view` endpoint accepts `page`, `per_page`, `orderby` (`date`\|`modified`), `order`, `search`, `status`, `status_exclude`, `source`, `source_exclude`, `author`, `title`, `post_id`, `breakout_status`, `breakout_status_exclude`, `archived`, `category_search`, `tag_search`, `date_filter`, `modified_filter`, and `since`. The sync cursor format is `{id}:{modified_gmt}`.
+The `entries-view` endpoint lists the Summary first and flags it `is_summary`, and its page replies carry `summaryId`: the coverage's saved Summary outside the trash, whatever the filters, or 0. It accepts `page`, `per_page`, `orderby` (`date`\|`modified`), `order`, `search`, `status`, `status_exclude`, `source`, `source_exclude`, `author`, `title`, `post_id`, `breakout_status`, `breakout_status_exclude`, `archived`, `category_search`, `tag_search`, `date_filter`, `modified_filter`, and `since`. The sync cursor format is `{id}:{modified_gmt}`.
 
 ## Developer reference
 
@@ -335,6 +351,8 @@ Useful query vars for developers on `WP_Query`:
 
 - `rolling_coverage_author_scope` (`all`\|`author`\|`own`\|`editable`) — scope entry results to the current user. The plugin's own entry queries use it to limit what non-editors see: Authors see their own entries plus everyone's published and scheduled ones, and Contributors see only their own, mirroring WordPress meta capabilities.
 - `rolling_coverage_skip_pin_order` (bool) — opt out of pinned-first ordering.
+- `rolling_coverage_summary` (`include`\|`only`) — every entry query leaves the coverage's Summary out unless it sets this; the main query for a single entry finds it, so its permalink redirects to its coverage page.
+- `rolling_coverage_summary_first` (bool) — list the Summary ahead of every other entry, as the entries list does.
 
 ### Cron events
 
@@ -349,6 +367,6 @@ Useful query vars for developers on `WP_Query`:
 | :--- | :--- |
 | `edit_posts` | Access All Liveblogs, view/author entries, generate takeaways, view trashed entries. |
 | `publish_posts` | Publish own entries. |
-| `edit_others_posts` / Editor+ | View and manage all entries, pin, archive, breakout, change entry authors, and edit status labels and reader-facing labels. |
-| `manage_categories` | Create/edit/trash/restore/delete coverages. |
-| `manage_options` | Slack connection and monitor, the AI page and its prompt settings, and admin-UI-only Slack term meta writes. |
+| `edit_others_posts` / Editor+ | View and manage all entries, pin, archive, breakout, change entry authors, and edit status labels and reader-facing labels (the Settings page's General tab). |
+| `manage_categories` | Create/edit/trash/restore/delete coverages, and set, change or remove a coverage's score. |
+| `manage_options` | Slack connection and monitor, the Settings page's Slack and AI tabs, and admin-UI-only Slack term meta writes. |

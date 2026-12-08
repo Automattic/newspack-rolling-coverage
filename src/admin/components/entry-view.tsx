@@ -9,8 +9,8 @@ import {
 	useCallback,
 	useRef,
 } from '@wordpress/element';
-import { Button, VisuallyHidden } from '@wordpress/components';
-import { postContent } from '@wordpress/icons';
+import { Button, DropdownMenu, VisuallyHidden } from '@wordpress/components';
+import { moreVertical, postContent } from '@wordpress/icons';
 import { __, sprintf } from '@wordpress/i18n';
 import { useDispatch, useRegistry } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
@@ -25,18 +25,27 @@ import { ErrorNotice } from '../shared/error-notice';
 import { useEntries } from '../hooks/useEntries';
 import { useAdminContext } from '../hooks/useAdminContext';
 import { useStatusLabels } from '../utils/status-labels';
-import { EmptyState } from 'newspack-components/dist/esm/empty-state';
+import { EmptyState, Stack } from '@wordpress/ui';
 import { LoadingState } from '../shared/loading-state';
 import { useHeader } from '../hooks/useHeader';
-import { buildPageUrl, toEntry } from '../utils/entries-api';
+import {
+	buildPageUrl,
+	getEntryEditWarning,
+	toEntry,
+} from '../utils/entries-api';
 import { getCoverage } from '../utils/coverage-api';
 import { DataViewsWrapper } from './data-views-wrapper';
 import { QuickEditModal } from './quick-edit-modal';
 import { EntryDetailsDrawer } from './entry-details-drawer';
 import { SlackConnectionDrawer } from './slack-connection-drawer';
 import { PlacementsDrawer } from './placements-drawer';
+import { useScorePanel, type MenuControl } from './score-panel';
 import { useConfirmDialog } from './confirm-dialog';
-import { getEntryActions } from '../actions/entry-actions';
+import {
+	canEditEntryRow,
+	getEditWarningMessage,
+	getEntryActions,
+} from '../actions/entry-actions';
 import { getEntryNoticeMessage } from '../utils/notices';
 import {
 	applyEntryFilters,
@@ -59,6 +68,7 @@ import { getEntryFields, defaultEntryView } from '../fields/entries';
  * snackbar. Matches the spec §4.3 "group >5 changes into one notice" rule.
  */
 const GROUP_NOTICE_THRESHOLD = 5;
+const FIT_COLUMNS = [ 'modified', 'date' ];
 
 /**
  * Renders the entry list DataViews for a single coverage, backed by the
@@ -70,7 +80,9 @@ const GROUP_NOTICE_THRESHOLD = 5;
  * selected coverage passed via <Outlet context> by AdminLayout.
  *
  * The "Add Entry" header action opens Quick Edit on a new entry in the
- * coverage, which the modal starts itself; see `QuickEditModal`.
+ * coverage, which the modal starts itself; see `QuickEditModal`. While the
+ * coverage has no Summary, "Add Summary" in the header's More actions menu
+ * does the same for its Summary, for those who can pin entries.
  */
 function EntryView() {
 	const config = useAdminContext();
@@ -114,9 +126,15 @@ function EntryView() {
 		[ view.filters, view.search ]
 	);
 	const [ isAddingEntry, setIsAddingEntry ] = useState( false );
+	const [ isAddingSummary, setIsAddingSummary ] = useState( false );
 	const [ quickEditEntry, setQuickEditEntry ] = useState< Entry | null >(
 		null
 	);
+	// The open Quick Edit's entry as the list last returned it, for the
+	// sidebar's actions menu. A new entry has none until its first save.
+	const [ quickEditRow, setQuickEditRow ] = useState< Entry | null >( null );
+	const quickEditIdRef = useRef< number | null >( null );
+	const quickEditRefreshRef = useRef( 0 );
 
 	const [ detailsItems, setDetailsItems ] = useState< Entry[] >( [] );
 	const [ isDetailsOpen, setIsDetailsOpen ] = useState( false );
@@ -259,6 +277,7 @@ function EntryView() {
 		totalItems,
 		totalPages,
 		syncNotices,
+		summaryId,
 	} = useEntries( {
 		coverageId: isValidCoverageId ? numericCoverageId : null,
 		page: view.page ?? 1,
@@ -287,6 +306,8 @@ function EntryView() {
 			if ( edits ) {
 				clearEntityRecordEdits( 'postType', config.postType, entry.id );
 			}
+			quickEditIdRef.current = entry.id;
+			setQuickEditRow( entry );
 			setQuickEditEntry( entry );
 		},
 		[ registry, clearEntityRecordEdits, config.postType ]
@@ -296,16 +317,97 @@ function EntryView() {
 		refresh();
 	}, [ refresh ] );
 
-	const handleQuickEditClose = useCallback( () => {
+	const closeQuickEdit = useCallback( () => {
+		quickEditIdRef.current = null;
+		setQuickEditRow( null );
 		setQuickEditEntry( null );
+		setIsAddingEntry( false );
 	}, [] );
 
+	// Refetches the open entry's row by ID after a save or a menu action:
+	// the list's current page may not hold it, and the actions menu and
+	// status controls depend on its fresh state. An entry that is gone from
+	// the coverage or trashed closes Quick Edit.
+	const refreshQuickEditEntry = useCallback(
+		async ( id?: number ) => {
+			refresh();
+			if ( id !== undefined ) {
+				quickEditIdRef.current = id;
+			}
+			const entryId = quickEditIdRef.current;
+			if ( ! entryId || numericCoverageId === null ) {
+				return;
+			}
+			const requestNumber = ++quickEditRefreshRef.current;
+
+			let response: EntryPageResponse;
+			try {
+				response = await apiFetch< EntryPageResponse >( {
+					url: buildPageUrl(
+						config.restBaseUrls.entriesView,
+						numericCoverageId,
+						1,
+						1,
+						'date',
+						'desc',
+						'',
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						String( entryId )
+					),
+				} );
+			} catch {
+				return;
+			}
+
+			if (
+				quickEditIdRef.current !== entryId ||
+				quickEditRefreshRef.current !== requestNumber
+			) {
+				return;
+			}
+
+			const row = response.entries.find(
+				( candidate ) => candidate.id === entryId
+			);
+			if ( ! row || row.status === 'trash' ) {
+				clearEntityRecordEdits( 'postType', config.postType, entryId );
+				closeQuickEdit();
+				return;
+			}
+
+			setQuickEditRow( toEntry( row ) );
+		},
+		[
+			refresh,
+			numericCoverageId,
+			config,
+			clearEntityRecordEdits,
+			closeQuickEdit,
+		]
+	);
+
+	const handleQuickEditActionPerformed = useCallback(
+		() => refreshQuickEditEntry(),
+		[ refreshQuickEditEntry ]
+	);
+
 	const handleNewEntry = useCallback( () => {
+		quickEditIdRef.current = null;
+		setQuickEditRow( null );
 		setIsAddingEntry( true );
 	}, [] );
 
-	const handleNewEntryClose = useCallback( () => {
-		setIsAddingEntry( false );
+	const handleNewSummary = useCallback( () => {
+		setIsAddingSummary( true );
+	}, [] );
+
+	const handleNewSummaryClose = useCallback( () => {
+		setIsAddingSummary( false );
 	}, [] );
 
 	const entryFields = useMemo( () => getEntryFields( config ), [ config ] );
@@ -326,6 +428,46 @@ function EntryView() {
 	}, [ rows, view.filters, totalItems, totalPages ] );
 
 	const { requestConfirm, dialog: confirmDialog } = useConfirmDialog();
+
+	// An entry's title opens Quick Edit on rows the user can edit that aren't
+	// trashed, asking first where the Quick Edit action asks.
+	const canClickEntry = useCallback(
+		( entry: Entry ) =>
+			entry.status !== 'trash' && canEditEntryRow( config, entry ),
+		[ config ]
+	);
+	const handleClickEntry = useCallback(
+		( entry: Entry ) => {
+			if ( ! getEntryEditWarning( entry ) ) {
+				handleQuickEdit( entry );
+				return;
+			}
+			requestConfirm( {
+				title: getEditWarningMessage( entry ),
+				confirmLabel: __( 'Edit', 'newspack-rolling-coverage' ),
+				onConfirm: async () => handleQuickEdit( entry ),
+			} );
+		},
+		[ handleQuickEdit, requestConfirm ]
+	);
+
+	const quickEditActions = useMemo(
+		() =>
+			getEntryActions(
+				config,
+				handleQuickEdit,
+				requestConfirm,
+				handleQuickEditActionPerformed,
+				handleEditDetails
+			),
+		[
+			config,
+			handleQuickEdit,
+			requestConfirm,
+			handleQuickEditActionPerformed,
+			handleEditDetails,
+		]
+	);
 	const actions = useMemo(
 		() =>
 			getEntryActions(
@@ -426,9 +568,9 @@ function EntryView() {
 	// entry into the previous coverage.
 	useEffect( () => {
 		setIsSlackDrawerOpen( false );
-		setQuickEditEntry( null );
-		setIsAddingEntry( false );
-	}, [ numericCoverageId ] );
+		closeQuickEdit();
+		setIsAddingSummary( false );
+	}, [ numericCoverageId, closeQuickEdit ] );
 	const slackChannelLabel = routeCoverage
 		? getSlackChannelLabel( routeCoverage )
 		: '';
@@ -472,22 +614,57 @@ function EntryView() {
 		( ! disableNewEntry || showArchivedAddEntry ) &&
 		! isFirstLoad &&
 		! isEmpty;
+	const canAddSummary =
+		! disableNewEntry &&
+		config.capabilities.canEditEntries &&
+		summaryId === 0;
+	const showNewSummary = showNewEntry && canAddSummary;
+	const showEmptyStateSummary = canAddSummary && isEmpty;
 	const canShowSlack = canConnectSlack && routeCoverage !== null;
-	const showSlackInHeader = canShowSlack && ! isFirstLoad && ! isEmpty;
+	const showSlackInHeader =
+		canShowSlack && ! isFirstLoad && ( ! isEmpty || !! slackChannelLabel );
+	const showSlackInEmptyState = canShowSlack && ! slackChannelLabel;
+
+	const openSlackDrawer = useCallback( () => {
+		setSlackCoverage( routeCoverage );
+		setIsSlackDrawerOpen( true );
+	}, [ routeCoverage ] );
+
+	// On an empty list, connecting or disconnecting moves the Slack button
+	// between the empty state and the header, so focus would drop to the page.
+	const slackButtonRef = useRef< HTMLButtonElement | null >( null );
+	const emptyStateSlackButtonRef = useRef< HTMLButtonElement | null >( null );
+	const wasRefreshingSlack = useRef( false );
+	useEffect( () => {
+		if ( wasRefreshingSlack.current && ! isRefreshingSlack ) {
+			window.requestAnimationFrame( () => {
+				const button = [
+					slackButtonRef.current,
+					emptyStateSlackButtonRef.current,
+				].find( ( element ) => element?.isConnected );
+				const active = button?.ownerDocument.activeElement;
+				if (
+					button &&
+					( ! active || active === button.ownerDocument.body )
+				) {
+					button.focus();
+				}
+			} );
+		}
+		wasRefreshingSlack.current = isRefreshingSlack;
+	}, [ isRefreshingSlack ] );
 
 	const slackButton = useMemo(
 		() =>
 			canShowSlack ? (
 				<Button
+					ref={ slackButtonRef }
 					variant="tertiary"
 					className="newspack-rolling-coverage-status-button"
 					isBusy={ isRefreshingSlack }
 					disabled={ isRefreshingSlack }
 					accessibleWhenDisabled
-					onClick={ () => {
-						setSlackCoverage( routeCoverage );
-						setIsSlackDrawerOpen( true );
-					} }
+					onClick={ openSlackDrawer }
 				>
 					{ slackChannelLabel ? (
 						<>
@@ -511,16 +688,35 @@ function EntryView() {
 					) }
 				</Button>
 			) : null,
-		[ canShowSlack, slackChannelLabel, routeCoverage, isRefreshingSlack ]
+		[ canShowSlack, slackChannelLabel, openSlackDrawer, isRefreshingSlack ]
+	);
+
+	const emptyStateSlackButton = useMemo(
+		() =>
+			showSlackInEmptyState ? (
+				<Button
+					ref={ emptyStateSlackButtonRef }
+					variant="secondary"
+					isBusy={ isRefreshingSlack }
+					disabled={ isRefreshingSlack }
+					accessibleWhenDisabled
+					onClick={ openSlackDrawer }
+				>
+					{ __( 'Connect Slack', 'newspack-rolling-coverage' ) }
+				</Button>
+			) : null,
+		[ showSlackInEmptyState, openSlackDrawer, isRefreshingSlack ]
 	);
 
 	const showPlacements = ! isFirstLoad && !! routeCoverage;
 	const [ isPlacementsOpen, setIsPlacementsOpen ] = useState( false );
 
+	const addEntryButtonRef = useRef< HTMLButtonElement | null >( null );
 	const addEntryButton = useMemo(
 		() =>
 			isArchived ? (
 				<Button
+					ref={ addEntryButtonRef }
 					variant="primary"
 					disabled
 					accessibleWhenDisabled
@@ -540,11 +736,24 @@ function EntryView() {
 					{ __( 'Add Entry', 'newspack-rolling-coverage' ) }
 				</Button>
 			) : (
-				<Button variant="primary" onClick={ handleNewEntry }>
+				<Button
+					ref={ addEntryButtonRef }
+					variant="primary"
+					onClick={ handleNewEntry }
+				>
 					{ __( 'Add Entry', 'newspack-rolling-coverage' ) }
 				</Button>
 			),
 		[ isArchived, handleNewEntry, statusLabels ]
+	);
+
+	const addSummaryButton = useMemo(
+		() => (
+			<Button variant="secondary" onClick={ handleNewSummary }>
+				{ __( 'Add Summary', 'newspack-rolling-coverage' ) }
+			</Button>
+		),
+		[ handleNewSummary ]
 	);
 
 	const placementsButton = useMemo(
@@ -559,13 +768,81 @@ function EntryView() {
 		[]
 	);
 
+	const { addControl: addScoreControl, panel: scorePanel } = useScorePanel(
+		isFirstLoad ? null : routeCoverage,
+		setContext
+	);
+
+	const menuUsedFor = useRef< number | null >( null );
+	const menuControls = useMemo( () => {
+		const controls: MenuControl[] = [];
+		if ( showNewSummary ) {
+			controls.push( {
+				title: __( 'Add Summary', 'newspack-rolling-coverage' ),
+				onClick: handleNewSummary,
+			} );
+		}
+		if ( addScoreControl ) {
+			controls.push( addScoreControl );
+		}
+		return controls.map( ( control ) => ( {
+			...control,
+			onClick: () => {
+				menuUsedFor.current = numericCoverageId;
+				control.onClick();
+			},
+		} ) );
+	}, [
+		showNewSummary,
+		handleNewSummary,
+		addScoreControl,
+		numericCoverageId,
+	] );
+	const hasMenu = menuControls.length > 0;
+
+	// Adding the last item through the menu takes the menu away, and focus
+	// with it, so focus moves to Add Entry instead of dropping to the page.
+	useEffect( () => {
+		if (
+			menuUsedFor.current === null ||
+			menuUsedFor.current !== numericCoverageId
+		) {
+			menuUsedFor.current = null;
+			return;
+		}
+		if ( hasMenu ) {
+			return;
+		}
+		menuUsedFor.current = null;
+		window.requestAnimationFrame( () => {
+			const button = addEntryButtonRef.current;
+			const active = button?.ownerDocument.activeElement;
+			if (
+				button?.isConnected &&
+				( ! active || active === button.ownerDocument.body )
+			) {
+				button.focus();
+			}
+		} );
+	}, [ hasMenu, numericCoverageId ] );
+
 	const headerActions = useMemo(
 		() =>
-			showNewEntry || showSlackInHeader || showPlacements ? (
+			showNewEntry || showSlackInHeader || showPlacements || hasMenu ? (
 				<>
 					{ showSlackInHeader && slackButton }
 					{ showPlacements && placementsButton }
 					{ showNewEntry && addEntryButton }
+					{ hasMenu && (
+						<DropdownMenu
+							icon={ moreVertical }
+							label={ __(
+								'More actions',
+								'newspack-rolling-coverage'
+							) }
+							controls={ menuControls }
+						/>
+					) }
 				</>
 			) : null,
 		[
@@ -575,12 +852,23 @@ function EntryView() {
 			placementsButton,
 			slackButton,
 			addEntryButton,
+			hasMenu,
+			menuControls,
 		]
 	);
 	useHeader( {
 		actions: headerActions,
 		count: isFirstLoad ? undefined : totalItems,
 		isEmpty,
+		subTitle: config.capabilities.canEditEntries
+			? __(
+					'Add, edit, and pin the updates readers see in this liveblog.',
+					'newspack-rolling-coverage'
+				)
+			: __(
+					'Add and edit the updates readers see in this liveblog.',
+					'newspack-rolling-coverage'
+				),
 	} );
 
 	// Render sync notices as snackbars. A sync cycle with more than
@@ -633,6 +921,7 @@ function EntryView() {
 				className="newspack-rolling-coverage-view-notice"
 				message={ error }
 			/>
+			{ scorePanel }
 			{ isFirstLoad && (
 				<LoadingState
 					label={ __(
@@ -642,25 +931,30 @@ function EntryView() {
 				/>
 			) }
 			{ ! isFirstLoad && isEmpty && (
-				<EmptyState.Root>
-					<EmptyState.Header
-						icon={ postContent }
-						title={ __(
-							'No entries yet',
-							'newspack-rolling-coverage'
+				<Stack direction="column" align="center">
+					<EmptyState.Root>
+						<EmptyState.Icon icon={ postContent } />
+						<EmptyState.Title>
+							{ __(
+								'No entries yet',
+								'newspack-rolling-coverage'
+							) }
+						</EmptyState.Title>
+						<EmptyState.Description>
+							{ __(
+								'Entries are the short updates readers follow in this liveblog, newest first.',
+								'newspack-rolling-coverage'
+							) }
+						</EmptyState.Description>
+						{ ( ! disableNewEntry || showSlackInEmptyState ) && (
+							<EmptyState.Actions>
+								{ emptyStateSlackButton }
+								{ showEmptyStateSummary && addSummaryButton }
+								{ ! disableNewEntry && addEntryButton }
+							</EmptyState.Actions>
 						) }
-						description={ __(
-							'Entries are the short updates readers follow in this liveblog, newest first.',
-							'newspack-rolling-coverage'
-						) }
-					/>
-					{ ( ! disableNewEntry || canShowSlack ) && (
-						<EmptyState.Actions>
-							{ slackButton }
-							{ ! disableNewEntry && addEntryButton }
-						</EmptyState.Actions>
-					) }
-				</EmptyState.Root>
+					</EmptyState.Root>
+				</Stack>
 			) }
 			{ ! isFirstLoad && ! isEmpty && (
 				<DataViewsWrapper
@@ -671,20 +965,36 @@ function EntryView() {
 					actions={ actions }
 					paginationInfo={ paginationInfo }
 					isLoading={ isResolving || isTrashCheckPending }
+					onClickItem={ handleClickEntry }
+					isItemClickable={ canClickEntry }
+					fitColumns={ FIT_COLUMNS }
 				/>
 			) }
 			{ quickEditEntry && (
 				<QuickEditModal
 					entryId={ quickEditEntry.id }
-					onClose={ handleQuickEditClose }
-					onSaved={ handleQuickEditSaved }
+					entry={ quickEditRow ?? quickEditEntry }
+					actions={ quickEditActions }
+					onClose={ closeQuickEdit }
+					onSaved={ refreshQuickEditEntry }
 				/>
 			) }
 			{ isAddingEntry && numericCoverageId !== null && (
 				<QuickEditModal
 					entryId={ null }
 					coverageId={ numericCoverageId }
-					onClose={ handleNewEntryClose }
+					entry={ quickEditRow }
+					actions={ quickEditActions }
+					onClose={ closeQuickEdit }
+					onSaved={ refreshQuickEditEntry }
+				/>
+			) }
+			{ isAddingSummary && numericCoverageId !== null && (
+				<QuickEditModal
+					entryId={ null }
+					coverageId={ numericCoverageId }
+					isSummary
+					onClose={ handleNewSummaryClose }
 					onSaved={ handleQuickEditSaved }
 				/>
 			) }

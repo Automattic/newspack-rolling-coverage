@@ -86,31 +86,6 @@ declare module 'newspack-components/dist/esm/tabbed-navigation' {
 	export default TabbedNavigation;
 }
 
-declare module 'newspack-components/dist/esm/empty-state' {
-	import type { ComponentType, ReactNode, JSX } from 'react';
-
-	const EmptyState: {
-		Root: ComponentType< {
-			size?: 'default' | 'small';
-			className?: string;
-			children?: ReactNode;
-		} >;
-		Header: ComponentType< {
-			icon?: JSX.Element;
-			title: string;
-			description?: ReactNode;
-			heading?: 1 | 2 | 3 | 4 | 5 | 6;
-			className?: string;
-		} >;
-		Actions: ComponentType< {
-			orientation?: 'row' | 'column';
-			className?: string;
-			children?: ReactNode;
-		} >;
-	};
-	export { EmptyState };
-}
-
 declare module 'newspack-icons' {
 	import type { JSX } from 'react';
 
@@ -163,4 +138,38 @@ declare module 'newspack-components/dist/esm/section-header' {
 		className?: string;
 	} >;
 	export default SectionHeader;
+}
+
+declare module 'newspack-components/dist/esm/hooks/use-unsaved-changes-dialog' {
+	import type { JSX } from 'react';
+
+	function useUnsavedChangesDialog( options: { when: boolean } ): {
+		confirmDialog: JSX.Element;
+		requestConfirm: ( callback: () => void ) => void;
+		cancelConfirm: () => void;
+		allowNextUnload: () => void;
+	};
+	export default useUnsavedChangesDialog;
+}
+
+declare module 'newspack-components/dist/esm/hooks/use-confirm-dialog' {
+	import type { JSX, ReactNode } from 'react';
+
+	function useConfirmDialog( options: {
+		when?: boolean;
+		message: ReactNode;
+		title?: string;
+		confirmButtonText?: string;
+		cancelButtonText?: string;
+		isDestructive?: boolean;
+		hideTitle?: boolean;
+		size?: 'small' | 'medium' | 'large' | 'x-large' | 'full';
+		className?: string;
+		focusOnMount?: boolean | 'firstElement' | 'firstContentElement';
+	} ): {
+		confirmDialog: JSX.Element;
+		requestConfirm: ( callback: () => void ) => void;
+		cancelConfirm: () => void;
+	};
+	export default useConfirmDialog;
 }

@@ -59,24 +59,18 @@ const NEW_LABEL_BLOCK_NAME = 'newspack-rolling-coverage/new-label';
  * mark should show. Its text is left empty, which shows the translated
  * "New".
  *
- * @param {Object}      [options]                How the label shows.
- * @param {string|null} [options.color]          The label's text color, or
- *                                               null for the color of the
- *                                               text around it. Default the
- *                                               readable accent.
- * @param {boolean}     [options.visuallyHidden] Whether the label is for
- *                                               screen readers only, for a
- *                                               layout whose entries already
- *                                               look new. Default false.
- * @param {string}      [options.textAlign]      The label's text alignment.
+ * @param {Object}  [options]                How the label shows.
+ * @param {boolean} [options.visuallyHidden] Whether the label is for
+ *                                           screen readers only, for a
+ *                                           layout whose entries already
+ *                                           look new. Default false.
+ * @param {string}  [options.textAlign]      The label's text alignment.
  * @return {TemplateItem} The label.
  */
 function newLabel( {
-	color = READABLE_ACCENT,
 	visuallyHidden = false,
 	textAlign,
 }: {
-	color?: string | null;
 	visuallyHidden?: boolean;
 	textAlign?: string;
 } = {} ): TemplateItem {
@@ -91,7 +85,7 @@ function newLabel( {
 					...( textAlign ? { textAlign } : {} ),
 					fontWeight: '700',
 				},
-				...( color ? { color: { text: color } } : {} ),
+				color: { text: READABLE_ACCENT },
 			},
 		},
 	];
@@ -307,6 +301,43 @@ const BREAKOUT_BOX_CLASS = 'newspack-rolling-coverage-breakout-box';
 const PINNED_STACK_CLASS = 'newspack-rolling-coverage-pinned-stack';
 
 /**
+ * Class of the group that shows the coverage's Summary once, above the
+ * entries, mirroring Rolling_Coverage_Block::SUMMARY_CARD_CLASS.
+ */
+const SUMMARY_CARD_CLASS = 'newspack-rolling-coverage-summary-card';
+
+/**
+ * Class of the summary card's "Updated" line, which style.scss sets in the
+ * font the theme gives a Date block.
+ */
+const SUMMARY_UPDATED_CLASS = 'newspack-rolling-coverage-summary-updated';
+
+/**
+ * Class of an entry's Post Date that the site shows only when the entry
+ * wasn't published on the site's current day, mirroring
+ * Rolling_Coverage_Block::EARLIER_DAY_DATE_CLASS. The editor always shows it.
+ */
+const EARLIER_DAY_DATE_CLASS = 'newspack-rolling-coverage-earlier-day-date';
+
+/**
+ * The summary card's "Updated" line color where the layout's entry times
+ * carry none of their own: the color the themes give a Date block, the block
+ * theme's Contrast 3 and the classic theme's text color. Written as values
+ * rather than palette slugs, here and below, since the line is a static block
+ * whose saved classes the server can't swap for the theme it renders on.
+ */
+const SUMMARY_UPDATED_COLOR =
+	'var(--wp--preset--color--contrast-3, currentColor)';
+
+/**
+ * The "Updated" line color where the layout's entry times are muted, as
+ * mutedDateColor() picks it: the block theme's Contrast 3, else the classic
+ * theme's Medium Gray.
+ */
+const SUMMARY_UPDATED_MUTED_COLOR =
+	'var(--wp--preset--color--contrast-3, var(--wp--preset--color--medium-gray, currentColor))';
+
+/**
  * Which part of a per-entry template a row builds: the pinned card, the entry
  * group or the Full Story Entry group.
  */
@@ -329,6 +360,13 @@ const TIGHT_GAP = '0.25rem';
  * stylesheet rule aligns the two on their baseline.
  */
 const BYLINE_TEXT_CLASS = 'newspack-rolling-coverage-byline-text';
+
+/**
+ * Class of Byline's Time row, whose stylesheet rule keeps a hidden New
+ * label's room, so the row wraps under the name the same way whether the
+ * label shows or not.
+ */
+const BYLINE_TIME_CLASS = 'newspack-rolling-coverage-byline-time';
 
 /**
  * Class of the paragraph that links to the entry's breakout post, mirroring
@@ -385,6 +423,12 @@ const STATUS_BLOCK_NAME = 'newspack-rolling-coverage/coverage-status';
  * when it sits among the layout's coverage-level blocks.
  */
 const UPDATE_TIMER_BLOCK_NAME = 'newspack-rolling-coverage/update-timer';
+
+/**
+ * The Scoreboard block, which shows the coverage's score once when it sits
+ * among the layout's coverage-level blocks.
+ */
+const SCOREBOARD_BLOCK_NAME = 'newspack-rolling-coverage/scoreboard';
 
 const ACCENT =
 	'var(--wp--preset--color--accent, var(--newspack-theme-color-primary))';
@@ -479,6 +523,15 @@ function siteTimeFormat(): string {
 }
 
 /**
+ * The site's date format, for layouts that show the day an entry was posted.
+ *
+ * @return {string} A PHP date format.
+ */
+function siteDateFormat(): string {
+	return getSettings().formats.date || 'F j, Y';
+}
+
+/**
  * The muted date color: the block theme's Contrast 3, else the classic
  * theme's Medium Gray, else the theme's own date color.
  *
@@ -489,6 +542,37 @@ function mutedDateColor( slugs: string[] ): { textColor?: string } {
 	const slug = mutedTextColor( slugs );
 
 	return slug ? { textColor: slug } : {};
+}
+
+/**
+ * The date an entry was posted, small, semibold and muted, which the site
+ * shows only for entries from earlier days, right after the time.
+ *
+ * @param {string[]} slugs           The palette's color slugs.
+ * @param {Object}   [options]       How the date shows.
+ * @param {string}   [options.align] Its text alignment.
+ * @return {TemplateItem} The Post Date block.
+ */
+function earlierDayDate(
+	slugs: string[],
+	{ align }: { align?: string } = {}
+): TemplateItem {
+	return [
+		'core/post-date',
+		{
+			...POST_DATE_ATTRIBUTES,
+			format: siteDateFormat(),
+			className: EARLIER_DAY_DATE_CLASS,
+			fontSize: 'small',
+			...mutedDateColor( slugs ),
+			style: {
+				typography: {
+					...( align ? { textAlign: align } : {} ),
+					fontWeight: '600',
+				},
+			},
+		},
+	];
 }
 
 /**
@@ -1167,38 +1251,31 @@ function bulletinMetaRow(
 }
 
 /**
- * What a Bulletin entry shows: a row with the time and "Share", or on the
- * pinned card the relative date and "Share", and the New label at its far
- * end, before the pin on the pinned card, with the Pinned label for screen
- * readers only, then a large title and the content.
+ * What a Bulletin entry shows: a row with the time, the date on entries from
+ * earlier days and "Share", and the New label at its far end, before the pin
+ * on the pinned card, with the Pinned label for screen readers only, then a
+ * large title and the content.
  *
- * @param {boolean} isPinned Whether the blocks are the pinned card's.
+ * @param {string[]} slugs    The palette's color slugs.
+ * @param {boolean}  isPinned Whether the blocks are the pinned card's.
  * @return {TemplateItem[]} The entry's blocks.
  */
-function bulletinEntryBlocks( isPinned: boolean ): TemplateItem[] {
-	const meta: TemplateItem[] = isPinned
-		? [
-				[
-					'core/post-date',
-					{
-						...POST_DATE_ATTRIBUTES,
-						format: 'human-diff',
-						fontSize: 'small',
-					},
-				],
-				shareLink(),
-			]
-		: [
-				[
-					'core/post-date',
-					{
-						...POST_DATE_ATTRIBUTES,
-						format: siteTimeFormat(),
-						fontSize: 'small',
-					},
-				],
-				shareLink(),
-			];
+function bulletinEntryBlocks(
+	slugs: string[],
+	isPinned: boolean
+): TemplateItem[] {
+	const meta: TemplateItem[] = [
+		[
+			'core/post-date',
+			{
+				...POST_DATE_ATTRIBUTES,
+				format: siteTimeFormat(),
+				fontSize: 'small',
+			},
+		],
+		earlierDayDate( slugs ),
+		shareLink(),
+	];
 
 	return [
 		bulletinMetaRow( meta, isPinned ),
@@ -1209,11 +1286,12 @@ function bulletinEntryBlocks( isPinned: boolean ): TemplateItem[] {
 
 /**
  * A Bulletin Full Story Entry's box, outlined and tinted in the accent like
- * the other layouts' boxes: a row of the label, the time and "Share", with
- * the New label and the pin, shown only for a pinned entry, with the Pinned
- * label for screen readers only, at its far end, then the post's title, at
- * the entries' title size, its summary and a "Read more" button, with its
- * image to their right, stacked on phones.
+ * the other layouts' boxes: a row of the label, the time, the date on
+ * entries from earlier days and "Share", with the New label and the pin,
+ * shown only for a pinned entry, with the Pinned label for screen readers
+ * only, at its far end, then the post's title, at the entries' title size,
+ * its summary and a "Read more" button, with its image to their right,
+ * stacked on phones.
  *
  * @param {string[]} slugs The palette's color slugs.
  * @return {TemplateItem} The group.
@@ -1232,6 +1310,7 @@ function bulletinFullStoryBox( slugs: string[] ): TemplateItem {
 							fontSize: 'small',
 						},
 					],
+					earlierDayDate( slugs ),
 					shareLink(),
 				],
 				true,
@@ -1327,7 +1406,7 @@ function bulletinEntryTemplate( slugs: string[] ): TemplateItem[] {
 					name: __( 'Pinned Entry', 'newspack-rolling-coverage' ),
 				},
 			},
-			bulletinEntryBlocks( true ),
+			bulletinEntryBlocks( slugs, true ),
 		],
 		[
 			'core/group',
@@ -1342,7 +1421,7 @@ function bulletinEntryTemplate( slugs: string[] ): TemplateItem[] {
 			[
 				stack(
 					__( 'Text', 'newspack-rolling-coverage' ),
-					bulletinEntryBlocks( false ),
+					bulletinEntryBlocks( slugs, false ),
 					'var:preset|spacing|30'
 				),
 				[ 'core/separator', { className: 'is-style-wide' } ],
@@ -1646,12 +1725,13 @@ function railPin(): TemplateItem {
 
 /**
  * A Rail entry's row: the time, under the New label and, on the pinned
- * card, the pin, in a narrow column, then the entry beside a vertical rule,
- * which style.scss runs up through the Feed's gap to the entry above, in
- * this entry's color: the content, or the breakout post's box for a Full
- * Story Entry, then the author's avatar and name beside Share, with an
- * arrow at that row's far end in the box. The entry is a vertical flex
- * group, so its spacing also applies on the Newspack Theme (see
+ * card, the pin, with the date below it on entries from earlier days, in a
+ * narrow column, then the entry beside a vertical rule, which style.scss
+ * runs up through the Feed's gap to the entry above, in this entry's color:
+ * the content, or the breakout post's box for a Full Story Entry, then the
+ * author's avatar and name beside Share, with an arrow at that row's far end
+ * in the box. The entry is a vertical flex group, so its spacing also
+ * applies on the Newspack Theme (see
  * Rolling_Coverage_Block::apply_entry_block_gap()). The pinned card's rule
  * is in the accent color and its entry sits on a light gray panel, like
  * Bulletin's pinned card. A Full Story Entry's box is Clock's
@@ -1693,6 +1773,7 @@ function railRow( slugs: string[], kind: EntryKind ): TemplateItem {
 					},
 				},
 			],
+			earlierDayDate( slugs, { align: 'right' } ),
 		],
 	];
 	const markers: TemplateItem[] =
@@ -1842,13 +1923,14 @@ function stack(
 }
 
 /**
- * The time with the New label after it on its line, so clearing the label
- * moves nothing.
+ * The time, and the date when one follows it, with the New label after them
+ * on their line, so clearing the label moves nothing.
  *
- * @param {TemplateItem} date The Post Date block.
+ * @param {TemplateItem} time   The time's Post Date block.
+ * @param {TemplateItem} [date] The date shown on entries from earlier days.
  * @return {TemplateItem} The row.
  */
-function timeRow( date: TemplateItem ): TemplateItem {
+function timeRow( time: TemplateItem, date?: TemplateItem ): TemplateItem {
 	return [
 		'core/group',
 		{
@@ -1860,7 +1942,7 @@ function timeRow( date: TemplateItem ): TemplateItem {
 			style: { spacing: { blockGap: 'var:preset|spacing|20' } },
 			metadata: { name: __( 'Time', 'newspack-rolling-coverage' ) },
 		},
-		[ date, newLabel() ],
+		[ time, ...( date ? [ date ] : [] ), newLabel() ],
 	];
 }
 
@@ -1905,12 +1987,13 @@ function ruledRow(
 }
 
 /**
- * A Clock entry's row: the time set large in a narrow column with the
- * relative date below it, under the New label (after it on phones, see
- * style.scss) and, on the pinned card and the Full Story Entry (which so
- * takes pinned entries too), the pinned row in the accent color, then the title and content, or the breakout post's
- * box for a Full Story Entry, and the author's avatar and name with Share
- * beside it, with an arrow at that row's far end in the box.
+ * A Clock entry's row: the time set large in a narrow column, under the New
+ * label (after it on phones, see style.scss), with the date below it, which
+ * the site shows only for entries from earlier days, and, on the pinned card
+ * and the Full Story Entry (which so takes pinned entries too), the pinned
+ * row in the accent color above them; then the title and content, or the
+ * breakout post's box for a Full Story Entry, and the author's avatar and
+ * name with Share beside it, with an arrow at that row's far end in the box.
  *
  * @param {string[]}  slugs The palette's color slugs.
  * @param {string[]}  sizes The theme's font size slugs.
@@ -1943,16 +2026,7 @@ function clockRow(
 					},
 				],
 			] ),
-			[
-				'core/post-date',
-				{
-					...POST_DATE_ATTRIBUTES,
-					format: 'human-diff',
-					fontSize: 'small',
-					...mutedDateColor( slugs ),
-					style: { typography: { fontWeight: '600' } },
-				},
-			],
+			earlierDayDate( slugs ),
 		]
 	);
 	const links = linksRow( [ authorGroup(), shareLink() ] );
@@ -1979,15 +2053,16 @@ function clockRow(
 }
 
 /**
- * A Margin entry's row: the time with the New label after it, under the
- * pinned label on the pinned card, the title, the author's avatar and name,
- * then Share, stacked in a margin column, and the content in the wider
- * column beside it. The pinned card is ruled off with a heavier rule. A Full
- * Story Entry is ruled off as heavily in the accent color, with the time and
- * the breakout post's title in the margin, and the Full story label, small
- * like the Pinned label, its image, cropped to 16:9, its summary and a Read
- * more button in the content's place. It takes pinned entries too, with the
- * Pinned label above the time.
+ * A Margin entry's row: the time, the date on entries from earlier days and
+ * the New label after them, under the pinned label on the pinned card, the
+ * title, the author's avatar and name, then Share, stacked in a margin
+ * column, and the content in the wider column beside it. The pinned card is
+ * ruled off with a heavier rule. A Full Story Entry is ruled off as heavily
+ * in the accent color, with the time and the breakout post's title in the
+ * margin, and the Full story label, small like the Pinned label, its image,
+ * cropped to 16:9, its summary and a Read more button in the content's
+ * place. It takes pinned entries too, with the Pinned label above the
+ * time.
  *
  * @param {string[]}  slugs The palette's color slugs.
  * @param {EntryKind} kind  Which part of the template the row is.
@@ -1996,14 +2071,17 @@ function clockRow(
 function marginRow( slugs: string[], kind: EntryKind ): TemplateItem {
 	const isPinned = kind === 'pinned';
 	const isFullStory = kind === 'fullStory';
-	const date = timeRow( [
-		'core/post-date',
-		{
-			...POST_DATE_ATTRIBUTES,
-			format: siteTimeFormat(),
-			fontSize: 'small',
-		},
-	] );
+	const date = timeRow(
+		[
+			'core/post-date',
+			{
+				...POST_DATE_ATTRIBUTES,
+				format: siteTimeFormat(),
+				fontSize: 'small',
+			},
+		],
+		earlierDayDate( slugs )
+	);
 	const title: TemplateItem = [
 		'core/post-title',
 		{ level: 4, fontSize: 'medium' },
@@ -2261,11 +2339,16 @@ function minuteEntryTemplate( slugs: string[] ): TemplateItem[] {
 
 /**
  * A Byline entry's row: the author's avatar in a narrow column that stays
- * beside the entry at every width, then the byline, ending with the New
- * label, title, content and links. The pinned entry differs only by the
- * pinned label at the end of its byline row, and a Full Story Entry by the
- * breakout post's box in place of the title and content; it has the pinned
- * label too, so it takes pinned entries.
+ * beside the entry at every width, then the byline, the title, content and
+ * links. The byline is the name, then a row of the time, the date on
+ * entries from earlier days and the New label that never wraps, so the
+ * label always shares the time's line; where the byline is too narrow, that
+ * row moves under the name as a whole. A hidden label keeps its room in the
+ * row (style.scss), so the row sits in the same place whether the label
+ * shows or not. The pinned entry differs only by the pinned label at the
+ * end of its byline row, and a Full Story Entry by the breakout post's box
+ * in place of the title and content; it has the pinned label too, so it
+ * takes pinned entries.
  *
  * @param {string[]}  slugs The palette's color slugs.
  * @param {EntryKind} kind  Which part of the template the row is.
@@ -2290,7 +2373,7 @@ function bylineRow( slugs: string[], kind: EntryKind ): TemplateItem {
 					'core/group',
 					{
 						className: BYLINE_TEXT_CLASS,
-						layout: { type: 'flex', flexWrap: 'nowrap' },
+						layout: { type: 'flex', flexWrap: 'wrap' },
 						style: {
 							spacing: { blockGap: 'var:preset|spacing|20' },
 						},
@@ -2304,15 +2387,36 @@ function bylineRow( slugs: string[], kind: EntryKind ): TemplateItem {
 					[
 						authorName( '700' ),
 						[
-							'core/post-date',
+							'core/group',
 							{
-								...POST_DATE_ATTRIBUTES,
-								format: siteTimeFormat(),
-								fontSize: 'small',
-								...mutedDateColor( slugs ),
+								className: `${ BYLINE_TEXT_CLASS } ${ BYLINE_TIME_CLASS }`,
+								layout: { type: 'flex', flexWrap: 'nowrap' },
+								style: {
+									spacing: {
+										blockGap: 'var:preset|spacing|20',
+									},
+								},
+								metadata: {
+									name: __(
+										'Time',
+										'newspack-rolling-coverage'
+									),
+								},
 							},
+							[
+								[
+									'core/post-date',
+									{
+										...POST_DATE_ATTRIBUTES,
+										format: siteTimeFormat(),
+										fontSize: 'small',
+										...mutedDateColor( slugs ),
+									},
+								],
+								earlierDayDate( slugs ),
+								newLabel(),
+							],
 						],
-						newLabel(),
 					],
 				],
 				...( kind === 'entry'
@@ -2386,12 +2490,12 @@ function bylineEntryTemplate( slugs: string[] ): TemplateItem[] {
 }
 
 /**
- * The Wire layout's per-entry template: the time, with the New label after
- * it, headline and a short excerpt, ruled off from the entry above. The
- * pinned card matches the regular entry, since a capped feed ignores
- * pinning. A Full Story Entry shows the time above Byline's card, without
- * the image, its title at the entries' size and its blocks spaced like an
- * entry's.
+ * The Wire layout's per-entry template: the time, with the date on entries
+ * from earlier days and the New label after it, the headline and a short
+ * excerpt, ruled off from the entry above. The pinned card matches the
+ * regular entry, since a capped feed ignores pinning. A Full Story Entry
+ * shows the time above Byline's card, without the image, its title at the
+ * entries' size and its blocks spaced like an entry's.
  *
  * @param {string[]} slugs The palette's color slugs.
  * @param {string[]} sizes The theme's font size slugs.
@@ -2419,15 +2523,18 @@ function wireEntryTemplate( slugs: string[], sizes: string[] ): TemplateItem[] {
 			},
 		},
 	};
-	const date = timeRow( [
-		'core/post-date',
-		{
-			...POST_DATE_ATTRIBUTES,
-			format: siteTimeFormat(),
-			fontSize: 'small',
-			style: { typography: { fontWeight: '700' } },
-		},
-	] );
+	const date = timeRow(
+		[
+			'core/post-date',
+			{
+				...POST_DATE_ATTRIBUTES,
+				format: siteTimeFormat(),
+				fontSize: 'small',
+				style: { typography: { fontWeight: '700' } },
+			},
+		],
+		earlierDayDate( slugs )
+	);
 	const entry = ( className: string, name: string ): TemplateItem => [
 		'core/group',
 		{
@@ -2548,9 +2655,9 @@ function digestFooter(): TemplateItem {
 }
 
 /**
- * A Digest entry's row: the time under the New label in a narrow column,
- * then the headline over a short excerpt, or for a Full Story Entry Wire's
- * card.
+ * A Digest entry's row: the time under the New label in a column a little
+ * wider than the widest time, then the headline over a short excerpt, or for
+ * a Full Story Entry Wire's card.
  *
  * @param {string[]}  slugs The palette's color slugs.
  * @param {string[]}  sizes The theme's font size slugs.
@@ -2589,7 +2696,7 @@ function digestRow(
 		[
 			[
 				'core/column',
-				{ width: '5.5rem' },
+				{ width: '4.5rem' },
 				[
 					stack(
 						__( 'Dates', 'newspack-rolling-coverage' ),
@@ -2699,14 +2806,12 @@ function flashBar( feed: TemplateItem ): TemplateItem {
 }
 
 /**
- * The Flash layout's per-entry template: the time, the entry's text and the
- * New label in the bar's text color on one line, the text cut short to fit.
- * The label keeps its room while it's hidden (see style.scss), so the text
- * never moves when it clears. Phones hide the time. The pinned card matches
- * the regular entry, since a capped feed ignores pinning. A Full Story Entry
- * shows the time, the Full story label in capitals and in the bar's text
- * color, the post's title and its summary, cut short to fit, then the New
- * label.
+ * The Flash layout's per-entry template: the time and the entry's text in
+ * the bar's text color on one line, the text cut short to fit. Phones hide
+ * the time. The pinned card matches the regular entry, since a capped feed
+ * ignores pinning. A Full Story Entry shows the time, the Full story label in
+ * capitals and in the bar's text color, the post's title and its summary,
+ * cut short to fit.
  *
  * @return {TemplateItem[]} The template.
  */
@@ -2745,7 +2850,6 @@ function flashEntryTemplate(): TemplateItem[] {
 		string,
 		Record< string, unknown >,
 	];
-	const marker = newLabel( { color: null } );
 	const entry = ( className: string, name: string ): TemplateItem => [
 		'core/group',
 		{
@@ -2754,7 +2858,7 @@ function flashEntryTemplate(): TemplateItem[] {
 			...group,
 			metadata: { name },
 		},
-		[ date, excerpt, marker ],
+		[ date, excerpt ],
 	];
 
 	return [
@@ -2790,7 +2894,6 @@ function flashEntryTemplate(): TemplateItem[] {
 					},
 				],
 				excerpt,
-				marker,
 			],
 			group
 		),
@@ -2970,11 +3073,12 @@ function splitFullStoryBlocks( slugs: string[] ): TemplateItem[] {
 /**
  * A Split entry's group: placed in the grid's other two columns, ruled off
  * from the entry above, the time it was posted, under the New label (after
- * it on phones, see style.scss), beside the title, content, and the author's
- * avatar and name with the links, or above them on phones. A Full Story
- * Entry shows the breakout post beside its time instead (see
- * splitFullStoryBlocks()). Pinned entries show in the Pinned group instead
- * (see splitPinnedStack()).
+ * it on phones, see style.scss), with the date below it on entries from
+ * earlier days, beside the title, content, and the author's avatar and name
+ * with the links, or above them on phones. A Full Story Entry shows the
+ * breakout post beside its time instead (see splitFullStoryBlocks()).
+ * Pinned entries show in the Pinned group instead (see
+ * splitPinnedStack()).
  *
  * @param {string[]} slugs       The palette's color slugs.
  * @param {boolean}  isFullStory Whether the group is the Full Story Entry group.
@@ -3032,18 +3136,21 @@ function splitEntryGroup(
 				},
 				[
 					stack( __( 'Dates', 'newspack-rolling-coverage' ), [
-						newLabel(),
-						[
-							'core/post-date',
-							{
-								...POST_DATE_ATTRIBUTES,
-								format: siteTimeFormat(),
-								fontSize: 'small',
-								style: {
-									typography: { fontWeight: '700' },
+						stack( __( 'Time', 'newspack-rolling-coverage' ), [
+							newLabel(),
+							[
+								'core/post-date',
+								{
+									...POST_DATE_ATTRIBUTES,
+									format: siteTimeFormat(),
+									fontSize: 'small',
+									style: {
+										typography: { fontWeight: '700' },
+									},
 								},
-							},
-						],
+							],
+						] ),
+						earlierDayDate( slugs ),
 					] ),
 				],
 			],
@@ -3476,13 +3583,120 @@ function isAllUpdatesParagraph( block: {
 }
 
 /**
+ * Whether a block is the summary card.
+ *
+ * @param {Object} block            The block.
+ * @param {string} block.name       Block name.
+ * @param {Object} block.attributes Block attributes.
+ * @return {boolean} Whether it's the summary card.
+ */
+function isSummaryCard( block: {
+	name: string;
+	attributes?: Record< string, unknown >;
+} ): boolean {
+	const className = block.attributes?.className;
+
+	return (
+		block.name === 'core/group' &&
+		typeof className === 'string' &&
+		className.split( ' ' ).includes( SUMMARY_CARD_CLASS )
+	);
+}
+
+/**
+ * The summary card: the coverage's Summary once, above the entries, on the
+ * pinned card's quiet background, with the Summary's title at the layout's
+ * entry heading level, its content, and a small line saying how long ago it
+ * was last edited (the `summaryUpdated` binding). The line is set like the
+ * layout's entry times, in the font the themes give a Date block, and the
+ * card takes the corners of the layout's own boxes. It belongs to the
+ * coverage, not to each entry, and is locked in place like the entry groups.
+ *
+ * @param {number}  level                        The title's heading level, the layout's
+ *                                               entry titles' level.
+ * @param {Object}  [options]                    How the layout sets the card.
+ * @param {Object}  [options.style]              Style the card adds, such as its margin
+ *                                               in a grid Feed.
+ * @param {string}  [options.radius]             Its corner radius.
+ * @param {Object}  [options.updated]            How the "Updated" line is set,
+ *                                               as the layout's entry times.
+ * @param {boolean} [options.updated.muted]      Whether it's muted.
+ * @param {string}  [options.updated.fontWeight] Its font weight.
+ * @return {TemplateItem} The group.
+ */
+function summaryCard(
+	level: number,
+	{
+		style = {},
+		radius,
+		updated = {},
+	}: {
+		style?: Record< string, unknown >;
+		radius?: string;
+		updated?: { muted?: boolean; fontWeight?: string };
+	} = {}
+): TemplateItem {
+	const { muted, fontWeight } = updated;
+
+	return [
+		'core/group',
+		{
+			className: SUMMARY_CARD_CLASS,
+			lock: LOCKED_IN_PLACE,
+			style: {
+				...style,
+				color: { background: PINNED_BACKGROUND },
+				...( radius ? { border: { radius } } : {} ),
+				spacing: {
+					...( ( style.spacing as object ) ?? {} ),
+					padding: CARD_PADDING,
+					blockGap: 'var:preset|spacing|30',
+				},
+			},
+			metadata: {
+				name: __( 'Summary', 'newspack-rolling-coverage' ),
+			},
+		},
+		[
+			[ 'core/post-title', { level } ],
+			postContent(),
+			[
+				'core/paragraph',
+				{
+					className: SUMMARY_UPDATED_CLASS,
+					fontSize: 'small',
+					style: {
+						color: {
+							text: muted
+								? SUMMARY_UPDATED_MUTED_COLOR
+								: SUMMARY_UPDATED_COLOR,
+						},
+						...( fontWeight ? { typography: { fontWeight } } : {} ),
+					},
+					content: __( 'Updated', 'newspack-rolling-coverage' ),
+					metadata: {
+						name: __( 'Updated', 'newspack-rolling-coverage' ),
+						bindings: {
+							content: {
+								source: ENTRY_BINDINGS_SOURCE,
+								args: { key: 'summaryUpdated' },
+							},
+						},
+					},
+				},
+			],
+		],
+	];
+}
+
+/**
  * Whether a block belongs to the coverage rather than to each entry, so it
  * renders once: the Follow Coverage block, the Coverage Status block, the
- * Update Timer block, a heading bound to the coverage's name, the
- * all-updates paragraph, or a block holding one at any depth, mirroring
- * Entry_Bindings::is_coverage_item(). The Pinned group, the pinned card, the
- * entry group and the Full Story Entry group always belong to each entry,
- * whatever they hold.
+ * Update Timer block, the Scoreboard block, a heading bound to the
+ * coverage's name, the all-updates paragraph, the summary card, or a block
+ * holding one at any depth, mirroring Entry_Bindings::is_coverage_item(). The
+ * Pinned group, the pinned card, the entry group and the Full Story Entry
+ * group always belong to each entry, whatever they hold.
  *
  * @param {Object} block      The block.
  * @param {string} block.name Block name.
@@ -3506,12 +3720,17 @@ function isCoverageItem( block: {
 		return false;
 	}
 
+	if ( isSummaryCard( typed ) ) {
+		return true;
+	}
+
 	return (
 		typed.name === FOLLOW_BLOCK_NAME ||
 		typed.name === CHECK_UPDATES_BLOCK_NAME ||
 		typed.name === LOAD_MORE_BLOCK_NAME ||
 		block.name === STATUS_BLOCK_NAME ||
 		typed.name === UPDATE_TIMER_BLOCK_NAME ||
+		typed.name === SCOREBOARD_BLOCK_NAME ||
 		isCoverageNameHeading( typed ) ||
 		isAllUpdatesParagraph( typed ) ||
 		( Array.isArray( block.innerBlocks ) &&
@@ -3582,6 +3801,41 @@ function withoutBlocks< T extends { name: string; [ key: string ]: unknown } >(
 			? []
 			: [ { ...block, innerBlocks } ];
 	} );
+}
+
+/**
+ * The blocks without the summary card, at any depth, as the site renders a
+ * capped feed, or a feed whose coverage has no Summary.
+ *
+ * @param {Object[]} blocks The blocks.
+ * @return {Object[]} The blocks without the summary card.
+ */
+function withoutSummaryCard<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[] ): T[] {
+	return withoutBlocks( blocks, ( block ) =>
+		isSummaryCard( block as { name: string } )
+	);
+}
+
+/**
+ * The client IDs of the summary cards among the blocks, at any depth.
+ *
+ * @param {Object[]} blocks The blocks.
+ * @return {string[]} Client IDs.
+ */
+function summaryCardIds(
+	blocks: { name: string; [ key: string ]: unknown }[]
+): string[] {
+	return blocks.flatMap( ( block ) =>
+		isSummaryCard( block as { name: string } )
+			? [ block.clientId as string ]
+			: summaryCardIds(
+					Array.isArray( block.innerBlocks )
+						? ( block.innerBlocks as typeof blocks )
+						: []
+				)
+	);
 }
 
 /**
@@ -5277,6 +5531,7 @@ export {
 	loadMoreTopUp,
 	STATUS_BLOCK_NAME,
 	UPDATE_TIMER_BLOCK_NAME,
+	SCOREBOARD_BLOCK_NAME,
 	holdsBlockType,
 	blockIdsOfType,
 	withoutCheckUpdatesButtons,
@@ -5311,6 +5566,13 @@ export {
 	startsAtInlineStart,
 	withoutLoadMoreButtons,
 	PINNED_STACK_CLASS,
+	SUMMARY_CARD_CLASS,
+	isSummaryCard,
+	summaryCard,
+	CARD_RADIUS,
+	RADIUS_MEDIUM,
+	withoutSummaryCard,
+	summaryCardIds,
 	isPinnedCard,
 	isRegularEntry,
 	isBreakoutEntry,

@@ -1,16 +1,20 @@
 /**
  * External dependencies.
  */
-import type { ComponentType, FocusEvent, ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { DataViews } from '@wordpress/dataviews/wp';
-import { useMemo } from '@wordpress/element';
+import { useEffect, useMemo, useRef } from '@wordpress/element';
 import { Stack } from '@wordpress/ui';
 
 /**
  * Internal dependencies.
  */
 import type { DataViewsWrapperProps } from '../types';
-import { evenColumns, withoutColumnWidths } from '../utils/even-columns';
+import {
+	evenColumns,
+	titleColumnWidth,
+	withoutColumnWidths,
+} from '../utils/even-columns';
 
 // DataViews has complex conditional prop types that don't cast directly.
 // Double-assert through unknown to bridge the type gap (per TS2352 suggestion).
@@ -64,28 +68,13 @@ function InlineFiltersLayout( { header }: { header?: ReactNode } ) {
 }
 
 /**
- * Scrolls a bulk action that takes keyboard focus fully into its row. On narrow
- * screens the row scrolls sideways under a fade and a pinned Cancel, and
- * browsers leave a mostly visible button where it is, half hidden.
- *
- * @param {FocusEvent<HTMLDivElement>} event The focus event.
- */
-function revealFocusedBulkAction( event: FocusEvent< HTMLDivElement > ) {
-	const target: Element = event.target;
-	if (
-		target.matches( ':focus-visible' ) &&
-		target.parentElement?.classList.contains(
-			'dataviews-bulk-actions-footer__action-buttons'
-		)
-	) {
-		target.scrollIntoView( { block: 'nearest', inline: 'nearest' } );
-	}
-}
-
-/**
  * Type-safe wrapper around WordPress DataViews that fills in default props
  * (getItemId, defaultLayouts, isItemClickable) so consumers don't have to, and
  * lays out the shared list toolbar with declared filters as chips.
+ *
+ * DataViews makes the list inert while it loads, which drops focus to the
+ * page, so once loading ends the wrapper gives focus back to the element in
+ * the list that last had it, unless focus has moved elsewhere meanwhile.
  */
 function DataViewsWrapper< T extends { id: number | string } >( {
 	data,
@@ -96,6 +85,7 @@ function DataViewsWrapper< T extends { id: number | string } >( {
 	paginationInfo,
 	isLoading,
 	onClickItem,
+	isItemClickable,
 	header,
 	defaultLayouts,
 	config,
@@ -121,10 +111,43 @@ function DataViewsWrapper< T extends { id: number | string } >( {
 		[ view, fitColumns ]
 	);
 
+	const lastFocusedRef = useRef< HTMLElement | null >( null );
+	const wasLoadingRef = useRef( isLoading );
+	useEffect( () => {
+		if ( wasLoadingRef.current && ! isLoading ) {
+			const element = lastFocusedRef.current;
+			window.requestAnimationFrame( () => {
+				const active = element?.ownerDocument.activeElement;
+				if (
+					element?.isConnected &&
+					( ! active || active === element.ownerDocument.body )
+				) {
+					element.focus();
+				}
+			} );
+		}
+		wasLoadingRef.current = isLoading;
+	}, [ isLoading ] );
+
+	const titleWidth = useMemo(
+		() => titleColumnWidth( view, fitColumns ),
+		[ view, fitColumns ]
+	);
+
 	return (
 		<div
 			className="newspack-rolling-coverage-dataviews"
-			onFocus={ revealFocusedBulkAction }
+			onFocus={ ( event ) => {
+				lastFocusedRef.current = event.target;
+			} }
+			style={
+				titleWidth
+					? ( {
+							'--newspack-rolling-coverage-title-width':
+								titleWidth,
+						} as React.CSSProperties )
+					: undefined
+			}
 		>
 			<TypedDataViews
 				data={ data }
@@ -137,7 +160,11 @@ function DataViewsWrapper< T extends { id: number | string } >( {
 				paginationInfo={ paginationInfo }
 				isLoading={ isLoading }
 				defaultLayouts={ defaultLayouts ?? { table: {} } }
-				isItemClickable={ onClickItem ? () => true : undefined }
+				isItemClickable={
+					onClickItem
+						? ( isItemClickable ?? ( () => true ) )
+						: undefined
+				}
 				onClickItem={ onClickItem }
 				config={ config }
 				getItemId={ ( item: T ) => String( item.id ) }

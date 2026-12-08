@@ -1,7 +1,7 @@
 /**
  * WordPress dependencies
  */
-import apiFetch from '@wordpress/api-fetch';
+import apiFetch, { type APIFetchMiddleware } from '@wordpress/api-fetch';
 import { store as coreStore } from '@wordpress/core-data';
 import { dispatch } from '@wordpress/data';
 
@@ -31,23 +31,59 @@ import type {
 
 const SYNC_INTERVAL_MS = 10000;
 
+let newEntryPreload: APIFetchMiddleware | null = null;
+let isNewEntryPreloadRegistered = false;
+
+/**
+ * Hands the latest new entry's response to api-fetch's preloading
+ * middleware. api-fetch can't remove a middleware, so one is registered for
+ * the page's lifetime and each new entry replaces what it serves.
+ *
+ * @param {Record<string, unknown>} preload - Responses keyed by request path.
+ */
+function preloadNewEntry( preload: Record< string, unknown > ): void {
+	newEntryPreload = apiFetch.createPreloadingMiddleware( preload );
+	if ( isNewEntryPreloadRegistered ) {
+		return;
+	}
+	isNewEntryPreloadRegistered = true;
+	apiFetch.use( ( options, next ) =>
+		newEntryPreload ? newEntryPreload( options, next ) : next( options )
+	);
+}
+
 /**
  * Starts a new entry in a coverage for Quick Edit to open: an empty
- * auto-draft, which the first save turns into a draft or publishes.
+ * auto-draft, which the first save turns into a draft or publishes. With
+ * `isSummary`, it starts a new auto-draft of the coverage's Summary
+ * instead, which the server refuses while the coverage has a saved one.
+ * The response carries the new entry as the core entries route returns it,
+ * which is handed to api-fetch's preloading middleware so the editor opens
+ * it without a second round trip.
  *
- * @param {string} restNamespace - REST namespace URL (from config.restBaseUrls.restNamespace).
- * @param {number} coverageId    - The coverage term ID the entry is added to.
+ * @param {string}  restNamespace - REST namespace URL (from config.restBaseUrls.restNamespace).
+ * @param {number}  coverageId    - The coverage term ID the entry is added to.
+ * @param {boolean} isSummary     - Whether to start the coverage's Summary.
  * @return {Promise<CreateEntryResult>} Result with the new entry's ID, or the error.
  */
 async function createEntry(
 	restNamespace: string,
-	coverageId: number
+	coverageId: number,
+	isSummary = false
 ): Promise< CreateEntryResult > {
 	try {
-		const entry = await apiFetch< { id: number } >( {
+		const entry = await apiFetch< {
+			id: number;
+			preload?: Record< string, unknown >;
+		} >( {
 			url: `${ restNamespace }coverages/${ coverageId }/entries`,
 			method: 'POST',
+			...( isSummary ? { data: { summary: true } } : {} ),
 		} );
+
+		if ( entry.preload && Object.keys( entry.preload ).length ) {
+			preloadNewEntry( entry.preload );
+		}
 
 		return { success: true, id: entry.id };
 	} catch ( error ) {
@@ -80,6 +116,7 @@ function toEntry( row: EntryViewRow ): Entry {
 		content: { rendered: '' },
 		author: row.author?.id ?? 0,
 		pinned: row.pinned,
+		isSummary: row.is_summary,
 		archivedAt: row.archived_at,
 		coverageStatus: row.coverage_status,
 		canEdit: row.can_edit,
@@ -298,7 +335,14 @@ function mergeSyncDelta(
 	if ( added.length === 0 && ! changedOnThisPage ) {
 		return prev;
 	}
-	return [ ...added, ...mergedById.values() ];
+
+	// The Summary leads the list, as the server orders it, ahead of new entries.
+	const merged = [ ...added, ...mergedById.values() ];
+
+	return [
+		...merged.filter( ( row ) => row.is_summary ),
+		...merged.filter( ( row ) => ! row.is_summary ),
+	];
 }
 
 /**
@@ -312,7 +356,13 @@ function mergeSyncDelta(
  * @return {Promise<void>} Resolves when the totals are set, or left as they were.
  */
 async function refreshTotals( ctx: SyncPollContext ): Promise< void > {
-	const { totalsViewRef, isMountedRef, setTotalItems, setTotalPages } = ctx;
+	const {
+		totalsViewRef,
+		isMountedRef,
+		setTotalItems,
+		setTotalPages,
+		setSummaryId,
+	} = ctx;
 
 	const view = totalsViewRef.current;
 
@@ -337,6 +387,7 @@ async function refreshTotals( ctx: SyncPollContext ): Promise< void > {
 		setTotalPages(
 			Math.max( 1, Math.ceil( response.totalItems / view.perPage ) )
 		);
+		setSummaryId( response.summaryId ?? 0 );
 	} catch {
 		// Silent: the next poll that changes entries recounts.
 	}

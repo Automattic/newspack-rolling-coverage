@@ -30,10 +30,12 @@ class Initializer {
 	 */
 	private static function includes() {
 		Post_Type::init();
+		Summary::init();
 		Taxonomy::init();
 		Placements::init();
 		Main_Page::init();
 		Newest_Entry::init();
+		Score::init();
 		Slack::init();
 		Breakout::init();
 		Social_Sharing::init();
@@ -41,6 +43,7 @@ class Initializer {
 		Rolling_Coverage_Block::init();
 		Lite_Feed::init();
 		Layout::init();
+		Page_Patterns::init();
 		Breakout_Post_Link_Block::init();
 		Entry_Bindings::init();
 		Block_Category::init();
@@ -63,6 +66,7 @@ class Initializer {
 		New_Label_Block::init();
 		Coverage_Status_Block::init();
 		Update_Timer_Block::init();
+		Scoreboard_Block::init();
 		Push_Notifications::init();
 
 		// Admin interface (only load in admin context).

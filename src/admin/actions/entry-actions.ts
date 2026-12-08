@@ -75,6 +75,20 @@ function getEditWarningMessage( entry: Entry ): string {
 }
 
 /**
+ * Whether the user may edit an entry from the list: Editors and above any
+ * entry, lower roles those WordPress grants them a meta cap for (author:
+ * own; contributor: own drafts). Row-level `can*` flags come from the
+ * endpoint.
+ *
+ * @param {AdminConfig} config Admin config holding the user's capabilities.
+ * @param {Entry}       entry  The entry's row.
+ * @return {boolean} Whether the entry can be edited.
+ */
+function canEditEntryRow( config: AdminConfig, entry: Entry ): boolean {
+	return config.capabilities.canEditEntries || Boolean( entry.canEdit );
+}
+
+/**
  * Returns DataViews action definitions for entry rows.
  *
  * Includes "Edit" (opens the classic editor in a new tab) and "Quick Edit"
@@ -95,11 +109,7 @@ function getEntryActions(
 	onActionPerformed: () => void,
 	onEditDetails: ( items: Entry[] ) => void
 ): Action< Entry >[] {
-	// Editors and above can act on any entry; lower roles are limited to
-	// entries WordPress grants them a meta cap for (author: own; contributor:
-	// own drafts). Row-level `can*` flags come from the endpoint.
-	const canEditRow = ( entry: Entry ) =>
-		config.capabilities.canEditEntries || Boolean( entry.canEdit );
+	const canEditRow = ( entry: Entry ) => canEditEntryRow( config, entry );
 
 	// Only Editors and above, or an author acting on their own entry, may
 	// trash it. Contributors cannot publish, so this excludes them.
@@ -111,7 +121,6 @@ function getEntryActions(
 		{
 			id: 'quick-edit',
 			label: __( 'Quick Edit', 'newspack-rolling-coverage' ),
-			isPrimary: true,
 			isEligible: ( entry: Entry ) =>
 				canEditRow( entry ) && ! getEntryEditWarning( entry ),
 			callback: ( items: Entry[] ) => {
@@ -123,7 +132,6 @@ function getEntryActions(
 		{
 			id: 'quick-edit-confirm',
 			label: __( 'Quick Edit', 'newspack-rolling-coverage' ),
-			isPrimary: true,
 			isEligible: ( entry: Entry ) =>
 				canEditRow( entry ) && Boolean( getEntryEditWarning( entry ) ),
 			modalSize: 'small',
@@ -308,6 +316,7 @@ function getEntryActions(
 			label: __( 'Create Breakout Post', 'newspack-rolling-coverage' ),
 			isEligible: ( entry: Entry ) =>
 				config.capabilities.canEditEntries &&
+				! entry.isSummary &&
 				! isEntryLocked( entry ) &&
 				! hasBreakout( entry ) &&
 				! hasTrashedBreakout( entry ),
@@ -344,6 +353,7 @@ function getEntryActions(
 			label: __( 'Restore Breakout Post', 'newspack-rolling-coverage' ),
 			isEligible: ( entry: Entry ) =>
 				config.capabilities.canEditEntries &&
+				! entry.isSummary &&
 				! isEntryLocked( entry ) &&
 				hasTrashedBreakout( entry ),
 			callback: async ( items: Entry[] ) => {
@@ -388,6 +398,7 @@ function getEntryActions(
 			),
 			isEligible: ( entry: Entry ) =>
 				config.capabilities.canEditEntries &&
+				! entry.isSummary &&
 				! isEntryLocked( entry ) &&
 				hasTrashedBreakout( entry ),
 			callback: async ( items: Entry[] ) => {
@@ -442,6 +453,7 @@ function getEntryActions(
 			supportsBulk: true,
 			isEligible: ( entry: Entry ) =>
 				config.capabilities.canEditEntries &&
+				! entry.isSummary &&
 				entry.status === 'publish' &&
 				! isEntryArchived( entry ) &&
 				entry.coverageStatus !== 'archived',
@@ -525,6 +537,7 @@ function getEntryActions(
 			label: __( 'Pin', 'newspack-rolling-coverage' ),
 			isEligible: ( entry: Entry ) =>
 				config.capabilities.canEditEntries &&
+				! entry.isSummary &&
 				! entry.pinned &&
 				! isEntryLocked( entry ),
 			callback: async ( items: Entry[] ) => {
@@ -557,6 +570,7 @@ function getEntryActions(
 			label: __( 'Unpin', 'newspack-rolling-coverage' ),
 			isEligible: ( entry: Entry ) =>
 				config.capabilities.canEditEntries &&
+				! entry.isSummary &&
 				Boolean( entry.pinned ) &&
 				! isEntryLocked( entry ),
 			callback: async ( items: Entry[] ) => {
@@ -806,4 +820,4 @@ function getEntryActions(
 	];
 }
 
-export { getEntryActions };
+export { getEntryActions, canEditEntryRow, getEditWarningMessage };

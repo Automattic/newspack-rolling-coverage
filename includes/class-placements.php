@@ -1217,6 +1217,7 @@ class Placements {
 				if ( $found['automatic'] ) {
 					$coverage_id = self::first_feed( $found['feeds'] );
 					$coverage_id = $coverage_id ? $coverage_id : Page_Coverages::breakout_coverage_id( $post_id );
+					$coverage_id = $coverage_id ? $coverage_id : self::first_feed( $found['capped'] );
 
 					if ( $coverage_id ) {
 						self::add_tags( $found['coverages'], $coverage_id, array_keys( $found['automatic'] ) );
@@ -1367,7 +1368,7 @@ class Placements {
 		global $wpdb;
 
 		$patterns = [];
-		$rows     = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows     = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are concatenated; values go through prepare().
 			$wpdb->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.NotPrepared
 				"SELECT ID, post_content FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish' AND post_password = '' AND (" . self::blocks_like_clause() . ')',
@@ -1412,7 +1413,7 @@ class Placements {
 		$type_holders = implode( ',', array_fill( 0, count( $post_types ), '%s' ) );
 		$id_clause    = $referrers['posts'] ? ' OR ID IN (' . implode( ',', array_map( 'intval', $referrers['posts'] ) ) . ')' : '';
 
-		$ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are concatenated; values go through prepare().
 			$wpdb->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
 				"SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_password = '' AND post_type IN ({$type_holders}) AND ((" . self::blocks_like_clause() . "){$id_clause}) ORDER BY post_date DESC, ID DESC",
@@ -1455,8 +1456,7 @@ class Placements {
 	}
 
 	/**
-	 * The first coverage among a post's uncapped feeds that can be followed,
-	 * as an Automatic block picks it.
+	 * The first coverage that can be followed in a list of feeds.
 	 *
 	 * @param int[] $feeds Coverage IDs of the feeds, in page order.
 	 * @return int Coverage term ID, or 0.
@@ -1497,7 +1497,7 @@ class Placements {
 				$values[] = '%' . $wpdb->esc_like( '"ref":' . $pattern_id . ',' ) . '%';
 			}
 
-			$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are concatenated; values go through prepare().
 				$wpdb->prepare(
 					// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.NotPrepared
 					"SELECT ID, post_type FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_password = '' AND post_type IN (" . implode( ',', array_fill( 0, count( $types ), '%s' ) ) . ') AND (' . implode( ' OR ', $likes ) . ')',
@@ -1671,7 +1671,7 @@ class Placements {
 	 * Scans block content for what it shows.
 	 *
 	 * @param string $content Block content.
-	 * @return array{coverages: array<int,array<string,true>>, automatic: array<string,true>, refs: array<int,true>, parts: array<string,true>, feeds: int[]}
+	 * @return array{coverages: array<int,array<string,true>>, automatic: array<string,true>, refs: array<int,true>, parts: array<string,true>, feeds: int[], capped: int[]}
 	 */
 	private static function scan( string $content ): array {
 		$found = [
@@ -1680,6 +1680,7 @@ class Placements {
 			'refs'      => [],
 			'parts'     => [],
 			'feeds'     => [],
+			'capped'    => [],
 		];
 
 		self::walk( parse_blocks( $content ), $found, false, [] );
@@ -1690,8 +1691,8 @@ class Placements {
 	/**
 	 * Walks parsed blocks, recording the coverages the place's own blocks
 	 * show, its Automatic Status and Follow Coverage blocks, the synced
-	 * patterns it uses, the template parts it holds, and its uncapped feeds
-	 * in page order, patterns included, for Automatic blocks to pick from.
+	 * patterns it uses, the template parts it holds, and its full and capped
+	 * feeds in page order, patterns included, for Automatic blocks to pick from.
 	 *
 	 * Blocks inside a Rolling Coverage block are part of its layout and show
 	 * its coverage, so the walk doesn't go into one. A synced pattern is a
@@ -1718,8 +1719,8 @@ class Placements {
 					self::add_tags( $found['coverages'], $coverage_id, [ $tag ] );
 				}
 
-				if ( $coverage_id > 0 && empty( $attrs['latestOnly'] ) ) {
-					$found['feeds'][] = $coverage_id;
+				if ( $coverage_id > 0 ) {
+					$found[ empty( $attrs['latestOnly'] ) ? 'feeds' : 'capped' ][] = $coverage_id;
 				}
 
 				continue;

@@ -5,7 +5,6 @@ import { useNavigate, useOutletContext } from 'react-router';
 import { useState, useCallback, useMemo } from '@wordpress/element';
 import { Button } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
-import { Stack } from '@wordpress/ui';
 import type { View } from '@wordpress/dataviews';
 import { filterSortAndPaginate } from '@wordpress/dataviews/wp';
 
@@ -18,7 +17,6 @@ import { DataViewsWrapper } from './data-views-wrapper';
 import { CoverageDrawer } from './coverage-drawer';
 import { SlackConnectionDrawer } from './slack-connection-drawer';
 import { PlacementsDrawer } from './placements-drawer';
-import SettingsModal from './settings-modal';
 import { useConfirmDialog } from './confirm-dialog';
 import { getCoverageActions } from '../actions/coverage-actions';
 import {
@@ -28,7 +26,7 @@ import {
 } from '../fields/coverages';
 import { useAdminContext } from '../hooks/useAdminContext';
 import { useStatusLabels } from '../utils/status-labels';
-import { EmptyState } from 'newspack-components/dist/esm/empty-state';
+import { EmptyState, Stack } from '@wordpress/ui';
 import { LoadingState } from '../shared/loading-state';
 import { liveStreaming } from '../../shared/icons/live-streaming';
 import { useHeader } from '../hooks/useHeader';
@@ -46,8 +44,6 @@ function CoverageView() {
 		useOutletContext< ContextExports >();
 	const { refreshKey } = context;
 	const [ isSlackDrawerOpen, setIsSlackDrawerOpen ] = useState( false );
-	const [ isSettingsOpen, setIsSettingsOpen ] = useState( false );
-	const [ isSettingsLoading, setIsSettingsLoading ] = useState( false );
 	const [ slackCoverage, setSlackCoverage ] = useState< Coverage | null >(
 		null
 	);
@@ -182,11 +178,6 @@ function CoverageView() {
 		);
 	}
 
-	const handleSettingsReady = useCallback(
-		() => setIsSettingsLoading( false ),
-		[]
-	);
-
 	const handleOpenCreate = useCallback( () => {
 		// A new coverage isn't in the trash, so leave the Trash view to show
 		// it; from the empty state, nothing else on screen can.
@@ -227,40 +218,28 @@ function CoverageView() {
 
 	const canAddCoverage =
 		config.capabilities.canManageTerms && ! isFirstLoad && ! isEmpty;
-	const canOpenSettings =
-		config.capabilities.canManageSettings && ! isFirstLoad;
 	const headerActions = useMemo(
 		() =>
-			canAddCoverage || canOpenSettings ? (
-				<Stack direction="row" gap="sm">
-					{ canOpenSettings && (
-						<Button
-							variant="secondary"
-							isBusy={ isSettingsLoading }
-							onClick={ () => {
-								setIsSettingsOpen( true );
-								setIsSettingsLoading( true );
-							} }
-						>
-							{ __( 'Settings', 'newspack-rolling-coverage' ) }
-						</Button>
-					) }
-					{ canAddCoverage && (
-						<Button variant="primary" onClick={ handleOpenCreate }>
-							{ __(
-								'Add Liveblog',
-								'newspack-rolling-coverage'
-							) }
-						</Button>
-					) }
-				</Stack>
+			canAddCoverage ? (
+				<Button variant="primary" onClick={ handleOpenCreate }>
+					{ __( 'Add Liveblog', 'newspack-rolling-coverage' ) }
+				</Button>
 			) : null,
-		[ canAddCoverage, canOpenSettings, handleOpenCreate, isSettingsLoading ]
+		[ canAddCoverage, handleOpenCreate ]
 	);
 	useHeader( {
 		actions: headerActions,
 		count: isFirstLoad ? undefined : paginationInfo.totalItems,
 		isEmpty,
+		subTitle: config.capabilities.canManageTerms
+			? __(
+					'Create liveblogs and set whether each one is live, paused, or ended.',
+					'newspack-rolling-coverage'
+				)
+			: __(
+					"See every liveblog and whether it's live, paused, or ended.",
+					'newspack-rolling-coverage'
+				),
 	} );
 
 	const { requestConfirm, dialog: confirmDialog } = useConfirmDialog();
@@ -301,32 +280,36 @@ function CoverageView() {
 				/>
 			) }
 			{ ! isFirstLoad && isEmpty && (
-				<EmptyState.Root>
-					<EmptyState.Header
-						icon={ liveStreaming }
-						title={ __(
-							'Get started with liveblogs',
-							'newspack-rolling-coverage'
+				<Stack direction="column" align="center">
+					<EmptyState.Root>
+						<EmptyState.Icon icon={ liveStreaming } />
+						<EmptyState.Title>
+							{ __(
+								'Get started with liveblogs',
+								'newspack-rolling-coverage'
+							) }
+						</EmptyState.Title>
+						<EmptyState.Description>
+							{ __(
+								'Follow a developing story with a live stream of short, timestamped updates.',
+								'newspack-rolling-coverage'
+							) }
+						</EmptyState.Description>
+						{ config.capabilities.canManageTerms && (
+							<EmptyState.Actions>
+								<Button
+									variant="primary"
+									onClick={ handleOpenCreate }
+								>
+									{ __(
+										'Add Liveblog',
+										'newspack-rolling-coverage'
+									) }
+								</Button>
+							</EmptyState.Actions>
 						) }
-						description={ __(
-							'Follow a developing story with a live stream of short, timestamped updates.',
-							'newspack-rolling-coverage'
-						) }
-					/>
-					{ config.capabilities.canManageTerms && (
-						<EmptyState.Actions>
-							<Button
-								variant="primary"
-								onClick={ handleOpenCreate }
-							>
-								{ __(
-									'Add Liveblog',
-									'newspack-rolling-coverage'
-								) }
-							</Button>
-						</EmptyState.Actions>
-					) }
-				</EmptyState.Root>
+					</EmptyState.Root>
+				</Stack>
 			) }
 			{ ! isFirstLoad && ! isEmpty && (
 				<DataViewsWrapper
@@ -361,15 +344,6 @@ function CoverageView() {
 				coverage={ placementsCoverage }
 				onClose={ () => setIsPlacementsOpen( false ) }
 			/>
-			{ isSettingsOpen && (
-				<SettingsModal
-					onClose={ () => {
-						setIsSettingsOpen( false );
-						setIsSettingsLoading( false );
-					} }
-					onReady={ handleSettingsReady }
-				/>
-			) }
 			{ confirmDialog }
 		</>
 	);
