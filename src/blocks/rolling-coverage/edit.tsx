@@ -769,6 +769,19 @@ function clampEntriesPerPage( value: number ): number {
 }
 
 /**
+ * Whether two addresses name the same page, so a trailing slash typed into
+ * the main page field doesn't count as a different page.
+ *
+ * @param {string} a First address.
+ * @param {string} b Second address.
+ * @return {boolean} Whether they match.
+ */
+function isSameUrl( a: string, b: string ): boolean {
+	const withoutSlash = ( url: string ) => url.replace( /\/+$/, '' );
+	return withoutSlash( a ) === withoutSlash( b );
+}
+
+/**
  * Copies text to the clipboard, falling back to the copy command where the
  * Clipboard API is missing (pages served over http).
  *
@@ -2317,12 +2330,9 @@ export default function Edit( {
 		setCurrentCoverage( coverage );
 		setPendingCanonicalUrl( coverage.canonicalUrl );
 
-		const withoutSlash = ( url: string ) => url.replace( /\/+$/, '' );
-
 		if (
 			currentPagePermalink &&
-			withoutSlash( coverage.canonicalUrl ) ===
-				withoutSlash( currentPagePermalink )
+			isSameUrl( coverage.canonicalUrl, currentPagePermalink )
 		) {
 			createSuccessNotice(
 				sprintf(
@@ -2492,7 +2502,11 @@ export default function Edit( {
 										}
 										disabled={
 											isCurrentPageUnsaved ||
-											! currentPagePermalink
+											! currentPagePermalink ||
+											isSameUrl(
+												pendingCanonicalUrl,
+												currentPagePermalink
+											)
 										}
 									>
 										{ __(
