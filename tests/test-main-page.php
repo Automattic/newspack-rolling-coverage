@@ -304,8 +304,8 @@ class Test_Main_Page extends Rolling_Coverage_TestCase {
 			$wpdb->termmeta,
 			[
 				'term_id'    => $coverage_id,
-				'meta_key'   => Taxonomy::CANONICAL_URL_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key
-				'meta_value' => home_url( '/chosen/' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_value
+				'meta_key'   => Taxonomy::CANONICAL_URL_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_value' => home_url( '/chosen/' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 			]
 		);
 
