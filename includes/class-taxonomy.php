@@ -635,7 +635,8 @@ class Taxonomy {
 	 * first post showing all of the coverage's entries is published.
 	 *
 	 * Until Main_Page's one-time fill has run, a coverage with no saved main
-	 * page uses the page the fill will save, while it's still published. Share
+	 * page uses the page the fill will save, while readers can still open it
+	 * (published, with no password). Share
 	 * links and "All updates" links already led there, so they keep working
 	 * between the plugin update and the fill's cron run.
 	 *
@@ -651,6 +652,8 @@ class Taxonomy {
 
 		$post_id = Placements::page_id( $coverage_id );
 
-		return $post_id && 'publish' === get_post_status( $post_id ) ? (string) get_permalink( $post_id ) : '';
+		$post = $post_id ? get_post( $post_id ) : null;
+
+		return $post && 'publish' === $post->post_status && '' === $post->post_password ? (string) get_permalink( $post ) : '';
 	}
 }

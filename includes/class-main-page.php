@@ -51,7 +51,8 @@ class Main_Page {
 	/**
 	 * Gives each coverage without a main page the newest published post
 	 * showing all of its entries: the page Taxonomy::get_coverage_page_url()
-	 * already returns for it until this has run, so its links don't move.
+	 * already returns for it until this has run, when readers can still open
+	 * that page, so its links don't move.
 	 * Tries again later while the placements map can't be trusted, and runs
 	 * once.
 	 */

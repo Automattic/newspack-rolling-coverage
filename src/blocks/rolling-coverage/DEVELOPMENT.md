@@ -175,7 +175,7 @@ The entries list in the admin reads `Post_Type::get_entry_summary()`, which incl
 
 The Liveblog panel's "Main page" field edits the coverage's `rolling_coverage_canonical_url` meta, which every block for that coverage shares (see "The main page" in `src/admin/DEVELOPMENT.md`). The block writes it to the coverage with its own REST request (`updateCoverageCanonicalUrl()`) when a manual save of the post finishes, not when the save starts. Publishing can set the main page on the server (`Main_Page::claim_on_publish()`), so writing afterwards means a value the editor typed always wins.
 
-When the field was empty and nothing was typed, an uncapped block on a published post with no password, the only kind that can become a main page, fetches the coverage again after the save. If the save set a main page, the field fills in, and when that page is this post a snackbar says "This is now the main page for “{liveblog}”." The notice ID includes the coverage ID, so two blocks for one coverage show one notice.
+When the field was empty and nothing was typed, an uncapped block fetches the coverage again after the save, if the post is published and has no password. Only such a post can become a main page. If the save set a main page, the field fills in, and when that page is this post a snackbar says "This is now the main page for “{liveblog}”." The notice ID includes the coverage ID, so two blocks for one coverage show one notice.
 
 The Link to all updates warning shows when the coverage has no main page (`pageUrl` from the coverage fetch, or the field) and the layout has the link.
 

@@ -573,21 +573,33 @@ class Test_Taxonomy extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * Before the fill, a found page unpublished since the map was built isn't
-	 * used, so readers and notifications aren't sent to a page they can't open.
+	 * Before the fill, a found page that was unpublished or given a password
+	 * since the map was built isn't used, so readers and notifications aren't
+	 * sent to a page they can't open.
+	 *
+	 * @dataProvider data_page_changes_that_hide_it
+	 *
+	 * @param array $change Post fields that hide the page from readers.
 	 */
-	public function test_page_url_skips_a_found_page_that_was_unpublished() {
+	public function test_page_url_skips_a_found_page_readers_cannot_open( array $change ) {
 		[ $coverage_id, $page_id ] = self::coverage_with_unsaved_page();
 		delete_option( Main_Page::FILLED_OPTION );
-		wp_update_post(
-			[
-				'ID'          => $page_id,
-				'post_status' => 'draft',
-			]
-		);
+		wp_update_post( array_merge( [ 'ID' => $page_id ], $change ) );
 
 		$this->assertSame( $page_id, Placements::page_id( $coverage_id ), 'The map still lists the page until it rebuilds.' );
 		$this->assertSame( '', Taxonomy::get_coverage_page_url( $coverage_id ) );
+	}
+
+	/**
+	 * Changes that keep readers from opening a page.
+	 *
+	 * @return array[]
+	 */
+	public function data_page_changes_that_hide_it(): array {
+		return [
+			'unpublished'   => [ [ 'post_status' => 'draft' ] ],
+			'password-only' => [ [ 'post_password' => 'secret' ] ],
+		];
 	}
 
 	/**
