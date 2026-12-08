@@ -996,9 +996,12 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
-	 * Marks an entry's absolute date, one with a format other than the
-	 * relative one, so Newspack's site-wide relative dates leave it alone. Runs
-	 * before that conversion, which is at priority 10.
+	 * Marks an entry's absolute date, any format but the relative one, the
+	 * site's default included, so Newspack's site-wide relative dates leave it
+	 * alone: converted text would never update as entries arrive. Runs before
+	 * that conversion, which is at priority 10. Dates of other posts rendered
+	 * inside an entry, such as a Query Loop in its content, keep the site's
+	 * behavior.
 	 *
 	 * Parameters stay untyped, as in mark_relative_entry_date().
 	 *
@@ -1013,10 +1016,9 @@ class Rolling_Coverage_Block {
 		if (
 			! is_string( $block_content ) ||
 			! $instance instanceof WP_Block ||
-			! is_string( $format ) ||
-			'' === $format ||
 			'human-diff' === $format ||
-			! self::$entry_render_depth
+			! self::$entry_render_depth ||
+			Post_Type::CPT_SLUG !== ( $instance->context['postType'] ?? '' )
 		) {
 			return $block_content;
 		}
