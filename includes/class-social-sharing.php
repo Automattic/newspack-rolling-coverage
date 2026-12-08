@@ -265,36 +265,32 @@ class Social_Sharing {
 
 	/**
 	 * The post a capped feed's share links send readers to: the one at the
-	 * coverage's canonical URL, or else the page found to show the coverage.
+	 * coverage's main page.
 	 *
 	 * @param WP_Post $entry Entry post object.
-	 * @return int Post ID; 0 when the canonical URL has no post behind it, or
-	 *             has a query the post's permalink doesn't, or no coverage has
-	 *             a page, leaving the plain permalink to redirect there or
+	 * @return int Post ID; 0 when the main page has no post behind it, or has
+	 *             a query the post's permalink doesn't, or no coverage has a
+	 *             main page, leaving the plain permalink to redirect there or
 	 *             show the entry's own page.
 	 */
 	private static function get_coverage_page_source( WP_Post $entry ): int {
 		$coverages = get_the_terms( $entry, Taxonomy::TAXONOMY_SLUG );
 
 		foreach ( is_array( $coverages ) ? $coverages : [] as $coverage ) {
-			$canonical_url = (string) get_term_meta( (int) $coverage->term_id, Taxonomy::CANONICAL_URL_META_KEY, true );
+			$page_url = Taxonomy::get_coverage_page_url( (int) $coverage->term_id );
 
-			if ( '' !== $canonical_url ) {
-				$post_id = Entry_Bindings::url_to_post_id( $canonical_url );
-
-				// The redirect rebuilds an `rc_source` link from the permalink, which would drop the query.
-				if ( $post_id && (string) wp_parse_url( $canonical_url, PHP_URL_QUERY ) !== (string) wp_parse_url( (string) get_permalink( $post_id ), PHP_URL_QUERY ) ) {
-					return 0;
-				}
-
-				return $post_id;
+			if ( '' === $page_url ) {
+				continue;
 			}
 
-			$page_id = Placements::page_id( (int) $coverage->term_id );
+			$post_id = Entry_Bindings::url_to_post_id( $page_url );
 
-			if ( $page_id ) {
-				return $page_id;
+			// The redirect rebuilds an `rc_source` link from the permalink, which would drop the query.
+			if ( $post_id && (string) wp_parse_url( $page_url, PHP_URL_QUERY ) !== (string) wp_parse_url( (string) get_permalink( $post_id ), PHP_URL_QUERY ) ) {
+				return 0;
 			}
+
+			return $post_id;
 		}
 
 		return 0;

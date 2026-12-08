@@ -916,10 +916,9 @@ class Entry_Bindings {
 	}
 
 	/**
-	 * The link to an entry on the page showing its coverage, opened at the
-	 * entry: the coverage's canonical URL, as notifications and the entry's
-	 * own permalink use, or without one, the page found to show the coverage
-	 * (see Taxonomy::get_coverage_page_url()). With no page it's the entry's
+	 * The link to an entry on its coverage's main page, opened at the entry,
+	 * as notifications and the entry's own permalink use (see
+	 * Taxonomy::get_coverage_page_url()). With no main page it's the entry's
 	 * own permalink, which starts redirecting once the coverage has one.
 	 *
 	 * @param int $entry_id Entry post ID.

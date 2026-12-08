@@ -626,23 +626,16 @@ class Taxonomy {
 	}
 
 	/**
-	 * Returns the URL of the page that displays a coverage: its canonical URL
-	 * when set, since share links and notifications send readers there, else
-	 * the newest published post embedding an uncapped Rolling Coverage block for it.
-	 * Once the coverage has ended, a block set to hide when ended no longer counts.
+	 * Returns the URL of a coverage's main page: where share links,
+	 * notifications, entry permalinks and "All updates" links send readers.
+	 * It's the saved canonical URL meta, which Main_Page fills in when the
+	 * first post showing all of the coverage's entries is published, and
+	 * which otherwise only an editor changes.
 	 *
 	 * @param int $coverage_id Coverage term ID.
-	 * @return string Page URL, or '' when the coverage has no page.
+	 * @return string Page URL, or '' when the coverage has no main page.
 	 */
 	public static function get_coverage_page_url( int $coverage_id ): string {
-		$canonical_url = (string) get_term_meta( $coverage_id, self::CANONICAL_URL_META_KEY, true );
-
-		if ( '' !== $canonical_url ) {
-			return $canonical_url;
-		}
-
-		$post_id = Placements::page_id( $coverage_id );
-
-		return $post_id ? (string) get_permalink( $post_id ) : '';
+		return (string) get_term_meta( $coverage_id, self::CANONICAL_URL_META_KEY, true );
 	}
 }

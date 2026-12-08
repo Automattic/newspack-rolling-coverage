@@ -230,13 +230,13 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 
 		$this->assertSame(
 			[
+				'post:' . $page_id     => [ 'Rolling Coverage (Stream)' ],
 				'post:' . $nameless_id => [ 'Rolling Coverage (Untitled layout)' ],
 				'post:' . $emptied_id  => [ 'Rolling Coverage (Bulletin)' ],
 				'post:' . $missing_id  => [ 'Rolling Coverage (Bulletin)' ],
 				'post:' . $default_id  => [ 'Rolling Coverage (Bulletin, latest 5)' ],
 				'post:' . $detached_id => [ 'Rolling Coverage (Detached, latest 3)' ],
 				'post:' . $home_id     => [ 'Rolling Coverage (Flash, latest 5)' ],
-				'post:' . $page_id     => [ 'Rolling Coverage (Stream)' ],
 			],
 			self::blocks( $coverage_id )
 		);
@@ -307,59 +307,8 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 		$this->assertSame( $page_id, Placements::page_id( $coverage_id ) );
 	}
 
-	/**
-	 * Once a coverage has ended, a full feed set to hide when ended shows
-	 * nothing, so it can't be the page readers are sent to. A capped feed
-	 * still can't take over.
-	 */
-	public function test_an_ended_coverage_skips_a_full_feed_that_hides_when_ended() {
-		$coverage_id = self::create_coverage();
-		$stays_id    = self::publish( self::feed( $coverage_id ), [ 'post_date' => '2026-01-01 00:00:00' ] );
-		$hides_id    = self::publish( self::feed( $coverage_id, [ 'hideWhenEnded' => true ] ) );
-		self::publish( self::feed( $coverage_id, [ 'latestOnly' => true ] ) );
-		Placements::ensure_fresh();
 
-		$this->assertSame( $hides_id, Placements::page_id( $coverage_id ), 'A live coverage uses its newest full feed.' );
 
-		update_term_meta( $coverage_id, Taxonomy::STATUS_META_KEY, Taxonomy::STATUS_ARCHIVED );
-
-		$this->assertSame( $stays_id, Placements::page_id( $coverage_id ) );
-	}
-
-	/**
-	 * A page trashed since the map was built isn't used, even before the
-	 * scheduled rebuild.
-	 */
-	public function test_a_trashed_page_is_not_used_before_the_rebuild() {
-		$coverage_id = self::create_coverage();
-		$page_id     = self::publish( self::feed( $coverage_id ) );
-		Placements::ensure_fresh();
-
-		wp_trash_post( $page_id );
-
-		$this->assertSame( 0, Placements::page_id( $coverage_id ) );
-		$this->assertSame( '', Taxonomy::get_coverage_page_url( $coverage_id ) );
-	}
-
-	/**
-	 * A page given a password since the map was built isn't used, even before
-	 * the scheduled rebuild: readers would only reach the password form.
-	 */
-	public function test_a_password_protected_page_is_not_used_before_the_rebuild() {
-		$coverage_id = self::create_coverage();
-		$page_id     = self::publish( self::feed( $coverage_id ) );
-		Placements::ensure_fresh();
-
-		wp_update_post(
-			[
-				'ID'            => $page_id,
-				'post_password' => 'secret',
-			]
-		);
-
-		$this->assertSame( 0, Placements::page_id( $coverage_id ) );
-		$this->assertSame( '', Taxonomy::get_coverage_page_url( $coverage_id ) );
-	}
 
 	/**
 	 * A row lists feeds that show every entry, then capped feeds, then
@@ -722,12 +671,11 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 		$coverage_id = self::create_coverage();
 		self::publish( self::feed( $coverage_id ) );
 		$stored = [
-			'pages'       => [],
-			'ended_pages' => [],
-			'places'      => [],
-			'breakout'    => [],
-			'patterns'    => [],
-			'theme'       => self::theme(),
+			'pages'    => [],
+			'places'   => [],
+			'breakout' => [],
+			'patterns' => [],
+			'theme'    => self::theme(),
 		];
 		update_option( Placements::OPTION, $stored, false );
 		$taken_over = false;
@@ -784,12 +732,11 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 		update_option(
 			Placements::OPTION,
 			[
-				'pages'       => [ 1 => 1 ],
-				'ended_pages' => [],
-				'places'      => [],
-				'breakout'    => [],
-				'patterns'    => $patterns,
-				'theme'       => self::theme(),
+				'pages'    => [ 1 => 1 ],
+				'places'   => [],
+				'breakout' => [],
+				'patterns' => $patterns,
+				'theme'    => self::theme(),
 			],
 			false
 		);
@@ -1039,12 +986,11 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 		update_option(
 			Placements::OPTION,
 			[
-				'pages'       => [],
-				'ended_pages' => [],
-				'places'      => [],
-				'breakout'    => [],
-				'patterns'    => [],
-				'theme'       => 'another-theme@1.0',
+				'pages'    => [],
+				'places'   => [],
+				'breakout' => [],
+				'patterns' => [],
+				'theme'    => 'another-theme@1.0',
 			],
 			false
 		);
@@ -1055,30 +1001,6 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 		$this->assertSame( $page_id, Placements::page_id( $coverage_id ) );
 	}
 
-	/**
-	 * A map stored by an older version lacks a key this version reads, so it
-	 * is rebuilt rather than read.
-	 */
-	public function test_admin_reads_rebuild_a_map_stored_by_an_older_version() {
-		$coverage_id = self::create_coverage();
-		$page_id     = self::publish( self::feed( $coverage_id ) );
-
-		update_option(
-			Placements::OPTION,
-			[
-				'pages'    => [],
-				'places'   => [],
-				'breakout' => [],
-				'patterns' => [],
-				'theme'    => self::theme(),
-			],
-			false
-		);
-		delete_option( Placements::STALE_OPTION );
-
-		$this->assertSame( [ 'post:' . $page_id ], array_keys( self::rows( $coverage_id ) ) );
-		$this->assertSame( $page_id, Placements::page_id( $coverage_id ) );
-	}
 
 	/**
 	 * A canonical URL saved with different percent-encoding still matches
@@ -1177,13 +1099,14 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 
 		$coverage_id = self::create_coverage();
 		$page_id     = self::publish( self::feed( $coverage_id ) );
-		$stored      = [
-			'pages'       => [],
-			'ended_pages' => [],
-			'places'      => [],
-			'breakout'    => [],
-			'patterns'    => [],
-			'theme'       => self::theme(),
+		// Leave the coverage without a main page, so the rows show only what the map holds.
+		delete_term_meta( $coverage_id, Taxonomy::CANONICAL_URL_META_KEY );
+		$stored = [
+			'pages'    => [],
+			'places'   => [],
+			'breakout' => [],
+			'patterns' => [],
+			'theme'    => self::theme(),
 		];
 		update_option( Placements::OPTION, $stored, false );
 		wp_clear_scheduled_hook( Placements::REBUILD_HOOK );
