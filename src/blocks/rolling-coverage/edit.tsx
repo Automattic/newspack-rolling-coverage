@@ -2302,25 +2302,79 @@ export default function Edit( {
 	const canonicalUrlUnchanged =
 		( currentCoverage?.canonicalUrl || '' ) === pendingCanonicalUrl;
 
-	// Applies the canonical URL automatically when the post is manually saved.
-	const wasSavingPost = useRef( false );
-	useEffect( () => {
-		if (
-			isSavingPost &&
-			! isAutosavingPost &&
-			! wasSavingPost.current &&
-			coverageId &&
-			! canonicalUrlUnchanged
-		) {
-			handleApplyCanonicalUrl();
+	/**
+	 * After a save, checks whether publishing made this post the liveblog's
+	 * main page, which the server saves when the liveblog had none, and if
+	 * so fills in the field and tells the editor.
+	 */
+	const checkForNewMainPage = useCallback( async () => {
+		const coverage = await getCoverage( coverageId );
+
+		if ( ! coverage?.canonicalUrl ) {
+			return;
 		}
+
+		setCurrentCoverage( coverage );
+		setPendingCanonicalUrl( coverage.canonicalUrl );
+
+		const withoutSlash = ( url: string ) => url.replace( /\/+$/, '' );
+
+		if (
+			currentPagePermalink &&
+			withoutSlash( coverage.canonicalUrl ) ===
+				withoutSlash( currentPagePermalink )
+		) {
+			createSuccessNotice(
+				sprintf(
+					/* translators: %s: liveblog name. */
+					__(
+						'This is now the main page for “%s”.',
+						'newspack-rolling-coverage'
+					),
+					coverage.label
+				),
+				{
+					type: 'snackbar',
+					id: `newspack-rolling-coverage-main-page-${ coverageId }`,
+				}
+			);
+		}
+	}, [ coverageId, currentPagePermalink, createSuccessNotice ] );
+
+	// When a manual save finishes: saves the main page typed in the field,
+	// or looks for one the save itself set. Waiting for the save to finish
+	// puts a typed main page after the one the server sets on publish, so
+	// the editor's choice wins.
+	const wasSavingPost = useRef( false );
+	const wasAutosaving = useRef( false );
+	useEffect( () => {
+		const justSaved =
+			wasSavingPost.current && ! isSavingPost && ! wasAutosaving.current;
+
 		wasSavingPost.current = isSavingPost;
+
+		if ( isSavingPost ) {
+			wasAutosaving.current = isAutosavingPost;
+		}
+
+		if ( ! justSaved || ! coverageId ) {
+			return;
+		}
+
+		if ( ! canonicalUrlUnchanged ) {
+			handleApplyCanonicalUrl();
+		} else if ( ! isCapped && ! currentCoverage?.canonicalUrl ) {
+			checkForNewMainPage();
+		}
 	}, [
 		isSavingPost,
 		isAutosavingPost,
 		coverageId,
 		canonicalUrlUnchanged,
 		handleApplyCanonicalUrl,
+		isCapped,
+		currentCoverage?.canonicalUrl,
+		checkForNewMainPage,
 	] );
 
 	/**
@@ -2411,7 +2465,7 @@ export default function Edit( {
 								__next40pxDefaultSize
 								type="url"
 								label={ __(
-									'Canonical URL',
+									'Main page',
 									'newspack-rolling-coverage'
 								) }
 								placeholder={ __(
@@ -2422,7 +2476,7 @@ export default function Edit( {
 								onChange={ setPendingCanonicalUrl }
 								disabled={ isApplyingUrl }
 								help={ __(
-									"The page readers land on when they open a link to one of this liveblog's entries. Leave blank to use the newest published post with Show set to All. Shared across every block connected to this liveblog.",
+									"The page readers land on when they open a link to one of this liveblog's entries. It's filled in when the first post or page showing all of this liveblog's entries is published, and changes only when you change it. Shared across every block connected to this liveblog.",
 									'newspack-rolling-coverage'
 								) }
 							/>
@@ -2603,7 +2657,7 @@ export default function Edit( {
 								isDismissible={ false }
 							>
 								{ __(
-									'This liveblog has no page yet, so the link won’t show. Publish a post with a Rolling Coverage block for this liveblog with Show set to All, or set a Canonical URL.',
+									'This liveblog has no page yet, so the link won’t show. Publish a post with a Rolling Coverage block for this liveblog with Show set to All, or choose a main page in the liveblog’s settings.',
 									'newspack-rolling-coverage'
 								) }
 							</Notice>

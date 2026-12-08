@@ -78,13 +78,13 @@ function getCoverageFormFields( labels: StatusLabels ) {
 		{
 			id: 'canonicalUrl',
 			type: 'text' as const,
-			label: __( 'Canonical URL', 'newspack-rolling-coverage' ),
+			label: __( 'Main page', 'newspack-rolling-coverage' ),
 			placeholder: __(
 				'https://example.com/live-coverage',
 				'newspack-rolling-coverage'
 			),
 			description: __(
-				"The page readers land on when they open a link to one of this liveblog's entries. Leave blank to use the newest published post with Show set to All.",
+				"The page readers land on when they open a link to one of this liveblog's entries. It's filled in when the first post or page showing all of this liveblog's entries is published, and changes only when you change it.",
 				'newspack-rolling-coverage'
 			),
 		},

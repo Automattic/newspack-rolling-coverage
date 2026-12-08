@@ -53,7 +53,7 @@ function PushNotificationsControl() {
 	const { editPost } = useDispatch( editorStore );
 
 	const warning = __(
-		'This entry’s liveblog has no page yet, so no notification will be sent. Publish a post with a Rolling Coverage block for this liveblog with Show set to All, or set a Canonical URL in the liveblog’s settings.',
+		'This entry’s liveblog has no page yet, so no notification will be sent. Publish a post with a Rolling Coverage block for this liveblog with Show set to All, or choose a main page in the liveblog’s settings.',
 		'newspack-rolling-coverage'
 	);
 
