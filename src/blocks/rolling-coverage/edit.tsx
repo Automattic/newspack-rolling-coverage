@@ -2074,21 +2074,25 @@ export default function Edit( {
 		]
 	);
 
-	// Derives the current page's permalink, and whether it's still a
-	// placeholder ".../auto-draft/" URL because the post is unsaved.
-	const { currentPagePermalink, isCurrentPageUnsaved } = useSelect(
-		( select ) => {
-			const editor = select( editorStore ) as unknown as {
-				getPermalink: () => string | null;
-				isEditedPostNew: () => boolean;
-			};
-			return {
-				currentPagePermalink: editor.getPermalink(),
-				isCurrentPageUnsaved: editor.isEditedPostNew(),
-			};
-		},
-		[]
-	);
+	// Derives the current page's permalink, whether it's still a placeholder
+	// ".../auto-draft/" URL because the post is unsaved, and whether it's
+	// published, which it must be to become a liveblog's main page.
+	const {
+		currentPagePermalink,
+		isCurrentPageUnsaved,
+		isCurrentPagePublished,
+	} = useSelect( ( select ) => {
+		const editor = select( editorStore ) as unknown as {
+			getPermalink: () => string | null;
+			isEditedPostNew: () => boolean;
+			isCurrentPostPublished: () => boolean;
+		};
+		return {
+			currentPagePermalink: editor.getPermalink(),
+			isCurrentPageUnsaved: editor.isEditedPostNew(),
+			isCurrentPagePublished: editor.isCurrentPostPublished(),
+		};
+	}, [] );
 
 	// Drives auto-applying the canonical URL on post save, below.
 	const { isSavingPost, isAutosavingPost } = useSelect( ( select ) => {
@@ -2383,10 +2387,17 @@ export default function Edit( {
 	 * main page, which the server saves when the liveblog had none, and if
 	 * so fills in the field and tells the editor.
 	 */
+	const latestCoverageId = useRef( coverageId );
+	latestCoverageId.current = coverageId;
+
 	const checkForNewMainPage = useCallback( async () => {
 		const coverage = await getCoverage( coverageId );
 
-		if ( ! coverage?.canonicalUrl ) {
+		// The block may have switched liveblogs while this was loading.
+		if (
+			! coverage?.canonicalUrl ||
+			latestCoverageId.current !== coverageId
+		) {
 			return;
 		}
 
@@ -2436,7 +2447,11 @@ export default function Edit( {
 
 		if ( ! canonicalUrlUnchanged ) {
 			handleApplyCanonicalUrl();
-		} else if ( ! isCapped && ! currentCoverage?.canonicalUrl ) {
+		} else if (
+			isCurrentPagePublished &&
+			! isCapped &&
+			! currentCoverage?.canonicalUrl
+		) {
 			checkForNewMainPage();
 		}
 	}, [
@@ -2445,6 +2460,7 @@ export default function Edit( {
 		coverageId,
 		canonicalUrlUnchanged,
 		handleApplyCanonicalUrl,
+		isCurrentPagePublished,
 		isCapped,
 		currentCoverage?.canonicalUrl,
 		checkForNewMainPage,

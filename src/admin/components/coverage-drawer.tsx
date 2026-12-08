@@ -220,7 +220,8 @@ function CoverageDrawer( {
 			taxMeta.canonicalUrlKey,
 			taxMeta.adsDisabledKey,
 			data,
-			isEditing && coverage ? coverage.id : undefined
+			isEditing && coverage ? coverage.id : undefined,
+			isEditing ? initialData : undefined
 		);
 
 		setIsSaving( false );

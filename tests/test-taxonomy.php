@@ -6,6 +6,7 @@
  * @package Newspack_Rolling_Coverage
  */
 
+use Newspack_Rolling_Coverage\Main_Page;
 use Newspack_Rolling_Coverage\Placements;
 use Newspack_Rolling_Coverage\Post_Type;
 use Newspack_Rolling_Coverage\Rolling_Coverage_Block;
@@ -527,14 +528,14 @@ class Test_Taxonomy extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * The page a coverage's links lead to is only ever its saved main page,
-	 * never one looked up on the fly, so it can't move unless an editor
-	 * changes it.
+	 * A coverage with a full-feed page but no saved main page, as coverages
+	 * were before main pages were saved.
+	 *
+	 * @return array{0: int, 1: int} Coverage term ID and page ID.
 	 */
-	public function test_page_url_is_only_the_saved_value() {
+	private static function coverage_with_unsaved_page(): array {
 		$coverage_id = self::create_coverage();
-
-		self::factory()->post->create(
+		$page_id     = self::factory()->post->create(
 			[
 				'post_type'    => 'page',
 				'post_status'  => 'publish',
@@ -544,7 +545,31 @@ class Test_Taxonomy extends Rolling_Coverage_TestCase {
 		delete_term_meta( $coverage_id, Taxonomy::CANONICAL_URL_META_KEY );
 		Placements::rebuild();
 
+		return [ $coverage_id, $page_id ];
+	}
+
+	/**
+	 * Once the one-time fill has run, the page a coverage's links lead to is
+	 * only ever its saved main page, never one looked up on the fly, so it
+	 * can't move unless an editor changes it.
+	 */
+	public function test_page_url_is_only_the_saved_value() {
+		[ $coverage_id ] = self::coverage_with_unsaved_page();
+		update_option( Main_Page::FILLED_OPTION, 1 );
+
 		$this->assertSame( '', Taxonomy::get_coverage_page_url( $coverage_id ) );
+	}
+
+	/**
+	 * Until the one-time fill runs, a coverage with no saved main page uses
+	 * the page the fill will save, so links and notifications keep working
+	 * between a site's update and the fill.
+	 */
+	public function test_page_url_uses_the_found_page_until_the_fill_runs() {
+		[ $coverage_id, $page_id ] = self::coverage_with_unsaved_page();
+		delete_option( Main_Page::FILLED_OPTION );
+
+		$this->assertSame( get_permalink( $page_id ), Taxonomy::get_coverage_page_url( $coverage_id ) );
 	}
 
 	/**

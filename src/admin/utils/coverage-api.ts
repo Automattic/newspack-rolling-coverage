@@ -53,6 +53,7 @@ async function updateCoverageStatus(
  * @param {string}           adsDisabledKey    - The meta key used to store whether ads are disabled.
  * @param {SaveCoverageData} data              - The coverage name, description, status, canonical URL, and ads-disabled flag.
  * @param {number}           id                - Optional term ID for updates.
+ * @param {SaveCoverageData} initial           - For an update, the values the form loaded with. Settings that match them aren't sent, so a value saved elsewhere since then (a main page set by publishing a page) isn't replaced.
  * @return {Promise<ApiResult>} Result indicating success or failure.
  */
 async function saveCoverage(
@@ -61,10 +62,23 @@ async function saveCoverage(
 	canonicalUrlKey: string,
 	adsDisabledKey: string,
 	data: SaveCoverageData,
-	id?: number
+	id?: number,
+	initial?: SaveCoverageData
 ): Promise< ApiResult > {
 	try {
 		const url = id ? `${ restBaseCoverages }/${ id }` : restBaseCoverages;
+		const meta: Record< string, unknown > = {};
+		const settings: [ string, keyof SaveCoverageData ][] = [
+			[ statusKey, 'status' ],
+			[ canonicalUrlKey, 'canonicalUrl' ],
+			[ adsDisabledKey, 'adsDisabled' ],
+		];
+
+		for ( const [ key, field ] of settings ) {
+			if ( ! initial || data[ field ] !== initial[ field ] ) {
+				meta[ key ] = data[ field ];
+			}
+		}
 
 		await apiFetch( {
 			url,
@@ -72,11 +86,7 @@ async function saveCoverage(
 			data: {
 				name: data.name,
 				description: data.description,
-				meta: {
-					[ statusKey ]: data.status,
-					[ canonicalUrlKey ]: data.canonicalUrl,
-					[ adsDisabledKey ]: data.adsDisabled,
-				},
+				meta,
 			},
 		} );
 		return { success: true };

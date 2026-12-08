@@ -219,8 +219,8 @@ class Placements {
 	 * The newest published post whose own content holds an uncapped Rolling
 	 * Coverage block for a coverage, from the stored map. A capped block only
 	 * shows a few entries and links to the main page, so it never makes a
-	 * post the main page. Main_Page::fill() gives coverages that predate
-	 * saved main pages this post.
+	 * post the main page. Taxonomy::get_coverage_page_url() uses it for
+	 * coverages with no saved main page until Main_Page::fill() saves it.
 	 *
 	 * @param int $coverage_id Coverage term ID.
 	 * @return int Post ID, or 0 when there is none.
@@ -316,8 +316,8 @@ class Placements {
 
 	/**
 	 * Marks the row whose page is the coverage's page as the main page and
-	 * moves it to the top, or adds a row for the page's URL when no place
-	 * matches it, as a canonical URL may not.
+	 * moves it to the top, or adds a row for it when no place matches, since
+	 * an editor can choose a page that holds no Rolling Coverage block.
 	 *
 	 * @param array[] $rows     Placement rows.
 	 * @param string  $page_url Coverage's page URL.

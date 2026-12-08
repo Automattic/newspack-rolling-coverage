@@ -138,7 +138,7 @@ class Taxonomy {
 				'type'         => 'string',
 				'default'      => self::STATUS_ACTIVE,
 			],
-			// Canonical URL to build push-notification links from; empty until set.
+			// The coverage's main page, where share links, entry permalinks, "All updates" links and notifications send readers. Main_Page fills it in; see get_coverage_page_url().
 			self::CANONICAL_URL_META_KEY                   => [
 				'show_in_rest'      => true,
 				'single'            => true,
@@ -630,13 +630,24 @@ class Taxonomy {
 	 * Returns the URL of a coverage's main page: where share links,
 	 * notifications, entry permalinks and "All updates" links send readers.
 	 * It's the saved canonical URL meta, which Main_Page fills in when the
-	 * first post showing all of the coverage's entries is published, and
-	 * which otherwise only an editor changes.
+	 * first post showing all of the coverage's entries is published.
+	 *
+	 * Until Main_Page's one-time fill has run, a coverage with no saved main
+	 * page uses the page the fill will save, so a site doesn't stop sending
+	 * notifications between updating the plugin and the fill's cron run.
 	 *
 	 * @param int $coverage_id Coverage term ID.
 	 * @return string Page URL, or '' when the coverage has no main page.
 	 */
 	public static function get_coverage_page_url( int $coverage_id ): string {
-		return (string) get_term_meta( $coverage_id, self::CANONICAL_URL_META_KEY, true );
+		$url = (string) get_term_meta( $coverage_id, self::CANONICAL_URL_META_KEY, true );
+
+		if ( '' !== $url || get_option( Main_Page::FILLED_OPTION ) ) {
+			return $url;
+		}
+
+		$post_id = Placements::page_id( $coverage_id );
+
+		return $post_id ? (string) get_permalink( $post_id ) : '';
 	}
 }
