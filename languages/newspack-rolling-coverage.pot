@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-07T12:22:17+00:00\n"
+"POT-Creation-Date: 2026-12-08T11:49:27+00:00\n"
 "Project-Id-Version: Newspack Rolling Coverage 0.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/newspack-rolling-coverage\n"
 "X-Domain: newspack-rolling-coverage\n"
@@ -86,9 +86,9 @@ msgid "Failed to decode AI response as JSON: %s"
 msgstr ""
 
 #: includes/ai/class-ai-service.php:488
-#: includes/blocks/class-rolling-coverage-block.php:5245
-#: includes/blocks/class-rolling-coverage-block.php:5457
-#: includes/blocks/class-rolling-coverage-block.php:5468
+#: includes/blocks/class-rolling-coverage-block.php:5283
+#: includes/blocks/class-rolling-coverage-block.php:5495
+#: includes/blocks/class-rolling-coverage-block.php:5506
 #: includes/class-post-type.php:1580
 #: includes/class-score.php:208
 #: includes/class-taxonomy.php:350
@@ -148,7 +148,7 @@ msgid "Full story"
 msgstr ""
 
 #: includes/blocks/class-breakout-post-link-block.php:66
-#: includes/blocks/class-rolling-coverage-block.php:3458
+#: includes/blocks/class-rolling-coverage-block.php:3496
 #: dist/blocks/breakout-post-link/index.js:1
 #: dist/blocks/rolling-coverage/index.js:5
 #: dist/blocks/rolling-coverage/index.js:29
@@ -405,7 +405,7 @@ msgid "Alert"
 msgstr ""
 
 #: includes/blocks/class-lite-feed.php:466
-#: includes/blocks/class-rolling-coverage-block.php:4903
+#: includes/blocks/class-rolling-coverage-block.php:4941
 #: dist/blocks/rolling-coverage/index.js:4
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Pinned"
@@ -417,7 +417,7 @@ msgstr ""
 
 #. translators: Button that loads older entries at the end of a liveblog's feed.
 #: includes/blocks/class-load-more-block.php:84
-#: includes/blocks/class-rolling-coverage-block.php:2314
+#: includes/blocks/class-rolling-coverage-block.php:2352
 #: dist/blocks/load-more/index.js:3
 #: dist/blocks/rolling-coverage/index.js:4
 #: dist/blocks/rolling-coverage/index.js:8
@@ -431,17 +431,17 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:1459
+#: includes/blocks/class-rolling-coverage-block.php:1497
 #: dist/blocks/rolling-coverage/index.js:32
 msgid "Select a liveblog to display its entries."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:1487
+#: includes/blocks/class-rolling-coverage-block.php:1525
 msgid "This liveblog is no longer available."
 msgstr ""
 
 #. translators: 1: number of liveblog entries newer than the one shown, from 1 to 10. 2: the site's own name for entries, singular or plural to match the number, as it reads mid-sentence.
-#: includes/blocks/class-rolling-coverage-block.php:2166
+#: includes/blocks/class-rolling-coverage-block.php:2204
 #: dist/blocks/rolling-coverage/view.js:6
 #, js-format,php-format
 msgid "%1$d newer %2$s"
@@ -450,7 +450,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of liveblog entries newer than the one shown, from 1 to 10.
-#: includes/blocks/class-rolling-coverage-block.php:2170
+#: includes/blocks/class-rolling-coverage-block.php:2208
 #: dist/blocks/rolling-coverage/view.js:7
 #, js-format,php-format
 msgid "%d newer entry"
@@ -459,7 +459,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: a round number the count of newer liveblog entries has passed: 10, 50 or 100. 2: the site's own name for entries, plural, as it reads mid-sentence.
-#: includes/blocks/class-rolling-coverage-block.php:2185
+#: includes/blocks/class-rolling-coverage-block.php:2223
 #: dist/blocks/rolling-coverage/view.js:8
 #, js-format,php-format
 msgid "%1$d+ newer %2$s"
@@ -468,7 +468,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: a round number the count of newer liveblog entries has passed: 10, 50 or 100.
-#: includes/blocks/class-rolling-coverage-block.php:2189
+#: includes/blocks/class-rolling-coverage-block.php:2227
 #: dist/blocks/rolling-coverage/view.js:9
 #, js-format,php-format
 msgid "%d+ newer entry"
@@ -477,50 +477,50 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the site's own name for liveblog entries, plural, as it reads mid-sentence; its grammatical gender is unknown.
-#: includes/blocks/class-rolling-coverage-block.php:2203
+#: includes/blocks/class-rolling-coverage-block.php:2241
 #, php-format
 msgid "No %s yet."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:2206
+#: includes/blocks/class-rolling-coverage-block.php:2244
 msgid "No entries yet."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:3473
+#: includes/blocks/class-rolling-coverage-block.php:3511
 #: dist/blocks/rolling-coverage/index.js:27
 msgid "Coverage of this news event has concluded and this feed is now archived."
 msgstr ""
 
 #. translators: %s: Liveblog name.
-#: includes/blocks/class-rolling-coverage-block.php:3477
+#: includes/blocks/class-rolling-coverage-block.php:3515
 #: dist/blocks/rolling-coverage/index.js:27
 #, js-format,php-format
 msgid "Coverage of “%s” has concluded and this feed is now archived."
 msgstr ""
 
 #. translators: 1: the site's own name for one liveblog entry, as it reads mid-sentence; its grammatical gender is unknown. 2: the same name for several entries.
-#: includes/blocks/class-rolling-coverage-block.php:4937
+#: includes/blocks/class-rolling-coverage-block.php:4975
 #, php-format
 msgid "This %1$s is now out of date compared to newer %2$s, but is preserved as it originally appeared."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:4943
+#: includes/blocks/class-rolling-coverage-block.php:4981
 msgid "This entry is now out of date compared to newer entries, but is preserved as it originally appeared."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5175
+#: includes/blocks/class-rolling-coverage-block.php:5213
 msgid "How many entries a capped feed shows, so a Lite or empty-key request stays capped without a stored config."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5180
+#: includes/blocks/class-rolling-coverage-block.php:5218
 msgid "Whether a Lite Site page asks, so entries come as text, as that page renders them."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5185
+#: includes/blocks/class-rolling-coverage-block.php:5223
 msgid "Whether a page asks for the coverage's recent changes rather than those after its own cursor, so every reader of the page asks the same URL."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5476
+#: includes/blocks/class-rolling-coverage-block.php:5514
 msgid "One of cursor, before or recent must be provided."
 msgstr ""
 
