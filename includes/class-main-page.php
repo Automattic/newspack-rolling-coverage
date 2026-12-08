@@ -50,11 +50,10 @@ class Main_Page {
 
 	/**
 	 * Gives each coverage without a main page the newest published post
-	 * showing all of its entries: the page its share links and "All updates"
-	 * links already led to, and the one Taxonomy::get_coverage_page_url()
-	 * uses until this has run. From then on its entry permalinks redirect
-	 * there and its notifications send. Tries again later while the
-	 * placements map can't be trusted, and runs once.
+	 * showing all of its entries: the page Taxonomy::get_coverage_page_url()
+	 * already returns for it until this has run, so its links don't move.
+	 * Tries again later while the placements map can't be trusted, and runs
+	 * once.
 	 */
 	public static function fill(): void {
 		$pages = Placements::fresh_pages();

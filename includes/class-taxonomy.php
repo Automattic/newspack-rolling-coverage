@@ -138,7 +138,9 @@ class Taxonomy {
 				'type'         => 'string',
 				'default'      => self::STATUS_ACTIVE,
 			],
-			// The coverage's main page, where share links, entry permalinks, "All updates" links and notifications send readers. Main_Page fills it in; see get_coverage_page_url().
+			// The coverage's main page, where share links, entry permalinks,
+			// "All updates" links and notifications send readers. Main_Page
+			// fills it in; see get_coverage_page_url().
 			self::CANONICAL_URL_META_KEY                   => [
 				'show_in_rest'      => true,
 				'single'            => true,
@@ -633,8 +635,9 @@ class Taxonomy {
 	 * first post showing all of the coverage's entries is published.
 	 *
 	 * Until Main_Page's one-time fill has run, a coverage with no saved main
-	 * page uses the page the fill will save, so a site doesn't stop sending
-	 * notifications between updating the plugin and the fill's cron run.
+	 * page uses the page the fill will save, while it's still published. Share
+	 * links and "All updates" links already led there, so they keep working
+	 * between the plugin update and the fill's cron run.
 	 *
 	 * @param int $coverage_id Coverage term ID.
 	 * @return string Page URL, or '' when the coverage has no main page.
@@ -648,6 +651,6 @@ class Taxonomy {
 
 		$post_id = Placements::page_id( $coverage_id );
 
-		return $post_id ? (string) get_permalink( $post_id ) : '';
+		return $post_id && 'publish' === get_post_status( $post_id ) ? (string) get_permalink( $post_id ) : '';
 	}
 }

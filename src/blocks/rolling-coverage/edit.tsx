@@ -46,6 +46,7 @@ import {
 	createInterpolateElement,
 	useState,
 	useEffect,
+	useLayoutEffect,
 	useCallback,
 	useMemo,
 	useRef,
@@ -2075,22 +2076,25 @@ export default function Edit( {
 	);
 
 	// Derives the current page's permalink, whether it's still a placeholder
-	// ".../auto-draft/" URL because the post is unsaved, and whether it's
-	// published, which it must be to become a liveblog's main page.
+	// ".../auto-draft/" URL because the post is unsaved, and whether its saved
+	// state lets it become a liveblog's main page: published, with no password,
+	// as the server requires.
 	const {
 		currentPagePermalink,
 		isCurrentPageUnsaved,
-		isCurrentPagePublished,
+		canCurrentPageBeMainPage,
 	} = useSelect( ( select ) => {
 		const editor = select( editorStore ) as unknown as {
 			getPermalink: () => string | null;
 			isEditedPostNew: () => boolean;
-			isCurrentPostPublished: () => boolean;
+			getCurrentPostAttribute: ( attribute: string ) => unknown;
 		};
 		return {
 			currentPagePermalink: editor.getPermalink(),
 			isCurrentPageUnsaved: editor.isEditedPostNew(),
-			isCurrentPagePublished: editor.isCurrentPostPublished(),
+			canCurrentPageBeMainPage:
+				'publish' === editor.getCurrentPostAttribute( 'status' ) &&
+				! editor.getCurrentPostAttribute( 'password' ),
 		};
 	}, [] );
 
@@ -2382,14 +2386,17 @@ export default function Edit( {
 	const canonicalUrlUnchanged =
 		( currentCoverage?.canonicalUrl || '' ) === pendingCanonicalUrl;
 
+	// The liveblog the block shows now, for checks that finish after a switch.
+	const latestCoverageId = useRef( coverageId );
+	useLayoutEffect( () => {
+		latestCoverageId.current = coverageId;
+	}, [ coverageId ] );
+
 	/**
 	 * After a save, checks whether publishing made this post the liveblog's
 	 * main page, which the server saves when the liveblog had none, and if
 	 * so fills in the field and tells the editor.
 	 */
-	const latestCoverageId = useRef( coverageId );
-	latestCoverageId.current = coverageId;
-
 	const checkForNewMainPage = useCallback( async () => {
 		const coverage = await getCoverage( coverageId );
 
@@ -2448,7 +2455,7 @@ export default function Edit( {
 		if ( ! canonicalUrlUnchanged ) {
 			handleApplyCanonicalUrl();
 		} else if (
-			isCurrentPagePublished &&
+			canCurrentPageBeMainPage &&
 			! isCapped &&
 			! currentCoverage?.canonicalUrl
 		) {
@@ -2460,7 +2467,7 @@ export default function Edit( {
 		coverageId,
 		canonicalUrlUnchanged,
 		handleApplyCanonicalUrl,
-		isCurrentPagePublished,
+		canCurrentPageBeMainPage,
 		isCapped,
 		currentCoverage?.canonicalUrl,
 		checkForNewMainPage,
