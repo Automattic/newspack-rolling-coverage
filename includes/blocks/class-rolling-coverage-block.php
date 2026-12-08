@@ -313,6 +313,7 @@ class Rolling_Coverage_Block {
 		add_action( 'transition_post_status', [ __CLASS__, 'update_coverage_last_modified' ], 11, 3 );
 		add_filter( 'posts_where', [ __CLASS__, 'load_more_bound_where' ], 10, 2 );
 		add_filter( 'posts_where', [ __CLASS__, 'marker_where' ], 10, 2 );
+		add_filter( 'render_block_core/post-date', [ __CLASS__, 'mark_absolute_entry_date' ], 9, 3 );
 		add_filter( 'render_block_core/post-date', [ __CLASS__, 'mark_relative_entry_date' ], 10, 3 );
 		add_filter( 'render_block_core/post-date', [ __CLASS__, 'mark_earlier_day_entry_date' ], 10, 3 );
 		add_filter( 'pre_option_show_avatars', [ __CLASS__, 'show_entry_avatars' ] );
@@ -992,6 +993,43 @@ class Rolling_Coverage_Block {
 		}
 
 		return $content->get_updated_html();
+	}
+
+	/**
+	 * Marks an entry's absolute date, any format but the relative one, the
+	 * site's default included, so Newspack's site-wide relative dates leave it
+	 * alone: converted text would never update as entries arrive. Runs before
+	 * that conversion, which is at priority 10. Dates of other posts rendered
+	 * inside an entry, such as a Query Loop in its content, keep the site's
+	 * behavior.
+	 *
+	 * Parameters stay untyped, as in mark_relative_entry_date().
+	 *
+	 * @param string   $block_content Rendered block.
+	 * @param array    $block         Parsed block.
+	 * @param WP_Block $instance      Block instance.
+	 * @return string
+	 */
+	public static function mark_absolute_entry_date( $block_content, $block, $instance ) {
+		$format = $block['attrs']['format'] ?? '';
+
+		if (
+			! is_string( $block_content ) ||
+			! $instance instanceof WP_Block ||
+			'human-diff' === $format ||
+			! self::$entry_render_depth ||
+			Post_Type::CPT_SLUG !== ( $instance->context['postType'] ?? '' )
+		) {
+			return $block_content;
+		}
+
+		$date = new WP_HTML_Tag_Processor( $block_content );
+
+		if ( $date->next_tag() ) {
+			$date->set_attribute( 'data-newspack-absolute-date', '' );
+		}
+
+		return $date->get_updated_html();
 	}
 
 	/**

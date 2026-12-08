@@ -272,6 +272,41 @@ class Test_Entry_Bindings extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * An entry's absolute date opts out of Newspack's site-wide relative
+	 * dates before newspack-plugin's conversion at priority 10 reads it; a
+	 * relative one, or any date outside an entry, does not.
+	 */
+	public function test_absolute_entry_dates_opt_out_of_relative_dates() {
+		$entry_id = self::create_entry( self::create_coverage() );
+		$entry    = get_post( $entry_id );
+		$absolute = parse_blocks( '<!-- wp:post-date {"format":"g:i a"} /-->' );
+		$default  = parse_blocks( '<!-- wp:post-date /-->' );
+		$relative = parse_blocks( '<!-- wp:post-date {"format":"human-diff"} /-->' );
+		$marker   = '#<div [^>]*data-newspack-absolute-date=""[^>]*class="wp-block-post-date[^"]*"[^>]*><time#';
+
+		$this->assertLessThan( 10, has_filter( 'render_block_core/post-date', [ Rolling_Coverage_Block::class, 'mark_absolute_entry_date' ] ), 'The marker should be in place before newspack-plugin converts dates at priority 10.' );
+		$this->assertMatchesRegularExpression( $marker, Rolling_Coverage_Block::render_entry( $entry, $absolute ), 'An absolute entry date should carry the marker on its wrapper.' );
+		$this->assertMatchesRegularExpression( $marker, Rolling_Coverage_Block::render_entry( $entry, $default ), 'An entry date in the default format should carry the marker.' );
+		$this->assertStringNotContainsString( 'data-newspack-absolute-date', Rolling_Coverage_Block::render_entry( $entry, $relative ), 'A relative entry date should not carry the marker.' );
+
+		$html = ( new WP_Block(
+			$absolute[0],
+			[
+				'postId'   => self::factory()->post->create(),
+				'postType' => 'post',
+			]
+		) )->render();
+
+		$this->assertStringNotContainsString( 'data-newspack-absolute-date', $html, 'An absolute date outside an entry should not carry the marker.' );
+
+		$query_loop = parse_blocks( '<!-- wp:query {"queryId":1,"query":{"postType":"post","perPage":1,"inherit":false}} --><!-- wp:post-template --><!-- wp:post-date {"format":"g:i a"} /--><!-- /wp:post-template --><!-- /wp:query -->' );
+		$html       = Rolling_Coverage_Block::render_entry( $entry, $query_loop );
+
+		$this->assertStringContainsString( 'wp-block-post-date', $html, 'The Query Loop should render a post date.' );
+		$this->assertStringNotContainsString( 'data-newspack-absolute-date', $html, 'A date of another post inside an entry should not carry the marker.' );
+	}
+
+	/**
 	 * An entry's Buttons block renders nothing when none of its buttons do,
 	 * and is left alone outside an entry.
 	 */
@@ -1620,7 +1655,7 @@ class Test_Entry_Bindings extends Rolling_Coverage_TestCase {
 		$breakout_id = self::add_breakout( $entry_id, 'publish' );
 		$html        = self::render_markup( $entry_id, $markup );
 
-		$this->assertMatchesRegularExpression( '#<div class="wp-block-column[^"]*" style="flex-basis:6rem"><div class="wp-block-post-date"><time#', $html );
+		$this->assertMatchesRegularExpression( '#<div class="wp-block-column[^"]*" style="flex-basis:6rem"><div [^>]*class="wp-block-post-date"><time#', $html );
 		$this->assertMatchesRegularExpression( '#<p class="[^"]*newspack-rolling-coverage-read-more[^"]*"><a href="' . preg_quote( esc_url( get_permalink( $breakout_id ) ), '#' ) . '">Read more</a></p>#', $html );
 	}
 
