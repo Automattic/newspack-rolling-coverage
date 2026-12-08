@@ -84,7 +84,7 @@ function getCoverageFormFields( labels: StatusLabels ) {
 				'newspack-rolling-coverage'
 			),
 			description: __(
-				"The page readers land on when they open a link to one of this liveblog's entries. It's filled in when the first post or page showing all of this liveblog's entries is published, and changes only when you change it.",
+				"Where links to this liveblog's entries go.",
 				'newspack-rolling-coverage'
 			),
 		},

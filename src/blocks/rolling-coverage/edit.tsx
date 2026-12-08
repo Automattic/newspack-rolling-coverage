@@ -2476,7 +2476,7 @@ export default function Edit( {
 								onChange={ setPendingCanonicalUrl }
 								disabled={ isApplyingUrl }
 								help={ __(
-									"The page readers land on when they open a link to one of this liveblog's entries. It's filled in when the first post or page showing all of this liveblog's entries is published, and changes only when you change it. Shared across every block connected to this liveblog.",
+									"Where links to this liveblog's entries go. Shared by all of its blocks.",
 									'newspack-rolling-coverage'
 								) }
 							/>
@@ -2657,7 +2657,7 @@ export default function Edit( {
 								isDismissible={ false }
 							>
 								{ __(
-									'This liveblog has no page yet, so the link won’t show. Publish a post with a Rolling Coverage block for this liveblog with Show set to All, or choose a main page in the liveblog’s settings.',
+									'No main page yet, so this link won’t show. Publish a block set to Show All, or choose a main page in the liveblog’s settings.',
 									'newspack-rolling-coverage'
 								) }
 							</Notice>
