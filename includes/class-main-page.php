@@ -13,9 +13,10 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Fills in a coverage's main page (its canonical URL meta) when the first
- * post showing all of its entries is published. Once saved, only an editor
- * changes it: nothing here overwrites a value, so links, notifications and
- * redirects keep pointing at the page an editor can see in the settings.
+ * post showing all of its entries is published. Nothing here replaces a
+ * saved value, so links, notifications and redirects keep pointing at the
+ * page an editor can see in the settings until an editor changes it. An
+ * editor who clears it gets it filled in again by the next such post saved.
  */
 class Main_Page {
 
@@ -49,8 +50,10 @@ class Main_Page {
 
 	/**
 	 * Gives each coverage without a main page the newest published post
-	 * showing all of its entries: the page its links already led to before
-	 * main pages were saved, so they don't move. Tries again later while the
+	 * showing all of its entries: the page its share links and "All updates"
+	 * links already led to, and the one Taxonomy::get_coverage_page_url()
+	 * uses until this has run. From then on its entry permalinks redirect
+	 * there and its notifications send. Tries again later while the
 	 * placements map can't be trusted, and runs once.
 	 */
 	public static function fill(): void {

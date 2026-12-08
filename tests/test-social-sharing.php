@@ -114,10 +114,10 @@ class Test_Social_Sharing extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * With no canonical URL, a plain entry permalink resolves to the page
-	 * showing the full feed; the canonical URL overrides it.
+	 * A plain entry permalink resolves to the liveblog's main page, which
+	 * publishing a full feed saves and an editor can replace.
 	 */
-	public function test_entry_canonical_url_falls_back_to_the_coverage_page() {
+	public function test_entry_canonical_url_is_the_main_page() {
 		$coverage_id = self::create_coverage();
 		$entry       = get_post( self::create_entry( $coverage_id ) );
 

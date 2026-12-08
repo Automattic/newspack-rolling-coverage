@@ -254,17 +254,15 @@ class Test_Main_Page extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * The fill is scheduled once, and never again after it has run.
+	 * The fill is scheduled while it hasn't run, and never again after it has.
 	 */
-	public function test_fill_schedules_once() {
+	public function test_fill_schedules_until_it_has_run() {
 		wp_clear_scheduled_hook( Main_Page::FILL_HOOK );
+		delete_option( Main_Page::FILLED_OPTION );
 
 		Main_Page::maybe_schedule_fill();
-		$scheduled = wp_next_scheduled( Main_Page::FILL_HOOK );
-		Main_Page::maybe_schedule_fill();
 
-		$this->assertNotFalse( $scheduled );
-		$this->assertSame( $scheduled, wp_next_scheduled( Main_Page::FILL_HOOK ) );
+		$this->assertNotFalse( wp_next_scheduled( Main_Page::FILL_HOOK ) );
 
 		wp_clear_scheduled_hook( Main_Page::FILL_HOOK );
 		update_option( Main_Page::FILLED_OPTION, 1 );
@@ -272,5 +270,48 @@ class Test_Main_Page extends Rolling_Coverage_TestCase {
 		Main_Page::maybe_schedule_fill();
 
 		$this->assertFalse( wp_next_scheduled( Main_Page::FILL_HOOK ) );
+	}
+
+	/**
+	 * A fill already waiting, such as a retry after the rebuild lock, isn't
+	 * joined by a second one on every request.
+	 */
+	public function test_a_waiting_fill_is_not_scheduled_again() {
+		wp_clear_scheduled_hook( Main_Page::FILL_HOOK );
+		delete_option( Main_Page::FILLED_OPTION );
+		$retry_at = time() + HOUR_IN_SECONDS;
+		wp_schedule_single_event( $retry_at, Main_Page::FILL_HOOK );
+
+		Main_Page::maybe_schedule_fill();
+
+		$fills = array_filter(
+			_get_cron_array(),
+			static fn( $hooks ) => isset( $hooks[ Main_Page::FILL_HOOK ] )
+		);
+		$this->assertSame( [ $retry_at ], array_keys( $fills ) );
+	}
+
+	/**
+	 * A main page saved by another request after this one first read the
+	 * coverage's meta is kept: the claim reads past the object cache.
+	 */
+	public function test_claim_keeps_a_main_page_saved_by_another_request() {
+		global $wpdb;
+
+		$coverage_id = self::create_coverage();
+		get_term_meta( $coverage_id, Taxonomy::CANONICAL_URL_META_KEY, true );
+		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+			$wpdb->termmeta,
+			[
+				'term_id'    => $coverage_id,
+				'meta_key'   => Taxonomy::CANONICAL_URL_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key
+				'meta_value' => home_url( '/chosen/' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_value
+			]
+		);
+
+		self::factory()->post->create( [ 'post_content' => self::feed( $coverage_id ) ] );
+
+		wp_cache_delete( $coverage_id, 'term_meta' );
+		$this->assertSame( home_url( '/chosen/' ), self::main_page( $coverage_id ) );
 	}
 }

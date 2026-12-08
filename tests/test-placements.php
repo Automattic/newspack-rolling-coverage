@@ -307,9 +307,6 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 		$this->assertSame( $page_id, Placements::page_id( $coverage_id ) );
 	}
 
-
-
-
 	/**
 	 * A row lists feeds that show every entry, then capped feeds, then
 	 * Coverage Status and Follow Coverage, and lists a label once even when
@@ -1025,7 +1022,6 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 		$this->assertSame( $page_id, Placements::page_id( $coverage_id ) );
 	}
 
-
 	/**
 	 * A canonical URL saved with different percent-encoding still matches
 	 * its page.
@@ -1178,10 +1174,10 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * Without a canonical URL, the page found to show the full feed is the
-	 * main page.
+	 * The map records the post showing the full feed as the coverage's page,
+	 * the one the one-time main page fill saves.
 	 */
-	public function test_the_found_page_is_the_main_page() {
+	public function test_map_page_is_the_full_feed_post() {
 		$coverage_id = self::create_coverage();
 		$page_id     = self::publish( self::feed( $coverage_id ), [ 'post_date' => '2026-01-01 10:00:00' ] );
 		$capped_id   = self::publish( self::feed( $coverage_id, [ 'latestOnly' => true ] ), [ 'post_date' => '2026-02-01 10:00:00' ] );
