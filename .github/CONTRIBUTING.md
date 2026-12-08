@@ -87,8 +87,8 @@ When the OneSignal plugin is installed, configured, and v3-active, readers can f
 
 ### Social sharing and deep links
 
-- **Share links.** The Share block shares the entry's permalink with `?rc_source={post_id}`: the page it was shared from, or for a capped feed, the coverage's page. A capped feed shares the plain permalink when its canonical URL has no post behind it, has a query the post's permalink doesn't, or its coverage has no page. The entry page serves its own Open Graph tags to social crawlers, which don't run JavaScript, and a script sends visitors on to the host page.
-- **Plain permalinks.** When the entry's coverage has a page (`Taxonomy::get_coverage_page_url()`: its canonical URL, or else the newest published post with an uncapped feed), a request for the entry's permalink without `rc_source` is redirected (302 by default) to that page, for crawlers and visitors alike. Without one, the entry page renders.
+- **Share links.** The Share block shares the entry's permalink with `?rc_source={post_id}`: the page it was shared from, or for a capped feed, the coverage's page. A capped feed shares the plain permalink when its main page has no post behind it, has a query the post's permalink doesn't, or its coverage has no main page. The entry page serves its own Open Graph tags to social crawlers, which don't run JavaScript, and a script sends visitors on to the host page.
+- **Plain permalinks.** When the entry's coverage has a main page (`Taxonomy::get_coverage_page_url()`, the `rolling_coverage_canonical_url` meta), a request for the entry's permalink without `rc_source` is redirected (302 by default) to that page, for crawlers and visitors alike. Without one, the entry page renders.
 - Both destinations carry `?rolling-coverage-entry={slug}` and the `#newspack-rolling-coverage-entry-{id}` anchor, so the feed opens at the entry. The slug isn't a public query var, because WordPress would then show the blog posts page for a link to a static front page. `Social_Sharing::read_entry_query_var()` sets it after the main query runs.
 - **Entries hidden by their coverage.** When none of an entry's coverages exists outside the trash, its permalink answers with a 404 for every visitor, before either redirect. Front-end listings of entries, such as `?post_type=rolling_cov_entry` and its feed, leave it out, and so do oEmbed and Yoast SEO's head route (`Post_Type::is_hidden_by_coverage()`, `Post_Type::hide_entries_from_main_query()`).
 
@@ -319,6 +319,7 @@ Each sets the default its filter starts from, so a filter callback still wins.
 - `rolling_coverage_ai_settings` (AI prompt settings).
 - `rolling_coverage_slack_bot_token`, `rolling_coverage_slack_signing_secret`, `rolling_coverage_slack_settings`, `rolling_coverage_slack_channel_map`, `rolling_coverage_slack_bot_user_id` (all non-autoloaded).
 - `rolling_coverage_slack_monitor_last_seen`, `rolling_coverage_slack_monitor_filename`.
+- `rolling_coverage_main_pages_filled`: set once coverages that predate saved main pages have been given one (see "The main page" in `src/admin/DEVELOPMENT.md`).
 - `rolling_coverage_placements` (stored map of the published places that show each coverage), `rolling_coverage_placements_stale`, `rolling_coverage_placements_lock` (rebuild lock, 300s TTL).
 - `rolling_coverage_entry_name`, `rolling_coverage_latest_label`, `rolling_coverage_breakout_label` (reader-facing label settings).
 - `rolling_coverage_status_labels` (custom coverage status labels).
@@ -339,6 +340,7 @@ Useful query vars for developers on `WP_Query`:
 
 - `rolling_coverage_cleanup_orphaned_entries` — permanently deletes entries orphaned by coverage deletion, in batches of 50, rescheduling while entries remain. Scheduled on coverage deletion and cleared on deactivation.
 - `newspack_rolling_coverage_send_notification` — single event that sends an entry's deferred push notification.
+- `newspack_rolling_coverage_fill_main_pages` — single event that gives coverages without a main page the newest post showing all of their entries, once.
 - `newspack_rolling_coverage_rebuild_placements` — single event that rebuilds the stored placements map after a change.
 
 ### Capabilities

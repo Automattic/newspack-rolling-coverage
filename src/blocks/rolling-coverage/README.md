@@ -59,8 +59,8 @@ Says whether the block uses a shared layout, naming it (such as "Uses the shared
 | Setting | What it does |
 | --- | --- |
 | Liveblog | The liveblog the block shows. |
-| Canonical URL | The page readers land on when they open a link to one of this liveblog's entries, instead of the newest published post with Show set to All. It is shared by every block connected to this liveblog. Saved to the liveblog when you save the page. Editors and administrators can change it. Shown once a liveblog is selected. |
-| Use This Page | Fills Canonical URL with this page's address. Save the page first to get its address. Hidden when Show is set to Latest. |
+| Main page | The page readers land on when they open a link to one of this liveblog's entries. It's filled in when the first post or page showing all of this liveblog's entries is published, and changes only when you change it. It is shared by every block connected to this liveblog. Saved to the liveblog when you save the page. Editors and administrators can change it. Shown once a liveblog is selected. |
+| Use This Page | Fills Main page with this page's address. Save the page first to get its address. Hidden when Show is set to Latest. |
 
 ### Entries
 
