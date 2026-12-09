@@ -56,7 +56,7 @@ function PushNotificationsControl() {
 	const { editPost } = useDispatch( editorStore );
 
 	const warning = __(
-		'No main page yet, so no notification will be sent. Publish a block set to Show All, or choose a main page in the liveblog’s settings.',
+		'No main page yet, so no notification will be sent. Publish a block set to Show All, or edit the liveblog and set a main page.',
 		'newspack-rolling-coverage'
 	);
 

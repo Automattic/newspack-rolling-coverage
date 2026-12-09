@@ -139,30 +139,6 @@ async function getCoverage( id: number ): Promise< CoverageOption | null > {
 }
 
 /**
- * Updates a coverage term's canonical URL, used to build push-notification
- * links for its entries.
- *
- * @param {number} id  Coverage term ID.
- * @param {string} url New canonical URL value.
- * @return {Promise<boolean>} Whether the update succeeded.
- */
-async function updateCoverageCanonicalUrl(
-	id: number,
-	url: string
-): Promise< boolean > {
-	try {
-		await apiFetch( {
-			url: `${ COVERAGES_REST_BASE }/${ id }`,
-			method: 'POST',
-			data: { meta: { [ CANONICAL_URL_META_KEY ]: url } },
-		} );
-		return true;
-	} catch ( error ) {
-		return false;
-	}
-}
-
-/**
  * Fetches the IDs of a coverage's current published entries, newest first,
  * for the editor's per-entry template preview.
  *
@@ -358,7 +334,6 @@ function isLayoutContent( content?: { raw?: string } | string ): boolean {
 export {
 	searchCoverages,
 	getCoverage,
-	updateCoverageCanonicalUrl,
 	fetchEntryPreviewContexts,
 	generateKeyTakeaways,
 	getLayoutId,

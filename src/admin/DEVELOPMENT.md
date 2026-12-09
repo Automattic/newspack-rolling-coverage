@@ -440,7 +440,7 @@ Posts come first, newest first, then templates, template parts, widget areas and
 
 ### The main page
 
-A coverage's main page is its `rolling_coverage_canonical_url` meta, labeled "Main page" in the coverage drawer and the Rolling Coverage block's Liveblog panel. Notifications, entry permalinks, share links from capped feeds, and "All updates" links all read it through `Taxonomy::get_coverage_page_url()`. Once saved, nothing replaces it automatically, so it only moves when an editor changes it or when the post it points to gets a new address. An editor who clears it gets it filled in again by the next save of a published post with an uncapped feed.
+A coverage's main page is its `rolling_coverage_canonical_url` meta, labeled "Main page" in the coverage drawer, the only place an editor changes it. Notifications, entry permalinks, share links from capped feeds, and "All updates" links all read it through `Taxonomy::get_coverage_page_url()`. Once saved, nothing replaces it automatically, so it only moves when an editor changes it or when the post it points to gets a new address. An editor who clears it gets it filled in again by the next save of a published post with an uncapped feed.
 
 `Main_Page` (`includes/class-main-page.php`) fills it in:
 
