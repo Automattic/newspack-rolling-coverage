@@ -76,7 +76,7 @@ A coverage's Summary (an entry flagged by `Summary::META_KEY`; see [Summary](../
 In the built-in layouts, each entry has a "Share" link to the entry (`shareLink()` in `template.ts`). No entry group has a "Read more" link to the breakout post, since the Full Story Entry's card stands in for it (see Breakout cards); Bulletin's Full Story Entry has a Read more button bound to `breakoutUrl`, and a template of a site's own can hold either. Both are core paragraphs the server finds by class, and both render nothing when there is nothing to link to. A Read more button bound to the entry's breakout post works the same way, as described below.
 
 - **Read more** carries `newspack-rolling-coverage-read-more` (`Entry_Bindings::READ_MORE_CLASS`). `Entry_Bindings::link_read_more()` links it to the entry's published breakout post (`Breakout::get_published_breakout_url()`) and drops it when there is none. A Buttons block the missing link leaves empty goes too (`Rolling_Coverage_Block::drop_empty_entry_buttons()`), and so does any block it leaves empty inside the pinned card (`without_breakout_link()`). The editor preview mirrors both.
-- **Share** carries `newspack-rolling-coverage-share` (`Entry_Bindings::SHARE_CLASS`). `Entry_Bindings::link_share()` links it to the entry's share URL (`Social_Sharing::get_entry_share_url()`: the entry's permalink, with the page it was shared from in `rc_source`), marks it `data-rc-share` with `role="button"`, and gives it an accessible name that includes the entry, such as "Share: Polls close at 8pm". It drops when the entry isn't published.
+- **Share** carries `newspack-rolling-coverage-share` (`Entry_Bindings::SHARE_CLASS`). `Entry_Bindings::link_share()` links it to the entry's share URL (`Social_Sharing::get_entry_share_url()`: the entry's permalink, with the page it was shared from in `rc_source`, or for a capped feed the coverage's page; a capped feed gets the plain permalink when its main page has no post behind it or has a query the post's permalink doesn't, which redirects there, or when the coverage has no main page, which shows the entry's own page), marks it `data-rc-share` with `role="button"`, and gives it an accessible name that includes the entry, such as "Share: Polls close at 8pm". It drops when the entry isn't published.
 
 `Entry_Bindings::link_paragraph()` puts the link on the template's placeholder link (`href="#"`), or wraps the paragraph's content in a new one. A link the author added inside the paragraph is left alone, since links can't nest.
 
@@ -170,6 +170,12 @@ Everything else that reads an entry's excerpt gets these words too, such as the 
 - The `LiveBlogPosting` schema, cached for every visitor, builds each update from `public_content()` and leaves restricted entries out. An entry that is only a title, such as a one-line Slack headline, uses its title as the body. An update's headline is the entry's title, or its body's first ten words when it has none, as plain text like the body: tags removed and entities decoded (`Post_Type::plain_title()`).
 
 The entries list in the admin reads `Post_Type::get_entry_summary()`, which includes everything, as does the AI prompt, which editors send to the AI provider.
+
+## Main page
+
+The block has no field for the main page: editors set it in the coverage drawer (see "The main page" in `src/admin/DEVELOPMENT.md`). Publishing can set it on the server (`Main_Page::claim_on_publish()`), so when a manual save of the post finishes, an uncapped block fetches the coverage again, if the post is published with no password and the coverage had no main page when the block loaded it. Only such a post can become a main page. If the save set a main page and that page is this post, a snackbar says "This is now the main page for “{liveblog}”." The notice ID includes the coverage ID, so two blocks for one coverage show one notice.
+
+The Link to all updates warning shows when the coverage has no main page (`pageUrl` from the coverage fetch) and the layout has the link.
 
 ## Server rendering and polling
 

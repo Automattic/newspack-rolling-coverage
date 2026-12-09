@@ -86,6 +86,7 @@ async function searchCoverages( search: string ): Promise< CoverageOption[] > {
 					( ( term.meta as Record< string, unknown > )?.[
 						CANONICAL_URL_META_KEY
 					] as string ) || '',
+				pageUrl: String( term.pageUrl ?? '' ),
 				adsDisabled: Boolean(
 					( term.meta as Record< string, unknown > )?.[
 						ADS_DISABLED_META_KEY
@@ -125,6 +126,7 @@ async function getCoverage( id: number ): Promise< CoverageOption | null > {
 				( ( term.meta as Record< string, unknown > )?.[
 					CANONICAL_URL_META_KEY
 				] as string ) || '',
+			pageUrl: String( term.pageUrl ?? '' ),
 			adsDisabled: Boolean(
 				( term.meta as Record< string, unknown > )?.[
 					ADS_DISABLED_META_KEY
@@ -133,30 +135,6 @@ async function getCoverage( id: number ): Promise< CoverageOption | null > {
 		};
 	} catch ( error ) {
 		return null;
-	}
-}
-
-/**
- * Updates a coverage term's canonical URL, used to build push-notification
- * links for its entries.
- *
- * @param {number} id  Coverage term ID.
- * @param {string} url New canonical URL value.
- * @return {Promise<boolean>} Whether the update succeeded.
- */
-async function updateCoverageCanonicalUrl(
-	id: number,
-	url: string
-): Promise< boolean > {
-	try {
-		await apiFetch( {
-			url: `${ COVERAGES_REST_BASE }/${ id }`,
-			method: 'POST',
-			data: { meta: { [ CANONICAL_URL_META_KEY ]: url } },
-		} );
-		return true;
-	} catch ( error ) {
-		return false;
 	}
 }
 
@@ -356,7 +334,6 @@ function isLayoutContent( content?: { raw?: string } | string ): boolean {
 export {
 	searchCoverages,
 	getCoverage,
-	updateCoverageCanonicalUrl,
 	fetchEntryPreviewContexts,
 	generateKeyTakeaways,
 	getLayoutId,
