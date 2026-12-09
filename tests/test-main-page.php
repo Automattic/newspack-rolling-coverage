@@ -314,4 +314,66 @@ class Test_Main_Page extends Rolling_Coverage_TestCase {
 		wp_cache_delete( $coverage_id, 'term_meta' );
 		$this->assertSame( home_url( '/chosen/' ), self::main_page( $coverage_id ) );
 	}
+
+	/**
+	 * A fill that keeps finding the map unusable stops after its last
+	 * attempt, without marking itself done, so coverages stay on the page
+	 * their links already use.
+	 */
+	public function test_fill_stops_after_its_last_attempt() {
+		self::hold_rebuild_lock();
+		update_option( Main_Page::FILL_ATTEMPTS_OPTION, Main_Page::MAX_FILL_ATTEMPTS - 1 );
+		wp_clear_scheduled_hook( Main_Page::FILL_HOOK );
+
+		Main_Page::fill();
+		Main_Page::maybe_schedule_fill();
+
+		$this->assertFalse( wp_next_scheduled( Main_Page::FILL_HOOK ) );
+		$this->assertFalse( get_option( Main_Page::FILLED_OPTION ) );
+	}
+
+	/**
+	 * Main pages to move, and not to move, when a post's slug changes.
+	 *
+	 * @return array[]
+	 */
+	public function slug_change_cases(): array {
+		return [
+			'the post is the main page'       => [ '', true ],
+			'an editor typed another address' => [ '/elsewhere/', false ],
+		];
+	}
+
+	/**
+	 * A main page that is a post's address follows the post to its new
+	 * address. An address typed for somewhere else stays as typed.
+	 *
+	 * @dataProvider slug_change_cases
+	 *
+	 * @param string $typed_path Path an editor typed as the main page, or '' to keep the claimed one.
+	 * @param bool   $follows    Whether the main page moves with the post.
+	 */
+	public function test_main_page_follows_its_post_to_a_new_address( string $typed_path, bool $follows ) {
+		$this->set_permalink_structure( '/%postname%/' );
+		$coverage_id = self::create_coverage();
+		$post_id     = self::factory()->post->create(
+			[
+				'post_content' => self::feed( $coverage_id ),
+				'post_name'    => 'live',
+			]
+		);
+
+		if ( '' !== $typed_path ) {
+			update_term_meta( $coverage_id, Taxonomy::CANONICAL_URL_META_KEY, home_url( $typed_path ) );
+		}
+
+		wp_update_post(
+			[
+				'ID'        => $post_id,
+				'post_name' => 'live-moved',
+			]
+		);
+
+		$this->assertSame( $follows ? home_url( '/live-moved/' ) : home_url( $typed_path ), self::main_page( $coverage_id ) );
+	}
 }

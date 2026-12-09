@@ -336,6 +336,7 @@ Each sets the default its filter starts from, so a filter callback still wins.
 - `rolling_coverage_slack_bot_token`, `rolling_coverage_slack_signing_secret`, `rolling_coverage_slack_settings`, `rolling_coverage_slack_channel_map`, `rolling_coverage_slack_bot_user_id` (all non-autoloaded).
 - `rolling_coverage_slack_monitor_last_seen`, `rolling_coverage_slack_monitor_filename`.
 - `rolling_coverage_main_pages_filled`: set once coverages that predate saved main pages have been given one (see "The main page" in `src/admin/DEVELOPMENT.md`).
+- `rolling_coverage_main_pages_fill_attempts`: how many times that fill has run without finishing. It stops after five, and the option is removed once the fill finishes.
 - `rolling_coverage_placements` (stored map of the published places that show each coverage), `rolling_coverage_placements_stale`, `rolling_coverage_placements_lock` (rebuild lock, 300s TTL).
 - `rolling_coverage_entry_name`, `rolling_coverage_latest_label`, `rolling_coverage_breakout_label` (reader-facing label settings).
 - `rolling_coverage_status_labels` (custom coverage status labels).

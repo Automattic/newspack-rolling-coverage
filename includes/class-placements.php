@@ -204,6 +204,16 @@ class Placements {
 			return [];
 		}
 
+		// Most saves are of posts with no feed, so skip parsing them. A feed in
+		// the post's own content or in a theme pattern can make it a main page;
+		// one in a synced pattern can't, so `wp:block` alone isn't a reason to parse.
+		if (
+			false === strpos( $post->post_content, '<!-- wp:' . Rolling_Coverage_Block::BLOCK_NAME . ' ' )
+			&& false === strpos( $post->post_content, '<!-- wp:pattern ' )
+		) {
+			return [];
+		}
+
 		$coverage_ids = [];
 
 		foreach ( self::scan( $post->post_content )['coverages'] as $coverage_id => $tags ) {
