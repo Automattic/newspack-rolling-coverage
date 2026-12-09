@@ -11,7 +11,7 @@ import { __, sprintf } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import type { Entry, Coverage, StatusName } from '../types';
+import type { Entry, EntryAuthor, Coverage, StatusName } from '../types';
 import { formatSiteDateTime } from './site-date';
 
 /** Machine value for entries sourced from Slack. */
@@ -80,13 +80,25 @@ function getRawTitle( item: Entry ): string {
 }
 
 /**
- * Returns the raw author name for an entry (used for filtering).
+ * Returns everyone credited for an entry, in byline order.
  *
  * @param {Entry} item Entry object.
- * @return {string} Author display name or empty string.
+ * @return {EntryAuthor[]} The entry's authors.
+ */
+function getEntryAuthors( item: Entry ): EntryAuthor[] {
+	return item._embedded?.authors ?? item._embedded?.author ?? [];
+}
+
+/**
+ * Returns the raw author names for an entry (used for filtering).
+ *
+ * @param {Entry} item Entry object.
+ * @return {string} Comma-separated display names or empty string.
  */
 function getRawAuthor( item: Entry ): string {
-	return item._embedded?.author?.[ 0 ]?.name || '';
+	return getEntryAuthors( item )
+		.map( ( author ) => author.name )
+		.join( ', ' );
 }
 
 /**
@@ -483,6 +495,7 @@ export {
 	POST_STATUS_INDICATORS,
 	COVERAGE_STATUS_INDICATORS,
 	getRawTitle,
+	getEntryAuthors,
 	getRawAuthor,
 	getCategoryNames,
 	getTagNames,

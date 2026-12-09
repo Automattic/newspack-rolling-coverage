@@ -440,7 +440,10 @@ function getEntryActions(
 			label: __( 'Reassign', 'newspack-rolling-coverage' ),
 			icon: postAuthor,
 			supportsBulk: true,
+			// Co-Authors Plus sets an entry's authors, and Reassign would
+			// replace them all with one.
 			isEligible: ( entry: Entry ) =>
+				! config.hasCoauthorsPlus &&
 				canEditRow( entry ) &&
 				entry.status !== 'trash' &&
 				! isEntryLocked( entry ),

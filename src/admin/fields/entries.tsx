@@ -20,6 +20,7 @@ import {
 	STATUS_ELEMENTS,
 	POST_STATUS_INDICATORS,
 	getRawTitle,
+	getEntryAuthors,
 	getRawAuthor,
 	getCategoryNames,
 	getTermNames,
@@ -187,15 +188,21 @@ function getEntryFields( config: AdminConfig ): Field< Entry >[] {
 			enableSorting: false,
 			getValue: ( { item } ) => getRawAuthor( item ),
 			render: ( { item } ) => {
-				const author = item._embedded?.author?.[ 0 ];
-				if ( ! author ) {
+				const authors = getEntryAuthors( item );
+				if ( ! authors.length ) {
 					return <span>—</span>;
 				}
+				// A guest author's ID can match a user's, so key by position.
 				return (
-					<UserRow
-						label={ author.name }
-						avatarUrls={ author.avatar_urls }
-					/>
+					<Stack render={ <span /> } direction="column" gap="xs">
+						{ authors.map( ( author, index ) => (
+							<UserRow
+								key={ index }
+								label={ author.name }
+								avatarUrls={ author.avatar_urls }
+							/>
+						) ) }
+					</Stack>
 				);
 			},
 			filterBy: {

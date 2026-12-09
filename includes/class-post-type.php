@@ -110,6 +110,13 @@ class Post_Type {
 	 */
 	const AUTHOR_SCOPE_VAR = 'rolling_coverage_author_scope';
 
+	/**
+	 * Query var holding the entries list's author filter when Co-Authors
+	 * Plus is on for entries: the author terms and the users it matched.
+	 * Read by `coauthor_filter_where()`.
+	 */
+	const COAUTHOR_FILTER_VAR = 'rolling_coverage_coauthor_filter';
+
 	const ALLOWED_ORDERBY = [ 'date', 'modified' ];
 	const ALLOWED_ORDER   = [ 'asc', 'desc' ];
 
@@ -1738,8 +1745,19 @@ class Post_Type {
 		// (mirrors the DataViews "author name contains X" filter semantics).
 		if ( '' !== $params['author'] ) {
 			$author_ids = self::search_author_ids( $params['author'] );
-			// No matching authors: force an empty result set.
-			$query_args['author__in'] = ! empty( $author_ids ) ? $author_ids : [ PHP_INT_MAX ];
+
+			if ( self::coauthors_plus() ) {
+				// Co-Authors Plus keeps an entry's authors in its own taxonomy,
+				// so match those, not `post_author` alone.
+				add_filter( 'posts_where', [ __CLASS__, 'coauthor_filter_where' ], 10, 2 );
+				$query_args[ self::COAUTHOR_FILTER_VAR ] = [
+					'terms' => self::search_coauthor_term_ids( $params['author'], $author_ids ),
+					'users' => $author_ids,
+				];
+			} else {
+				// No matching authors: force an empty result set.
+				$query_args['author__in'] = ! empty( $author_ids ) ? $author_ids : [ PHP_INT_MAX ];
+			}
 		}
 
 		// Title filter: substring search on post_title.
@@ -1888,6 +1906,8 @@ class Post_Type {
 		if ( '' !== $params['title'] ) {
 			remove_filter( 'posts_where', [ __CLASS__, 'title_filter_where' ], 10 );
 		}
+
+		remove_filter( 'posts_where', [ __CLASS__, 'coauthor_filter_where' ], 10 );
 
 		$entries = [];
 
@@ -2207,11 +2227,8 @@ class Post_Type {
 			'is_summary'       => Summary::is_summary( $post->ID ),
 			'archived_at'      => Archive_Mode::get_entry_archived_at( $post->ID ),
 			'coverage_status'  => self::get_coverage_status_rest_field( [ 'id' => $post->ID ] ),
-			'author'           => $author ? [
-				'id'          => $author->ID,
-				'name'        => $author->display_name,
-				'avatar_urls' => get_option( 'show_avatars' ) ? rest_get_avatar_urls( $author ) : [],
-			] : null,
+			'author'           => $author ? self::map_author( $author ) : null,
+			'authors'          => self::map_authors( $post, $author ),
 			'source'           => (string) get_post_meta( $post->ID, self::META_ENTRY_SOURCE, true ),
 			'categories'       => self::map_terms( $post, 'category' ),
 			'tags'             => self::map_terms( $post, 'post_tag' ),
@@ -2223,6 +2240,66 @@ class Post_Type {
 			'can_edit'         => current_user_can( 'edit_post', $post->ID ),
 			'can_publish'      => current_user_can( 'publish_post', $post->ID ),
 			'is_own'           => get_current_user_id() === (int) $post->post_author,
+		];
+	}
+
+	/**
+	 * Everyone credited for an entry, in byline order: its co-authors when
+	 * Co-Authors Plus is on for entries, otherwise its author.
+	 *
+	 * @param WP_Post        $post   Entry.
+	 * @param \WP_User|false $author The entry's `post_author`.
+	 * @return array[] Each in the shape map_author() returns.
+	 */
+	private static function map_authors( WP_Post $post, $author ): array {
+		if ( self::coauthors_plus() && function_exists( 'get_coauthors' ) ) {
+			$authors = [];
+
+			foreach ( (array) get_coauthors( $post->ID ) as $coauthor ) {
+				if ( is_object( $coauthor ) && isset( $coauthor->ID, $coauthor->display_name ) ) {
+					$authors[] = self::map_author( $coauthor );
+				}
+			}
+
+			return $authors;
+		}
+
+		return $author ? [ self::map_author( $author ) ] : [];
+	}
+
+	/**
+	 * Maps a user or a Co-Authors Plus guest author into the
+	 * {id,name,avatar_urls} shape. A guest author's ID is its profile's, not
+	 * a user's.
+	 *
+	 * @param object $author A WP_User or a guest author.
+	 * @return array
+	 */
+	private static function map_author( object $author ): array {
+		$avatar_urls = [];
+
+		if ( get_option( 'show_avatars' ) ) {
+			if ( $author instanceof \WP_User ) {
+				$avatar_urls = rest_get_avatar_urls( $author );
+			} else {
+				// A guest author's ID can match a user's, so say which it is:
+				// Co-Authors Plus then answers with the guest author's picture.
+				foreach ( rest_get_avatar_sizes() as $size ) {
+					$avatar_urls[ $size ] = get_avatar_url(
+						(int) $author->ID,
+						[
+							'size'      => $size,
+							'user_type' => 'guest-user',
+						]
+					);
+				}
+			}
+		}
+
+		return [
+			'id'          => (int) $author->ID,
+			'name'        => (string) $author->display_name,
+			'avatar_urls' => $avatar_urls,
 		];
 	}
 
@@ -2703,6 +2780,105 @@ class Post_Type {
 		}
 
 		return array_map( 'absint', (array) $users );
+	}
+
+	/**
+	 * Resolves an author-name substring to the Co-Authors Plus author terms
+	 * it matches: the terms of the users whose display name matches, and
+	 * any term whose description, where Co-Authors Plus keeps each
+	 * co-author's name, login and email, holds the text. The second finds
+	 * guest authors.
+	 *
+	 * @param string $search   Author-name substring.
+	 * @param int[]  $user_ids Users whose display name matches it.
+	 * @return int[] Term taxonomy IDs.
+	 */
+	private static function search_coauthor_term_ids( string $search, array $user_ids ): array {
+		$coauthors_plus = self::coauthors_plus();
+		$taxonomy       = $coauthors_plus->coauthor_taxonomy ?? '';
+
+		if ( ! is_string( $taxonomy ) || ! taxonomy_exists( $taxonomy ) ) {
+			return [];
+		}
+
+		$queries = [ [ 'description__like' => $search ] ];
+		$slugs   = [];
+
+		foreach ( $user_ids as $user_id ) {
+			$user = get_userdata( $user_id );
+
+			if ( $user ) {
+				// Current terms carry the `cap-` prefix; older ones don't.
+				$slugs[] = 'cap-' . $user->user_nicename;
+				$slugs[] = $user->user_nicename;
+			}
+		}
+
+		if ( $slugs ) {
+			$queries[] = [ 'slug' => $slugs ];
+		}
+
+		$term_ids = [];
+
+		foreach ( $queries as $query ) {
+			$found = get_terms(
+				array_merge(
+					[
+						'taxonomy'   => $taxonomy,
+						'fields'     => 'tt_ids',
+						'hide_empty' => false,
+						'orderby'    => 'none',
+					],
+					$query
+				)
+			);
+
+			if ( is_array( $found ) ) {
+				$term_ids = array_merge( $term_ids, $found );
+			}
+		}
+
+		return array_values( array_unique( array_map( 'absint', $term_ids ) ) );
+	}
+
+	/**
+	 * Limits a query carrying COAUTHOR_FILTER_VAR to entries credited to
+	 * the matched co-authors. An entry with no author terms, saved before
+	 * Co-Authors Plus was on, is matched by its `post_author` instead, as
+	 * Co-Authors Plus itself credits it.
+	 *
+	 * @param string   $where The WHERE clause.
+	 * @param WP_Query $query The query.
+	 * @return string
+	 */
+	public static function coauthor_filter_where( string $where, WP_Query $query ): string {
+		$filter = $query->get( self::COAUTHOR_FILTER_VAR );
+
+		if ( ! is_array( $filter ) ) {
+			return $where;
+		}
+
+		global $wpdb;
+
+		$coauthors_plus = self::coauthors_plus();
+		$taxonomy       = $coauthors_plus->coauthor_taxonomy ?? '';
+		$term_ids       = array_map( 'absint', $filter['terms'] ?? [] );
+		$user_ids       = array_map( 'absint', $filter['users'] ?? [] );
+		$clauses        = [];
+
+		if ( $term_ids ) {
+			$clauses[] = "{$wpdb->posts}.ID IN ( SELECT object_id FROM {$wpdb->term_relationships} WHERE term_taxonomy_id IN (" . implode( ',', $term_ids ) . ') )';
+		}
+
+		if ( $user_ids && is_string( $taxonomy ) && '' !== $taxonomy ) {
+			$clauses[] = $wpdb->prepare(
+				"( {$wpdb->posts}.post_author IN (" . implode( ',', $user_ids ) . ") AND {$wpdb->posts}.ID NOT IN ( SELECT tr.object_id FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id WHERE tt.taxonomy = %s ) )", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- The IDs are integers.
+				$taxonomy
+			);
+		}
+
+		// No matching authors: force an empty result set.
+		return $where . ( $clauses ? ' AND ( ' . implode( ' OR ', $clauses ) . ' )' : ' AND 1=0' );
 	}
 
 	/**
