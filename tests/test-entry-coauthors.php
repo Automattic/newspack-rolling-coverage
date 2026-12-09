@@ -301,6 +301,28 @@ class Test_Entry_Coauthors extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * A user linked to a guest author is listed under the guest author's
+	 * name, so the filter finds their entry by that name and not the user's.
+	 */
+	public function test_author_filter_matches_a_linked_guest_author_by_the_name_listed() {
+		$coauthors_plus = self::fake_coauthors_plus();
+		$user           = self::factory()->user->create_and_get(
+			[
+				'role'         => 'author',
+				'display_name' => 'Dana Writer',
+			]
+		);
+		$profile        = self::guest_author( 4343, 'D. W. Penname' );
+		// Co-Authors Plus resolves the user's own term to the linked profile.
+		$profile->user_nicename = $user->user_nicename;
+		$entry_id               = self::create_entry( $this->coverage_id, [ 'post_author' => $user->ID ] );
+		$coauthors_plus->add_coauthors( $entry_id, [ $profile ] );
+
+		$this->assertSame( [], wp_list_pluck( $this->get_rows( [ 'author' => 'Dana' ] ), 'id' ), 'The name the list does not show should find nothing.' );
+		$this->assertSame( [ $entry_id ], wp_list_pluck( $this->get_rows( [ 'author' => 'Penname' ] ), 'id' ) );
+	}
+
+	/**
 	 * Filter text and the entries it should list.
 	 *
 	 * @return array[]

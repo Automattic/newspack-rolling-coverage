@@ -2785,10 +2785,13 @@ class Post_Type {
 	 * holds it, the rule the list applies to the names it shows: the author
 	 * terms to match, and the users to match entries without author terms by.
 	 *
-	 * Users are found by display name and their terms by slug. Guest authors
-	 * have no user, so they are found through the term description, where
-	 * Co-Authors Plus keeps each co-author's name next to its login, ID and
-	 * email; a term is kept only when the name itself holds the text.
+	 * Candidate terms are those of users whose display name holds the text,
+	 * by slug, and those whose description holds it, which is how guest
+	 * authors, who have no user, are found. Neither is proof: a description
+	 * also holds the co-author's login, ID and email, and a user's term can
+	 * resolve to a linked guest author with another name. So a term is kept
+	 * only when the co-author it resolves to, the one the list names, has the
+	 * text in its display name.
 	 *
 	 * @param string $search Author display-name substring.
 	 * @return array{terms: int[], users: int[]} Term taxonomy IDs and user IDs.
@@ -2829,15 +2832,9 @@ class Post_Type {
 		$terms     = $slugs ? get_terms( array_merge( $term_args, [ 'slug' => $slugs ] ) ) : [];
 		$described = get_terms( array_merge( $term_args, [ 'description__like' => $search ] ) );
 
-		foreach ( is_array( $terms ) ? $terms : [] as $term ) {
-			$found['terms'][] = (int) $term->term_taxonomy_id;
-		}
+		$candidates = array_merge( is_array( $terms ) ? $terms : [], is_array( $described ) ? $described : [] );
 
-		foreach ( is_array( $described ) ? $described : [] as $term ) {
-			if ( in_array( $term->slug, $slugs, true ) ) {
-				continue;
-			}
-
+		foreach ( $candidates as $term ) {
 			$coauthor = $coauthors_plus->get_coauthor_by( 'user_nicename', preg_replace( '#^cap-#', '', $term->slug ) );
 			$name     = is_object( $coauthor ) && isset( $coauthor->display_name ) ? (string) $coauthor->display_name : '';
 			$position = function_exists( 'mb_stripos' ) ? mb_stripos( $name, $search ) : stripos( $name, $search );
