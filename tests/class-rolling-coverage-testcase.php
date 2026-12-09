@@ -534,4 +534,51 @@ abstract class Rolling_Coverage_TestCase extends WP_UnitTestCase {
 
 		return rest_get_server()->dispatch( $request );
 	}
+
+	/**
+	 * HTML in one form, so tests compare what it says rather than how
+	 * WordPress wrote it: each tag's attributes sorted by name, and void tags
+	 * without a closing slash.
+	 *
+	 * WordPress 7.2 rebuilt wp_kses() on the HTML API, which writes filtered
+	 * tags out that way, while older versions keep them as written. Tests
+	 * that compare markup filtered by wp_kses(), such as lite pages, saved
+	 * entry content and bound block text, put both sides through this so they
+	 * pass on either version. Text, spaces included, is left as it is.
+	 *
+	 * @param string $html HTML, or part of it.
+	 * @return string The same HTML in that form.
+	 */
+	protected static function canonical_html( string $html ): string {
+		$attribute = '[^\s=>\/]+(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+))?';
+
+		$canonical = preg_replace_callback(
+			'#<([a-zA-Z][a-zA-Z0-9-]*)((?:\s+' . $attribute . ')*)\s*/?>#',
+			function ( $tag ) use ( $attribute ) {
+				preg_match_all( '#' . $attribute . '#', $tag[2], $attributes );
+				usort( $attributes[0], fn( $a, $b ) => strcmp( strtok( $a, '=' ), strtok( $b, '=' ) ) );
+
+				return '<' . $tag[1] . ( $attributes[0] ? ' ' . implode( ' ', $attributes[0] ) : '' ) . '>';
+			},
+			$html
+		);
+
+		if ( null === $canonical ) {
+			self::fail( 'canonical_html() could not read the HTML: ' . preg_last_error_msg() );
+		}
+
+		return $canonical;
+	}
+
+	/**
+	 * Asserts that HTML holds a piece of HTML, however WordPress ordered the
+	 * attributes. See canonical_html().
+	 *
+	 * @param string $needle   The HTML to find.
+	 * @param string $haystack The HTML to look in.
+	 * @param string $message  Message on failure.
+	 */
+	protected function assertHtmlContains( string $needle, string $haystack, string $message = '' ): void {
+		$this->assertStringContainsString( self::canonical_html( $needle ), self::canonical_html( $haystack ), $message );
+	}
 }
