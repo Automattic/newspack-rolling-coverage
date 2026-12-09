@@ -218,7 +218,7 @@ class Test_Breakout_Card extends Rolling_Coverage_TestCase {
 		$flash  = self::render( $entry_id, '<!-- wp:post-excerpt {"excerptLength":2,"moreText":""} /-->' );
 
 		$this->assertMatchesRegularExpression( '#<h4 class="[^"]*newspack-rolling-coverage-entry-link[^"]*">' . preg_quote( self::KICKER, '#' ) . '<a href="' . preg_quote( esc_url( get_permalink( $breakout_id ) ), '#' ) . '"[^>]*>Post &amp; headline</a></h4>#', $ticker );
-		$this->assertHtmlContains( 'wp-block-post-excerpt__excerpt">' . self::PREFIX . '<strong>Post &amp; headline</strong> What the&hellip; </p>', $flash );
+		$this->assertMatchesRegularExpression( self::excerpt_pattern( self::PREFIX . '<strong>Post &amp; headline</strong> What the&hellip;' ), $flash );
 		$this->assertStringNotContainsString( 'breakout-label">Full story</span>', $flash, 'Flash carries no label on a line of its own.' );
 	}
 
@@ -679,15 +679,15 @@ class Test_Breakout_Card extends Rolling_Coverage_TestCase {
 		$titled   = self::render( $entry_id, self::TITLE_MARKUP . self::WIRE_EXCERPT_MARKUP );
 		$untitled = self::render( $entry_id, self::FLASH_EXCERPT_MARKUP );
 
-		$this->assertHtmlContains( 'wp-block-post-excerpt__excerpt">What the post sums up. </p>', $titled );
-		$this->assertHtmlContains( 'wp-block-post-excerpt__excerpt">' . self::PREFIX . '<strong>Post &amp; headline</strong> What the post sums up. </p>', $untitled );
+		$this->assertMatchesRegularExpression( self::excerpt_pattern( 'What the post sums up.' ), $titled );
+		$this->assertMatchesRegularExpression( self::excerpt_pattern( self::PREFIX . '<strong>Post &amp; headline</strong> What the post sums up.' ), $untitled );
 		$this->assertStringNotContainsString( 'protected', $titled . $untitled );
 
 		[ $untitled_entry ] = self::create_breakout( 'publish', [ 'post_title' => '' ], [ 'post_password' => 'secret' ] );
 
 		$untitled_post = self::render( $untitled_entry, self::TITLE_MARKUP . self::WIRE_EXCERPT_MARKUP );
 
-		$this->assertHtmlContains( 'wp-block-post-excerpt__excerpt">What the post sums up. </p>', $untitled_post );
+		$this->assertMatchesRegularExpression( self::excerpt_pattern( 'What the post sums up.' ), $untitled_post );
 		$this->assertStringNotContainsString( 'protected', $untitled_post );
 	}
 
@@ -1014,5 +1014,17 @@ class Test_Breakout_Card extends Rolling_Coverage_TestCase {
 		$wpdb->update( $wpdb->posts, [ 'post_modified_gmt' => '2026-01-01 12:00:00' ], [ 'ID' => $entry_id ] ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		clean_post_cache( $entry_id );
 		( new ReflectionProperty( Breakout::class, 'touched' ) )->setValue( null, [] );
+	}
+
+	/**
+	 * A pattern for an excerpt paragraph holding the given HTML. The space
+	 * before its closing tag is optional: the Post Excerpt block added one
+	 * when there is no more text until WordPress 7.2, and leaves it out since.
+	 *
+	 * @param string $html What the excerpt paragraph holds.
+	 * @return string The pattern.
+	 */
+	private static function excerpt_pattern( string $html ): string {
+		return '#wp-block-post-excerpt__excerpt">' . preg_quote( $html, '#' ) . ' ?</p>#';
 	}
 }
