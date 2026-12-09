@@ -295,10 +295,10 @@ class Test_Lite_Feed extends Rolling_Coverage_TestCase {
 		$this->assertStringContainsString( 'data-cursor="' . $entry_id . ':2026-01-01 12:00:00@' . Poll_Cursor::get_marker( $this->coverage_id ) . '"', $html );
 		$this->assertStringContainsString( 'data-status="active"', $html );
 		$this->assertMatchesRegularExpression( '#data-rest-url="[^"]*coverages/' . $this->coverage_id . '/entries"#', $html );
-		$this->assertStringContainsString( '<div class="newspack-rolling-coverage-status" role="status" aria-live="polite"></div>', $html );
+		$this->assertHtmlContains( '<div class="newspack-rolling-coverage-status" role="status" aria-live="polite"></div>', $html );
 		$this->assertMatchesRegularExpression( '/<div (?=[^>]*class="[^"]*newspack-rolling-coverage-new-entries[^"]*")[^>]* hidden[\s>]/', $html, 'The new-posts control stays hidden until entries wait behind it.' );
 		$this->assertMatchesRegularExpression( '/<a [^>]*data-rc-latest/', $html );
-		$this->assertStringContainsString( '<div class="newspack-rolling-coverage-sentinel" aria-hidden="true"></div>', $html );
+		$this->assertHtmlContains( '<div class="newspack-rolling-coverage-sentinel" aria-hidden="true"></div>', $html );
 		$this->assertStringNotContainsString( 'data-host-post-id', $html, 'A lite request\'s global post is not the host.' );
 	}
 
@@ -323,7 +323,7 @@ class Test_Lite_Feed extends Rolling_Coverage_TestCase {
 
 		$html = $this->render_lite_page();
 
-		$this->assertStringContainsString( Lite_Feed::render_entry( get_post( $second ), 'initial' ) . Lite_Feed::render_entry( get_post( $first ), 'initial' ), $html );
+		$this->assertHtmlContains( Lite_Feed::render_entry( get_post( $second ), 'initial' ) . Lite_Feed::render_entry( get_post( $first ), 'initial' ), $html );
 		$this->assertStringNotContainsString( 'wp-block-post', $html, 'No layout markup reaches a lite page.' );
 	}
 
@@ -352,7 +352,7 @@ class Test_Lite_Feed extends Rolling_Coverage_TestCase {
 
 		$this->assertStringContainsString( 'Out of date.', $entry );
 		$this->assertStringNotContainsString( '<img', $entry, 'The notice loses what a lite page strips.' );
-		$this->assertStringContainsString( $entry, $this->render_lite_page(), 'A poll sends the notice the page shows.' );
+		$this->assertHtmlContains( $entry, $this->render_lite_page(), 'A poll sends the notice the page shows.' );
 	}
 
 	/**
@@ -396,7 +396,7 @@ class Test_Lite_Feed extends Rolling_Coverage_TestCase {
 
 		$this->assertStringContainsString( 'data-new-entries="button"', $html );
 		$this->assertMatchesRegularExpression( '/<div class="[^"]*newspack-rolling-coverage-check-updates[^"]*" hidden>/', $html );
-		$this->assertMatchesRegularExpression( '/<button type="button" class="[^"]+">Check for updates<\/button>/', $html );
+		$this->assertMatchesRegularExpression( '/<button class="[^"]+" type="button">Check for updates<\/button>/', self::canonical_html( $html ) );
 	}
 
 	/**

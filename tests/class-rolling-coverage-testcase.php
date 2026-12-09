@@ -534,4 +534,46 @@ abstract class Rolling_Coverage_TestCase extends WP_UnitTestCase {
 
 		return rest_get_server()->dispatch( $request );
 	}
+
+	/**
+	 * HTML in one form, so tests compare what it says rather than how
+	 * WordPress wrote it: each tag's attributes in alphabetical order, void
+	 * tags without a closing slash, and no space before a closing tag.
+	 *
+	 * WordPress 7.2 rebuilt wp_kses() on the HTML API, which writes filtered
+	 * HTML out that way while older versions keep it as written. Tests that
+	 * compare markup run through it, on lite pages and in saved content, put
+	 * both sides through this so they pass on either.
+	 *
+	 * @param string $html HTML, or part of it.
+	 * @return string The same HTML in that form.
+	 */
+	protected static function canonical_html( string $html ): string {
+		$attribute = '[^\s=>\/]+(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+))?';
+
+		$html = preg_replace_callback(
+			'#<([a-zA-Z][a-zA-Z0-9-]*)((?:\s+' . $attribute . ')*)\s*/?>#',
+			function ( $tag ) use ( $attribute ) {
+				preg_match_all( '#' . $attribute . '#', $tag[2], $attributes );
+				sort( $attributes[0] );
+
+				return '<' . $tag[1] . ( $attributes[0] ? ' ' . implode( ' ', $attributes[0] ) : '' ) . '>';
+			},
+			$html
+		);
+
+		return preg_replace( '#\s+(?=</)#', '', $html );
+	}
+
+	/**
+	 * Asserts that HTML holds a piece of HTML, however WordPress ordered the
+	 * attributes or spaced the tags. See canonical_html().
+	 *
+	 * @param string $needle   The HTML to find.
+	 * @param string $haystack The HTML to look in.
+	 * @param string $message  Message on failure.
+	 */
+	protected function assertHtmlContains( string $needle, string $haystack, string $message = '' ) {
+		$this->assertStringContainsString( self::canonical_html( $needle ), self::canonical_html( $haystack ), $message );
+	}
 }

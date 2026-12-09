@@ -218,7 +218,7 @@ class Test_Breakout_Card extends Rolling_Coverage_TestCase {
 		$flash  = self::render( $entry_id, '<!-- wp:post-excerpt {"excerptLength":2,"moreText":""} /-->' );
 
 		$this->assertMatchesRegularExpression( '#<h4 class="[^"]*newspack-rolling-coverage-entry-link[^"]*">' . preg_quote( self::KICKER, '#' ) . '<a href="' . preg_quote( esc_url( get_permalink( $breakout_id ) ), '#' ) . '"[^>]*>Post &amp; headline</a></h4>#', $ticker );
-		$this->assertStringContainsString( 'wp-block-post-excerpt__excerpt">' . self::PREFIX . '<strong>Post &amp; headline</strong> What the&hellip; </p>', $flash );
+		$this->assertHtmlContains( 'wp-block-post-excerpt__excerpt">' . self::PREFIX . '<strong>Post &amp; headline</strong> What the&hellip; </p>', $flash );
 		$this->assertStringNotContainsString( 'breakout-label">Full story</span>', $flash, 'Flash carries no label on a line of its own.' );
 	}
 
@@ -679,15 +679,15 @@ class Test_Breakout_Card extends Rolling_Coverage_TestCase {
 		$titled   = self::render( $entry_id, self::TITLE_MARKUP . self::WIRE_EXCERPT_MARKUP );
 		$untitled = self::render( $entry_id, self::FLASH_EXCERPT_MARKUP );
 
-		$this->assertStringContainsString( 'wp-block-post-excerpt__excerpt">What the post sums up. </p>', $titled );
-		$this->assertStringContainsString( 'wp-block-post-excerpt__excerpt">' . self::PREFIX . '<strong>Post &amp; headline</strong> What the post sums up. </p>', $untitled );
+		$this->assertHtmlContains( 'wp-block-post-excerpt__excerpt">What the post sums up. </p>', $titled );
+		$this->assertHtmlContains( 'wp-block-post-excerpt__excerpt">' . self::PREFIX . '<strong>Post &amp; headline</strong> What the post sums up. </p>', $untitled );
 		$this->assertStringNotContainsString( 'protected', $titled . $untitled );
 
 		[ $untitled_entry ] = self::create_breakout( 'publish', [ 'post_title' => '' ], [ 'post_password' => 'secret' ] );
 
 		$untitled_post = self::render( $untitled_entry, self::TITLE_MARKUP . self::WIRE_EXCERPT_MARKUP );
 
-		$this->assertStringContainsString( 'wp-block-post-excerpt__excerpt">What the post sums up. </p>', $untitled_post );
+		$this->assertHtmlContains( 'wp-block-post-excerpt__excerpt">What the post sums up. </p>', $untitled_post );
 		$this->assertStringNotContainsString( 'protected', $untitled_post );
 	}
 
@@ -882,7 +882,7 @@ class Test_Breakout_Card extends Rolling_Coverage_TestCase {
 		$this->assertMatchesRegularExpression( '#<div class="newspack-rolling-coverage-entry-meta"><p><time [^>]*>[^<]*</time></p><p class="newspack-rolling-coverage-entry-pinned">Pinned</p><p class="newspack-rolling-coverage-breakout-label">Full story</p></div>#', $html );
 
 		Lite_Feed::add_feed();
-		$this->assertSame( $html, wp_kses_post( \Newspack_Lite_Site\Lite_Site::clean_content( $html ) ) );
+		$this->assertSame( self::canonical_html( $html ), self::canonical_html( wp_kses_post( \Newspack_Lite_Site\Lite_Site::clean_content( $html ) ) ) );
 	}
 
 	/**
