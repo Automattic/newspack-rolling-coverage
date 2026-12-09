@@ -75,6 +75,28 @@ class Test_Entry_Coauthors extends Rolling_Coverage_TestCase {
 			public $bylines = [];
 
 			/**
+			 * Everyone given a term, by nicename.
+			 *
+			 * @var array
+			 */
+			public $coauthors = [];
+
+			/**
+			 * Nicenames whose term has no description, as a term has until
+			 * Co-Authors Plus fills it in.
+			 *
+			 * @var string[]
+			 */
+			public $undescribed = [];
+
+			/**
+			 * Whether an entry without author terms is credited to nobody.
+			 *
+			 * @var bool
+			 */
+			public $force_guest_authors = false;
+
+			/**
 			 * Whether Co-Authors Plus is on for a post type.
 			 *
 			 * @return bool
@@ -93,18 +115,21 @@ class Test_Entry_Coauthors extends Rolling_Coverage_TestCase {
 			}
 
 			/**
-			 * Unused here.
+			 * Finds a co-author by nicename.
 			 *
-			 * @return false
+			 * @param string $key   Field to search by.
+			 * @param string $value Value to search for.
+			 * @return object|false
 			 */
-			public function get_coauthor_by() {
-				return false;
+			public function get_coauthor_by( $key, $value ) {
+				return $this->coauthors[ $value ] ?? false;
 			}
 
 			/**
 			 * Sets a post's co-authors, with a term for each as Co-Authors
-			 * Plus writes them: `cap-` and the nicename for a slug, and the
-			 * name in the description.
+			 * Plus writes them: `cap-` and the nicename for a slug, and a
+			 * description of the display name, first name, last name, login,
+			 * ID and email.
 			 *
 			 * @param int   $post_id   Post ID.
 			 * @param array $coauthors Users and guest authors.
@@ -115,7 +140,20 @@ class Test_Entry_Coauthors extends Rolling_Coverage_TestCase {
 				$term_ids                  = [];
 
 				foreach ( $coauthors as $coauthor ) {
-					$slug = 'cap-' . $coauthor->user_nicename;
+					$slug        = 'cap-' . $coauthor->user_nicename;
+					$description = implode(
+						' ',
+						[
+							$coauthor->display_name,
+							$coauthor->first_name ?? '',
+							$coauthor->last_name ?? '',
+							$coauthor->user_login,
+							$coauthor->ID,
+							$coauthor->user_email,
+						]
+					);
+
+					$this->coauthors[ $coauthor->user_nicename ] = $coauthor;
 					$term = get_term_by( 'slug', $slug, $this->coauthor_taxonomy );
 
 					if ( ! $term ) {
@@ -124,7 +162,7 @@ class Test_Entry_Coauthors extends Rolling_Coverage_TestCase {
 							$this->coauthor_taxonomy,
 							[
 								'slug'        => $slug,
-								'description' => $coauthor instanceof WP_User ? '' : $coauthor->display_name,
+								'description' => in_array( $coauthor->user_nicename, $this->undescribed, true ) ? '' : $description,
 							]
 						);
 					}
@@ -153,6 +191,8 @@ class Test_Entry_Coauthors extends Rolling_Coverage_TestCase {
 			'ID'            => $id,
 			'display_name'  => $name,
 			'user_nicename' => sanitize_title( $name ),
+			'user_login'    => sanitize_title( $name ) . '-login',
+			'user_email'    => 'desk@newsroom.test',
 			'type'          => 'guest-author',
 		];
 	}
@@ -219,11 +259,13 @@ class Test_Entry_Coauthors extends Rolling_Coverage_TestCase {
 	 *
 	 * @dataProvider coauthor_searches
 	 *
-	 * @param string $search  Filter text.
-	 * @param string $matches Which entry it should list.
+	 * @param string   $search       Filter text.
+	 * @param string[] $matches      Which entries it should list.
+	 * @param bool     $force_guests Whether Co-Authors Plus forces guest authors.
 	 */
-	public function test_author_filter_matches_any_coauthor( $search, $matches ) {
-		$coauthors_plus = self::fake_coauthors_plus();
+	public function test_author_filter_matches_any_coauthor( $search, $matches, $force_guests = false ) {
+		$coauthors_plus                      = self::fake_coauthors_plus();
+		$coauthors_plus->force_guest_authors = $force_guests;
 		$first          = self::factory()->user->create_and_get(
 			[
 				'role'         => 'author',
@@ -234,9 +276,12 @@ class Test_Entry_Coauthors extends Rolling_Coverage_TestCase {
 			[
 				'role'         => 'author',
 				'display_name' => 'Ben Editor',
+				'user_email'   => 'ben@newsroom.test',
 			]
 		);
-		$entries        = [
+		// Found by its slug alone.
+		$coauthors_plus->undescribed = [ $second->user_nicename ];
+		$entries                     = [
 			'shared' => self::create_entry( $this->coverage_id, [ 'post_author' => $first->ID ] ),
 			'solo'   => self::create_entry( $this->coverage_id, [ 'post_author' => $first->ID ] ),
 			// Saved before Co-Authors Plus was on, so it has no author terms.
@@ -266,6 +311,11 @@ class Test_Entry_Coauthors extends Rolling_Coverage_TestCase {
 			'a second co-author'          => [ 'Ben', [ 'shared', 'older' ] ],
 			'a guest author'              => [ 'Cleo', [ 'shared' ] ],
 			'nobody credited on an entry' => [ 'Zed', [] ],
+			// The list shows names, so text found only in what else Co-Authors
+			// Plus keeps about a co-author would list rows it then hides.
+			'an email, not a name'        => [ 'newsroom.test', [] ],
+			'a login, not a name'         => [ 'guest-login', [] ],
+			'no terms, guests forced'     => [ 'Ben', [ 'shared' ], true ],
 		];
 	}
 }
