@@ -5,6 +5,7 @@
  * @package Newspack_Rolling_Coverage
  */
 
+use Newspack_Rolling_Coverage\Layout_Templates;
 use Newspack_Rolling_Coverage\Post_Type;
 use Newspack_Rolling_Coverage\Rolling_Coverage_Block;
 use Newspack_Rolling_Coverage\Slack_Config;
@@ -23,6 +24,149 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 	const BYLINE_MARKUP = '<!-- wp:avatar /--><!-- wp:post-author-name /-->';
 
 	const ROW_MARKUP = '<!-- wp:columns {"isStackedOnMobile":false} --><div class="wp-block-columns"><!-- wp:column {"width":"40px"} --><div class="wp-block-column"><!-- wp:avatar {"size":40} /--></div><!-- /wp:column --><!-- wp:column --><div class="wp-block-column"><!-- wp:post-author-name /--><!-- wp:post-date /--></div><!-- /wp:column --></div><!-- /wp:columns -->';
+
+	/**
+	 * The attributes each stand-in Newspack author block rendered with, by block name.
+	 *
+	 * @var array<string, array[]>
+	 */
+	private static $author_block_attributes = [];
+
+	/**
+	 * The stand-in Newspack author blocks this test registered.
+	 *
+	 * @var string[]
+	 */
+	private $registered_author_blocks = [];
+
+	/**
+	 * Unregister the stand-in Newspack author blocks and forget the test's co-authors.
+	 */
+	public function tear_down() {
+		foreach ( $this->registered_author_blocks as $name ) {
+			unregister_block_type( $name );
+		}
+
+		$this->registered_author_blocks = [];
+		self::$author_block_attributes  = [];
+		unset( $GLOBALS['newspack_rolling_coverage_test_coauthors'] );
+
+		parent::tear_down();
+	}
+
+	/**
+	 * Register stand-ins for newspack-plugin's author blocks, with their
+	 * attributes' defaults. Like the real blocks, they credit the post's
+	 * Co-Authors Plus authors, or its author when it has none, and record
+	 * the attributes they render with.
+	 *
+	 * @param string[] $names Block names to register.
+	 */
+	private function register_newspack_author_blocks( array $names = [ 'newspack/byline', 'newspack/avatar' ] ): void {
+		$attributes = [
+			'newspack/byline' => [
+				'prefix'              => [
+					'type'    => 'string',
+					'default' => 'By',
+				],
+				'linkToAuthorArchive' => [
+					'type'    => 'boolean',
+					'default' => true,
+				],
+			],
+			'newspack/avatar' => [
+				'size'                => [
+					'type'    => 'number',
+					'default' => 48,
+				],
+				'linkToAuthorArchive' => [
+					'type'    => 'boolean',
+					'default' => false,
+				],
+			],
+		];
+
+		foreach ( $names as $name ) {
+			if ( WP_Block_Type_Registry::get_instance()->is_registered( $name ) ) {
+				$this->markTestSkipped( "$name is already registered." );
+			}
+
+			register_block_type(
+				$name,
+				[
+					'attributes'      => $attributes[ $name ],
+					'uses_context'    => [ 'postId', 'postType' ],
+					'render_callback' => static function ( $block_attributes, $content, $block ) use ( $name ) {
+						self::$author_block_attributes[ $name ][] = $block_attributes;
+
+						$post_id = (int) ( $block->context['postId'] ?? 0 );
+						$authors = get_coauthors( $post_id );
+						$authors = $authors ? $authors : [ get_userdata( (int) get_post_field( 'post_author', $post_id ) ) ];
+						$names   = array_map( static fn( $author ) => esc_html( $author->display_name ), $authors );
+
+						if ( 'newspack/avatar' === $name ) {
+							return '<div class="wp-block-newspack-avatar">' . implode( '', array_map( static fn( $author_name ) => '<img alt="' . $author_name . '" />', $names ) ) . '</div>';
+						}
+
+						return '<div class="wp-block-newspack-byline">' . implode( ' and ', $names ) . '</div>';
+					},
+				]
+			);
+			$this->registered_author_blocks[] = $name;
+		}
+	}
+
+	/**
+	 * Give a post Co-Authors Plus authors.
+	 *
+	 * @param int      $post_id Post ID.
+	 * @param object[] $authors Co-authors.
+	 */
+	private function set_coauthors( int $post_id, array $authors ): void {
+		if ( ! defined( 'NEWSPACK_ROLLING_COVERAGE_TESTS_COAUTHORS_STUB' ) ) {
+			$this->markTestSkipped( 'This test uses a Co-Authors Plus test double.' );
+		}
+
+		$GLOBALS['newspack_rolling_coverage_test_coauthors'][ $post_id ] = $authors;
+	}
+
+	/**
+	 * A Co-Authors Plus guest author.
+	 *
+	 * @param string $name Display name.
+	 * @return object
+	 */
+	private static function guest_author( string $name ): object {
+		return (object) [
+			'ID'           => 123,
+			'type'         => 'guest-author',
+			'display_name' => $name,
+		];
+	}
+
+	/**
+	 * Render a coverage's entries through a built-in layout, as a block
+	 * without a layout of its own renders the default one.
+	 *
+	 * @param int    $coverage_id Coverage term ID.
+	 * @param string $slug        Built-in layout slug.
+	 * @return string Rendered feed.
+	 */
+	private static function render_built_in( int $coverage_id, string $slug = 'byline' ): string {
+		$inner      = Layout_Templates::get_blocks( $slug );
+		$attributes = [ 'coverageId' => $coverage_id ];
+		$block      = new WP_Block(
+			[
+				'blockName'    => Rolling_Coverage_Block::BLOCK_NAME,
+				'attrs'        => $attributes,
+				'innerBlocks'  => $inner,
+				'innerHTML'    => '',
+				'innerContent' => array_fill( 0, count( $inner ), null ),
+			]
+		);
+
+		return Rolling_Coverage_Block::render_block( $attributes, '', $block );
+	}
 
 	/**
 	 * Render an entry by the given author through the given template markup.
@@ -324,5 +468,152 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 
 		$this->assertStringContainsString( 'wp-block-avatar', $html );
 		$this->assertStringNotContainsString( 'width:40px', $html );
+	}
+
+	/**
+	 * With newspack-plugin's author blocks registered, a built-in layout
+	 * shows them in place of core's, with no prefix and names left as plain
+	 * text, as core's blocks show them.
+	 */
+	public function test_a_built_in_layout_uses_the_newspack_author_blocks() {
+		$this->register_newspack_author_blocks();
+		$coverage_id = self::create_coverage();
+		self::create_entry( $coverage_id, [ 'post_author' => self::factory()->user->create( [ 'display_name' => 'Jane Reporter' ] ) ] );
+
+		$html = self::render_built_in( $coverage_id );
+
+		$this->assertStringContainsString( '<div class="wp-block-newspack-byline">Jane Reporter</div>', $html );
+		$this->assertStringContainsString( '<img alt="Jane Reporter" />', $html );
+		$this->assertStringNotContainsString( 'wp-block-post-author-name', $html );
+		$this->assertStringNotContainsString( 'wp-block-avatar', $html );
+
+		$this->assertNotEmpty( self::$author_block_attributes['newspack/byline'] ?? [] );
+		foreach ( self::$author_block_attributes['newspack/byline'] as $attributes ) {
+			$this->assertSame( '', $attributes['prefix'] );
+			$this->assertFalse( $attributes['linkToAuthorArchive'] );
+			$this->assertArrayNotHasKey( 'isLink', $attributes );
+		}
+
+		$this->assertNotEmpty( self::$author_block_attributes['newspack/avatar'] ?? [] );
+		foreach ( self::$author_block_attributes['newspack/avatar'] as $attributes ) {
+			$this->assertFalse( $attributes['linkToAuthorArchive'] );
+			$this->assertSame( '50%', $attributes['style']['border']['radius'] ?? null );
+			$this->assertArrayNotHasKey( Rolling_Coverage_Block::LAYOUT_AVATAR_ATTR, $attributes );
+		}
+	}
+
+	/**
+	 * A Slack entry credited to a guest author shows the guest through
+	 * Newspack's blocks.
+	 */
+	public function test_a_slack_bot_entry_with_a_guest_author_shows_the_guest() {
+		$this->register_newspack_author_blocks();
+		$coverage_id = self::create_coverage();
+		$entry_id    = self::create_entry( $coverage_id, [ 'post_author' => Slack_Config::get_or_create_bot_user_id() ] );
+		$this->set_coauthors( $entry_id, [ self::guest_author( 'Guest Writer' ) ] );
+
+		$html = self::render_built_in( $coverage_id );
+
+		$this->assertStringContainsString( '<div class="wp-block-newspack-byline">Guest Writer</div>', $html );
+		$this->assertStringContainsString( '<img alt="Guest Writer" />', $html );
+		$this->assertStringNotContainsString( Slack_Config::BOT_USER_DISPLAY_NAME, $html );
+	}
+
+	/**
+	 * Core's author blocks only know the post author, so a Slack entry drops
+	 * them even when a Newspack block beside them shows a guest author.
+	 */
+	public function test_a_slack_bot_entry_with_a_guest_author_drops_core_author_blocks() {
+		$this->register_newspack_author_blocks( [ 'newspack/byline' ] );
+		$coverage_id = self::create_coverage();
+		$entry_id    = self::create_entry( $coverage_id, [ 'post_author' => Slack_Config::get_or_create_bot_user_id() ] );
+		$this->set_coauthors( $entry_id, [ self::guest_author( 'Guest Writer' ) ] );
+
+		$html = self::render_built_in( $coverage_id );
+
+		$this->assertStringContainsString( '<div class="wp-block-newspack-byline">Guest Writer</div>', $html );
+		$this->assertStringNotContainsString( 'wp-block-avatar', $html );
+		$this->assertStringNotContainsString( Slack_Config::BOT_USER_DISPLAY_NAME, $html );
+	}
+
+	/**
+	 * With no one else to credit, a Slack entry shows no byline, Newspack's
+	 * blocks included.
+	 */
+	public function test_a_slack_bot_entry_without_an_alternative_byline_drops_the_newspack_blocks() {
+		$this->register_newspack_author_blocks();
+		$coverage_id = self::create_coverage();
+		self::create_entry( $coverage_id, [ 'post_author' => Slack_Config::get_or_create_bot_user_id() ] );
+
+		$html = self::render_built_in( $coverage_id );
+
+		$this->assertStringNotContainsString( 'wp-block-newspack-byline', $html );
+		$this->assertStringNotContainsString( 'wp-block-newspack-avatar', $html );
+		$this->assertStringNotContainsString( Slack_Config::BOT_USER_DISPLAY_NAME, $html );
+	}
+
+	/**
+	 * Credited beside a reporter, the Slack bot is left out of the byline and
+	 * the avatars, whoever is the post author.
+	 *
+	 * @dataProvider bot_and_reporter_provider
+	 *
+	 * @param bool $bot_is_author Whether the bot is the post author.
+	 */
+	public function test_the_slack_bot_is_left_out_beside_a_reporter( bool $bot_is_author ) {
+		$this->register_newspack_author_blocks();
+		$bot         = get_userdata( Slack_Config::get_or_create_bot_user_id() );
+		$reporter    = get_userdata( self::factory()->user->create( [ 'display_name' => 'Jane Reporter' ] ) );
+		$coverage_id = self::create_coverage();
+		$entry_id    = self::create_entry( $coverage_id, [ 'post_author' => $bot_is_author ? $bot->ID : $reporter->ID ] );
+		$this->set_coauthors( $entry_id, $bot_is_author ? [ $bot, $reporter ] : [ $reporter, $bot ] );
+
+		$html = self::render_built_in( $coverage_id );
+
+		$this->assertStringContainsString( '<div class="wp-block-newspack-byline">Jane Reporter</div>', $html );
+		$this->assertStringContainsString( '<img alt="Jane Reporter" />', $html );
+		$this->assertStringNotContainsString( Slack_Config::BOT_USER_DISPLAY_NAME, $html );
+	}
+
+	/**
+	 * Whether the bot or the reporter is the post author.
+	 *
+	 * @return array[]
+	 */
+	public function bot_and_reporter_provider() {
+		return [
+			'bot is the author'      => [ true ],
+			'reporter is the author' => [ false ],
+		];
+	}
+
+	/**
+	 * Outside an entry, the bot stays among a post's co-authors.
+	 */
+	public function test_the_slack_bot_stays_a_coauthor_outside_an_entry() {
+		$bot      = get_userdata( Slack_Config::get_or_create_bot_user_id() );
+		$reporter = get_userdata( self::factory()->user->create() );
+		$entry_id = self::create_entry( self::create_coverage(), [ 'post_author' => $bot->ID ] );
+		$this->set_coauthors( $entry_id, [ $bot, $reporter ] );
+
+		$this->assertSame( [ $bot, $reporter ], get_coauthors( $entry_id ) );
+	}
+
+	/**
+	 * The editor's author data for an entry leaves the bot out beside a
+	 * reporter, as the site does, and keeps it when it is the only author.
+	 */
+	public function test_the_editor_author_info_leaves_the_slack_bot_out_beside_a_reporter() {
+		require_once __DIR__ . '/mocks/class-author-rest-fields.php';
+		$bot      = get_userdata( Slack_Config::get_or_create_bot_user_id() );
+		$reporter = get_userdata( self::factory()->user->create( [ 'display_name' => 'Jane Reporter' ] ) );
+		$shared   = self::create_entry( self::create_coverage(), [ 'post_author' => $bot->ID ] );
+		$alone    = self::create_entry( self::create_coverage(), [ 'post_author' => $bot->ID ] );
+		$this->set_coauthors( $shared, [ $bot, $reporter ] );
+		$this->set_coauthors( $alone, [ $bot ] );
+
+		$this->assertSame( [ 'Jane Reporter' ], wp_list_pluck( Post_Type::get_newspack_author_info( [ 'id' => $shared ] ), 'display_name' ) );
+		$this->assertSame( [ Slack_Config::BOT_USER_DISPLAY_NAME ], wp_list_pluck( Post_Type::get_newspack_author_info( [ 'id' => $alone ] ), 'display_name' ) );
+		$this->assertSame( [ $bot, $reporter ], get_coauthors( $shared ), 'The filter should not outlast the field.' );
 	}
 }
