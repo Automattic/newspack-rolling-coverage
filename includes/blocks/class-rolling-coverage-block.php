@@ -1154,8 +1154,10 @@ class Rolling_Coverage_Block {
 			return $block_content;
 		}
 
-		$post_id = (int) ( $instance->context['postId'] ?? 0 );
-		if ( ! self::should_hide_bot_byline( $post_id ) ) {
+		$post_id    = (int) ( $instance->context['postId'] ?? 0 );
+		$block_name = $block['blockName'] ?? '';
+		$supports_alternative_authors = in_array( $block_name, [ 'newspack/avatar', 'newspack/byline' ], true );
+		if ( ! self::should_hide_bot_byline( $post_id, $supports_alternative_authors ) ) {
 			return $block_content;
 		}
 
@@ -1169,7 +1171,9 @@ class Rolling_Coverage_Block {
 	 * @return bool
 	 */
 	private static function has_custom_byline( int $post_id ): bool {
-		return class_exists( '\\Newspack\\Bylines' ) && (bool) \Newspack\Bylines::get_post_byline_html( false, false, $post_id );
+		return class_exists( '\\Newspack\\Bylines' )
+			&& \Newspack\Bylines::is_enabled()
+			&& (bool) \Newspack\Bylines::get_post_byline_html( false, false, $post_id );
 	}
 
 	/**
@@ -1183,13 +1187,25 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
-	 * Whether the Slack bot's default author line should be hidden.
+	 * Whether a post has an alternative attribution the Newspack blocks can show.
 	 *
 	 * @param int $post_id Post ID.
 	 * @return bool
 	 */
-	private static function should_hide_bot_byline( int $post_id ): bool {
-		return self::is_bot_authored( $post_id ) && ! self::has_custom_byline( $post_id ) && ! self::has_multiple_coauthors( $post_id );
+	private static function has_alternative_byline( int $post_id ): bool {
+		return self::has_custom_byline( $post_id ) || self::has_multiple_coauthors( $post_id );
+	}
+
+	/**
+	 * Whether the Slack bot's default author line should be hidden.
+	 *
+	 * @param int  $post_id                      Post ID.
+	 * @param bool $supports_alternative_authors Whether the block can show an alternative author.
+	 * @return bool
+	 */
+	private static function should_hide_bot_byline( int $post_id, bool $supports_alternative_authors = false ): bool {
+		return self::is_bot_authored( $post_id )
+			&& ( ! $supports_alternative_authors || ( ! self::has_custom_byline( $post_id ) && ! self::has_multiple_coauthors( $post_id ) ) );
 	}
 
 	/**
@@ -3795,22 +3811,26 @@ class Rolling_Coverage_Block {
 	 * @param bool    $drops_avatars        Whether avatars go.
 	 * @param bool    $drops_avatar_columns Whether columns holding only an
 	 *                                      avatar go.
+	 * @param bool    $preserves_newspack_author_blocks Whether to keep Newspack author blocks.
 	 * @return array[]
 	 */
-	private static function without_author_blocks( array $template, bool $drops_name, bool $drops_avatars, bool $drops_avatar_columns ): array {
+	private static function without_author_blocks( array $template, bool $drops_name, bool $drops_avatars, bool $drops_avatar_columns, bool $preserves_newspack_author_blocks = false ): array {
 		return self::map_template_blocks(
 			$template,
-			static function ( array $block, array $original ) use ( $drops_name, $drops_avatars, $drops_avatar_columns ) {
+			static function ( array $block, array $original ) use ( $drops_name, $drops_avatars, $drops_avatar_columns, $preserves_newspack_author_blocks ) {
 				$name  = $block['blockName'] ?? '';
 				$inner = $original['innerBlocks'] ?? [];
 
-				if ( ( $drops_avatars && in_array( $name, [ 'core/avatar', 'newspack/avatar' ], true ) ) || ( $drops_name && in_array( $name, [ 'core/post-author-name', 'newspack/byline' ], true ) ) ) {
+				$drop_avatar = $drops_avatars && ( 'core/avatar' === $name || ( ! $preserves_newspack_author_blocks && 'newspack/avatar' === $name ) );
+				$drop_name   = $drops_name && ( 'core/post-author-name' === $name || ( ! $preserves_newspack_author_blocks && 'newspack/byline' === $name ) );
+
+				if ( $drop_avatar || $drop_name ) {
 					return [];
 				}
 
 				$is_avatar_column = 'core/column' === $name
 					&& 1 === count( $inner )
-					&& in_array( $inner[0]['blockName'] ?? '', [ 'core/avatar', 'newspack/avatar' ], true );
+					&& ( 'core/avatar' === ( $inner[0]['blockName'] ?? '' ) || ( ! $preserves_newspack_author_blocks && 'newspack/avatar' === ( $inner[0]['blockName'] ?? '' ) ) );
 
 				if ( $drops_avatar_columns && $is_avatar_column ) {
 					return [];
@@ -4894,9 +4914,9 @@ class Rolling_Coverage_Block {
 			$template = self::without_featured_images( $template );
 		}
 
-		// The author lookup is skipped for a template with no byline to hide.
-		if ( self::holds_block( $template, static fn( array $block ) => self::is_author_block( $block ) ) && self::should_hide_bot_byline( $entry->ID ) ) {
-			$template = self::without_author_blocks( $template, true, true, false );
+		// Core blocks cannot show alternate bylines; preserve Newspack's blocks only when they have one to display.
+		if ( self::holds_block( $template, static fn( array $block ) => self::is_author_block( $block ) ) && self::is_bot_authored( $entry->ID ) ) {
+			$template = self::without_author_blocks( $template, true, true, false, self::has_alternative_byline( $entry->ID ) );
 		}
 
 		if ( ( null === $card || '' === $card['title'] ) && ! self::has_title( $entry ) ) {
@@ -5426,7 +5446,7 @@ class Rolling_Coverage_Block {
 			'pinned'        => ! $ignore_pins && Post_Type::is_pinned( $id ),
 			'hasBreakout'   => null !== Breakout::get_published_breakout_url( $id ),
 			'hasTitle'      => $has_title,
-			'hidesByline'   => self::is_bot_authored( $id ),
+			'hidesByline'   => self::should_hide_bot_byline( $id, true ),
 			'fallbackTitle' => $has_title ? '' : Entry_Bindings::get_fallback_title( $entry ),
 			'breakout'      => self::breakout_preview( $id ),
 		];

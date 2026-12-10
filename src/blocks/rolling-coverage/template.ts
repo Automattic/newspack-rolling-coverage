@@ -642,6 +642,21 @@ function authorName( fontWeight: '400' | '700' ): TemplateItem {
 }
 
 /**
+ * The entry author's avatar, using Newspack's block when it is registered.
+ *
+ * @param {number} size The avatar's size in pixels.
+ * @return {TemplateItem} The Avatar block.
+ */
+function authorAvatar( size: number ): TemplateItem {
+	return getBlockType( 'newspack/avatar' )
+		? [ 'newspack/avatar', { size } ]
+		: [
+				'core/avatar',
+				{ size, style: { border: { radius: '50%' } } },
+			];
+}
+
+/**
  * The entry author's avatar and name, side by side, to lead a links row. They
  * share a group so the row's wider gap falls between the author and the links.
  *
@@ -660,12 +675,7 @@ function authorGroup(): TemplateItem {
 			metadata: { name: __( 'Author', 'newspack-rolling-coverage' ) },
 		},
 		[
-			getBlockType( 'newspack/avatar' )
-				? [ 'newspack/avatar', { size: 24 } ]
-				: [
-						'core/avatar',
-						{ size: 24, style: { border: { radius: '50%' } } },
-					],
+			authorAvatar( 24 ),
 			authorName( '400' ),
 		],
 	];
@@ -1468,12 +1478,7 @@ function streamByline( slugs: string[] ): TemplateItem {
 			metadata: { name: __( 'Byline', 'newspack-rolling-coverage' ) },
 		},
 		[
-			getBlockType( 'newspack/avatar' )
-				? [ 'newspack/avatar', { size: 24 } ]
-				: [
-						'core/avatar',
-						{ size: 24, style: { border: { radius: '50%' } } },
-					],
+			authorAvatar( 24 ),
 			[
 				'core/group',
 				{
@@ -2476,10 +2481,7 @@ function bylineRow( slugs: string[], kind: EntryKind ): TemplateItem {
 					},
 				},
 				[
-					[
-						'core/avatar',
-						{ size: 40, style: { border: { radius: '50%' } } },
-					],
+				authorAvatar( 40 ),
 				],
 			],
 			[

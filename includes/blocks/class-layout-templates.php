@@ -92,7 +92,10 @@ class Layout_Templates {
 			}
 			if ( $avatar && 'core/avatar' === $name ) {
 				$blocks[ $index ]['blockName'] = 'newspack/avatar';
-				unset( $blocks[ $index ]['attrs']['style'] );
+				if ( isset( $blocks[ $index ]['attrs']['isLink'] ) ) {
+					$blocks[ $index ]['attrs']['linkToAuthorArchive'] = (bool) $blocks[ $index ]['attrs']['isLink'];
+					unset( $blocks[ $index ]['attrs']['isLink'] );
+				}
 			}
 			$blocks[ $index ]['innerBlocks'] = self::with_newspack_author_blocks( $block['innerBlocks'] ?? [] );
 		}
