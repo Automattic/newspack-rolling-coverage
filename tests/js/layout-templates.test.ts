@@ -266,8 +266,9 @@ function layoutNodes( slug: string ): TemplateNode[] {
  * A layout's blocks as `Rolling_Coverage_Block::with_newspack_author_blocks()`
  * gives them on a site where newspack-plugin registers its author blocks:
  * core's author name and avatar swapped for Newspack's, with no prefix, the
- * entry's text color unless the name has one, core's link setting, which is
- * off unless set, and no link target.
+ * entry's text color unless the name has one, and on a linked name's link
+ * unless it has one, core's link setting, which is off unless set, and no
+ * link target.
  *
  * @param {Object[]} nodes The layout's blocks.
  * @return {Object[]} The blocks with Newspack's author blocks.
@@ -280,23 +281,35 @@ function withNewspackAuthorBlocks( nodes: TemplateNode[] ): TemplateNode[] {
 		if ( node.name === 'core/post-author-name' ) {
 			const style = ( attributes.style ?? {} ) as {
 				color?: Record< string, unknown >;
+				elements?: { link?: { color?: Record< string, unknown > } };
 			};
+			const linkColor =
+				linkToAuthorArchive && ! style.elements?.link?.color?.text
+					? {
+							elements: {
+								...style.elements,
+								link: {
+									...style.elements?.link,
+									color: {
+										...style.elements?.link?.color,
+										text: 'currentColor',
+									},
+								},
+							},
+						}
+					: {};
+			const textColor =
+				attributes.textColor || style.color?.text
+					? {}
+					: { color: { ...style.color, text: 'currentColor' } };
 
 			return {
 				name: 'newspack/byline',
 				attributes: {
 					...attributes,
-					...( attributes.textColor || style.color?.text
-						? {}
-						: {
-								style: {
-									...style,
-									color: {
-										...style.color,
-										text: 'currentColor',
-									},
-								},
-							} ),
+					...( Object.keys( { ...textColor, ...linkColor } ).length
+						? { style: { ...style, ...textColor, ...linkColor } }
+						: {} ),
 					prefix: '',
 					linkToAuthorArchive,
 				},

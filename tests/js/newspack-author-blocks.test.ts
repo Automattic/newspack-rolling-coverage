@@ -129,6 +129,35 @@ describe( 'where the site uses Newspack author blocks', () => {
 		expect( converted.attributes ).not.toHaveProperty( 'linkTarget' );
 	} );
 
+	test( "a linked author name's link keeps the entry's color, unless it has a link color of its own", () => {
+		const [ linked, unlinked, own ] = withSiteAuthorBlocks( [
+			block( 'core/post-author-name', 'linked', { isLink: true } ),
+			block( 'core/post-author-name', 'unlinked' ),
+			block( 'core/post-author-name', 'own', {
+				isLink: true,
+				style: {
+					elements: {
+						link: { color: { text: 'var:preset|color|primary' } },
+					},
+				},
+			} ),
+		] );
+
+		expect( linked.attributes.style ).toEqual( {
+			color: { text: 'currentColor' },
+			elements: { link: { color: { text: 'currentColor' } } },
+		} );
+		expect( unlinked.attributes.style ).toEqual( {
+			color: { text: 'currentColor' },
+		} );
+		expect( own.attributes.style ).toEqual( {
+			color: { text: 'currentColor' },
+			elements: {
+				link: { color: { text: 'var:preset|color|primary' } },
+			},
+		} );
+	} );
+
 	test.each( [
 		[ 'core/post-author-name', { isLink: false } ],
 		[ 'core/post-author-name', {} ],
@@ -289,6 +318,20 @@ describe( "where the site doesn't use Newspack author blocks", () => {
 		expect( own.attributes.style ).toEqual( {
 			color: { text: '#123456' },
 		} );
+	} );
+
+	test( 'a byline goes back to core without the link color the swap gave it, keeping the rest of its link style', () => {
+		const [ inherited, own ] = withSiteAuthorBlocks(
+			parse(
+				'<!-- wp:newspack/byline {"prefix":"","linkToAuthorArchive":true,"style":{"color":{"text":"currentColor"},"elements":{"link":{"color":{"text":"currentColor"},":hover":{"color":{"text":"#000000"}}}}}} /--><!-- wp:newspack/byline {"prefix":"","linkToAuthorArchive":true,"style":{"elements":{"link":{"color":{"text":"currentColor"}}}}} /-->'
+			)
+		);
+
+		expect( inherited.attributes.isLink ).toBe( true );
+		expect( inherited.attributes.style ).toEqual( {
+			elements: { link: { ':hover': { color: { text: '#000000' } } } },
+		} );
+		expect( own.attributes ).not.toHaveProperty( 'style' );
 	} );
 
 	test( "a saved avatar without a size becomes core's avatar at Newspack's default size, unlinked as Newspack's avatar is by default", () => {

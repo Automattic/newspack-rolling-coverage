@@ -10,6 +10,11 @@ type AuthorBlock = { name: string; attributes?: object; innerBlocks?: unknown };
 
 type ConvertedBlock = { name: string; attributes: Attributes };
 
+type Style = {
+	color?: Attributes;
+	elements?: { link?: { color?: Attributes } & Attributes } & Attributes;
+} & Attributes;
+
 /**
  * Core's author blocks and the Newspack blocks that stand in for them.
  */
@@ -22,7 +27,7 @@ const NEWSPACK_AUTHOR_BLOCKS: Record< string, string > = {
  * The text color a converted byline takes when it has none of its own: the
  * entry's, as core's author name shows it, mirroring
  * Rolling_Coverage_Block::BYLINE_TEXT_COLOR. The Newspack Block Theme mutes
- * `newspack/byline` otherwise.
+ * `newspack/byline` otherwise. A linked name's link takes it too.
  */
 const BYLINE_TEXT_COLOR = 'currentColor';
 
@@ -51,7 +56,7 @@ export function usesNewspackAuthorBlocks(): boolean {
  * prefix. Newspack's blocks link to the author's archive unless told not to,
  * and core's do not, so the link follows core's setting and stays off when it
  * is unset. A name without a text color takes the entry's (BYLINE_TEXT_COLOR),
- * as core's showed it. An avatar without a size keeps core's default rather
+ * as core's showed it, and so does a linked name's link. An avatar without a size keeps core's default rather
  * than taking Newspack's. Only attributes the Newspack block can store are kept. An
  * avatar set to a chosen user shows that person rather than the entry's
  * author, so it stays core's.
@@ -79,11 +84,31 @@ export function newspackAuthorBlock(
 	}
 
 	const { isLink, ...settings } = attributes;
-	const style = ( settings.style ?? {} ) as { color?: Attributes };
-	const takesTextColor =
-		newspackName === 'newspack/byline' &&
-		! settings.textColor &&
-		! style.color?.text;
+	const isByline = newspackName === 'newspack/byline';
+	let style = ( settings.style ?? {} ) as Style;
+
+	if ( isByline && ! settings.textColor && ! style.color?.text ) {
+		style = {
+			...style,
+			color: { ...style.color, text: BYLINE_TEXT_COLOR },
+		};
+	}
+
+	if ( isByline && isLink === true && ! style.elements?.link?.color?.text ) {
+		style = {
+			...style,
+			elements: {
+				...style.elements,
+				link: {
+					...style.elements?.link,
+					color: {
+						...style.elements?.link?.color,
+						text: BYLINE_TEXT_COLOR,
+					},
+				},
+			},
+		};
+	}
 	const size =
 		newspackName === 'newspack/avatar'
 			? ( settings.size ??
@@ -95,14 +120,9 @@ export function newspackAuthorBlock(
 		attributes: sanitizeBlockAttributes( newspackName, {
 			...settings,
 			...( size !== undefined ? { size } : {} ),
-			...( newspackName === 'newspack/byline' ? { prefix: '' } : {} ),
-			...( takesTextColor
-				? {
-						style: {
-							...style,
-							color: { ...style.color, text: BYLINE_TEXT_COLOR },
-						},
-					}
+			...( isByline ? { prefix: '' } : {} ),
+			...( style !== settings.style && Object.keys( style ).length
+				? { style }
 				: {} ),
 			linkToAuthorArchive: isLink === true,
 		} ),
@@ -142,28 +162,55 @@ function newspackBlockOf(
 }
 
 /**
- * A style without the text color newspackAuthorBlock() gives a byline, or
- * undefined when nothing else is left.
+ * A value without the entry at a path, and without any object on the path
+ * that it leaves empty.
+ *
+ * @param {Object}   value The value.
+ * @param {string[]} path  Keys leading to the entry.
+ * @return {Object|undefined} The value, or undefined when nothing is left.
+ */
+function withoutPath(
+	value: Attributes,
+	[ key, ...rest ]: string[]
+): Attributes | undefined {
+	const { [ key ]: child, ...kept } = value;
+	let next: Attributes = kept;
+
+	if ( rest.length && child && typeof child === 'object' ) {
+		const keptChild = withoutPath( child as Attributes, rest );
+
+		next = keptChild ? { ...kept, [ key ]: keptChild } : kept;
+	} else if ( rest.length ) {
+		next = value;
+	}
+
+	return Object.keys( next ).length ? next : undefined;
+}
+
+/**
+ * A style without the text and link colors newspackAuthorBlock() gives a
+ * byline, or undefined when nothing else is left.
  *
  * @param {Object} style The block's style.
  * @return {Object|undefined} The style.
  */
-function withoutBylineTextColor( style: unknown ): Attributes | undefined {
+function withoutBylineColors( style: unknown ): Attributes | undefined {
 	if ( ! style || typeof style !== 'object' ) {
 		return undefined;
 	}
 
-	const { color, ...rest } = style as { color?: Attributes } & Attributes;
-	const { text, ...otherColors } = color ?? {};
-	const keptColor =
-		text === undefined || text === BYLINE_TEXT_COLOR
-			? otherColors
-			: { ...otherColors, text };
-	const kept = Object.keys( keptColor ).length
-		? { ...rest, color: keptColor }
-		: rest;
+	const typed = style as Style;
+	let kept: Attributes | undefined = typed;
 
-	return Object.keys( kept ).length ? kept : undefined;
+	if ( typed.color?.text === BYLINE_TEXT_COLOR ) {
+		kept = withoutPath( kept, [ 'color', 'text' ] );
+	}
+
+	if ( kept && typed.elements?.link?.color?.text === BYLINE_TEXT_COLOR ) {
+		kept = withoutPath( kept, [ 'elements', 'link', 'color', 'text' ] );
+	}
+
+	return kept && Object.keys( kept ).length ? kept : undefined;
 }
 
 /**
@@ -172,8 +219,8 @@ function withoutBylineTextColor( style: unknown ): Attributes | undefined {
  * Rolling_Coverage_Block::with_core_author_blocks(). The link follows
  * Newspack's setting, which links the byline and leaves the avatar unlinked
  * when unset. An avatar without a size keeps Newspack's default. The prefix
- * goes, and so do the text color the swap to Newspack's gave a name and
- * anything else core's block can't store.
+ * goes, and so do the text and link colors the swap to Newspack's gave a name
+ * and anything else core's block can't store.
  *
  * @param {string} name       The block's name.
  * @param {Object} attributes The block's attributes.
@@ -194,7 +241,7 @@ export function coreAuthorBlock(
 	}
 
 	const { linkToAuthorArchive, style, ...settings } = newspack.attributes;
-	const keptStyle = withoutBylineTextColor( style );
+	const keptStyle = withoutBylineColors( style );
 	const size =
 		newspack.name === 'newspack/avatar'
 			? ( settings.size ?? NEWSPACK_AVATAR_SIZE )

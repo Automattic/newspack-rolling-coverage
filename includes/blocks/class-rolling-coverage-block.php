@@ -3943,7 +3943,8 @@ class Rolling_Coverage_Block {
 	 * archive unless told not to, and core's do not, so the link follows
 	 * core's setting and stays off when it is unset. An avatar without a size
 	 * keeps core's default. A name without a text color takes the entry's
-	 * (BYLINE_TEXT_COLOR), as core's showed it. A name's text alignment
+	 * (BYLINE_TEXT_COLOR), as core's showed it, and so does a linked name's
+	 * link. A name's text alignment
 	 * saved before WordPress 7.1, as a `textAlign` attribute, moves into its
 	 * style, as the editor moves it. The attributes kept are those the
 	 * Newspack block can store (supported_attributes()). An avatar set to a
@@ -3986,6 +3987,10 @@ class Rolling_Coverage_Block {
 					if ( ! isset( $attrs['textColor'] ) && ! isset( $attrs['style']['color']['text'] ) ) {
 						$attrs['style']['color']['text'] = self::BYLINE_TEXT_COLOR;
 					}
+
+					if ( $attrs['linkToAuthorArchive'] && ! isset( $attrs['style']['elements']['link']['color']['text'] ) ) {
+						$attrs['style']['elements']['link']['color']['text'] = self::BYLINE_TEXT_COLOR;
+					}
 				}
 
 				return [ $newspack, self::supported_attributes( $type, $attrs ) ];
@@ -4001,9 +4006,9 @@ class Rolling_Coverage_Block {
 	 *
 	 * The link follows Newspack's setting, which links the byline and leaves
 	 * the avatar unlinked when unset. An avatar without a size keeps
-	 * Newspack's default. The prefix goes, and so does the text color the
-	 * swap to Newspack's gave a name, and anything else core's block can't
-	 * store (supported_attributes()).
+	 * Newspack's default. The prefix goes, and so do the text and link
+	 * colors the swap to Newspack's gave a name, and anything else core's
+	 * block can't store (supported_attributes()).
 	 *
 	 * @param array[] $blocks Parsed blocks.
 	 * @return array[]
@@ -4027,18 +4032,43 @@ class Rolling_Coverage_Block {
 					$attrs['size'] = self::NEWSPACK_AVATAR_SIZE;
 				}
 
-				if ( self::BYLINE_TEXT_COLOR === ( $attrs['style']['color']['text'] ?? null ) ) {
-					unset( $attrs['style']['color']['text'] );
-					$attrs['style'] = array_filter( $attrs['style'], static fn( $value ) => [] !== $value );
-
-					if ( ! $attrs['style'] ) {
-						unset( $attrs['style'] );
+				foreach ( [ [ 'style', 'color', 'text' ], [ 'style', 'elements', 'link', 'color', 'text' ] ] as $path ) {
+					if ( self::BYLINE_TEXT_COLOR === _wp_array_get( $attrs, $path ) ) {
+						$attrs = self::without_attribute_path( $attrs, $path );
 					}
 				}
 
 				return [ $core, self::supported_attributes( $type, $attrs ) ];
 			}
 		);
+	}
+
+	/**
+	 * Attributes without the value at a path, and without any array on the
+	 * path that it leaves empty.
+	 *
+	 * @param array    $attrs Attributes.
+	 * @param string[] $path  Keys leading to the value.
+	 * @return array
+	 */
+	private static function without_attribute_path( array $attrs, array $path ): array {
+		$key = array_shift( $path );
+
+		if ( ! array_key_exists( $key, $attrs ) ) {
+			return $attrs;
+		}
+
+		if ( ! $path ) {
+			unset( $attrs[ $key ] );
+		} elseif ( is_array( $attrs[ $key ] ) ) {
+			$attrs[ $key ] = self::without_attribute_path( $attrs[ $key ], $path );
+
+			if ( [] === $attrs[ $key ] ) {
+				unset( $attrs[ $key ] );
+			}
+		}
+
+		return $attrs;
 	}
 
 	/**
