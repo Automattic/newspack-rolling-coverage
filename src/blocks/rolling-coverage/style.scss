@@ -252,7 +252,8 @@ $accent: var(--newspack-rolling-coverage-accent, var(--wp--preset--color--accent
 		align-items: baseline;
 	}
 
-	.newspack-rolling-coverage-byline-avatar .wp-block-newspack-avatar {
+	.wp-block-newspack-avatar {
+		flex-shrink: 0;
 		flex-wrap: wrap;
 	}
 
