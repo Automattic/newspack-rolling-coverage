@@ -138,7 +138,8 @@ class Rolling_Coverage_Block {
 
 	/**
 	 * The newspack-plugin helper that shipped with the Byline block update
-	 * the conversion needs (see uses_newspack_author_blocks()).
+	 * the conversion needs (see uses_newspack_author_blocks()). It enqueues
+	 * newspack-plugin's block stylesheet, which render_block() calls it for.
 	 *
 	 * @var callable
 	 */
@@ -1642,7 +1643,7 @@ class Rolling_Coverage_Block {
 		}
 
 		if ( self::uses_newspack_author_blocks() ) {
-			\Newspack\Blocks::enqueue_frontend_style();
+			call_user_func( self::$newspack_byline_update );
 		}
 
 		self::enqueue_template_block_styles( ! empty( $block->parsed_block['innerBlocks'] ) ? $block->parsed_block['innerBlocks'] : self::default_entry_template() );

@@ -1000,6 +1000,24 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * Newspack's block stylesheet is enqueued through the helper the check
+	 * for newspack-plugin's Byline update looks for.
+	 */
+	public function test_the_newspack_block_stylesheet_is_enqueued_through_the_checked_helper() {
+		$this->register_newspack_author_blocks();
+		$calls = 0;
+		self::set_newspack_byline_update(
+			static function () use ( &$calls ) {
+				++$calls;
+			}
+		);
+
+		self::render_built_in( self::create_coverage() );
+
+		$this->assertSame( 1, $calls );
+	}
+
+	/**
 	 * Newspack's block stylesheet loads up front with its author blocks, so
 	 * entries that arrive later are styled.
 	 */
