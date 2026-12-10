@@ -317,7 +317,7 @@ The `entries-view` endpoint lists the Summary first and flags it `is_summary`, a
 | `onesignal_send_notification` | `(array $fields, int $post_id)` | Consumed to scope push notifications. |
 | `newspack_updated_date_override` | `(bool\|null $override, WP_Post $post)` | Consumed to show the updated date in a live post's byline. |
 | `newspack_blocks_display_updated_date` | `(bool $display, WP_Post $post)` | Consumed to show a live post's updated date on its Homepage Posts card. |
-| `get_coauthors` | `(array $coauthors, int $post_id)` | Consumed from Co-Authors Plus. Drops the Slack bot from an entry's co-authors while the entry renders, when someone else is credited. |
+| `get_coauthors` | `(array $coauthors, int $post_id)` | Consumed from Co-Authors Plus. Drops the Slack bot from an entry's co-authors while an entry renders or its editor author data is built, when someone else is credited. |
 | `newspack_bylines_post_types` | `(array $post_types)` | Consumed from newspack-plugin. Adds entries to the post types that get custom bylines. |
 | `newspack_ads_gam_bounds_selectors` | `(array $selectors, $ad_unit, $sizes)` | GAM bounds selectors for in-feed ad slots. |
 | `newspack_ads_gam_bounds_bleed` | `(int $bleed, $ad_unit, $sizes)` | GAM bounds bleed (default 40). |
