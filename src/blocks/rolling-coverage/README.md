@@ -267,6 +267,7 @@ When a block uses a shared layout, the block toolbar shows Edit Layout and Detac
 
 - **Edit Layout** opens the shared layout in a new tab (the Site Editor on block themes for people who can edit the site's design, the pattern editor otherwise). Editing it changes every story that uses it, and from then on plugin updates no longer change it (see [Restore a built-in layout](#restore-a-built-in-layout)). The editor previews sample entries, so the Pinned Entry, Entry and Full Story Entry always show. Only people who can edit patterns see this button.
 - **Detach** copies the layout into this story. From then on, changes you make to this block affect this story only, and changes to the shared layout no longer reach it. The Layout panel reads "Uses its own layout, detached from the shared one."
+- **Replace author blocks** appears when Newspack is active and this layout still has core author blocks. It replaces them with Newspack's byline and avatar blocks. In a shared layout, the change applies to every story that uses it; in a detached layout, it applies only to this story. Save the layout to keep the change. Built-in layouts that haven't been edited update automatically with the plugin.
 - **Change Layout** in the Layout panel opens "Choose a layout". Picking another layout replaces the current one, including a detached copy.
 
 If a story points at a layout that was deleted, readers see the Bulletin layout, and the editor asks you to Choose a layout again.

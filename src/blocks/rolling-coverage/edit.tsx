@@ -24,8 +24,10 @@ import {
 	parse,
 	cloneBlock,
 	createBlocksFromInnerBlocksTemplate,
+	getBlockType,
 } from '@wordpress/blocks';
 import {
+	Modal,
 	PanelBody,
 	ComboboxControl,
 	TextControl,
@@ -225,6 +227,64 @@ function detachNestedBlocks( blocks: TemplateBlocks ): TemplateBlocks {
 			( block.innerBlocks ?? [] ) as TemplateBlocks
 		),
 	} ) );
+}
+
+/**
+ * Replaces core author blocks with their Newspack equivalents throughout a
+ * layout, preserving block IDs, nesting, and compatible attributes.
+ *
+ * @param {TemplateBlocks} blocks Layout blocks.
+ * @return {{ blocks: TemplateBlocks, count: number }} Converted blocks and count.
+ */
+function withNewspackAuthorBlocks( blocks: TemplateBlocks ): {
+	blocks: TemplateBlocks;
+	count: number;
+} {
+	let count = 0;
+	const converted = blocks.map( ( block ) => {
+		const attributes = ( block.attributes ?? {} ) as Record<
+			string,
+			unknown
+		>;
+		let name = block.name;
+		let nextAttributes = attributes;
+
+		if (
+			name === 'core/post-author-name' &&
+			getBlockType( 'newspack/byline' )
+		) {
+			name = 'newspack/byline';
+			nextAttributes = { ...attributes, prefix: '' };
+			count++;
+		} else if (
+			name === 'core/avatar' &&
+			getBlockType( 'newspack/avatar' )
+		) {
+			name = 'newspack/avatar';
+			const { isLink, ...compatibleAttributes } = attributes;
+			nextAttributes = {
+				...compatibleAttributes,
+				...( typeof isLink === 'boolean'
+					? { linkToAuthorArchive: isLink }
+					: {} ),
+			};
+			count++;
+		}
+
+		const inner = withNewspackAuthorBlocks(
+			( block.innerBlocks ?? [] ) as TemplateBlocks
+		);
+		count += inner.count;
+
+		return {
+			...block,
+			name,
+			attributes: nextAttributes,
+			innerBlocks: inner.blocks,
+		};
+	} );
+
+	return { blocks: converted, count };
 }
 
 /**
@@ -951,6 +1011,8 @@ export default function Edit( {
 	const showsSamples = isLayoutPattern || isSamplePreview;
 	const [ isPickingLayout, setIsPickingLayout ] = useState( false );
 	const [ isPickerReady, setIsPickerReady ] = useState( false );
+	const [ isConfirmingAuthorReplacement, setIsConfirmingAuthorReplacement ] =
+		useState( false );
 	const isPickerLoading = isPickingLayout && ! isPickerReady;
 	const [ latestCountInput, setLatestCountInput ] = useState< string | null >(
 		null
@@ -1043,6 +1105,28 @@ export default function Edit( {
 			) => void;
 			__unstableMarkNextChangeAsNotPersistent: () => void;
 		};
+	const authorBlockReplacement = useMemo(
+		() => withNewspackAuthorBlocks( innerBlocks ),
+		[ innerBlocks ]
+	);
+	const canReplaceAuthorBlocks =
+		! isPreviewMode &&
+		( isLayoutPattern || ( ! isSynced && innerBlockCount > 0 ) ) &&
+		authorBlockReplacement.count > 0;
+	const replaceAuthorBlocks = useCallback( () => {
+		const replacement = withNewspackAuthorBlocks( innerBlocks );
+		if ( replacement.count ) {
+			replaceInnerBlocks( clientId, replacement.blocks, false );
+			createSuccessNotice(
+				__(
+					'Author blocks replaced. Save the layout to apply the changes.',
+					'newspack-rolling-coverage'
+				),
+				{ type: 'snackbar' }
+			);
+		}
+		setIsConfirmingAuthorReplacement( false );
+	}, [ clientId, createSuccessNotice, innerBlocks, replaceInnerBlocks ] );
 
 	const { invalidateResolution } = useDispatch( coreStore ) as unknown as {
 		invalidateResolution: ( selector: string, args: unknown[] ) => void;
@@ -2433,6 +2517,19 @@ export default function Edit( {
 								'newspack-rolling-coverage'
 							) }
 				</p>
+				{ canReplaceAuthorBlocks && (
+					<Button
+						variant="secondary"
+						onClick={ () =>
+							setIsConfirmingAuthorReplacement( true )
+						}
+					>
+						{ __(
+							'Replace author blocks',
+							'newspack-rolling-coverage'
+						) }
+					</Button>
+				) }
 			</PanelBody>
 		</InspectorControls>
 	) : (
@@ -2452,6 +2549,19 @@ export default function Edit( {
 						>
 							{ __(
 								'Change Layout',
+								'newspack-rolling-coverage'
+							) }
+						</Button>
+					) }
+					{ canReplaceAuthorBlocks && (
+						<Button
+							variant="secondary"
+							onClick={ () =>
+								setIsConfirmingAuthorReplacement( true )
+							}
+						>
+							{ __(
+								'Replace author blocks',
 								'newspack-rolling-coverage'
 							) }
 						</Button>
@@ -3348,6 +3458,50 @@ export default function Edit( {
 					onClose={ closePicker }
 					onReady={ () => setIsPickerReady( true ) }
 				/>
+			) }
+
+			{ isConfirmingAuthorReplacement && (
+				<Modal
+					title={ __(
+						'Replace author blocks?',
+						'newspack-rolling-coverage'
+					) }
+					size="small"
+					onRequestClose={ () =>
+						setIsConfirmingAuthorReplacement( false )
+					}
+				>
+					<p>
+						{ isLayoutPattern
+							? __(
+									'This replaces eligible core author name and avatar blocks in this shared layout. The change applies to every story that uses it.',
+									'newspack-rolling-coverage'
+								)
+							: __(
+									'This replaces eligible core author name and avatar blocks in this layout. Only this story uses the detached layout.',
+									'newspack-rolling-coverage'
+								) }
+					</p>
+					<div className="newspack-rolling-coverage-layout-actions">
+						<Button
+							variant="tertiary"
+							onClick={ () =>
+								setIsConfirmingAuthorReplacement( false )
+							}
+						>
+							{ __( 'Cancel', 'newspack-rolling-coverage' ) }
+						</Button>
+						<Button
+							variant="primary"
+							onClick={ replaceAuthorBlocks }
+						>
+							{ __(
+								'Replace blocks',
+								'newspack-rolling-coverage'
+							) }
+						</Button>
+					</div>
+				</Modal>
 			) }
 
 			<div { ...blockProps }>

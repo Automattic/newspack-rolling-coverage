@@ -5,6 +5,12 @@
 	justify-content: center;
 }
 
+.newspack-rolling-coverage-layout-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
 .newspack-rolling-coverage-layout {
 	display: flex;
 	flex-direction: column;
