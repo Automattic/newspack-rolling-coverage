@@ -154,6 +154,10 @@ import {
 } from './entry-previews';
 import { blockGapCss } from './spacing';
 import {
+	newspackAuthorBlocksReplacement,
+	withNewspackAuthorBlocks,
+} from './newspack-author-blocks';
+import {
 	BLOCK_NAME,
 	innerTemplate,
 	isFullStoryContext,
@@ -1118,6 +1122,29 @@ export default function Edit( {
 		invalidateResolution,
 	] );
 
+	// The layout's own blocks take Newspack's author blocks as the site renders them; the next save stores them.
+	const holdsEditableLayout =
+		! isSynced && ! isPreviewMode && innerBlockCount > 0;
+
+	useEffect( () => {
+		if ( ! holdsEditableLayout ) {
+			return;
+		}
+
+		const converted = newspackAuthorBlocksReplacement( innerBlocks );
+
+		if ( converted ) {
+			__unstableMarkNextChangeAsNotPersistent();
+			replaceInnerBlocks( clientId, converted, false );
+		}
+	}, [
+		holdsEditableLayout,
+		innerBlocks,
+		clientId,
+		replaceInnerBlocks,
+		__unstableMarkNextChangeAsNotPersistent,
+	] );
+
 	// Split sets its pinned entry beside the others, which needs the wide
 	// width wherever the block sits, so it stays wide.
 	const needsWide =
@@ -1204,8 +1231,10 @@ export default function Edit( {
 			( block ) => block.name === BLOCK_NAME
 		);
 		return holder
-			? detachNestedBlocks(
-					holder.innerBlocks as unknown as TemplateBlocks
+			? withNewspackAuthorBlocks(
+					detachNestedBlocks(
+						holder.innerBlocks as unknown as TemplateBlocks
+					)
 				)
 			: null;
 	}, [ layoutRecord ] );
