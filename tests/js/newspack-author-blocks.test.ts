@@ -153,8 +153,8 @@ describe( 'where the site uses Newspack author blocks', () => {
 		expect( converted.attributes ).not.toHaveProperty( 'linkTarget' );
 	} );
 
-	test( "a linked author name's link keeps the entry's color, unless it has a link color of its own", () => {
-		const [ linked, unlinked, own ] = withSiteAuthorBlocks( [
+	test( "a linked author name's link and hover keep the entry's color, unless it has colors of its own", () => {
+		const [ linked, unlinked, own, ownHover ] = withSiteAuthorBlocks( [
 			block( 'core/post-author-name', 'linked', { isLink: true } ),
 			block( 'core/post-author-name', 'unlinked' ),
 			block( 'core/post-author-name', 'own', {
@@ -165,11 +165,24 @@ describe( 'where the site uses Newspack author blocks', () => {
 					},
 				},
 			} ),
+			block( 'core/post-author-name', 'own-hover', {
+				isLink: true,
+				style: {
+					elements: {
+						link: { ':hover': { color: { text: '#000000' } } },
+					},
+				},
+			} ),
 		] );
 
 		expect( linked.attributes.style ).toEqual( {
 			color: { text: 'currentColor' },
-			elements: { link: { color: { text: 'currentColor' } } },
+			elements: {
+				link: {
+					color: { text: 'currentColor' },
+					':hover': { color: { text: 'currentColor' } },
+				},
+			},
 		} );
 		expect( unlinked.attributes.style ).toEqual( {
 			color: { text: 'currentColor' },
@@ -178,6 +191,15 @@ describe( 'where the site uses Newspack author blocks', () => {
 			color: { text: 'currentColor' },
 			elements: {
 				link: { color: { text: 'var:preset|color|primary' } },
+			},
+		} );
+		expect( ownHover.attributes.style ).toEqual( {
+			color: { text: 'currentColor' },
+			elements: {
+				link: {
+					color: { text: 'currentColor' },
+					':hover': { color: { text: '#000000' } },
+				},
 			},
 		} );
 	} );
@@ -345,10 +367,10 @@ describe( "where the site doesn't use Newspack author blocks", () => {
 		} );
 	} );
 
-	test( 'a byline goes back to core without the link color the swap gave it, keeping the rest of its link style', () => {
+	test( 'a byline goes back to core without the link and hover colors the swap gave it, keeping the rest of its link style', () => {
 		const [ inherited, own ] = withSiteAuthorBlocks(
 			parse(
-				'<!-- wp:newspack/byline {"prefix":"","linkToAuthorArchive":true,"style":{"color":{"text":"currentColor"},"elements":{"link":{"color":{"text":"currentColor"},":hover":{"color":{"text":"#000000"}}}}}} /--><!-- wp:newspack/byline {"prefix":"","linkToAuthorArchive":true,"style":{"elements":{"link":{"color":{"text":"currentColor"}}}}} /-->'
+				'<!-- wp:newspack/byline {"prefix":"","linkToAuthorArchive":true,"style":{"color":{"text":"currentColor"},"elements":{"link":{"color":{"text":"currentColor"},":hover":{"color":{"text":"#000000"}}}}}} /--><!-- wp:newspack/byline {"prefix":"","linkToAuthorArchive":true,"style":{"elements":{"link":{"color":{"text":"currentColor"},":hover":{"color":{"text":"currentColor"}}}}}} /-->'
 			)
 		);
 
