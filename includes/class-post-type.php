@@ -250,7 +250,7 @@ class Post_Type {
 		add_action( 'set_object_terms', [ __CLASS__, 'sync_coverage_context_meta' ], 10, 6 );
 		add_action( 'rest_api_init', [ __CLASS__, 'register_pinned_rest_field' ] );
 		add_action( 'rest_api_init', [ __CLASS__, 'register_coverage_status_rest_field' ] );
-		add_action( 'rest_api_init', [ __CLASS__, 'register_newspack_author_rest_field' ] );
+		add_action( 'rest_api_init', [ __CLASS__, 'register_newspack_author_rest_field' ], 11 );
 		add_filter( 'newspack_bylines_post_types', [ __CLASS__, 'add_to_newspack_bylines' ] );
 		add_filter( 'posts_orderby', [ __CLASS__, 'orderby_pinned_first' ], 10, 2 );
 		add_filter( 'rest_prepare_' . self::CPT_SLUG, [ __CLASS__, 'filter_rest_response' ], 10, 3 );
