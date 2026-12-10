@@ -5,6 +5,7 @@
  * @package Newspack_Rolling_Coverage
  */
 
+use Newspack_Rolling_Coverage\Layout;
 use Newspack_Rolling_Coverage\Layout_Templates;
 use Newspack_Rolling_Coverage\Post_Type;
 use Newspack_Rolling_Coverage\Rolling_Coverage_Block;
@@ -501,6 +502,108 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 			$this->assertSame( '50%', $attributes['style']['border']['radius'] ?? null );
 			$this->assertArrayNotHasKey( Rolling_Coverage_Block::LAYOUT_AVATAR_ATTR, $attributes );
 		}
+	}
+
+	/**
+	 * A layout the site made, shared or detached into one story, shows
+	 * Newspack's author blocks in place of core's as a built-in layout does,
+	 * and the template polls and load more render is stored that way too. An
+	 * avatar set to a chosen user stays core's.
+	 *
+	 * @dataProvider own_layout_provider
+	 *
+	 * @param bool $is_shared Whether the layout is a shared layout pattern rather than the story's own.
+	 */
+	public function test_a_layout_the_site_made_uses_the_newspack_author_blocks( bool $is_shared ) {
+		$this->register_newspack_author_blocks();
+		$chosen_id   = self::factory()->user->create( [ 'display_name' => 'Chosen Person' ] );
+		$coverage_id = self::create_coverage();
+		self::create_entry( $coverage_id, [ 'post_author' => self::factory()->user->create( [ 'display_name' => 'Jane Reporter' ] ) ] );
+		$layout = '<!-- wp:group --><div class="wp-block-group"><!-- wp:avatar {"size":40,"style":{"border":{"radius":"50%"}}} /--><!-- wp:post-author-name {"isLink":false,"linkTarget":"_blank","textAlign":"center","fontSize":"small"} /--><!-- wp:avatar {"userId":' . $chosen_id . ',"size":32} /--></div><!-- /wp:group -->';
+		$name   = Rolling_Coverage_Block::BLOCK_NAME;
+		$attrs  = [ 'coverageId' => $coverage_id ];
+
+		if ( $is_shared ) {
+			$attrs['layoutId'] = self::factory()->post->create(
+				[
+					'post_type'    => 'wp_block',
+					'post_status'  => 'publish',
+					'post_content' => '<!-- wp:' . $name . ' -->' . $layout . '<!-- /wp:' . $name . ' -->',
+				]
+			);
+			$markup            = '<!-- wp:' . $name . ' ' . wp_json_encode( $attrs ) . ' /-->';
+		} else {
+			$markup = '<!-- wp:' . $name . ' ' . wp_json_encode( $attrs ) . ' -->' . $layout . '<!-- /wp:' . $name . ' -->';
+		}
+
+		$parsed = Layout::inject_layout( parse_blocks( $markup )[0] );
+		$html   = Rolling_Coverage_Block::render_block( $attrs, '', new WP_Block( $parsed ) );
+
+		$this->assertStringContainsString( '<div class="wp-block-newspack-byline">Jane Reporter</div>', $html );
+		$this->assertStringContainsString( '<img alt="Jane Reporter" />', $html );
+		$this->assertStringNotContainsString( 'wp-block-post-author-name', $html );
+		$this->assertSame( 1, preg_match_all( '/class="wp-block-avatar[ "]/', $html ), 'Only the avatar set to a chosen user should stay core\'s.' );
+		$this->assertStringContainsString( 'Chosen Person', $html );
+
+		$this->assertCount( 1, self::$author_block_attributes['newspack/byline'] ?? [] );
+		$byline = self::$author_block_attributes['newspack/byline'][0];
+		$this->assertSame( '', $byline['prefix'] );
+		$this->assertFalse( $byline['linkToAuthorArchive'] );
+		$this->assertSame( 'small', $byline['fontSize'] ?? null );
+		$this->assertArrayNotHasKey( 'isLink', $byline );
+		$this->assertArrayNotHasKey( 'linkTarget', $byline );
+		$this->assertArrayNotHasKey( 'textAlign', $byline );
+
+		$this->assertCount( 1, self::$author_block_attributes['newspack/avatar'] ?? [] );
+		$avatar = self::$author_block_attributes['newspack/avatar'][0];
+		$this->assertFalse( $avatar['linkToAuthorArchive'] );
+		$this->assertSame( 40, $avatar['size'] );
+		$this->assertSame( '50%', $avatar['style']['border']['radius'] ?? null );
+
+		$hashes = get_term_meta( $coverage_id, 'rolling_coverage_template_hashes', true );
+		$stored = wp_json_encode( get_option( Rolling_Coverage_Block::TEMPLATE_OPTION_PREFIX . $coverage_id . '_' . end( $hashes ) )['template'] );
+		$this->assertStringContainsString( '"blockName":"newspack\/byline"', $stored );
+		$this->assertStringNotContainsString( '"blockName":"core\/post-author-name"', $stored );
+	}
+
+	/**
+	 * Where a layout the site made lives.
+	 *
+	 * @return array[]
+	 */
+	public function own_layout_provider() {
+		return [
+			'shared layout pattern' => [ true ],
+			'detached layout'       => [ false ],
+		];
+	}
+
+	/**
+	 * A synced pattern placed in a layout is its own content, so its author
+	 * blocks stay core's.
+	 */
+	public function test_a_synced_pattern_in_a_layout_keeps_its_author_blocks() {
+		$this->register_newspack_author_blocks();
+		$pattern = [
+			'blockName'    => 'core/block',
+			'attrs'        => [ 'ref' => 123 ],
+			'innerBlocks'  => parse_blocks( self::BYLINE_MARKUP ),
+			'innerHTML'    => '',
+			'innerContent' => [ null, null ],
+		];
+
+		$converted = Rolling_Coverage_Block::with_newspack_author_blocks( [ $pattern ] );
+
+		$this->assertSame( [ $pattern ], $converted );
+	}
+
+	/**
+	 * The newspack-newsletters plugin registers its own author field on every
+	 * post type at the default priority, so the entries' field registers
+	 * after it and replaces it.
+	 */
+	public function test_the_newspack_author_rest_field_registers_after_the_default_priority() {
+		$this->assertSame( 11, has_action( 'rest_api_init', [ Post_Type::class, 'register_newspack_author_rest_field' ] ) );
 	}
 
 	/**

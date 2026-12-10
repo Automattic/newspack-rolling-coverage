@@ -79,6 +79,26 @@ class Rolling_Coverage_Block {
 	// Level of a title from a Slack message in a layout that shows no titles: the level most layouts give entry titles.
 	const MESSAGE_TITLE_HEADING_LEVEL = 4;
 
+	/**
+	 * Core's author blocks and the newspack-plugin blocks that stand in for
+	 * them (see with_newspack_author_blocks()).
+	 *
+	 * @var array<string, string>
+	 */
+	const NEWSPACK_AUTHOR_BLOCKS = [
+		'core/post-author-name' => 'newspack/byline',
+		'core/avatar'           => 'newspack/avatar',
+	];
+
+	/**
+	 * Attributes block supports read, which a block type declares only once
+	 * core registers its supports, so a conversion keeps them whatever the
+	 * block type lists.
+	 *
+	 * @var string[]
+	 */
+	const SUPPORT_ATTRIBUTES = [ 'align', 'anchor', 'backgroundColor', 'borderColor', 'className', 'fontFamily', 'fontSize', 'gradient', 'lock', 'metadata', 'style', 'textColor' ];
+
 	// Option name prefix for persisted entry templates: rc_tpl_{coverage_id}_{hash}.
 	const TEMPLATE_OPTION_PREFIX = 'rc_tpl_';
 
@@ -1679,7 +1699,7 @@ class Rolling_Coverage_Block {
 
 		$feed         = self::feed_group( $block );
 		$feed_layout  = (array) ( $feed['attrs']['layout'] ?? [] );
-		$template     = self::with_layout_avatars_marked( self::with_author_settings( self::get_entry_template( $block ), $attributes ) );
+		$template     = self::with_layout_avatars_marked( self::with_author_settings( self::with_newspack_author_blocks( self::get_entry_template( $block ) ), $attributes ) );
 		$layout_parts = self::layout_parts( $block );
 		$summary_card = $is_capped ? null : self::summary_card( array_merge( $layout_parts['header'], $layout_parts['footer'] ) );
 		$template_key = self::persist_block_config( $coverage_id, $template, $ads_enabled_attr, $ads_interval, $latest_count, $feed_layout, $summary_card );
@@ -3815,6 +3835,70 @@ class Rolling_Coverage_Block {
 		}
 
 		return self::without_author_blocks( $template, $hides_name, $hides_avatar, $hides_avatar );
+	}
+
+	/**
+	 * Blocks with core's author name and avatar swapped for newspack-plugin's
+	 * Byline and Avatar blocks while it registers them, at any depth, so every
+	 * layout credits Co-Authors Plus authors and custom bylines, whether it is
+	 * built in, a shared layout pattern or a story's own. Applied to the entry
+	 * template before the author settings and before it is stored, so polls,
+	 * load more and the jump to the latest entries render the same blocks.
+	 * Mirrors withNewspackAuthorBlocks() in the editor.
+	 *
+	 * The byline takes no prefix. Newspack's blocks link to the author's
+	 * archive unless told not to, and core's do not, so the link follows
+	 * core's setting and stays off when it is unset. An avatar without a size
+	 * keeps core's default. Attributes the Newspack block doesn't declare go,
+	 * apart from those block supports read. A synced pattern is its own
+	 * content and stays as it is, and so does an avatar set to a chosen user,
+	 * which shows that person rather than the entry's author.
+	 *
+	 * @param array[] $blocks Parsed blocks.
+	 * @return array[]
+	 */
+	public static function with_newspack_author_blocks( array $blocks ): array {
+		$registry = WP_Block_Type_Registry::get_instance();
+
+		foreach ( $blocks as $index => $block ) {
+			if ( ! is_array( $block ) || 'core/block' === ( $block['blockName'] ?? '' ) ) {
+				continue;
+			}
+
+			$name     = $block['blockName'] ?? '';
+			$attrs    = (array) ( $block['attrs'] ?? [] );
+			$newspack = self::NEWSPACK_AUTHOR_BLOCKS[ $name ] ?? null;
+			$type     = $newspack ? $registry->get_registered( $newspack ) : null;
+
+			if ( $type && ! ( 'core/avatar' === $name && isset( $attrs['userId'] ) ) ) {
+				if ( 'core/avatar' === $name && ! isset( $attrs['size'] ) ) {
+					$core = $registry->get_registered( $name );
+
+					if ( $core && isset( $core->attributes['size']['default'] ) ) {
+						$attrs['size'] = $core->attributes['size']['default'];
+					}
+				}
+
+				$attrs['linkToAuthorArchive'] = true === ( $attrs['isLink'] ?? false );
+
+				if ( 'newspack/byline' === $newspack ) {
+					$attrs['prefix'] = '';
+				}
+
+				$blocks[ $index ]['blockName'] = $newspack;
+				$blocks[ $index ]['attrs']     = array_filter(
+					$attrs,
+					static fn( $key ) => isset( $type->attributes[ $key ] ) || in_array( $key, self::SUPPORT_ATTRIBUTES, true ),
+					ARRAY_FILTER_USE_KEY
+				);
+			}
+
+			if ( ! empty( $block['innerBlocks'] ) ) {
+				$blocks[ $index ]['innerBlocks'] = self::with_newspack_author_blocks( $block['innerBlocks'] );
+			}
+		}
+
+		return $blocks;
 	}
 
 	/**
