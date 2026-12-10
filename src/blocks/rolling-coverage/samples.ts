@@ -12,11 +12,7 @@ import { __, _x } from '@wordpress/i18n';
  * Internal dependencies
  */
 import { receiveBreakoutPreviews } from './breakout-previews';
-import {
-	ENTRY_POST_TYPE,
-	SAMPLE_AVATAR_URLS,
-	SAMPLE_IMAGE_URLS,
-} from './config';
+import { ENTRY_POST_TYPE, SAMPLE_AVATAR_URLS, SAMPLE_IMAGE_URLS } from './config';
 import type { BreakoutPreview, EntryContext } from './types';
 
 const AUTHORS = [
@@ -61,23 +57,14 @@ type Sample = {
 function openingWords( content: string ): string {
 	const text = content.trim();
 	// wp_trim_words() counts characters where translators set the word count type to characters, as for Chinese and Japanese.
-	const countsCharacters = _x(
-		'words',
-		'Word count type. Do not translate!'
-	).startsWith( 'characters' );
-	const units = countsCharacters
-		? Array.from( text.replace( /\s+/g, ' ' ) )
-		: text.split( /\s+/ );
+	const countsCharacters = _x( 'words', 'Word count type. Do not translate!' ).startsWith( 'characters' );
+	const units = countsCharacters ? Array.from( text.replace( /\s+/g, ' ' ) ) : text.split( /\s+/ );
 
 	if ( units.length <= UNTITLED_FALLBACK_WORDS ) {
 		return text;
 	}
 
-	return (
-		units
-			.slice( 0, UNTITLED_FALLBACK_WORDS )
-			.join( countsCharacters ? '' : ' ' ) + '…'
-	);
+	return units.slice( 0, UNTITLED_FALLBACK_WORDS ).join( countsCharacters ? '' : ' ' ) + '…';
 }
 
 /**
@@ -91,10 +78,7 @@ function getSamples(): Sample[] {
 			id: -101,
 			authorId: -900,
 			minutesAgo: 2,
-			title: __(
-				'Full time: Riverbend 2, Fresno Verde 1',
-				'newspack-rolling-coverage'
-			),
+			title: __( 'Full time: Riverbend 2, Fresno Verde 1', 'newspack-rolling-coverage' ),
 			content: __(
 				"Two goals from Bree Kowalski and a stoppage-time save from Petra Halvorsen. The champions' first meeting with Fresno Verde since the final ended the way the final did.",
 				'newspack-rolling-coverage'
@@ -107,17 +91,11 @@ function getSamples(): Sample[] {
 			authorId: -900,
 			minutesAgo: 70,
 			title: __( 'Match report', 'newspack-rolling-coverage' ),
-			content: __(
-				'Riverbend settle the rematch with two set pieces and a late save.',
-				'newspack-rolling-coverage'
-			),
+			content: __( 'Riverbend settle the rematch with two set pieces and a late save.', 'newspack-rolling-coverage' ),
 			pinned: true,
 			hasBreakout: true,
 			breakout: {
-				title: __(
-					'Riverbend 2, Fresno Verde 1: the rematch goes the same way',
-					'newspack-rolling-coverage'
-				),
+				title: __( 'Riverbend 2, Fresno Verde 1: the rematch goes the same way', 'newspack-rolling-coverage' ),
 				summary: __(
 					"Kowalski's double and Halvorsen's late save keep Riverbend top. Fresno Verde had the better of the first half and nothing to show for it.",
 					'newspack-rolling-coverage'
@@ -142,10 +120,7 @@ function getSamples(): Sample[] {
 			id: -103,
 			authorId: -902,
 			minutesAgo: 40,
-			title: __(
-				'Kowalski again, straight off the training ground',
-				'newspack-rolling-coverage'
-			),
+			title: __( 'Kowalski again, straight off the training ground', 'newspack-rolling-coverage' ),
 			content: __(
 				'Sonia Aguilar drives a corner to the near post, Josie Vandermeer flicks it on, and Kowalski turns it in from inside the six-yard box. 2–0 in the 61st minute.',
 				'newspack-rolling-coverage'
@@ -153,10 +128,7 @@ function getSamples(): Sample[] {
 			hasImage: true,
 			hasBreakout: true,
 			breakout: {
-				title: __(
-					'How Riverbend turned a training-ground corner into the winner',
-					'newspack-rolling-coverage'
-				),
+				title: __( 'How Riverbend turned a training-ground corner into the winner', 'newspack-rolling-coverage' ),
 				summary: __(
 					'Riverbend rehearsed the near-post flick all week, and it took Fresno Verde apart twice. Bree Kowalski and Sonia Aguilar talk us through the routine that settled the rematch.',
 					'newspack-rolling-coverage'
@@ -202,18 +174,9 @@ const SAMPLE_SUMMARY_ID = -150;
  */
 function getSummaryPoints(): string[] {
 	return [
-		__(
-			'Riverbend beat Fresno Verde 2–1 at DS Stadium.',
-			'newspack-rolling-coverage'
-		),
-		__(
-			'Bree Kowalski scored both goals from set pieces.',
-			'newspack-rolling-coverage'
-		),
-		__(
-			'Riverbend stay top of the table on goal difference.',
-			'newspack-rolling-coverage'
-		),
+		__( 'Riverbend beat Fresno Verde 2–1 at DS Stadium.', 'newspack-rolling-coverage' ),
+		__( 'Bree Kowalski scored both goals from set pieces.', 'newspack-rolling-coverage' ),
+		__( 'Riverbend stay top of the table on goal difference.', 'newspack-rolling-coverage' ),
 	];
 }
 
@@ -230,12 +193,7 @@ function loadSampleRecords(): void {
 	isLoaded = true;
 
 	const core = dispatch( coreStore ) as unknown as {
-		receiveEntityRecords: (
-			kind: string,
-			name: string,
-			records: object[],
-			query?: object
-		) => void;
+		receiveEntityRecords: ( kind: string, name: string, records: object[], query?: object ) => void;
 		finishResolution: ( selector: string, args: unknown[] ) => void;
 		receiveUserPermission: ( key: string, isAllowed: boolean ) => void;
 	};
@@ -256,12 +214,7 @@ function loadSampleRecords(): void {
 	core.receiveEntityRecords( 'root', 'user', users, { context: 'view' } );
 	AUTHORS.forEach( ( { id } ) => {
 		core.finishResolution( 'getEntityRecord', [ 'root', 'user', id ] );
-		core.finishResolution( 'getEntityRecord', [
-			'root',
-			'user',
-			id,
-			{ context: 'view' },
-		] );
+		core.finishResolution( 'getEntityRecord', [ 'root', 'user', id, { context: 'view' } ] );
 		core.finishResolution( 'getUser', [ id ] );
 		core.finishResolution( 'getUser', [ id, { context: 'view' } ] );
 	} );
@@ -274,10 +227,7 @@ function loadSampleRecords(): void {
 				id: IMAGE_ID,
 				type: 'attachment',
 				source_url: SAMPLE_IMAGE_URLS?.entry ?? '',
-				alt_text: __(
-					'The corner arc of a soccer field',
-					'newspack-rolling-coverage'
-				),
+				alt_text: __( 'The corner arc of a soccer field', 'newspack-rolling-coverage' ),
 				media_type: 'image',
 				mime_type: 'image/webp',
 				media_details: { sizes: {} },
@@ -286,10 +236,7 @@ function loadSampleRecords(): void {
 				id: BREAKOUT_IMAGE_ID,
 				type: 'attachment',
 				source_url: SAMPLE_IMAGE_URLS?.breakout ?? '',
-				alt_text: __(
-					'An empty soccer stadium with a ball on the field',
-					'newspack-rolling-coverage'
-				),
+				alt_text: __( 'An empty soccer stadium with a ball on the field', 'newspack-rolling-coverage' ),
 				media_type: 'image',
 				mime_type: 'image/webp',
 				media_details: { sizes: {} },
@@ -297,17 +244,12 @@ function loadSampleRecords(): void {
 		],
 		{ context: 'view' }
 	);
-	[ IMAGE_ID, BREAKOUT_IMAGE_ID ].forEach( ( id ) =>
-		core.finishResolution( 'getEntityRecord', [
-			'postType',
-			'attachment',
-			id,
-			{ context: 'view' },
-		] )
+	[ IMAGE_ID, BREAKOUT_IMAGE_ID ].forEach( id =>
+		core.finishResolution( 'getEntityRecord', [ 'postType', 'attachment', id, { context: 'view' } ] )
 	);
 
 	const now = Date.now();
-	const records = getSamples().map( ( sample ) => {
+	const records = getSamples().map( sample => {
 		const timestamp = now - sample.minutesAgo * 60000;
 		const paragraph = escapeHTML( sample.content );
 
@@ -337,12 +279,8 @@ function loadSampleRecords(): void {
 		};
 	} );
 
-	const items = getSummaryPoints().map( ( point ) => escapeHTML( point ) );
-	const summaryTime = formatDate(
-		'Y-m-d\\TH:i:s',
-		now - 5 * 60000,
-		undefined
-	);
+	const items = getSummaryPoints().map( point => escapeHTML( point ) );
+	const summaryTime = formatDate( 'Y-m-d\\TH:i:s', now - 5 * 60000, undefined );
 
 	records.push( {
 		id: SAMPLE_SUMMARY_ID,
@@ -354,20 +292,13 @@ function loadSampleRecords(): void {
 		modified_gmt: new Date( now - 5 * 60000 ).toISOString().slice( 0, 19 ),
 		title: {
 			raw: __( 'What we know', 'newspack-rolling-coverage' ),
-			rendered: escapeHTML(
-				__( 'What we know', 'newspack-rolling-coverage' )
-			),
+			rendered: escapeHTML( __( 'What we know', 'newspack-rolling-coverage' ) ),
 		},
 		content: {
 			raw: `<!-- wp:list --><ul class="wp-block-list">${ items
-				.map(
-					( item ) =>
-						`<!-- wp:list-item --><li>${ item }</li><!-- /wp:list-item -->`
-				)
+				.map( item => `<!-- wp:list-item --><li>${ item }</li><!-- /wp:list-item -->` )
 				.join( '' ) }</ul><!-- /wp:list -->`,
-			rendered: `<ul>${ items
-				.map( ( item ) => `<li>${ item }</li>` )
-				.join( '' ) }</ul>`,
+			rendered: `<ul>${ items.map( item => `<li>${ item }</li>` ).join( '' ) }</ul>`,
 			protected: false,
 		},
 		excerpt: { raw: '', rendered: '', protected: false },
@@ -379,25 +310,15 @@ function loadSampleRecords(): void {
 
 	core.receiveEntityRecords( 'postType', ENTRY_POST_TYPE, records );
 	receiveBreakoutPreviews(
-		getSamples().map( ( sample ) => ( {
+		getSamples().map( sample => ( {
 			postId: sample.id,
 			breakout: sample.breakout,
 		} ) )
 	);
-	records.forEach( ( record ) => {
-		core.finishResolution( 'getEntityRecord', [
-			'postType',
-			ENTRY_POST_TYPE,
-			record.id,
-		] );
-		core.receiveUserPermission(
-			`update/postType/${ ENTRY_POST_TYPE }/${ record.id }`,
-			false
-		);
-		core.finishResolution( 'canUser', [
-			'update',
-			{ kind: 'postType', name: ENTRY_POST_TYPE, id: record.id },
-		] );
+	records.forEach( record => {
+		core.finishResolution( 'getEntityRecord', [ 'postType', ENTRY_POST_TYPE, record.id ] );
+		core.receiveUserPermission( `update/postType/${ ENTRY_POST_TYPE }/${ record.id }`, false );
+		core.finishResolution( 'canUser', [ 'update', { kind: 'postType', name: ENTRY_POST_TYPE, id: record.id } ] );
 	} );
 }
 
@@ -410,15 +331,12 @@ function loadSampleRecords(): void {
  *                                   which takes the pinned Full Story sample.
  * @return {EntryContext[]} Sample entry contexts, newest first.
  */
-export function useSampleEntries(
-	enabled: boolean,
-	hasPinnedGroup = false
-): EntryContext[] {
+export function useSampleEntries( enabled: boolean, hasPinnedGroup = false ): EntryContext[] {
 	const [ contexts, setContexts ] = useState< EntryContext[] >( [] );
 
 	useEffect( () => {
 		if ( ! enabled ) {
-			setContexts( ( previous ) => ( previous.length ? [] : previous ) );
+			setContexts( previous => ( previous.length ? [] : previous ) );
 			return;
 		}
 
@@ -426,22 +344,17 @@ export function useSampleEntries(
 
 		setContexts(
 			getSamples()
-				.filter(
-					( sample ) => hasPinnedGroup || ! sample.forPinnedGroup
-				)
-				.map( ( sample ) => ( {
+				.filter( sample => hasPinnedGroup || ! sample.forPinnedGroup )
+				.map( sample => ( {
 					postId: sample.id,
 					postType: ENTRY_POST_TYPE,
 					queryId: 0,
 					pinned: Boolean( sample.pinned ),
 					hasBreakout: Boolean( sample.hasBreakout ),
 					hasTitle: '' !== sample.title,
-						isBotAuthored: false,
-						hasAlternativeByline: false,
-					fallbackTitle:
-						'' === sample.title
-							? openingWords( sample.content )
-							: '',
+					isBotAuthored: false,
+					hasAlternativeByline: false,
+					fallbackTitle: '' === sample.title ? openingWords( sample.content ) : '',
 					breakout: sample.breakout ?? null,
 				} ) )
 		);

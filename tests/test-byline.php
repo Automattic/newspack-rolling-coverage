@@ -11,16 +11,7 @@ use Newspack_Rolling_Coverage\Slack_Config;
 
 if ( ! function_exists( 'get_coauthors' ) ) {
 	define( 'NEWSPACK_ROLLING_COVERAGE_TESTS_COAUTHORS_STUB', true );
-
-	/**
-	 * Co-Authors Plus test double for environments where the optional plugin is absent.
-	 *
-	 * @param int $post_id Post ID.
-	 * @return object[] Configured co-authors.
-	 */
-	function get_coauthors( $post_id ) {
-		return $GLOBALS['newspack_rolling_coverage_test_coauthors'][ $post_id ] ?? [];
-	}
+	require_once __DIR__ . '/coauthors-test-double.php';
 }
 
 /**

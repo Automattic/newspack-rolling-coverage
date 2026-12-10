@@ -5452,15 +5452,15 @@ class Rolling_Coverage_Block {
 		$is_bot    = self::is_bot_authored( $id );
 
 		return [
-			'id'            => $id,
-			'type'          => Post_Type::CPT_SLUG,
-			'pinned'        => ! $ignore_pins && Post_Type::is_pinned( $id ),
-			'hasBreakout'   => null !== Breakout::get_published_breakout_url( $id ),
-			'hasTitle'      => $has_title,
-			'isBotAuthored' => $is_bot,
+			'id'                   => $id,
+			'type'                 => Post_Type::CPT_SLUG,
+			'pinned'               => ! $ignore_pins && Post_Type::is_pinned( $id ),
+			'hasBreakout'          => null !== Breakout::get_published_breakout_url( $id ),
+			'hasTitle'             => $has_title,
+			'isBotAuthored'        => $is_bot,
 			'hasAlternativeByline' => $is_bot && self::has_alternative_byline( $id ),
-			'fallbackTitle' => $has_title ? '' : Entry_Bindings::get_fallback_title( $entry ),
-			'breakout'      => self::breakout_preview( $id ),
+			'fallbackTitle'        => $has_title ? '' : Entry_Bindings::get_fallback_title( $entry ),
+			'breakout'             => self::breakout_preview( $id ),
 		];
 	}
 
