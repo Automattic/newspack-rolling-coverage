@@ -3474,11 +3474,11 @@ export default function Edit( {
 					<p>
 						{ isLayoutPattern
 							? __(
-									'This replaces eligible core author name and avatar blocks in this shared layout. The change applies to every story that uses it.',
+									'Changes to this shared layout apply to every story that uses it.',
 									'newspack-rolling-coverage'
 								)
 							: __(
-									'This replaces eligible core author name and avatar blocks in this layout. Only this story uses the detached layout.',
+									'Changes apply only to this story.',
 									'newspack-rolling-coverage'
 								) }
 					</p>
