@@ -87,15 +87,15 @@ class Layout_Templates {
 		foreach ( $blocks as $index => $block ) {
 			$name = $block['blockName'] ?? '';
 			if ( $byline && 'core/post-author-name' === $name ) {
-				$blocks[ $index ]['blockName'] = 'newspack/byline';
-				$blocks[ $index ]['attrs']['prefix'] = '';
+				$blocks[ $index ]['blockName']                   = 'newspack/byline';
+				$blocks[ $index ]['attrs']['prefix']              = '';
+				$blocks[ $index ]['attrs']['linkToAuthorArchive'] = (bool) ( $blocks[ $index ]['attrs']['isLink'] ?? false );
+				unset( $blocks[ $index ]['attrs']['isLink'] );
 			}
 			if ( $avatar && 'core/avatar' === $name ) {
-				$blocks[ $index ]['blockName'] = 'newspack/avatar';
-				if ( isset( $blocks[ $index ]['attrs']['isLink'] ) ) {
-					$blocks[ $index ]['attrs']['linkToAuthorArchive'] = (bool) $blocks[ $index ]['attrs']['isLink'];
-					unset( $blocks[ $index ]['attrs']['isLink'] );
-				}
+				$blocks[ $index ]['blockName']                   = 'newspack/avatar';
+				$blocks[ $index ]['attrs']['linkToAuthorArchive'] = (bool) ( $blocks[ $index ]['attrs']['isLink'] ?? false );
+				unset( $blocks[ $index ]['attrs']['isLink'] );
 			}
 			$blocks[ $index ]['innerBlocks'] = self::with_newspack_author_blocks( $block['innerBlocks'] ?? [] );
 		}

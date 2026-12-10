@@ -626,6 +626,7 @@ function authorName( fontWeight: '400' | '700' ): TemplateItem {
 				className: 'use-header-font',
 				fontSize: 'small',
 				prefix: '',
+				linkToAuthorArchive: false,
 				style: { typography: { fontWeight } },
 			},
 		];
@@ -649,7 +650,7 @@ function authorName( fontWeight: '400' | '700' ): TemplateItem {
  */
 function authorAvatar( size: number ): TemplateItem {
 	return getBlockType( 'newspack/avatar' )
-		? [ 'newspack/avatar', { size } ]
+		? [ 'newspack/avatar', { size, linkToAuthorArchive: false } ]
 		: [ 'core/avatar', { size, style: { border: { radius: '50%' } } } ];
 }
 
