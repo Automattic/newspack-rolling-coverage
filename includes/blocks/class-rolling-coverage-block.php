@@ -1571,6 +1571,12 @@ class Rolling_Coverage_Block {
 			}
 		}
 
+		$registry = WP_Block_Type_Registry::get_instance();
+
+		if ( ( $registry->is_registered( 'newspack/byline' ) || $registry->is_registered( 'newspack/avatar' ) ) && is_callable( [ '\\Newspack\\Blocks', 'enqueue_frontend_style' ] ) ) {
+			\Newspack\Blocks::enqueue_frontend_style();
+		}
+
 		self::enqueue_template_block_styles( ! empty( $block->parsed_block['innerBlocks'] ) ? $block->parsed_block['innerBlocks'] : self::default_entry_template() );
 
 		$scripted_block_names = [ 'newspack-rolling-coverage/share', Coverage_Status_Block::BLOCK_NAME, Update_Timer_Block::BLOCK_NAME ];

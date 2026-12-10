@@ -90,12 +90,12 @@ class Layout_Templates {
 				$blocks[ $index ]['blockName']                   = 'newspack/byline';
 				$blocks[ $index ]['attrs']['prefix']              = '';
 				$blocks[ $index ]['attrs']['linkToAuthorArchive'] = (bool) ( $blocks[ $index ]['attrs']['isLink'] ?? false );
-				unset( $blocks[ $index ]['attrs']['isLink'] );
+				unset( $blocks[ $index ]['attrs']['isLink'], $blocks[ $index ]['attrs']['linkTarget'] );
 			}
 			if ( $avatar && 'core/avatar' === $name ) {
 				$blocks[ $index ]['blockName']                   = 'newspack/avatar';
 				$blocks[ $index ]['attrs']['linkToAuthorArchive'] = (bool) ( $blocks[ $index ]['attrs']['isLink'] ?? false );
-				unset( $blocks[ $index ]['attrs']['isLink'] );
+				unset( $blocks[ $index ]['attrs']['isLink'], $blocks[ $index ]['attrs']['linkTarget'] );
 			}
 			$blocks[ $index ]['innerBlocks'] = self::with_newspack_author_blocks( $block['innerBlocks'] ?? [] );
 		}

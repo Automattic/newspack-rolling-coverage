@@ -492,6 +492,7 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 			$this->assertSame( '', $attributes['prefix'] );
 			$this->assertFalse( $attributes['linkToAuthorArchive'] );
 			$this->assertArrayNotHasKey( 'isLink', $attributes );
+			$this->assertArrayNotHasKey( 'linkTarget', $attributes );
 		}
 
 		$this->assertNotEmpty( self::$author_block_attributes['newspack/avatar'] ?? [] );
@@ -628,5 +629,21 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 		$this->assertSame( [ 'post', Post_Type::CPT_SLUG ], $once );
 		$this->assertSame( $once, $twice );
 		$this->assertSame( 'post', Post_Type::add_to_newspack_bylines( 'post' ) );
+	}
+
+	/**
+	 * Newspack's block stylesheet loads up front with its author blocks, so
+	 * entries that arrive later are styled.
+	 */
+	public function test_the_newspack_block_stylesheet_is_enqueued_with_the_author_blocks() {
+		require_once __DIR__ . '/mocks/class-blocks.php';
+		\Newspack\Blocks::$enqueue_count = 0;
+
+		self::render_built_in( self::create_coverage() );
+		$this->assertSame( 0, \Newspack\Blocks::$enqueue_count, 'Core author blocks need no Newspack stylesheet.' );
+
+		$this->register_newspack_author_blocks();
+		self::render_built_in( self::create_coverage() );
+		$this->assertSame( 1, \Newspack\Blocks::$enqueue_count );
 	}
 }
