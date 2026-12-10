@@ -3896,11 +3896,28 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
+	 * Whether either of newspack-plugin's Byline and Avatar blocks is
+	 * registered, which is how newspack-plugin being active shows. An older
+	 * newspack-plugin registers them without the Byline update, so layouts
+	 * then change nothing (see with_site_author_blocks()).
+	 *
+	 * @return bool
+	 */
+	private static function newspack_author_blocks_registered(): bool {
+		$registry = WP_Block_Type_Registry::get_instance();
+
+		return $registry->is_registered( 'newspack/byline' ) || $registry->is_registered( 'newspack/avatar' );
+	}
+
+	/**
 	 * Blocks with the author name and avatar blocks the site renders: Newspack's
 	 * while uses_newspack_author_blocks() says so (with_newspack_author_blocks()),
-	 * otherwise core's (with_core_author_blocks()), so a layout saved with
-	 * Newspack's blocks keeps showing names and avatars without them. Applied
-	 * to a layout's blocks before they are split into the header, the entry
+	 * core's when Newspack's blocks aren't registered (with_core_author_blocks()),
+	 * so a layout saved with Newspack's blocks keeps showing names and avatars
+	 * without newspack-plugin. Where they are registered but newspack-plugin
+	 * lacks the Byline update, the blocks stay as they are: a publisher's own
+	 * Byline keeps its prefix and Co-Authors Plus support. Applied to a
+	 * layout's blocks before they are split into the header, the entry
 	 * template and the footer, and to the built-in layouts. Mirrors
 	 * withSiteAuthorBlocks() in the editor.
 	 *
@@ -3908,7 +3925,11 @@ class Rolling_Coverage_Block {
 	 * @return array[]
 	 */
 	public static function with_site_author_blocks( array $blocks ): array {
-		return self::uses_newspack_author_blocks() ? self::with_newspack_author_blocks( $blocks ) : self::with_core_author_blocks( $blocks );
+		if ( self::uses_newspack_author_blocks() ) {
+			return self::with_newspack_author_blocks( $blocks );
+		}
+
+		return self::newspack_author_blocks_registered() ? $blocks : self::with_core_author_blocks( $blocks );
 	}
 
 	/**

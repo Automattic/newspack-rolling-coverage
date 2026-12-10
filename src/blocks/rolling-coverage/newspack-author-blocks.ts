@@ -216,8 +216,21 @@ export function coreAuthorBlock(
 }
 
 /**
+ * Whether either of newspack-plugin's Byline and Avatar blocks is registered,
+ * which is how newspack-plugin being active shows.
+ *
+ * @return {boolean} Whether a Newspack author block is registered.
+ */
+function newspackAuthorBlocksRegistered(): boolean {
+	return Object.values( NEWSPACK_AUTHOR_BLOCKS ).some( ( name ) =>
+		Boolean( getBlockType( name ) )
+	);
+}
+
+/**
  * A block as the author block the site renders: Newspack's when it uses
- * Newspack's, otherwise core's.
+ * Newspack's, core's when Newspack's blocks aren't registered, and as it is
+ * where they are registered but newspack-plugin lacks the Byline update.
  *
  * @param {string} name       The block's name.
  * @param {Object} attributes The block's attributes.
@@ -228,8 +241,12 @@ export function siteAuthorBlock(
 	name: string,
 	attributes: Attributes
 ): ConvertedBlock | null {
-	return usesNewspackAuthorBlocks()
-		? newspackAuthorBlock( name, attributes )
+	if ( usesNewspackAuthorBlocks() ) {
+		return newspackAuthorBlock( name, attributes );
+	}
+
+	return newspackAuthorBlocksRegistered()
+		? null
 		: coreAuthorBlock( name, attributes );
 }
 

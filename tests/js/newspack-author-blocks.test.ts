@@ -230,20 +230,26 @@ describe( 'where the site uses Newspack author blocks', () => {
 describe( "where the site doesn't use Newspack author blocks", () => {
 	afterEach( unregisterNewspackAuthorBlocks );
 
-	test( "a newspack-plugin without the Byline update registers the blocks, but layouts keep core's and take back Newspack's", () => {
+	test( 'a newspack-plugin without the Byline update registers the blocks, and layouts leave both families as they are', () => {
 		registerNewspackAuthorBlocks();
 		setUsesNewspackAuthorBlocks( false );
 		const name = block( 'core/post-author-name', 'name' );
 		const avatar = block( 'core/avatar', 'avatar', { size: 24 } );
+		const byline = block( 'newspack/byline', 'byline', { prefix: 'By' } );
 
 		expect( withSiteAuthorBlocks( [ name, avatar ] ) ).toEqual( [
 			name,
 			avatar,
 		] );
+		expect( withSiteAuthorBlocks( [ byline ] ) ).toEqual( [ byline ] );
 		expect( withNewspackAuthorBlocks( [ name, avatar ] ) ).toEqual( [
 			name,
 			avatar,
 		] );
+		expect( siteAuthorBlocksReplacement( [ name, byline ] ) ).toBeNull();
+	} );
+
+	test( "without newspack-plugin, a Newspack byline goes back to core's", () => {
 		expect(
 			withSiteAuthorBlocks( [
 				block( 'newspack/byline', 'byline', { prefix: '' } ),

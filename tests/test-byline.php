@@ -687,6 +687,32 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * A newspack-plugin that registers the blocks without the Byline update
+	 * changes nothing in either direction: a publisher's own Newspack Byline
+	 * keeps its prefix, and core's author name stays core's.
+	 */
+	public function test_layouts_change_no_author_blocks_where_newspack_is_registered_without_the_byline_update() {
+		$this->register_newspack_author_blocks();
+		self::set_newspack_byline_update( [ '\\Newspack\\Blocks', 'a_helper_this_version_lacks' ] );
+		$blocks = parse_blocks( '<!-- wp:newspack/byline {"prefix":"By"} /--><!-- wp:post-author-name /--><!-- wp:newspack/avatar /--><!-- wp:avatar /-->' );
+
+		$result = Rolling_Coverage_Block::with_site_author_blocks( $blocks );
+
+		$this->assertSame( $blocks, $result );
+		$this->assertSame( [ 'newspack/byline', 'core/post-author-name', 'newspack/avatar', 'core/avatar' ], array_column( $result, 'blockName' ) );
+	}
+
+	/**
+	 * Without newspack-plugin's blocks, a layout's Newspack author blocks go
+	 * back to core's.
+	 */
+	public function test_layouts_swap_newspack_author_blocks_back_to_core_where_they_are_not_registered() {
+		$result = Rolling_Coverage_Block::with_site_author_blocks( parse_blocks( '<!-- wp:newspack/byline {"prefix":""} /--><!-- wp:newspack/avatar /-->' ) );
+
+		$this->assertSame( [ 'core/post-author-name', 'core/avatar' ], array_column( $result, 'blockName' ) );
+	}
+
+	/**
 	 * A layout saved with Newspack's author blocks keeps showing names and
 	 * avatars once newspack-plugin is gone, through core's blocks: the byline
 	 * links as Newspack's did unless set not to, and the avatar keeps
