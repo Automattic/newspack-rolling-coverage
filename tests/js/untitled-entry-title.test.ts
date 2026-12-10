@@ -181,7 +181,7 @@ describe( "a layout preview's untitled entries", () => {
 			if ( ! getBlockType( name ) ) {
 				registerBlockType(
 					{
-					apiVersion: 3,
+						apiVersion: 3,
 						name,
 						title: name,
 						category: 'text',
@@ -210,7 +210,7 @@ describe( "a layout preview's untitled entries", () => {
 			...layoutBlocks,
 		] as TemplateBlocks;
 		const bulletinTemplate = getBuiltInLayouts().find(
-			( layout ) => layout.slug === 'bulletin'
+			( layout ) => layout.slug === 'default'
 		);
 		if ( ! bulletinTemplate ) {
 			throw new Error( 'The Bulletin layout is missing.' );

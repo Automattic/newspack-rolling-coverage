@@ -5375,12 +5375,12 @@ function withEntryLinkTitleText<
  * avatar goes when asked, or stays so the entry's text lines up with the
  * others.
  *
- * @param {Object[]} blocks              The template blocks.
- * @param {Object}   drops               What goes.
- * @param {boolean}  drops.name          Whether author names go.
- * @param {boolean}  drops.avatars       Whether avatars go.
- * @param {boolean}  drops.avatarColumns Whether avatar-only columns go.
- * @param {boolean}  drops.preserveNewspackAuthors            Whether Newspack author blocks stay.
+ * @param {Object[]} blocks                        The template blocks.
+ * @param {Object}   drops                         What goes.
+ * @param {boolean}  drops.name                    Whether author names go.
+ * @param {boolean}  drops.avatars                 Whether avatars go.
+ * @param {boolean}  drops.avatarColumns           Whether avatar-only columns go.
+ * @param {boolean}  drops.preserveNewspackAuthors Whether Newspack author blocks stay.
  * @return {Object[]} The blocks without them.
  */
 function withoutAuthorBlocks<
