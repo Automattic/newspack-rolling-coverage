@@ -17,6 +17,12 @@
 import './editor-config';
 
 import { parse } from '@wordpress/block-serialization-default-parser';
+import {
+	getBlockType,
+	registerBlockType,
+	unregisterBlockType,
+} from '@wordpress/blocks';
+import { createElement } from '@wordpress/element';
 import { addFilter } from '@wordpress/hooks';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -255,6 +261,75 @@ function layoutNodes( slug: string ): TemplateNode[] {
 
 	return templateNodes( layout.template() );
 }
+
+/**
+ * A layout's blocks as `Layout_Templates::with_newspack_author_blocks()`
+ * gives them on a site where newspack-plugin registers its author blocks:
+ * core's author name and avatar swapped for Newspack's, with no prefix and
+ * core's link setting, which is off unless set.
+ *
+ * @param {Object[]} nodes The layout's blocks.
+ * @return {Object[]} The blocks with Newspack's author blocks.
+ */
+function withNewspackAuthorBlocks( nodes: TemplateNode[] ): TemplateNode[] {
+	return nodes.map( ( node ) => {
+		const { isLink, ...attributes } = node.attributes;
+		const linkToAuthorArchive = Boolean( isLink ?? false );
+
+		if ( node.name === 'core/post-author-name' ) {
+			return {
+				name: 'newspack/byline',
+				attributes: { ...attributes, prefix: '', linkToAuthorArchive },
+				innerBlocks: [],
+			};
+		}
+
+		if ( node.name === 'core/avatar' ) {
+			return {
+				name: 'newspack/avatar',
+				attributes: { ...attributes, linkToAuthorArchive },
+				innerBlocks: [],
+			};
+		}
+
+		return {
+			...node,
+			innerBlocks: withNewspackAuthorBlocks( node.innerBlocks ),
+		};
+	} );
+}
+
+test( "with newspack-plugin's author blocks registered, the editor builds each layout as the server renders it", () => {
+	const coreLayouts = LAYOUTS.map( ( { slug } ) => ( {
+		slug,
+		nodes: layoutNodes( slug ),
+	} ) );
+	const names = [ 'newspack/byline', 'newspack/avatar' ];
+
+	for ( const name of names ) {
+		expect( getBlockType( name ) ).toBeUndefined();
+		registerBlockType(
+			{ apiVersion: 3, name, title: name, category: 'text' },
+			{ edit: () => null, save: () => createElement( 'div' ) }
+		);
+	}
+
+	try {
+		for ( const { slug, nodes } of coreLayouts ) {
+			expect( layoutNodes( slug ) ).toEqual(
+				withNewspackAuthorBlocks( nodes )
+			);
+		}
+
+		expect(
+			findNodes( layoutNodes( 'byline' ), ( node ) =>
+				names.includes( node.name )
+			).length
+		).toBeGreaterThan( 0 );
+	} finally {
+		names.forEach( ( name ) => unregisterBlockType( name ) );
+	}
+} );
 
 const isEntryVariant = ( node: TemplateNode ) =>
 	isPinnedCard( node ) || isRegularEntry( node ) || isBreakoutEntry( node );
