@@ -227,7 +227,7 @@ class Rolling_Coverage_Block {
 		'core/avatar',
 	];
 
-	// Marks the layout's own Avatar blocks, the only ones show_entry_avatars() turns Avatar Display on for.
+	// Marks the layout's own core Avatar blocks, the only ones show_entry_avatars() turns Avatar Display on for.
 	const LAYOUT_AVATAR_ATTR = 'newspackRollingCoverageLayoutAvatar';
 
 	/**
@@ -1258,12 +1258,13 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
-	 * Turns the site's Avatar Display on while one of the layout's Avatar
-	 * blocks renders in an entry (see with_layout_avatars_marked()), so the
-	 * block's Author avatar setting decides whether entries show their
+	 * Turns the site's Avatar Display on while one of the layout's core
+	 * Avatar blocks renders in an entry (see with_layout_avatars_marked()),
+	 * so the block's Author avatar setting decides whether entries show their
 	 * author's picture. A site can keep avatars off everywhere else, such as
 	 * in comments, and still show them in its coverage. Blocks in an entry's
 	 * own content, an Avatar block included, still follow Avatar Display.
+	 * Newspack's Avatar block never reads the setting, so needs no help.
 	 *
 	 * @param mixed $pre The value to return instead of the stored option, or false for the stored one.
 	 * @return mixed
@@ -3796,10 +3797,12 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
-	 * The template with its Avatar blocks marked as the layout's own, so
+	 * The template with its core Avatar blocks marked as the layout's own, so
 	 * show_entry_avatars() tells them from an Avatar block in an entry's
 	 * content. Applied before the template is stored, so polls, load more
-	 * and the jump to the latest entries carry the same marks.
+	 * and the jump to the latest entries carry the same marks. Newspack's
+	 * Avatar block is left unmarked: it shows a picture whatever Avatar
+	 * Display says.
 	 *
 	 * @param array[] $template Parsed template blocks.
 	 * @return array[]
@@ -3808,7 +3811,7 @@ class Rolling_Coverage_Block {
 		return self::map_template_blocks(
 			$template,
 			static function ( array $block ) {
-				if ( in_array( $block['blockName'] ?? '', [ 'core/avatar', 'newspack/avatar' ], true ) ) {
+				if ( 'core/avatar' === ( $block['blockName'] ?? '' ) ) {
 					$block['attrs'][ self::LAYOUT_AVATAR_ATTR ] = true;
 				}
 
