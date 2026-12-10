@@ -65,8 +65,8 @@ Says whether the block uses a shared layout, naming it (such as "Uses the shared
 | Setting | What it does |
 | --- | --- |
 | Liveblog | The liveblog the block shows. |
-| Canonical URL | The page readers land on when they open a link to one of this liveblog's entries. It is shared by every block connected to this liveblog. Saved to the liveblog when you save the page. Editors and administrators can change it. Shown once a liveblog is selected. |
-| Use This Page | Fills Canonical URL with this page's address. Save the page first to get its address. Hidden when Show is set to Latest. |
+
+The main page isn't set here. It's the page readers land on when they open a link to one of the liveblog's entries, and it's filled in when the first post or page showing all of the liveblog's entries is published. After that, it changes only when you change it, or when that page's address changes: it then follows the page. To change it, edit the liveblog in All Liveblogs. If you clear it there, the next post or page showing all entries that you save fills it in again.
 
 ### Entries
 
@@ -75,7 +75,7 @@ Says whether the block uses a shared layout, naming it (such as "Uses the shared
 | Show | All shows every entry, one page at a time. Latest shows only the most recent entries. |
 | Older entries | With Show set to All: what happens after the first page. Load on scroll (default) loads the next page as readers reach the end of the feed. “Load more” button shows a Load more button below the entries, where the layout's [Load More](../load-more/README.md) block sits; each press adds a page, and the button goes away once every entry is shown. Don’t load shows the first page only. |
 | Number of entries | With Show set to Latest: how many entries to show, from 1 to 100. |
-| Link to all updates | With Show set to Latest, in layouts that have one (Ticker, Wire, Digest, Flash, Alert): Show or Hide the link to the liveblog page. The link is hidden on the liveblog page itself. It starts as "See all entries", or "See all" followed by the site's plural name for entries ("See all updates"). It is an ordinary paragraph, so you can reword it. |
+| Link to all updates | With Show set to Latest, in layouts that have one (Ticker, Wire, Digest, Flash, Alert): Show or Hide the link to the liveblog page. The link is hidden on the liveblog page itself. The block warns you when the liveblog has no main page, since the link can't show without one. It starts as "See all entries", or "See all" followed by the site's plural name for entries ("See all updates"). It is an ordinary paragraph, so you can reword it. |
 | Link text | With Link to all updates set to Show, in a shared layout that has the link: this block's own wording for it, such as "Follow the river". Leave it empty to use the layout's text, which shows in the field and below it. The layout stays shared, so later changes to it still reach this block. Detaching the layout writes the wording into the detached copy. |
 | Entries per page | With Show set to All: how many entries show first, and how many each load of older entries adds. From 1 to 100. Default 20. |
 | Author name | In layouts that show the author's name: Show or Hide each entry's author's name, the one they chose under "Display name publicly as" in their profile. Default Show. |
@@ -147,7 +147,7 @@ Readers see entries called "entries" by default. To call them something else, su
 
 ### Entries behind a content gate
 
-When a Newspack content gate covers entries, each gated entry shows only its free preview in the feed, without the gate's prompt. Every reader sees the preview, including readers the gate lets through, because the feed is the same for everyone. This holds for new and older entries as they arrive, on Lite Site pages, and in the RSS item of the post or page holding the feed. Readers the gate lets through can read the whole entry where it has a page of its own: its breakout post, or the entry's own page when the liveblog has no Canonical URL.
+When a Newspack content gate covers entries, each gated entry shows only its free preview in the feed, without the gate's prompt. Every reader sees the preview, including readers the gate lets through, because the feed is the same for everyone. This holds for new and older entries as they arrive, on Lite Site pages, and in the RSS item of the post or page holding the feed. Readers the gate lets through can read the whole entry where it has a page of its own: its breakout post, or the entry's own page when the liveblog has no main page.
 
 In RSS, gated entries follow the gate's feed setting. They show in full when Restrict content in feeds is turned off (Audience > Access Control > Advanced Settings), or in a custom RSS feed whose Restricted articles in this feed is set to Include restricted articles in full. With Remove restricted articles from the feed, the post holding the feed stays in the RSS feed unless a gate covers it too, and its gated entries show their free preview.
 

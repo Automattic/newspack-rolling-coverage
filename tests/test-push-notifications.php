@@ -7,6 +7,7 @@
 
 use Newspack_Rolling_Coverage\Post_Type;
 use Newspack_Rolling_Coverage\Push_Notifications;
+use Newspack_Rolling_Coverage\Social_Sharing;
 use Newspack_Rolling_Coverage\Taxonomy;
 
 /**
@@ -403,10 +404,10 @@ class Test_Push_Notifications extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * With no canonical URL there is nowhere to send readers, so nothing is
+	 * With no main page there is nowhere to send readers, so nothing is
 	 * sent. The opt-in is kept rather than spent on a send that did not happen.
 	 */
-	public function test_coverage_without_a_canonical_url_sends_nothing_and_keeps_the_opt_in() {
+	public function test_coverage_without_a_page_sends_nothing_and_keeps_the_opt_in() {
 		$entry_id = self::create_draft_entry( self::create_coverage(), true );
 
 		wp_publish_post( $entry_id );
@@ -814,5 +815,29 @@ class Test_Push_Notifications extends Rolling_Coverage_TestCase {
 
 		$this->assertCount( 1, self::get_sent_notifications(), 'The notification should be sent straight away.' );
 		$this->assertFalse( wp_next_scheduled( Push_Notifications::SEND_HOOK, [ $entry_id ] ), 'Nothing should be left scheduled.' );
+	}
+
+	/**
+	 * Publishing a post with the full feed gives the coverage its main page,
+	 * so a notification goes there, opened at the entry, and the editor
+	 * panels say it can be sent.
+	 */
+	public function test_publishing_a_full_feed_makes_the_coverage_notifiable() {
+		$coverage_id = self::create_coverage();
+		$page_id     = self::factory()->post->create(
+			[
+				'post_status'  => 'publish',
+				'post_content' => '<!-- wp:newspack-rolling-coverage/rolling-coverage {"coverageId":' . $coverage_id . '} /-->',
+			]
+		);
+		$entry_id    = self::create_draft_entry( $coverage_id, true );
+
+		wp_publish_post( $entry_id );
+
+		$sent = self::get_sent_notifications();
+
+		$this->assertCount( 1, $sent );
+		$this->assertSame( Social_Sharing::get_entry_deep_link( get_post( $entry_id ), get_permalink( $page_id ) ), $sent[0]['url'] );
+		$this->assertTrue( Push_Notifications::has_notifiable_coverage( get_post( $entry_id ) ) );
 	}
 }

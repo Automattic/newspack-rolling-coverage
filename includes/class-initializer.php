@@ -33,6 +33,7 @@ class Initializer {
 		Summary::init();
 		Taxonomy::init();
 		Placements::init();
+		Main_Page::init();
 		Newest_Entry::init();
 		Score::init();
 		Slack::init();
@@ -110,6 +111,7 @@ class Initializer {
 		wp_clear_scheduled_hook( Post_Type::CLEANUP_CRON_HOOK );
 
 		Placements::deactivate();
+		Main_Page::deactivate();
 
 		// Clean up the Slack monitor log file and keep-alive options.
 		Slack_Monitor::cleanup();

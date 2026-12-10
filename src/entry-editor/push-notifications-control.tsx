@@ -41,7 +41,7 @@ function useCanOptInToNotify(): boolean {
 
 /**
  * The opt-in to notify the coverage's followers when the entry publishes,
- * with a warning when its coverage has no canonical URL to send them to.
+ * with a warning when its coverage has no page to send them to.
  */
 function PushNotificationsControl() {
 	const { isOptedIn, hasNotifiableCoverage } = useSelect( ( select ) => {
@@ -56,7 +56,7 @@ function PushNotificationsControl() {
 	const { editPost } = useDispatch( editorStore );
 
 	const warning = __(
-		'This entry’s liveblog doesn’t have a canonical URL set yet. Set one in the liveblog’s settings, or no notification will be sent.',
+		'No main page yet, so no notification will be sent. Publish a block set to Show All, or edit the liveblog and set a main page.',
 		'newspack-rolling-coverage'
 	);
 
