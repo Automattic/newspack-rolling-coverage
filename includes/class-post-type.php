@@ -251,6 +251,7 @@ class Post_Type {
 		add_action( 'rest_api_init', [ __CLASS__, 'register_pinned_rest_field' ] );
 		add_action( 'rest_api_init', [ __CLASS__, 'register_coverage_status_rest_field' ] );
 		add_action( 'rest_api_init', [ __CLASS__, 'register_newspack_author_rest_field' ] );
+		add_filter( 'newspack_bylines_post_types', [ __CLASS__, 'add_to_newspack_bylines' ] );
 		add_filter( 'posts_orderby', [ __CLASS__, 'orderby_pinned_first' ], 10, 2 );
 		add_filter( 'rest_prepare_' . self::CPT_SLUG, [ __CLASS__, 'filter_rest_response' ], 10, 3 );
 		add_action( 'save_post_' . self::CPT_SLUG, [ __CLASS__, 'on_save_post' ], 10, 2 );
@@ -1177,6 +1178,23 @@ class Post_Type {
 				],
 			]
 		);
+	}
+
+	/**
+	 * Gives entries Newspack's custom bylines, set in the entry editor's
+	 * byline panel.
+	 *
+	 * @param mixed $post_types Post types that support custom bylines.
+	 * @return mixed
+	 */
+	public static function add_to_newspack_bylines( $post_types ) {
+		if ( ! is_array( $post_types ) || in_array( self::CPT_SLUG, $post_types, true ) ) {
+			return $post_types;
+		}
+
+		$post_types[] = self::CPT_SLUG;
+
+		return $post_types;
 	}
 
 	/**
