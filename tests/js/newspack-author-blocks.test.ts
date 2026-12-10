@@ -63,12 +63,30 @@ describe( 'where the site uses Newspack author blocks', () => {
 				fontSize: 'small',
 				style: {
 					typography: { fontWeight: '700', textAlign: 'center' },
+					color: { text: 'currentColor' },
 				},
 				prefix: '',
 				linkToAuthorArchive: false,
 			} )
 		);
 	} );
+
+	test.each( [
+		[ 'a color preset', { textColor: 'primary' } ],
+		[ 'a custom color', { style: { color: { text: '#123456' } } } ],
+	] )(
+		"an author name with %s keeps it rather than taking the entry's",
+		( _label, color ) => {
+			const [ byline ] = withSiteAuthorBlocks( [
+				block( 'core/post-author-name', 'name', color ),
+			] );
+
+			expect( byline.attributes ).toMatchObject( color );
+			expect( JSON.stringify( byline.attributes ) ).not.toContain(
+				'currentColor'
+			);
+		}
+	);
 
 	test( "an avatar keeps its size and style, and drops what Newspack's avatar can't store", () => {
 		const [ avatar ] = withSiteAuthorBlocks( [
@@ -153,6 +171,7 @@ describe( 'where the site uses Newspack author blocks', () => {
 					block( 'core/column', 'text', {}, [
 						block( 'newspack/byline', 'name', {
 							prefix: '',
+							style: { color: { text: 'currentColor' } },
 							linkToAuthorArchive: false,
 						} ),
 						date,
@@ -248,6 +267,21 @@ describe( "where the site doesn't use Newspack author blocks", () => {
 			linkTarget: '_self',
 			fontSize: 'small',
 			style: { typography: { textAlign: 'right' } },
+		} );
+	} );
+
+	test( "a byline goes back to core without the entry's text color the swap gave it, keeping a color of its own", () => {
+		const [ inherited, own ] = withSiteAuthorBlocks(
+			parse(
+				'<!-- wp:newspack/byline {"prefix":"","style":{"color":{"text":"currentColor"},"typography":{"fontWeight":"700"}}} /--><!-- wp:newspack/byline {"prefix":"","style":{"color":{"text":"#123456"}}} /-->'
+			)
+		);
+
+		expect( inherited.attributes.style ).toEqual( {
+			typography: { fontWeight: '700' },
+		} );
+		expect( own.attributes.style ).toEqual( {
+			color: { text: '#123456' },
 		} );
 	} );
 

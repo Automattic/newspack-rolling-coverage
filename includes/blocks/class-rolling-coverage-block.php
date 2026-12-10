@@ -91,6 +91,15 @@ class Rolling_Coverage_Block {
 	];
 
 	/**
+	 * The text color a converted byline takes when it has none of its own:
+	 * the entry's, as core's author name shows it. The Newspack Block Theme
+	 * mutes `newspack/byline` otherwise.
+	 *
+	 * @var string
+	 */
+	const BYLINE_TEXT_COLOR = 'currentColor';
+
+	/**
 	 * The size newspack-plugin's Avatar block shows when it sets none.
 	 *
 	 * @var int
@@ -3912,11 +3921,13 @@ class Rolling_Coverage_Block {
 	 * The byline takes no prefix. Newspack's blocks link to the author's
 	 * archive unless told not to, and core's do not, so the link follows
 	 * core's setting and stays off when it is unset. An avatar without a size
-	 * keeps core's default. A name's text alignment saved before WordPress
-	 * 7.1, as a `textAlign` attribute, moves into its style, as the editor
-	 * moves it. The attributes kept are those the Newspack block can store
-	 * (supported_attributes()). An avatar set to a chosen user shows that
-	 * person rather than the entry's author, so it stays core's.
+	 * keeps core's default. A name without a text color takes the entry's
+	 * (BYLINE_TEXT_COLOR), as core's showed it. A name's text alignment
+	 * saved before WordPress 7.1, as a `textAlign` attribute, moves into its
+	 * style, as the editor moves it. The attributes kept are those the
+	 * Newspack block can store (supported_attributes()). An avatar set to a
+	 * chosen user shows that person rather than the entry's author, so it
+	 * stays core's.
 	 *
 	 * @param array[] $blocks Parsed blocks.
 	 * @return array[]
@@ -3950,6 +3961,10 @@ class Rolling_Coverage_Block {
 
 				if ( 'newspack/byline' === $newspack ) {
 					$attrs['prefix'] = '';
+
+					if ( ! isset( $attrs['textColor'] ) && ! isset( $attrs['style']['color']['text'] ) ) {
+						$attrs['style']['color']['text'] = self::BYLINE_TEXT_COLOR;
+					}
 				}
 
 				return [ $newspack, self::supported_attributes( $type, $attrs ) ];
@@ -3965,8 +3980,9 @@ class Rolling_Coverage_Block {
 	 *
 	 * The link follows Newspack's setting, which links the byline and leaves
 	 * the avatar unlinked when unset. An avatar without a size keeps
-	 * Newspack's default. The prefix goes, and so does anything else core's
-	 * block can't store (supported_attributes()).
+	 * Newspack's default. The prefix goes, and so does the text color the
+	 * swap to Newspack's gave a name, and anything else core's block can't
+	 * store (supported_attributes()).
 	 *
 	 * @param array[] $blocks Parsed blocks.
 	 * @return array[]
@@ -3988,6 +4004,15 @@ class Rolling_Coverage_Block {
 
 				if ( 'newspack/avatar' === $name && ! isset( $attrs['size'] ) ) {
 					$attrs['size'] = self::NEWSPACK_AVATAR_SIZE;
+				}
+
+				if ( self::BYLINE_TEXT_COLOR === ( $attrs['style']['color']['text'] ?? null ) ) {
+					unset( $attrs['style']['color']['text'] );
+					$attrs['style'] = array_filter( $attrs['style'], static fn( $value ) => [] !== $value );
+
+					if ( ! $attrs['style'] ) {
+						unset( $attrs['style'] );
+					}
 				}
 
 				return [ $core, self::supported_attributes( $type, $attrs ) ];

@@ -562,6 +562,7 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 		$this->assertNotEmpty( self::$author_block_attributes['newspack/byline'] ?? [] );
 		foreach ( self::$author_block_attributes['newspack/byline'] as $attributes ) {
 			$this->assertSame( '', $attributes['prefix'] );
+			$this->assertSame( Rolling_Coverage_Block::BYLINE_TEXT_COLOR, $attributes['style']['color']['text'] ?? null, 'Names keep the entry text color, as core showed them.' );
 			$this->assertFalse( $attributes['linkToAuthorArchive'] );
 			$this->assertArrayNotHasKey( 'isLink', $attributes );
 			$this->assertArrayNotHasKey( 'linkTarget', $attributes );
@@ -696,7 +697,7 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 		self::create_entry( $coverage_id, [ 'post_author' => self::factory()->user->create( [ 'display_name' => 'Jane Reporter' ] ) ] );
 		$name   = Rolling_Coverage_Block::BLOCK_NAME;
 		$attrs  = [ 'coverageId' => $coverage_id ];
-		$layout = '<!-- wp:group --><div class="wp-block-group"><!-- wp:newspack/avatar {"style":{"border":{"radius":"50%"}}} /--><!-- wp:newspack/byline {"prefix":"","fontSize":"small"} /--></div><!-- /wp:group -->';
+		$layout = '<!-- wp:group --><div class="wp-block-group"><!-- wp:newspack/avatar {"style":{"border":{"radius":"50%"}}} /--><!-- wp:newspack/byline {"prefix":"","fontSize":"small","style":{"color":{"text":"currentColor"}}} /--></div><!-- /wp:group -->';
 		$markup = '<!-- wp:' . $name . ' ' . wp_json_encode( $attrs ) . ' -->' . $layout . '<!-- /wp:' . $name . ' -->';
 
 		$html = Rolling_Coverage_Block::render_block( $attrs, '', new WP_Block( parse_blocks( $markup )[0] ) );
@@ -705,6 +706,21 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 		$this->assertStringContainsString( 'has-small-font-size', $html );
 		$this->assertMatchesRegularExpression( '/<img [^>]*style="[^"]*width:48px;height:48px;/', $html );
 		$this->assertStringNotContainsString( 'newspack-byline', $html );
+		$this->assertStringNotContainsString( 'currentColor', $html, 'The text color the swap to Newspack\'s gave the name goes.' );
+	}
+
+	/**
+	 * A name with a text color of its own keeps it as Newspack's byline,
+	 * rather than taking the entry's.
+	 */
+	public function test_a_byline_keeps_its_own_text_color() {
+		$this->register_newspack_author_blocks();
+
+		$bylines = Rolling_Coverage_Block::with_newspack_author_blocks( parse_blocks( '<!-- wp:post-author-name {"textColor":"primary"} /--><!-- wp:post-author-name {"style":{"color":{"text":"#123456"}}} /-->' ) );
+
+		$this->assertSame( 'primary', $bylines[0]['attrs']['textColor'] );
+		$this->assertArrayNotHasKey( 'style', $bylines[0]['attrs'] );
+		$this->assertSame( '#123456', $bylines[1]['attrs']['style']['color']['text'] );
 	}
 
 	/**
