@@ -259,6 +259,14 @@ class Rolling_Coverage_Block {
 	private static $entry_render_depth = 0;
 
 	/**
+	 * Whether each entry has an alternative byline, by post ID, so a bot
+	 * entry's author blocks look it up once per request.
+	 *
+	 * @var array<int, bool>
+	 */
+	private static $alternative_bylines = [];
+
+	/**
 	 * How many coverage-level block lists are rendering right now. The
 	 * filters that space an entry's blocks and drop its empty Buttons act
 	 * on them too.
@@ -1233,7 +1241,11 @@ class Rolling_Coverage_Block {
 	 * @return bool
 	 */
 	private static function has_alternative_byline( int $post_id ): bool {
-		return self::has_custom_byline( $post_id ) || self::has_alternative_coauthor( $post_id );
+		if ( ! isset( self::$alternative_bylines[ $post_id ] ) ) {
+			self::$alternative_bylines[ $post_id ] = self::has_custom_byline( $post_id ) || self::has_alternative_coauthor( $post_id );
+		}
+
+		return self::$alternative_bylines[ $post_id ];
 	}
 
 	/**
