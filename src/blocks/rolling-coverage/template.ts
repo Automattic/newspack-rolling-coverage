@@ -2,6 +2,7 @@
  * WordPress dependencies
  */
 import { getSettings } from '@wordpress/date';
+import { getBlockType } from '@wordpress/blocks';
 import { escapeHTML } from '@wordpress/escape-html';
 import { __, sprintf } from '@wordpress/i18n';
 
@@ -615,9 +616,21 @@ function shareLink(): TemplateItem {
  * beside the links, so it never outweighs the entry's time.
  *
  * @param {string} fontWeight The name's font weight.
- * @return {TemplateItem} The Post Author Name block.
+ * @return {TemplateItem} The author's name block.
  */
 function authorName( fontWeight: '400' | '700' ): TemplateItem {
+	if ( getBlockType( 'newspack/byline' ) ) {
+		return [
+			'newspack/byline',
+			{
+				className: 'use-header-font',
+				fontSize: 'small',
+				prefix: '',
+				style: { typography: { fontWeight } },
+			},
+		];
+	}
+
 	return [
 		'core/post-author-name',
 		{
@@ -647,10 +660,12 @@ function authorGroup(): TemplateItem {
 			metadata: { name: __( 'Author', 'newspack-rolling-coverage' ) },
 		},
 		[
-			[
-				'core/avatar',
-				{ size: 24, style: { border: { radius: '50%' } } },
-			],
+			getBlockType( 'newspack/avatar' )
+				? [ 'newspack/avatar', { size: 24 } ]
+				: [
+						'core/avatar',
+						{ size: 24, style: { border: { radius: '50%' } } },
+					],
 			authorName( '400' ),
 		],
 	];
@@ -1453,10 +1468,12 @@ function streamByline( slugs: string[] ): TemplateItem {
 			metadata: { name: __( 'Byline', 'newspack-rolling-coverage' ) },
 		},
 		[
-			[
-				'core/avatar',
-				{ size: 24, style: { border: { radius: '50%' } } },
-			],
+			getBlockType( 'newspack/avatar' )
+				? [ 'newspack/avatar', { size: 24 } ]
+				: [
+						'core/avatar',
+						{ size: 24, style: { border: { radius: '50%' } } },
+					],
 			[
 				'core/group',
 				{
@@ -5382,8 +5399,12 @@ function withoutAuthorBlocks<
 			: null;
 
 		if (
-			( drops.avatars && block.name === 'core/avatar' ) ||
-			( drops.name && block.name === 'core/post-author-name' )
+			( drops.avatars &&
+				[ 'core/avatar', 'newspack/avatar' ].includes( block.name ) ) ||
+			( drops.name &&
+				[ 'core/post-author-name', 'newspack/byline' ].includes(
+					block.name
+				) )
 		) {
 			return [];
 		}
@@ -5392,7 +5413,9 @@ function withoutAuthorBlocks<
 			drops.avatarColumns &&
 			block.name === 'core/column' &&
 			innerBlocks?.length === 1 &&
-			innerBlocks[ 0 ].name === 'core/avatar'
+			[ 'core/avatar', 'newspack/avatar' ].includes(
+				innerBlocks[ 0 ].name
+			)
 		) {
 			return [];
 		}
@@ -5470,6 +5493,8 @@ const ENTRY_ALLOWED_BLOCKS = [
 	'core/post-featured-image',
 	'core/post-author-name',
 	'core/avatar',
+	'newspack/byline',
+	'newspack/avatar',
 	'core/group',
 	'core/columns',
 	'core/column',

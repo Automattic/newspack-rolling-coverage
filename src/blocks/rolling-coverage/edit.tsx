@@ -1520,11 +1520,12 @@ export default function Edit( {
 	const isAllUpdatesHidden = ! isCapped || allUpdatesLink === false;
 	const isCheckUpdatesHidden =
 		isCapped || currentCoverage?.status === 'archived';
-	const offersAuthor = holdsBlockType(
-		templateBlocks,
-		'core/post-author-name'
-	);
-	const offersAvatar = holdsBlockType( templateBlocks, 'core/avatar' );
+	const offersAuthor =
+		holdsBlockType( templateBlocks, 'core/post-author-name' ) ||
+		holdsBlockType( templateBlocks, 'newspack/byline' );
+	const offersAvatar =
+		holdsBlockType( templateBlocks, 'core/avatar' ) ||
+		holdsBlockType( templateBlocks, 'newspack/avatar' );
 	const checksOnRequest = useMemo( () => {
 		const parts = layoutParts(
 			isSynced ? feedItems( syncedBlocks ) : allBlocks

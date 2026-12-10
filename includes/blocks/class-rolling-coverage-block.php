@@ -318,8 +318,10 @@ class Rolling_Coverage_Block {
 		add_filter( 'render_block_core/post-date', [ __CLASS__, 'mark_earlier_day_entry_date' ], 10, 3 );
 		add_filter( 'pre_option_show_avatars', [ __CLASS__, 'show_entry_avatars' ] );
 		add_filter( 'render_block_core/avatar', [ __CLASS__, 'hide_slack_bot_byline' ], 10, 3 );
+		add_filter( 'render_block_newspack/avatar', [ __CLASS__, 'hide_slack_bot_byline' ], 10, 3 );
 		add_filter( 'render_block_core/avatar', [ __CLASS__, 'size_entry_avatar' ], 10, 2 );
 		add_filter( 'render_block_core/post-author-name', [ __CLASS__, 'hide_slack_bot_byline' ], 10, 3 );
+		add_filter( 'render_block_newspack/byline', [ __CLASS__, 'hide_slack_bot_byline' ], 10, 3 );
 		add_filter( 'render_block_core/post-content', [ __CLASS__, 'drop_entry_content_class' ], 10, 3 );
 		add_filter( 'render_block_core/group', [ __CLASS__, 'apply_entry_block_gap' ], 10, 3 );
 		add_filter( 'render_block_core/columns', [ __CLASS__, 'apply_entry_block_gap' ], 10, 3 );
@@ -1152,7 +1154,42 @@ class Rolling_Coverage_Block {
 			return $block_content;
 		}
 
-		return self::is_bot_authored( (int) ( $instance->context['postId'] ?? 0 ) ) ? '' : $block_content;
+		$post_id = (int) ( $instance->context['postId'] ?? 0 );
+		if ( ! self::should_hide_bot_byline( $post_id ) ) {
+			return $block_content;
+		}
+
+		return '';
+	}
+
+	/**
+	 * Whether a post has an active custom byline.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	private static function has_custom_byline( int $post_id ): bool {
+		return class_exists( '\\Newspack\\Bylines' ) && (bool) \Newspack\Bylines::get_post_byline_html( false, false, $post_id );
+	}
+
+	/**
+	 * Whether Co-Authors Plus supplies more than one author for a post.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	private static function has_multiple_coauthors( int $post_id ): bool {
+		return function_exists( 'get_coauthors' ) && count( (array) get_coauthors( $post_id ) ) > 1;
+	}
+
+	/**
+	 * Whether the Slack bot's default author line should be hidden.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	private static function should_hide_bot_byline( int $post_id ): bool {
+		return self::is_bot_authored( $post_id ) && ! self::has_custom_byline( $post_id ) && ! self::has_multiple_coauthors( $post_id );
 	}
 
 	/**
@@ -3710,7 +3747,7 @@ class Rolling_Coverage_Block {
 		return self::map_template_blocks(
 			$template,
 			static function ( array $block ) {
-				if ( 'core/avatar' === ( $block['blockName'] ?? '' ) ) {
+				if ( in_array( $block['blockName'] ?? '', [ 'core/avatar', 'newspack/avatar' ], true ) ) {
 					$block['attrs'][ self::LAYOUT_AVATAR_ATTR ] = true;
 				}
 
@@ -3743,7 +3780,7 @@ class Rolling_Coverage_Block {
 	 * @return bool
 	 */
 	private static function is_author_block( array $block ): bool {
-		return in_array( $block['blockName'] ?? '', [ 'core/avatar', 'core/post-author-name' ], true );
+		return in_array( $block['blockName'] ?? '', [ 'core/avatar', 'core/post-author-name', 'newspack/avatar', 'newspack/byline' ], true );
 	}
 
 	/**
@@ -3767,13 +3804,13 @@ class Rolling_Coverage_Block {
 				$name  = $block['blockName'] ?? '';
 				$inner = $original['innerBlocks'] ?? [];
 
-				if ( ( $drops_avatars && 'core/avatar' === $name ) || ( $drops_name && 'core/post-author-name' === $name ) ) {
+				if ( ( $drops_avatars && in_array( $name, [ 'core/avatar', 'newspack/avatar' ], true ) ) || ( $drops_name && in_array( $name, [ 'core/post-author-name', 'newspack/byline' ], true ) ) ) {
 					return [];
 				}
 
 				$is_avatar_column = 'core/column' === $name
 					&& 1 === count( $inner )
-					&& 'core/avatar' === ( $inner[0]['blockName'] ?? '' );
+					&& in_array( $inner[0]['blockName'] ?? '', [ 'core/avatar', 'newspack/avatar' ], true );
 
 				if ( $drops_avatar_columns && $is_avatar_column ) {
 					return [];
@@ -4858,7 +4895,7 @@ class Rolling_Coverage_Block {
 		}
 
 		// The author lookup is skipped for a template with no byline to hide.
-		if ( self::holds_block( $template, static fn( array $block ) => self::is_author_block( $block ) ) && self::is_bot_authored( $entry->ID ) ) {
+		if ( self::holds_block( $template, static fn( array $block ) => self::is_author_block( $block ) ) && self::should_hide_bot_byline( $entry->ID ) ) {
 			$template = self::without_author_blocks( $template, true, true, false );
 		}
 

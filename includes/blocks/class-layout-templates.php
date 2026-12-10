@@ -69,7 +69,35 @@ class Layout_Templates {
 			);
 		}
 
-		return self::fill_in( self::$parsed[ $slug ], self::site_values() );
+		return self::with_newspack_author_blocks( self::fill_in( self::$parsed[ $slug ], self::site_values() ) );
+	}
+
+	/**
+	 * Use Newspack's author blocks when newspack-plugin has registered them.
+	 * The source templates retain core blocks so Rolling Coverage works alone.
+	 *
+	 * @param array[] $blocks Parsed layout blocks.
+	 * @return array[]
+	 */
+	private static function with_newspack_author_blocks( array $blocks ): array {
+		$registry = \WP_Block_Type_Registry::get_instance();
+		$byline  = $registry->is_registered( 'newspack/byline' );
+		$avatar  = $registry->is_registered( 'newspack/avatar' );
+
+		foreach ( $blocks as $index => $block ) {
+			$name = $block['blockName'] ?? '';
+			if ( $byline && 'core/post-author-name' === $name ) {
+				$blocks[ $index ]['blockName'] = 'newspack/byline';
+				$blocks[ $index ]['attrs']['prefix'] = '';
+			}
+			if ( $avatar && 'core/avatar' === $name ) {
+				$blocks[ $index ]['blockName'] = 'newspack/avatar';
+				unset( $blocks[ $index ]['attrs']['style'] );
+			}
+			$blocks[ $index ]['innerBlocks'] = self::with_newspack_author_blocks( $block['innerBlocks'] ?? [] );
+		}
+
+		return $blocks;
 	}
 
 	/**
