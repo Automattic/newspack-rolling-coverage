@@ -5097,7 +5097,11 @@ class Rolling_Coverage_Block {
 
 	/**
 	 * Loads a persisted block config (entry template + ad settings) by
-	 * coverage ID and hash key. An empty key loads the defaults.
+	 * coverage ID and hash key. An empty key loads the defaults. The stored
+	 * template and summary card take the author blocks the site renders now
+	 * (with_site_author_blocks()), so a page cached while newspack-plugin
+	 * was active keeps its bylines in polls and load more after it goes, and
+	 * the template's core avatars are marked as the layout's own again.
 	 *
 	 * @param int    $coverage_id  Coverage term ID.
 	 * @param string $template_key Hash returned by persist_block_config().
@@ -5118,6 +5122,12 @@ class Rolling_Coverage_Block {
 
 		if ( ! is_array( $config ) || ! isset( $config['template'] ) ) {
 			return null;
+		}
+
+		$config['template'] = self::with_layout_avatars_marked( self::with_site_author_blocks( (array) $config['template'] ) );
+
+		if ( is_array( $config['summaryCard']['block'] ?? null ) ) {
+			$config['summaryCard']['block'] = self::with_site_author_blocks( [ $config['summaryCard']['block'] ] )[0];
 		}
 
 		return wp_parse_args( $config, $defaults );
