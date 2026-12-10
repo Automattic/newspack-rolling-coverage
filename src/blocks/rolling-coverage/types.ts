@@ -80,6 +80,7 @@ interface BlockConfig {
 	layoutsRestBase: string;
 	adminUrl: string;
 	isBlockTheme: boolean;
+	newspackAuthorBlocks?: boolean;
 	canEditThemeOptions: boolean;
 	layoutCategoryId: number;
 	entryPostType: string;

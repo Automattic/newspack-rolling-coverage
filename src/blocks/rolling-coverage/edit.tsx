@@ -154,8 +154,8 @@ import {
 } from './entry-previews';
 import { blockGapCss } from './spacing';
 import {
-	newspackAuthorBlocksReplacement,
-	withNewspackAuthorBlocks,
+	siteAuthorBlocksReplacement,
+	withSiteAuthorBlocks,
 } from './newspack-author-blocks';
 import {
 	BLOCK_NAME,
@@ -1122,7 +1122,7 @@ export default function Edit( {
 		invalidateResolution,
 	] );
 
-	// The layout's own blocks take Newspack's author blocks as the site renders them; the next save stores them.
+	// The layout's own blocks take the author blocks the site renders; the next save stores them.
 	const holdsEditableLayout =
 		! isSynced && ! isPreviewMode && innerBlockCount > 0;
 
@@ -1131,7 +1131,7 @@ export default function Edit( {
 			return;
 		}
 
-		const converted = newspackAuthorBlocksReplacement( innerBlocks );
+		const converted = siteAuthorBlocksReplacement( innerBlocks );
 
 		if ( converted ) {
 			__unstableMarkNextChangeAsNotPersistent();
@@ -1231,7 +1231,7 @@ export default function Edit( {
 			( block ) => block.name === BLOCK_NAME
 		);
 		return holder
-			? withNewspackAuthorBlocks(
+			? withSiteAuthorBlocks(
 					detachNestedBlocks(
 						holder.innerBlocks as unknown as TemplateBlocks
 					)

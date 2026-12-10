@@ -9,11 +9,7 @@
 import './editor-config';
 
 import { render, renderHook, waitFor } from '@testing-library/react';
-import {
-	createBlocksFromInnerBlocksTemplate,
-	getBlockType,
-	registerBlockType,
-} from '@wordpress/blocks';
+import { createBlocksFromInnerBlocksTemplate } from '@wordpress/blocks';
 import { createElement } from '@wordpress/element';
 import { applyFilters } from '@wordpress/hooks';
 
@@ -27,6 +23,10 @@ import type {
 	TemplateBlocks,
 } from '../../src/blocks/rolling-coverage/types';
 import { registerBlocks } from './layout-templates';
+import {
+	registerNewspackAuthorBlocks,
+	unregisterNewspackAuthorBlocks,
+} from './newspack-author-block-stubs';
 
 jest.mock( '@wordpress/block-editor', () => ( {
 	...jest.requireActual( '@wordpress/block-editor' ),
@@ -177,22 +177,7 @@ describe( "a layout preview's untitled entries", () => {
 
 	beforeAll( () => {
 		registerBlocks();
-		for ( const name of [ 'newspack/byline', 'newspack/avatar' ] ) {
-			if ( ! getBlockType( name ) ) {
-				registerBlockType(
-					{
-						apiVersion: 3,
-						name,
-						title: name,
-						category: 'text',
-					},
-					{
-						edit: () => null,
-						save: () => createElement( 'div' ),
-					}
-				);
-			}
-		}
+		registerNewspackAuthorBlocks();
 		const byline = getBuiltInLayouts().find(
 			( layout ) => layout.slug === 'byline'
 		);
@@ -221,6 +206,8 @@ describe( "a layout preview's untitled entries", () => {
 			) as unknown as TemplateBlocks
 		);
 	} );
+
+	afterAll( unregisterNewspackAuthorBlocks );
 
 	it( 'keeps Newspack bylines while hiding core author blocks for bot entries with alternative attribution', () => {
 		const context: EntryContext = {

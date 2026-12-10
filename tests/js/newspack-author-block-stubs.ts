@@ -1,8 +1,9 @@
 /**
  * Stand-ins for newspack-plugin's Byline and Avatar blocks, with the
- * attributes and supports their block.json files declare. Block supports add
- * their attributes, such as `fontSize` and `style`, once
- * `@wordpress/block-editor` is loaded, as in the editor.
+ * attributes and supports their block.json files declare, the Byline's
+ * `typography.textAlign` included. Block supports add their attributes, such
+ * as `fontSize` and `style`, once `@wordpress/block-editor` is loaded, as in
+ * the editor.
  */
 import '@wordpress/block-editor';
 import {
@@ -25,14 +26,48 @@ const SETTINGS: Record< string, Record< string, unknown > > = {
 		},
 		supports: {
 			html: false,
-			color: { text: true, background: true, link: true },
-			spacing: { margin: true, padding: true },
+			color: {
+				text: true,
+				background: true,
+				link: true,
+				__experimentalDefaultControls: { text: true, link: true },
+			},
+			spacing: {
+				margin: true,
+				padding: true,
+				__experimentalDefaultControls: {
+					margin: false,
+					padding: false,
+				},
+			},
 			typography: {
 				fontSize: true,
 				lineHeight: true,
+				textAlign: true,
+				__experimentalFontFamily: true,
 				__experimentalFontWeight: true,
+				__experimentalFontStyle: true,
+				__experimentalTextTransform: true,
+				__experimentalTextDecoration: true,
+				__experimentalLetterSpacing: true,
+				__experimentalDefaultControls: {
+					fontSize: true,
+					fontAppearance: true,
+				},
 			},
-			__experimentalBorder: { radius: true },
+			__experimentalBorder: {
+				radius: true,
+				width: true,
+				color: true,
+				style: true,
+				__experimentalDefaultControls: {
+					radius: false,
+					width: false,
+					color: false,
+					style: false,
+				},
+			},
+			interactivity: { clientNavigation: true },
 		},
 	},
 	'newspack/avatar': {
@@ -43,14 +78,47 @@ const SETTINGS: Record< string, Record< string, unknown > > = {
 		supports: {
 			html: false,
 			align: true,
-			spacing: { margin: true, padding: true },
-			__experimentalBorder: { radius: true },
+			alignWide: false,
+			spacing: {
+				margin: true,
+				padding: true,
+				__experimentalDefaultControls: {
+					margin: false,
+					padding: false,
+				},
+			},
+			__experimentalBorder: {
+				__experimentalSkipSerialization: true,
+				radius: true,
+				width: true,
+				color: true,
+				style: true,
+				__experimentalDefaultControls: { radius: true },
+			},
+			color: { text: false, background: false },
+			filter: { duotone: true },
+			interactivity: { clientNavigation: true },
 		},
 	},
 };
 
 /**
- * Registers the stand-ins.
+ * Sets whether the site uses Newspack's author blocks, as the editor config's
+ * `newspackAuthorBlocks` says (`Rolling_Coverage_Block::uses_newspack_author_blocks()`).
+ *
+ * @param {boolean} uses Whether the site uses them.
+ */
+export function setUsesNewspackAuthorBlocks( uses: boolean ) {
+	(
+		window as unknown as {
+			newspackRollingCoverageBlock: Record< string, unknown >;
+		}
+	 ).newspackRollingCoverageBlock.newspackAuthorBlocks = uses;
+}
+
+/**
+ * Registers the stand-ins and, as newspack-plugin with the Byline update
+ * does, says the site uses them.
  *
  * @param {string[]} names The blocks to register.
  */
@@ -69,10 +137,13 @@ export function registerNewspackAuthorBlocks(
 			{ edit: () => null, save: () => createElement( 'div' ) }
 		);
 	}
+
+	setUsesNewspackAuthorBlocks( true );
 }
 
 /**
- * Unregisters whichever stand-ins are registered.
+ * Unregisters whichever stand-ins are registered and says the site doesn't
+ * use them.
  */
 export function unregisterNewspackAuthorBlocks() {
 	for ( const name of NEWSPACK_AUTHOR_BLOCK_NAMES ) {
@@ -80,4 +151,6 @@ export function unregisterNewspackAuthorBlocks() {
 			unregisterBlockType( name );
 		}
 	}
+
+	setUsesNewspackAuthorBlocks( false );
 }

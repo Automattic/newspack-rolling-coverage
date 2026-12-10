@@ -50,16 +50,18 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 
 		$this->registered_author_blocks = [];
 		self::$author_block_attributes  = [];
+		self::set_newspack_byline_update( [ '\\Newspack\\Blocks', 'enqueue_frontend_style' ] );
 		unset( $GLOBALS['newspack_rolling_coverage_test_coauthors'] );
 
 		parent::tear_down();
 	}
 
 	/**
-	 * Register stand-ins for newspack-plugin's author blocks, with their
-	 * attributes' defaults. Like the real blocks, they credit the post's
-	 * Co-Authors Plus authors, or its author when it has none, and record
-	 * the attributes they render with.
+	 * Register stand-ins for newspack-plugin's author blocks, with the
+	 * attributes and supports their block.json files declare, and load the
+	 * helper newspack-plugin's Byline update added. Like the real blocks,
+	 * they credit the post's Co-Authors Plus authors, or its author when it
+	 * has none, and record the attributes they render with.
 	 *
 	 * @param string[] $names Block names to register.
 	 */
@@ -87,6 +89,61 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 			],
 		];
 
+		$supports = [
+			'newspack/byline' => [
+				'html'                 => false,
+				'color'                => [
+					'text'       => true,
+					'background' => true,
+					'link'       => true,
+				],
+				'spacing'              => [
+					'margin'  => true,
+					'padding' => true,
+				],
+				'typography'           => [
+					'fontSize'                     => true,
+					'lineHeight'                   => true,
+					'textAlign'                    => true,
+					'__experimentalFontFamily'     => true,
+					'__experimentalFontWeight'     => true,
+					'__experimentalFontStyle'      => true,
+					'__experimentalTextTransform'  => true,
+					'__experimentalTextDecoration' => true,
+					'__experimentalLetterSpacing'  => true,
+				],
+				'__experimentalBorder' => [
+					'radius' => true,
+					'width'  => true,
+					'color'  => true,
+					'style'  => true,
+				],
+			],
+			'newspack/avatar' => [
+				'html'                 => false,
+				'align'                => true,
+				'alignWide'            => false,
+				'spacing'              => [
+					'margin'  => true,
+					'padding' => true,
+				],
+				'__experimentalBorder' => [
+					'__experimentalSkipSerialization' => true,
+					'radius'                          => true,
+					'width'                           => true,
+					'color'                           => true,
+					'style'                           => true,
+				],
+				'color'                => [
+					'text'       => false,
+					'background' => false,
+				],
+				'filter'               => [ 'duotone' => true ],
+			],
+		];
+
+		require_once __DIR__ . '/mocks/class-blocks.php';
+
 		foreach ( $names as $name ) {
 			if ( WP_Block_Type_Registry::get_instance()->is_registered( $name ) ) {
 				$this->markTestSkipped( "$name is already registered." );
@@ -96,6 +153,7 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 				$name,
 				[
 					'attributes'      => $attributes[ $name ],
+					'supports'        => $supports[ $name ],
 					'uses_context'    => [ 'postId', 'postType' ],
 					'render_callback' => static function ( $block_attributes, $content, $block ) use ( $name ) {
 						self::$author_block_attributes[ $name ][] = $block_attributes;
@@ -129,6 +187,18 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 		}
 
 		$GLOBALS['newspack_rolling_coverage_test_coauthors'][ $post_id ] = $authors;
+	}
+
+	/**
+	 * Point the check for newspack-plugin's Byline update at another helper,
+	 * as a site with or without that update has.
+	 *
+	 * @param callable|array $helper The helper whose presence marks the update.
+	 */
+	private static function set_newspack_byline_update( $helper ): void {
+		$property = new ReflectionProperty( Rolling_Coverage_Block::class, 'newspack_byline_update' );
+		$property->setAccessible( true );
+		$property->setValue( null, $helper );
 	}
 
 	/**
@@ -519,7 +589,7 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 		$chosen_id   = self::factory()->user->create( [ 'display_name' => 'Chosen Person' ] );
 		$coverage_id = self::create_coverage();
 		self::create_entry( $coverage_id, [ 'post_author' => self::factory()->user->create( [ 'display_name' => 'Jane Reporter' ] ) ] );
-		$layout = '<!-- wp:group --><div class="wp-block-group"><!-- wp:avatar {"size":40,"style":{"border":{"radius":"50%"}}} /--><!-- wp:post-author-name {"isLink":false,"linkTarget":"_blank","textAlign":"center","fontSize":"small"} /--><!-- wp:avatar {"userId":' . $chosen_id . ',"size":32} /--></div><!-- /wp:group -->';
+		$layout = '<!-- wp:group --><div class="wp-block-group"><!-- wp:avatar {"size":40,"fontSize":"small","style":{"border":{"radius":"50%"}}} /--><!-- wp:post-author-name {"isLink":false,"linkTarget":"_blank","fontSize":"small","style":{"typography":{"textAlign":"center"}}} /--><!-- wp:avatar {"userId":' . $chosen_id . ',"size":32} /--></div><!-- /wp:group -->';
 		$name   = Rolling_Coverage_Block::BLOCK_NAME;
 		$attrs  = [ 'coverageId' => $coverage_id ];
 
@@ -552,13 +622,14 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 		$this->assertSame( 'small', $byline['fontSize'] ?? null );
 		$this->assertArrayNotHasKey( 'isLink', $byline );
 		$this->assertArrayNotHasKey( 'linkTarget', $byline );
-		$this->assertArrayNotHasKey( 'textAlign', $byline );
+		$this->assertSame( 'center', $byline['style']['typography']['textAlign'] ?? null );
 
 		$this->assertCount( 1, self::$author_block_attributes['newspack/avatar'] ?? [] );
 		$avatar = self::$author_block_attributes['newspack/avatar'][0];
 		$this->assertFalse( $avatar['linkToAuthorArchive'] );
 		$this->assertSame( 40, $avatar['size'] );
 		$this->assertSame( '50%', $avatar['style']['border']['radius'] ?? null );
+		$this->assertArrayNotHasKey( 'fontSize', $avatar );
 
 		$hashes = get_term_meta( $coverage_id, 'rolling_coverage_template_hashes', true );
 		$stored = wp_json_encode( get_option( Rolling_Coverage_Block::TEMPLATE_OPTION_PREFIX . $coverage_id . '_' . end( $hashes ) )['template'] );
@@ -579,22 +650,60 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * A synced pattern placed in a layout is its own content, so its author
-	 * blocks stay core's.
+	 * A name's text alignment saved before WordPress 7.1, as a `textAlign`
+	 * attribute, moves into its style, where the editor moves it and the
+	 * Newspack Byline reads it.
 	 */
-	public function test_a_synced_pattern_in_a_layout_keeps_its_author_blocks() {
+	public function test_a_legacy_text_alignment_moves_into_the_byline_style() {
 		$this->register_newspack_author_blocks();
-		$pattern = [
-			'blockName'    => 'core/block',
-			'attrs'        => [ 'ref' => 123 ],
-			'innerBlocks'  => parse_blocks( self::BYLINE_MARKUP ),
-			'innerHTML'    => '',
-			'innerContent' => [ null, null ],
-		];
 
-		$converted = Rolling_Coverage_Block::with_newspack_author_blocks( [ $pattern ] );
+		$byline = Rolling_Coverage_Block::with_newspack_author_blocks( parse_blocks( '<!-- wp:post-author-name {"textAlign":"right"} /-->' ) )[0];
 
-		$this->assertSame( [ $pattern ], $converted );
+		$this->assertSame( 'newspack/byline', $byline['blockName'] );
+		$this->assertSame( 'right', $byline['attrs']['style']['typography']['textAlign'] ?? null );
+		$this->assertArrayNotHasKey( 'textAlign', $byline['attrs'] );
+	}
+
+	/**
+	 * A newspack-plugin without the Byline update prints "By" for an empty
+	 * prefix, so layouts keep core's author blocks there even though it
+	 * registers Newspack's, and the editor is told the same.
+	 */
+	public function test_layouts_keep_core_author_blocks_without_the_newspack_byline_update() {
+		$this->register_newspack_author_blocks();
+		self::set_newspack_byline_update( [ '\\Newspack\\Blocks', 'a_helper_this_version_lacks' ] );
+		$coverage_id = self::create_coverage();
+		self::create_entry( $coverage_id, [ 'post_author' => self::factory()->user->create( [ 'display_name' => 'Jane Reporter' ] ) ] );
+
+		$html = self::render_built_in( $coverage_id );
+
+		$this->assertFalse( Rolling_Coverage_Block::uses_newspack_author_blocks() );
+		$this->assertStringContainsString( 'wp-block-post-author-name', $html );
+		$this->assertStringContainsString( 'Jane Reporter', $html );
+		$this->assertStringNotContainsString( 'wp-block-newspack-byline', $html );
+		$this->assertStringNotContainsString( 'wp-block-newspack-avatar', $html );
+	}
+
+	/**
+	 * A layout saved with Newspack's author blocks keeps showing names and
+	 * avatars once newspack-plugin is gone, through core's blocks: the byline
+	 * links as Newspack's did unless set not to, and the avatar keeps
+	 * Newspack's default size.
+	 */
+	public function test_a_layout_saved_with_newspack_author_blocks_shows_core_ones_without_newspack() {
+		$coverage_id = self::create_coverage();
+		self::create_entry( $coverage_id, [ 'post_author' => self::factory()->user->create( [ 'display_name' => 'Jane Reporter' ] ) ] );
+		$name   = Rolling_Coverage_Block::BLOCK_NAME;
+		$attrs  = [ 'coverageId' => $coverage_id ];
+		$layout = '<!-- wp:group --><div class="wp-block-group"><!-- wp:newspack/avatar {"style":{"border":{"radius":"50%"}}} /--><!-- wp:newspack/byline {"prefix":"","fontSize":"small"} /--></div><!-- /wp:group -->';
+		$markup = '<!-- wp:' . $name . ' ' . wp_json_encode( $attrs ) . ' -->' . $layout . '<!-- /wp:' . $name . ' -->';
+
+		$html = Rolling_Coverage_Block::render_block( $attrs, '', new WP_Block( parse_blocks( $markup )[0] ) );
+
+		$this->assertMatchesRegularExpression( '#<div class="[^"]*wp-block-post-author-name[^"]*"><a [^>]*class="wp-block-post-author-name__link">Jane Reporter</a></div>#', $html );
+		$this->assertStringContainsString( 'has-small-font-size', $html );
+		$this->assertMatchesRegularExpression( '/<img [^>]*style="[^"]*width:48px;height:48px;/', $html );
+		$this->assertStringNotContainsString( 'newspack-byline', $html );
 	}
 
 	/**
@@ -625,15 +734,20 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 
 	/**
 	 * Core's author blocks only know the post author, so a Slack entry drops
-	 * them even when a Newspack block beside them shows a guest author.
+	 * them, such as an avatar set to a chosen user, even when a Newspack
+	 * block beside them shows a guest author.
 	 */
 	public function test_a_slack_bot_entry_with_a_guest_author_drops_core_author_blocks() {
-		$this->register_newspack_author_blocks( [ 'newspack/byline' ] );
+		$this->register_newspack_author_blocks();
 		$coverage_id = self::create_coverage();
 		$entry_id    = self::create_entry( $coverage_id, [ 'post_author' => Slack_Config::get_or_create_bot_user_id() ] );
 		$this->set_coauthors( $entry_id, [ self::guest_author( 'Guest Writer' ) ] );
+		$chosen_id = self::factory()->user->create( [ 'display_name' => 'Chosen Person' ] );
+		$name      = Rolling_Coverage_Block::BLOCK_NAME;
+		$attrs     = [ 'coverageId' => $coverage_id ];
+		$markup    = '<!-- wp:' . $name . ' ' . wp_json_encode( $attrs ) . ' --><!-- wp:avatar {"userId":' . $chosen_id . ',"size":32} /--><!-- wp:post-author-name /--><!-- /wp:' . $name . ' -->';
 
-		$html = self::render_built_in( $coverage_id );
+		$html = Rolling_Coverage_Block::render_block( $attrs, '', new WP_Block( parse_blocks( $markup )[0] ) );
 
 		$this->assertStringContainsString( '<div class="wp-block-newspack-byline">Guest Writer</div>', $html );
 		$this->assertStringNotContainsString( 'wp-block-avatar', $html );

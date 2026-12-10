@@ -91,13 +91,40 @@ class Rolling_Coverage_Block {
 	];
 
 	/**
-	 * Attributes block supports read, which a block type declares only once
-	 * core registers its supports, so a conversion keeps them whatever the
-	 * block type lists.
+	 * The size newspack-plugin's Avatar block shows when it sets none.
 	 *
-	 * @var string[]
+	 * @var int
 	 */
-	const SUPPORT_ATTRIBUTES = [ 'align', 'anchor', 'backgroundColor', 'borderColor', 'className', 'fontFamily', 'fontSize', 'gradient', 'lock', 'metadata', 'style', 'textColor' ];
+	const NEWSPACK_AVATAR_SIZE = 48;
+
+	/**
+	 * Attributes the editor's block supports add, and the supports that add
+	 * each, as `@wordpress/block-editor` registers them. A block type declares
+	 * them on the server only once core registers its supports, so a
+	 * conversion checks the supports themselves. `className`, the color
+	 * attributes and `style` are checked in supports_attribute().
+	 *
+	 * @var array<string, array[]>
+	 */
+	const SUPPORT_ATTRIBUTES = [
+		'align'       => [ [ 'align' ] ],
+		'anchor'      => [ [ 'anchor' ] ],
+		'ariaLabel'   => [ [ 'ariaLabel' ] ],
+		'borderColor' => [ [ 'border', 'color' ], [ '__experimentalBorder', 'color' ] ],
+		'fontFamily'  => [ [ 'typography', '__experimentalFontFamily' ], [ 'typography', 'fontFamily' ] ],
+		'fontSize'    => [ [ 'typography', 'fontSize' ] ],
+		'gradient'    => [ [ 'color', 'gradients' ] ],
+		'layout'      => [ [ 'layout' ] ],
+		'style'       => [ [ 'typography' ], [ 'border' ], [ '__experimentalBorder' ], [ 'color' ], [ 'dimensions' ], [ 'background' ], [ 'spacing' ], [ 'shadow' ] ],
+	];
+
+	/**
+	 * The newspack-plugin helper that shipped with the Byline block update
+	 * the conversion needs (see uses_newspack_author_blocks()).
+	 *
+	 * @var callable
+	 */
+	private static $newspack_byline_update = [ '\\Newspack\\Blocks', 'enqueue_frontend_style' ];
 
 	// Option name prefix for persisted entry templates: rc_tpl_{coverage_id}_{hash}.
 	const TEMPLATE_OPTION_PREFIX = 'rc_tpl_';
@@ -1449,6 +1476,7 @@ class Rolling_Coverage_Block {
 					'layoutsRestBase'             => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . '/layouts' ) ),
 					'adminUrl'                    => esc_url_raw( admin_url() ),
 					'isBlockTheme'                => wp_is_block_theme(),
+					'newspackAuthorBlocks'        => self::uses_newspack_author_blocks(),
 					'canEditThemeOptions'         => current_user_can( 'edit_theme_options' ),
 					'layoutCategoryId'            => Layout::get_pattern_category_id(),
 					'entryPostType'               => Post_Type::CPT_SLUG,
@@ -1591,9 +1619,7 @@ class Rolling_Coverage_Block {
 			}
 		}
 
-		$registry = WP_Block_Type_Registry::get_instance();
-
-		if ( ( $registry->is_registered( 'newspack/byline' ) || $registry->is_registered( 'newspack/avatar' ) ) && is_callable( [ '\\Newspack\\Blocks', 'enqueue_frontend_style' ] ) ) {
+		if ( self::uses_newspack_author_blocks() ) {
 			\Newspack\Blocks::enqueue_frontend_style();
 		}
 
@@ -1699,7 +1725,7 @@ class Rolling_Coverage_Block {
 
 		$feed         = self::feed_group( $block );
 		$feed_layout  = (array) ( $feed['attrs']['layout'] ?? [] );
-		$template     = self::with_layout_avatars_marked( self::with_author_settings( self::with_newspack_author_blocks( self::get_entry_template( $block ) ), $attributes ) );
+		$template     = self::with_layout_avatars_marked( self::with_author_settings( self::with_site_author_blocks( self::get_entry_template( $block ) ), $attributes ) );
 		$layout_parts = self::layout_parts( $block );
 		$summary_card = $is_capped ? null : self::summary_card( array_merge( $layout_parts['header'], $layout_parts['footer'] ) );
 		$template_key = self::persist_block_config( $coverage_id, $template, $ads_enabled_attr, $ads_interval, $latest_count, $feed_layout, $summary_card );
@@ -3838,21 +3864,55 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
+	 * Whether layouts use newspack-plugin's Byline and Avatar blocks: both
+	 * are registered, and newspack-plugin has the Byline update that renders
+	 * an empty prefix as no prefix. Before it, the Byline prints "By" for an
+	 * empty prefix, so a converted name would read "By Maria Lopez". That
+	 * update also added `\Newspack\Blocks::enqueue_frontend_style()`, which
+	 * is how it is recognized. The editor gets the answer as
+	 * `newspackAuthorBlocks` in its config.
+	 *
+	 * @return bool
+	 */
+	public static function uses_newspack_author_blocks(): bool {
+		$registry = WP_Block_Type_Registry::get_instance();
+
+		return $registry->is_registered( 'newspack/byline' )
+			&& $registry->is_registered( 'newspack/avatar' )
+			&& is_callable( self::$newspack_byline_update );
+	}
+
+	/**
+	 * Blocks with the author name and avatar blocks the site renders: Newspack's
+	 * while uses_newspack_author_blocks() says so (with_newspack_author_blocks()),
+	 * otherwise core's (with_core_author_blocks()), so a layout saved with
+	 * Newspack's blocks keeps showing names and avatars without them. Applied
+	 * to the entry template before the author settings and before it is
+	 * stored, and to the built-in layouts. Mirrors
+	 * withSiteAuthorBlocks() in the editor.
+	 *
+	 * @param array[] $blocks Parsed blocks.
+	 * @return array[]
+	 */
+	public static function with_site_author_blocks( array $blocks ): array {
+		return self::uses_newspack_author_blocks() ? self::with_newspack_author_blocks( $blocks ) : self::with_core_author_blocks( $blocks );
+	}
+
+	/**
 	 * Blocks with core's author name and avatar swapped for newspack-plugin's
-	 * Byline and Avatar blocks while it registers them, at any depth, so every
-	 * layout credits Co-Authors Plus authors and custom bylines, whether it is
-	 * built in, a shared layout pattern or a story's own. Applied to the entry
-	 * template before the author settings and before it is stored, so polls,
-	 * load more and the jump to the latest entries render the same blocks.
-	 * Mirrors withNewspackAuthorBlocks() in the editor.
+	 * Byline and Avatar blocks, at any depth, so every layout credits
+	 * Co-Authors Plus authors and custom bylines, whether it is built in, a
+	 * shared layout pattern or a story's own. Mirrors withNewspackAuthorBlocks()
+	 * in the editor.
 	 *
 	 * The byline takes no prefix. Newspack's blocks link to the author's
 	 * archive unless told not to, and core's do not, so the link follows
 	 * core's setting and stays off when it is unset. An avatar without a size
-	 * keeps core's default. Attributes the Newspack block doesn't declare go,
-	 * apart from those block supports read. A synced pattern is its own
-	 * content and stays as it is, and so does an avatar set to a chosen user,
-	 * which shows that person rather than the entry's author.
+	 * keeps core's default. A name's text alignment saved before WordPress
+	 * 7.1, as a `textAlign` attribute, moves into its style, as the editor
+	 * moves it. The attributes kept are those the Newspack block can store
+	 * (supported_attributes()). An avatar set to a chosen user shows that
+	 * person rather than the entry's author, so it stays core's.
 	 *
 	 * @param array[] $blocks Parsed blocks.
 	 * @return array[]
@@ -3860,17 +3920,16 @@ class Rolling_Coverage_Block {
 	public static function with_newspack_author_blocks( array $blocks ): array {
 		$registry = WP_Block_Type_Registry::get_instance();
 
-		foreach ( $blocks as $index => $block ) {
-			if ( ! is_array( $block ) || 'core/block' === ( $block['blockName'] ?? '' ) ) {
-				continue;
-			}
+		return self::map_author_blocks(
+			$blocks,
+			static function ( string $name, array $attrs ) use ( $registry ): ?array {
+				$newspack = self::NEWSPACK_AUTHOR_BLOCKS[ $name ] ?? null;
+				$type     = $newspack ? $registry->get_registered( $newspack ) : null;
 
-			$name     = $block['blockName'] ?? '';
-			$attrs    = (array) ( $block['attrs'] ?? [] );
-			$newspack = self::NEWSPACK_AUTHOR_BLOCKS[ $name ] ?? null;
-			$type     = $newspack ? $registry->get_registered( $newspack ) : null;
+				if ( ! $type || ( 'core/avatar' === $name && isset( $attrs['userId'] ) ) ) {
+					return null;
+				}
 
-			if ( $type && ! ( 'core/avatar' === $name && isset( $attrs['userId'] ) ) ) {
 				if ( 'core/avatar' === $name && ! isset( $attrs['size'] ) ) {
 					$core = $registry->get_registered( $name );
 
@@ -3879,26 +3938,141 @@ class Rolling_Coverage_Block {
 					}
 				}
 
+				if ( isset( $attrs['textAlign'] ) && ! isset( $attrs['style']['typography']['textAlign'] ) && block_has_support( $type, [ 'typography', 'textAlign' ] ) ) {
+					$attrs['style']['typography']['textAlign'] = $attrs['textAlign'];
+				}
+
 				$attrs['linkToAuthorArchive'] = true === ( $attrs['isLink'] ?? false );
 
 				if ( 'newspack/byline' === $newspack ) {
 					$attrs['prefix'] = '';
 				}
 
-				$blocks[ $index ]['blockName'] = $newspack;
-				$blocks[ $index ]['attrs']     = array_filter(
-					$attrs,
-					static fn( $key ) => isset( $type->attributes[ $key ] ) || in_array( $key, self::SUPPORT_ATTRIBUTES, true ),
-					ARRAY_FILTER_USE_KEY
-				);
+				return [ $newspack, self::supported_attributes( $type, $attrs ) ];
+			}
+		);
+	}
+
+	/**
+	 * Blocks with newspack-plugin's Byline and Avatar swapped back for core's
+	 * author name and avatar, at any depth, for a site that can't render
+	 * Newspack's (see uses_newspack_author_blocks()). Mirrors
+	 * withCoreAuthorBlocks() in the editor.
+	 *
+	 * The link follows Newspack's setting, which links the byline and leaves
+	 * the avatar unlinked when unset. An avatar without a size keeps
+	 * Newspack's default. The prefix goes, and so does anything else core's
+	 * block can't store (supported_attributes()).
+	 *
+	 * @param array[] $blocks Parsed blocks.
+	 * @return array[]
+	 */
+	public static function with_core_author_blocks( array $blocks ): array {
+		$registry = WP_Block_Type_Registry::get_instance();
+
+		return self::map_author_blocks(
+			$blocks,
+			static function ( string $name, array $attrs ) use ( $registry ): ?array {
+				$core = array_search( $name, self::NEWSPACK_AUTHOR_BLOCKS, true );
+				$type = false !== $core ? $registry->get_registered( $core ) : null;
+
+				if ( ! $type ) {
+					return null;
+				}
+
+				$attrs['isLink'] = isset( $attrs['linkToAuthorArchive'] ) ? true === $attrs['linkToAuthorArchive'] : 'newspack/byline' === $name;
+
+				if ( 'newspack/avatar' === $name && ! isset( $attrs['size'] ) ) {
+					$attrs['size'] = self::NEWSPACK_AVATAR_SIZE;
+				}
+
+				return [ $core, self::supported_attributes( $type, $attrs ) ];
+			}
+		);
+	}
+
+	/**
+	 * Blocks with each block `$convert` gives a new name and attributes for
+	 * changed, at any depth. A synced pattern is its own content, so its
+	 * blocks stay as they are. parse_blocks() gives a `core/block` only its
+	 * `ref`, so this guards a pattern's blocks only where code has filled
+	 * them in, as the editor does.
+	 *
+	 * @param array[]  $blocks  Parsed blocks.
+	 * @param callable $convert Takes a block's name and attributes and gives
+	 *                          its new name and attributes, or null to keep it.
+	 * @return array[]
+	 */
+	private static function map_author_blocks( array $blocks, callable $convert ): array {
+		foreach ( $blocks as $index => $block ) {
+			if ( ! is_array( $block ) || 'core/block' === ( $block['blockName'] ?? '' ) ) {
+				continue;
+			}
+
+			$converted = $convert( (string) ( $block['blockName'] ?? '' ), (array) ( $block['attrs'] ?? [] ) );
+
+			if ( $converted ) {
+				[ $blocks[ $index ]['blockName'], $blocks[ $index ]['attrs'] ] = $converted;
 			}
 
 			if ( ! empty( $block['innerBlocks'] ) ) {
-				$blocks[ $index ]['innerBlocks'] = self::with_newspack_author_blocks( $block['innerBlocks'] );
+				$blocks[ $index ]['innerBlocks'] = self::map_author_blocks( $block['innerBlocks'], $convert );
 			}
 		}
 
 		return $blocks;
+	}
+
+	/**
+	 * The attributes a block type can store, as `sanitizeBlockAttributes()`
+	 * keeps them in the editor: those it declares and those its block
+	 * supports add.
+	 *
+	 * @param WP_Block_Type $type  The block type.
+	 * @param array         $attrs Attributes.
+	 * @return array
+	 */
+	private static function supported_attributes( WP_Block_Type $type, array $attrs ): array {
+		return array_filter(
+			$attrs,
+			static fn( $key ) => isset( $type->attributes[ $key ] ) || self::supports_attribute( $type, (string) $key ),
+			ARRAY_FILTER_USE_KEY
+		);
+	}
+
+	/**
+	 * Whether a block type's supports add an attribute in the editor, as
+	 * `@wordpress/block-editor`'s support hooks decide.
+	 *
+	 * @param WP_Block_Type $type The block type.
+	 * @param string        $key  The attribute.
+	 * @return bool
+	 */
+	private static function supports_attribute( WP_Block_Type $type, string $key ): bool {
+		switch ( $key ) {
+			case 'lock':
+			case 'metadata':
+				return true;
+			case 'className':
+				return block_has_support( $type, 'customClassName', true );
+			case 'textColor':
+			case 'backgroundColor':
+				$color = $type->supports['color'] ?? false;
+
+				return true === $color || ( is_array( $color ) && ( true === ( $color['link'] ?? null ) || true === ( $color['gradient'] ?? null ) || false !== ( $color['background'] ?? null ) || false !== ( $color['text'] ?? null ) ) );
+			case 'style':
+				if ( block_has_support( $type, 'customCSS', true ) ) {
+					return true;
+				}
+		}
+
+		foreach ( self::SUPPORT_ATTRIBUTES[ $key ] ?? [] as $feature ) {
+			if ( block_has_support( $type, $feature ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

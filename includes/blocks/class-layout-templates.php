@@ -72,7 +72,7 @@ class Layout_Templates {
 			);
 		}
 
-		return Rolling_Coverage_Block::with_newspack_author_blocks( self::fill_in( self::$parsed[ $slug ], self::site_values() ) );
+		return Rolling_Coverage_Block::with_site_author_blocks( self::fill_in( self::$parsed[ $slug ], self::site_values() ) );
 	}
 
 	/**

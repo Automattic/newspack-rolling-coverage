@@ -1,25 +1,25 @@
 /**
- * Every layout swaps core's author name and avatar for newspack-plugin's
- * blocks while it registers them: each block keeps its ID and the settings
- * the Newspack block can store, and links to the author's archive only when
- * core's block did. A synced pattern and an avatar set to a chosen user stay
- * as they are.
+ * Layouts show the author blocks the site renders. Where it uses
+ * newspack-plugin's, core's author name and avatar become Newspack's: each
+ * block keeps its ID and the settings the Newspack block can store, and links
+ * to the author's archive only when core's block did. Elsewhere, Newspack's
+ * become core's again, linking as Newspack's did. A synced pattern and an
+ * avatar set to a chosen user stay as they are.
  */
 import './editor-config';
 
-import {
-	getBlockType,
-	registerBlockType,
-	unregisterBlockType,
-} from '@wordpress/blocks';
+import { registerCoreBlocks } from '@wordpress/block-library';
+import { parse } from '@wordpress/blocks';
 
 import {
-	hasConvertibleAuthorBlocks,
-	newspackAuthorBlocksReplacement,
+	siteAuthorBlocksReplacement,
+	withCoreAuthorBlocks,
 	withNewspackAuthorBlocks,
+	withSiteAuthorBlocks,
 } from '../../src/blocks/rolling-coverage/newspack-author-blocks';
 import {
 	registerNewspackAuthorBlocks,
+	setUsesNewspackAuthorBlocks,
 	unregisterNewspackAuthorBlocks,
 } from './newspack-author-block-stubs';
 
@@ -39,34 +39,39 @@ function block(
 	return { name, clientId, attributes, innerBlocks };
 }
 
-describe( 'with Newspack author blocks registered', () => {
+beforeAll( () => registerCoreBlocks() );
+
+describe( 'where the site uses Newspack author blocks', () => {
 	beforeEach( () => registerNewspackAuthorBlocks() );
 	afterEach( unregisterNewspackAuthorBlocks );
 
-	test( 'an author name becomes a byline with no prefix, keeping its ID and the settings a byline stores', () => {
-		const blocks = withNewspackAuthorBlocks( [
+	test( 'an author name becomes a byline with no prefix, keeping its ID, its text alignment and the settings a byline stores', () => {
+		const [ byline ] = withSiteAuthorBlocks( [
 			block( 'core/post-author-name', 'name-1', {
 				className: 'use-header-font',
 				fontSize: 'small',
-				style: { typography: { fontWeight: '700' } },
-				textAlign: 'center',
+				style: {
+					typography: { fontWeight: '700', textAlign: 'center' },
+				},
 				byline: 'By',
 			} ),
 		] );
 
-		expect( blocks ).toEqual( [
+		expect( byline ).toEqual(
 			block( 'newspack/byline', 'name-1', {
 				className: 'use-header-font',
 				fontSize: 'small',
-				style: { typography: { fontWeight: '700' } },
+				style: {
+					typography: { fontWeight: '700', textAlign: 'center' },
+				},
 				prefix: '',
 				linkToAuthorArchive: false,
-			} ),
-		] );
+			} )
+		);
 	} );
 
 	test( "an avatar keeps its size and style, and drops what Newspack's avatar can't store", () => {
-		const blocks = withNewspackAuthorBlocks( [
+		const [ avatar ] = withSiteAuthorBlocks( [
 			block( 'core/avatar', 'avatar-1', {
 				size: 40,
 				style: { border: { radius: '50%' } },
@@ -74,44 +79,29 @@ describe( 'with Newspack author blocks registered', () => {
 			} ),
 		] );
 
-		expect( blocks ).toEqual( [
+		expect( avatar ).toEqual(
 			block( 'newspack/avatar', 'avatar-1', {
 				size: 40,
 				style: { border: { radius: '50%' } },
 				linkToAuthorArchive: false,
-			} ),
-		] );
+			} )
+		);
 	} );
 
 	test( "an avatar without a size keeps core's default rather than Newspack's", () => {
-		registerBlockType(
-			{
-				apiVersion: 3,
-				name: 'core/avatar',
-				title: 'Avatar',
-				category: 'theme',
-				attributes: { size: { type: 'number', default: 96 } },
-			},
-			{ edit: () => null, save: () => null }
-		);
+		const [ avatar ] = withSiteAuthorBlocks( [
+			block( 'core/avatar', 'avatar' ),
+		] );
 
-		try {
-			const [ avatar ] = withNewspackAuthorBlocks( [
-				block( 'core/avatar', 'avatar' ),
-			] );
-
-			expect( avatar.name ).toBe( 'newspack/avatar' );
-			expect( avatar.attributes.size ).toBe( 96 );
-		} finally {
-			unregisterBlockType( 'core/avatar' );
-		}
+		expect( avatar.name ).toBe( 'newspack/avatar' );
+		expect( avatar.attributes.size ).toBe( 96 );
 	} );
 
 	test.each( [
 		[ 'core/post-author-name', 'newspack/byline' ],
 		[ 'core/avatar', 'newspack/avatar' ],
 	] )( 'a linked %s links to the author archive', ( from, to ) => {
-		const [ converted ] = withNewspackAuthorBlocks( [
+		const [ converted ] = withSiteAuthorBlocks( [
 			block( from, 'linked', { isLink: true, linkTarget: '_blank' } ),
 		] );
 
@@ -127,7 +117,7 @@ describe( 'with Newspack author blocks registered', () => {
 		[ 'core/avatar', { isLink: false } ],
 		[ 'core/avatar', {} ],
 	] )( 'a %s with link setting %p stays unlinked', ( from, attributes ) => {
-		const [ converted ] = withNewspackAuthorBlocks( [
+		const [ converted ] = withSiteAuthorBlocks( [
 			block( from, 'unlinked', attributes ),
 		] );
 
@@ -137,7 +127,7 @@ describe( 'with Newspack author blocks registered', () => {
 
 	test( 'nested author blocks convert and other blocks stay as they are', () => {
 		const date = block( 'core/post-date', 'date', { format: 'g:i a' } );
-		const blocks = withNewspackAuthorBlocks( [
+		const blocks = withSiteAuthorBlocks( [
 			block( 'core/group', 'outer', { tagName: 'div' }, [
 				block( 'core/columns', 'columns', {}, [
 					block( 'core/column', 'column', {}, [
@@ -182,8 +172,8 @@ describe( 'with Newspack author blocks registered', () => {
 		] );
 		const layout = [ block( 'core/group', 'group', {}, [ pattern ] ) ];
 
-		expect( hasConvertibleAuthorBlocks( layout ) ).toBe( false );
-		expect( withNewspackAuthorBlocks( layout ) ).toBe( layout );
+		expect( withSiteAuthorBlocks( layout ) ).toBe( layout );
+		expect( siteAuthorBlocksReplacement( layout ) ).toBeNull();
 	} );
 
 	test( "an avatar set to a chosen user stays core's", () => {
@@ -193,11 +183,11 @@ describe( 'with Newspack author blocks registered', () => {
 		} );
 		const layout = [ chosen, block( 'core/post-author-name', 'name' ) ];
 
-		const blocks = withNewspackAuthorBlocks( layout );
+		const blocks = withSiteAuthorBlocks( layout );
 
 		expect( blocks[ 0 ] ).toBe( chosen );
 		expect( blocks[ 1 ].name ).toBe( 'newspack/byline' );
-		expect( hasConvertibleAuthorBlocks( [ chosen ] ) ).toBe( false );
+		expect( siteAuthorBlocksReplacement( [ chosen ] ) ).toBeNull();
 	} );
 
 	test( 'the editor replaces a layout holding core author blocks, then leaves the result alone', () => {
@@ -208,30 +198,119 @@ describe( 'with Newspack author blocks registered', () => {
 			] ),
 		];
 
-		const replacement = newspackAuthorBlocksReplacement( layout );
+		const replacement = siteAuthorBlocksReplacement( layout );
 
 		expect(
 			replacement?.[ 0 ].innerBlocks.map( ( { name } ) => name )
 		).toEqual( [ 'newspack/avatar', 'newspack/byline' ] );
 		expect( replacement?.[ 0 ].clientId ).toBe( 'group' );
-		expect(
-			newspackAuthorBlocksReplacement( replacement ?? [] )
-		).toBeNull();
+		expect( siteAuthorBlocksReplacement( replacement ?? [] ) ).toBeNull();
 	} );
 } );
 
-test( 'nothing converts when Newspack author blocks are not registered', () => {
-	expect( getBlockType( 'newspack/byline' ) ).toBeUndefined();
-	expect( getBlockType( 'newspack/avatar' ) ).toBeUndefined();
+describe( "where the site doesn't use Newspack author blocks", () => {
+	afterEach( unregisterNewspackAuthorBlocks );
 
-	const blocks = [
-		block( 'core/group', 'group', {}, [
-			block( 'core/avatar', 'avatar', { size: 24 } ),
-			block( 'core/post-author-name', 'name', { isLink: true } ),
-		] ),
-	];
+	test( "a newspack-plugin without the Byline update registers the blocks, but layouts keep core's and take back Newspack's", () => {
+		registerNewspackAuthorBlocks();
+		setUsesNewspackAuthorBlocks( false );
+		const name = block( 'core/post-author-name', 'name' );
+		const avatar = block( 'core/avatar', 'avatar', { size: 24 } );
 
-	expect( hasConvertibleAuthorBlocks( blocks ) ).toBe( false );
-	expect( withNewspackAuthorBlocks( blocks ) ).toBe( blocks );
-	expect( newspackAuthorBlocksReplacement( blocks ) ).toBeNull();
+		expect( withSiteAuthorBlocks( [ name, avatar ] ) ).toEqual( [
+			name,
+			avatar,
+		] );
+		expect( withNewspackAuthorBlocks( [ name, avatar ] ) ).toEqual( [
+			name,
+			avatar,
+		] );
+		expect(
+			withSiteAuthorBlocks( [
+				block( 'newspack/byline', 'byline', { prefix: '' } ),
+			] )[ 0 ].name
+		).toBe( 'core/post-author-name' );
+	} );
+
+	test( "a saved byline the editor can't load becomes core's author name, linked as Newspack's byline links by default", () => {
+		const [ missing ] = parse(
+			'<!-- wp:newspack/byline {"prefix":"","fontSize":"small","style":{"typography":{"textAlign":"right"}}} /-->'
+		);
+
+		expect( missing.name ).toBe( 'core/missing' );
+
+		const [ name ] = withSiteAuthorBlocks( [ missing ] );
+
+		expect( name.name ).toBe( 'core/post-author-name' );
+		expect( name.clientId ).toBe( missing.clientId );
+		expect( name.attributes ).toEqual( {
+			isLink: true,
+			linkTarget: '_self',
+			fontSize: 'small',
+			style: { typography: { textAlign: 'right' } },
+		} );
+	} );
+
+	test( "a saved avatar without a size becomes core's avatar at Newspack's default size, unlinked as Newspack's avatar is by default", () => {
+		const [ avatar ] = withSiteAuthorBlocks(
+			parse(
+				'<!-- wp:newspack/avatar {"style":{"border":{"radius":"50%"}}} /-->'
+			)
+		);
+
+		expect( avatar.name ).toBe( 'core/avatar' );
+		expect( avatar.attributes ).toEqual( {
+			size: 48,
+			isLink: false,
+			linkTarget: '_self',
+			style: { border: { radius: '50%' } },
+		} );
+	} );
+
+	test.each( [
+		[ 'newspack/byline', false ],
+		[ 'newspack/avatar', true ],
+	] )(
+		'a %s set to link %p keeps that setting',
+		( from, linkToAuthorArchive ) => {
+			const [ converted ] = withCoreAuthorBlocks(
+				parse(
+					`<!-- wp:${ from } ${ JSON.stringify( {
+						linkToAuthorArchive,
+						size: 32,
+					} ) } /-->`
+				)
+			);
+
+			expect( converted.attributes.isLink ).toBe( linkToAuthorArchive );
+			expect( converted.attributes ).not.toHaveProperty(
+				'linkToAuthorArchive'
+			);
+		}
+	);
+
+	test( 'the editor replaces a layout holding Newspack author blocks, then leaves the result alone', () => {
+		const layout = parse(
+			'<!-- wp:group --><div class="wp-block-group"><!-- wp:newspack/avatar {"size":24} /--><!-- wp:newspack/byline {"prefix":""} /--></div><!-- /wp:group -->'
+		);
+
+		const replacement = siteAuthorBlocksReplacement( layout );
+
+		expect(
+			replacement?.[ 0 ].innerBlocks.map( ( { name } ) => name )
+		).toEqual( [ 'core/avatar', 'core/post-author-name' ] );
+		expect( siteAuthorBlocksReplacement( replacement ?? [] ) ).toBeNull();
+	} );
+
+	test( "core's author blocks stay as they are", () => {
+		const blocks = [
+			block( 'core/group', 'group', {}, [
+				block( 'core/avatar', 'avatar', { size: 24 } ),
+				block( 'core/post-author-name', 'name', { isLink: true } ),
+			] ),
+		];
+
+		expect( withSiteAuthorBlocks( blocks ) ).toBe( blocks );
+		expect( siteAuthorBlocksReplacement( blocks ) ).toBeNull();
+	} );
 } );
