@@ -262,19 +262,17 @@ $accent: var(--newspack-rolling-coverage-accent, var(--wp--preset--color--accent
 		flex-wrap: nowrap;
 
 		.newspack-avatar-wrapper {
-			margin-right: 0;
+			margin-inline: 0;
+		}
 
-			img {
-				mask-image: none;
-			}
+		.newspack-avatar-wrapper:not(:last-child) img {
+			mask-image: radial-gradient(circle at 50% calc(var(--avatar-size) * 1.325), transparent calc(var(--avatar-size) / 2 + 2px), #000 calc(var(--avatar-size) / 2 + 2px + 0.5px));
+			mask-repeat: no-repeat;
+			mask-size: 100% 100%;
 		}
 
 		.newspack-avatar-wrapper + .newspack-avatar-wrapper {
 			margin-top: calc(var(--avatar-size) * -0.175);
-
-			img {
-				box-shadow: 0 0 0 2px var(--wp--preset--color--base, var(--newspack-theme-color-bg-body, #fff));
-			}
 		}
 	}
 
