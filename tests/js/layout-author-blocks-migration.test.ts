@@ -58,3 +58,28 @@ test( "a saved layout's Newspack author blocks load as core's where the site can
 		)
 	).toEqual( [ 'core/avatar', 'core/post-author-name' ] );
 } );
+
+test( 'a saved Rolling Coverage block parses valid, with its core author blocks converted', () => {
+	registerNewspackAuthorBlocks();
+
+	const [ layout ] = parse(
+		LAYOUT(
+			'<!-- wp:avatar {"size":24} /--><!-- wp:post-author-name {"isLink":true} /-->'
+		)
+	);
+	const [ avatar, byline ] = layout.innerBlocks[ 0 ].innerBlocks;
+
+	expect( layout.name ).toBe( metadata.name );
+	expect( layout.isValid ).toBe( true );
+	expect( layout.validationIssues ?? [] ).toEqual( [] );
+	expect( avatar.name ).toBe( 'newspack/avatar' );
+	expect( avatar.attributes ).toMatchObject( {
+		size: 24,
+		className: 'is-style-overlapped',
+	} );
+	expect( byline.name ).toBe( 'newspack/byline' );
+	expect( byline.attributes ).toMatchObject( {
+		prefix: '',
+		linkToAuthorArchive: true,
+	} );
+} );
