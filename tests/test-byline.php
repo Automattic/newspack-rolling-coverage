@@ -616,4 +616,17 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 		$this->assertSame( [ Slack_Config::BOT_USER_DISPLAY_NAME ], wp_list_pluck( Post_Type::get_newspack_author_info( [ 'id' => $alone ] ), 'display_name' ) );
 		$this->assertSame( [ $bot, $reporter ], get_coauthors( $shared ), 'The filter should not outlast the field.' );
 	}
+
+	/**
+	 * Entries join newspack-plugin's custom byline post types once, and a
+	 * filter value that is not a list passes through.
+	 */
+	public function test_entries_are_added_to_the_newspack_bylines_post_types_once() {
+		$once  = apply_filters( 'newspack_bylines_post_types', [ 'post' ] );
+		$twice = apply_filters( 'newspack_bylines_post_types', $once );
+
+		$this->assertSame( [ 'post', Post_Type::CPT_SLUG ], $once );
+		$this->assertSame( $once, $twice );
+		$this->assertSame( 'post', Post_Type::add_to_newspack_bylines( 'post' ) );
+	}
 }
