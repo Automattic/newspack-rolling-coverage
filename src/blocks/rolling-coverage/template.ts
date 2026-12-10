@@ -144,13 +144,15 @@ function pinnedRow( {
 								style: { dimensions: { width: '24px' } },
 							},
 						] as TemplateItem,
-				  ]
+					]
 				: [] ),
 			[
 				'core/paragraph',
 				{
 					// The Newspack Theme's class for its heading font, which it also gives the date.
-					className: `use-header-font ${ PINNED_LABEL_CLASS }${ iconOnly ? ' screen-reader-text' : '' }`,
+					className: `use-header-font ${ PINNED_LABEL_CLASS }${
+						iconOnly ? ' screen-reader-text' : ''
+					}`,
 					content: __( 'Pinned', 'newspack-rolling-coverage' ),
 					fontSize: 'small',
 					style: { typography: { fontWeight: '700' } },
@@ -178,15 +180,19 @@ function isNewLabel( block: { name: string } ): boolean {
  * @param {Object[]} blocks The template blocks.
  * @return {Object[]} The blocks without the label.
  */
-function withoutNewLabel< T extends { name: string; [ key: string ]: unknown } >( blocks: T[] ): T[] {
+function withoutNewLabel<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[] ): T[] {
 	return blocks
-		.filter( block => ! isNewLabel( block ) )
-		.map( block =>
+		.filter( ( block ) => ! isNewLabel( block ) )
+		.map( ( block ) =>
 			Array.isArray( block.innerBlocks ) && block.innerBlocks.length
 				? {
 						...block,
-						innerBlocks: withoutNewLabel( block.innerBlocks as T[] ),
-				  }
+						innerBlocks: withoutNewLabel(
+							block.innerBlocks as T[]
+						),
+					}
 				: block
 		);
 }
@@ -197,13 +203,17 @@ function withoutNewLabel< T extends { name: string; [ key: string ]: unknown } >
  * @param {Object[]} blocks The blocks.
  * @return {string[]} Client IDs.
  */
-function newLabelBlockIds( blocks: { name: string; [ key: string ]: unknown }[] ): string[] {
-	return blocks.flatMap( block => {
+function newLabelBlockIds(
+	blocks: { name: string; [ key: string ]: unknown }[]
+): string[] {
+	return blocks.flatMap( ( block ) => {
 		if ( isNewLabel( block ) ) {
 			return [ block.clientId as string ];
 		}
 
-		return Array.isArray( block.innerBlocks ) ? newLabelBlockIds( block.innerBlocks as typeof blocks ) : [];
+		return Array.isArray( block.innerBlocks )
+			? newLabelBlockIds( block.innerBlocks as typeof blocks )
+			: [];
 	} );
 }
 
@@ -237,7 +247,7 @@ function hiddenNewLabelIds(
 	newest: unknown
 ): string[] {
 	return newLabelBlockIds(
-		entryGroupBlocks.filter( block => {
+		entryGroupBlocks.filter( ( block ) => {
 			if ( isPinnedCard( block ) ) {
 				return contexts.card !== newest;
 			}
@@ -247,7 +257,11 @@ function hiddenNewLabelIds(
 			}
 
 			if ( isBreakoutEntry( block ) ) {
-				return ( pinnedGroups.includes( block ) ? contexts.pinnedFullStory : contexts.fullStory ) !== newest;
+				return (
+					( pinnedGroups.includes( block )
+						? contexts.pinnedFullStory
+						: contexts.fullStory ) !== newest
+				);
 			}
 
 			return false;
@@ -313,14 +327,16 @@ const EARLIER_DAY_DATE_CLASS = 'newspack-rolling-coverage-earlier-day-date';
  * rather than palette slugs, here and below, since the line is a static block
  * whose saved classes the server can't swap for the theme it renders on.
  */
-const SUMMARY_UPDATED_COLOR = 'var(--wp--preset--color--contrast-3, currentColor)';
+const SUMMARY_UPDATED_COLOR =
+	'var(--wp--preset--color--contrast-3, currentColor)';
 
 /**
  * The "Updated" line color where the layout's entry times are muted, as
  * mutedDateColor() picks it: the block theme's Contrast 3, else the classic
  * theme's Medium Gray.
  */
-const SUMMARY_UPDATED_MUTED_COLOR = 'var(--wp--preset--color--contrast-3, var(--wp--preset--color--medium-gray, currentColor))';
+const SUMMARY_UPDATED_MUTED_COLOR =
+	'var(--wp--preset--color--contrast-3, var(--wp--preset--color--medium-gray, currentColor))';
 
 /**
  * Which part of a per-entry template a row builds: the pinned card, the entry
@@ -415,18 +431,25 @@ const UPDATE_TIMER_BLOCK_NAME = 'newspack-rolling-coverage/update-timer';
  */
 const SCOREBOARD_BLOCK_NAME = 'newspack-rolling-coverage/scoreboard';
 
-const ACCENT = 'var(--wp--preset--color--accent, var(--newspack-theme-color-primary))';
-const READABLE_ACCENT = 'var(--newspack-rolling-coverage-accent, var(--wp--preset--color--accent, var(--newspack-theme-color-primary)))';
-const ACCENT_CONTRAST = 'var(--wp--preset--color--accent-contrast, var(--wp--preset--color--base, var(--newspack-theme-color-against-primary)))';
-const CONTRAST = 'var(--wp--preset--color--contrast, var(--newspack-theme-color-text-main, #111))';
-const BORDER_COLOR = 'var(--wp--preset--color--base-3, var(--newspack-theme-color-border, #ddd))';
-const PINNED_BACKGROUND = 'var(--wp--preset--color--base-2, var(--newspack-theme-color-bg-light, #f7f7f7))';
+const ACCENT =
+	'var(--wp--preset--color--accent, var(--newspack-theme-color-primary))';
+const READABLE_ACCENT =
+	'var(--newspack-rolling-coverage-accent, var(--wp--preset--color--accent, var(--newspack-theme-color-primary)))';
+const ACCENT_CONTRAST =
+	'var(--wp--preset--color--accent-contrast, var(--wp--preset--color--base, var(--newspack-theme-color-against-primary)))';
+const CONTRAST =
+	'var(--wp--preset--color--contrast, var(--newspack-theme-color-text-main, #111))';
+const BORDER_COLOR =
+	'var(--wp--preset--color--base-3, var(--newspack-theme-color-border, #ddd))';
+const PINNED_BACKGROUND =
+	'var(--wp--preset--color--base-2, var(--newspack-theme-color-bg-light, #f7f7f7))';
 
 /**
  * A quiet "Read more" button's background: the light gray the theme gives
  * secondary surfaces. Its text takes the theme's text color.
  */
-const MUTED_BUTTON_BACKGROUND = 'var(--wp--preset--color--base-2, var(--newspack-theme-color-bg-light, #f0f0f0))';
+const MUTED_BUTTON_BACKGROUND =
+	'var(--wp--preset--color--base-2, var(--newspack-theme-color-bg-light, #f0f0f0))';
 
 /**
  * A light tint of the readable accent, defined in style.scss.
@@ -531,7 +554,10 @@ function mutedDateColor( slugs: string[] ): { textColor?: string } {
  * @param {string}   [options.align] Its text alignment.
  * @return {TemplateItem} The Post Date block.
  */
-function earlierDayDate( slugs: string[], { align }: { align?: string } = {} ): TemplateItem {
+function earlierDayDate(
+	slugs: string[],
+	{ align }: { align?: string } = {}
+): TemplateItem {
 	return [
 		'core/post-date',
 		{
@@ -576,7 +602,9 @@ function shareLink(): TemplateItem {
 		'core/paragraph',
 		{
 			className: `use-header-font ${ SHARE_CLASS }`,
-			content: placeholderLink( __( 'Share', 'newspack-rolling-coverage' ) ),
+			content: placeholderLink(
+				__( 'Share', 'newspack-rolling-coverage' )
+			),
 			fontSize: 'small',
 			metadata: { name: __( 'Share', 'newspack-rolling-coverage' ) },
 		},
@@ -620,7 +648,9 @@ function authorName( fontWeight: '400' | '700' ): TemplateItem {
  * @return {TemplateItem} The Avatar block.
  */
 function authorAvatar( size: number ): TemplateItem {
-	return getBlockType( 'newspack/avatar' ) ? [ 'newspack/avatar', { size } ] : [ 'core/avatar', { size, style: { border: { radius: '50%' } } } ];
+	return getBlockType( 'newspack/avatar' )
+		? [ 'newspack/avatar', { size } ]
+		: [ 'core/avatar', { size, style: { border: { radius: '50%' } } } ];
 }
 
 /**
@@ -669,7 +699,9 @@ function allUpdatesText(): string {
  * @param {Object} attributes Extra paragraph settings, such as its alignment.
  * @return {TemplateItem} The paragraph.
  */
-function allUpdatesLink( attributes: Record< string, unknown > = {} ): TemplateItem {
+function allUpdatesLink(
+	attributes: Record< string, unknown > = {}
+): TemplateItem {
 	return [
 		'core/paragraph',
 		{
@@ -810,7 +842,7 @@ function fullStoryReadMore( {
 							? {
 									background: MUTED_BUTTON_BACKGROUND,
 									text: CONTRAST,
-							  }
+								}
 							: { background: ACCENT, text: ACCENT_CONTRAST },
 					},
 					metadata: {
@@ -873,7 +905,7 @@ function fullStoryImage( {
 								margin: { top: margin, bottom: margin },
 							},
 						},
-				  }
+					}
 				: {} ),
 		},
 	];
@@ -887,7 +919,10 @@ function fullStoryImage( {
  * @return {TemplateItem} The Post Title block.
  */
 function fullStoryTitle( level: number, fontSize?: string ): TemplateItem {
-	return [ 'core/post-title', { level, ...( fontSize ? { fontSize } : {} ) } ];
+	return [
+		'core/post-title',
+		{ level, ...( fontSize ? { fontSize } : {} ) },
+	];
 }
 
 /**
@@ -903,9 +938,17 @@ function fullStoryTitle( level: number, fontSize?: string ): TemplateItem {
  *                                       where the layout sets one.
  * @return {TemplateItem} The Post Excerpt block.
  */
-function fullStoryExcerpt( slugs: string[], { asEntries = false, fontSize }: { asEntries?: boolean; fontSize?: string } = {} ): TemplateItem {
+function fullStoryExcerpt(
+	slugs: string[],
+	{
+		asEntries = false,
+		fontSize,
+	}: { asEntries?: boolean; fontSize?: string } = {}
+): TemplateItem {
 	const entryLook = fontSize ? { fontSize } : {};
-	const look = asEntries ? entryLook : { fontSize: 'small', ...mutedDateColor( slugs ) };
+	const look = asEntries
+		? entryLook
+		: { fontSize: 'small', ...mutedDateColor( slugs ) };
 
 	return [
 		'core/post-excerpt',
@@ -974,11 +1017,11 @@ function fullStoryBox(
 											color: READABLE_ACCENT,
 											style: 'solid',
 											width: '1px',
-									  }
+										}
 									: {} ),
 								...( radius ? { radius } : {} ),
 							},
-					  }
+						}
 					: {} ),
 				color: { background },
 				spacing: {
@@ -990,8 +1033,11 @@ function fullStoryBox(
 					},
 					...( margin
 						? {
-								margin: typeof margin === 'string' ? { top: margin, bottom: margin } : margin,
-						  }
+								margin:
+									typeof margin === 'string'
+										? { top: margin, bottom: margin }
+										: margin,
+							}
 						: {} ),
 					blockGap: gap,
 				},
@@ -1074,7 +1120,7 @@ function columnFullStoryBox(
 							margin: imageMargin,
 							aspectRatio: imageRatio,
 						} ),
-				  ]
+					]
 				: [] ),
 			fullStoryExcerpt( slugs, { asEntries, fontSize: excerptSize } ),
 			...footer,
@@ -1097,7 +1143,10 @@ function columnFullStoryBox(
  * @param {TemplateItem} links The entry's links row.
  * @return {TemplateItem} The group.
  */
-function clockFullStoryBox( slugs: string[], links: TemplateItem ): TemplateItem {
+function clockFullStoryBox(
+	slugs: string[],
+	links: TemplateItem
+): TemplateItem {
 	return columnFullStoryBox( slugs, {
 		footer: [ fullStoryFooter( links ) ],
 		asEntries: true,
@@ -1165,7 +1214,11 @@ function fullStoryGroup(
  * @param {string}         [pinColor] The pin's color, if not the text's.
  * @return {TemplateItem} The row.
  */
-function bulletinMetaRow( details: TemplateItem[], withPin = false, pinColor?: string ): TemplateItem {
+function bulletinMetaRow(
+	details: TemplateItem[],
+	withPin = false,
+	pinColor?: string
+): TemplateItem {
 	const detailsGroup: TemplateItem = [
 		'core/group',
 		{
@@ -1193,8 +1246,11 @@ function bulletinMetaRow( details: TemplateItem[], withPin = false, pinColor?: s
 						name: __( 'Marks', 'newspack-rolling-coverage' ),
 					},
 				},
-				[ newLabel(), pinnedRow( { iconOnly: true, color: pinColor } ) ],
-		  ]
+				[
+					newLabel(),
+					pinnedRow( { iconOnly: true, color: pinColor } ),
+				],
+			]
 		: newLabel();
 
 	return [
@@ -1223,7 +1279,10 @@ function bulletinMetaRow( details: TemplateItem[], withPin = false, pinColor?: s
  * @param {boolean}  isPinned Whether the blocks are the pinned card's.
  * @return {TemplateItem[]} The entry's blocks.
  */
-function bulletinEntryBlocks( slugs: string[], isPinned: boolean ): TemplateItem[] {
+function bulletinEntryBlocks(
+	slugs: string[],
+	isPinned: boolean
+): TemplateItem[] {
 	const meta: TemplateItem[] = [
 		[
 			'core/post-date',
@@ -1237,7 +1296,11 @@ function bulletinEntryBlocks( slugs: string[], isPinned: boolean ): TemplateItem
 		shareLink(),
 	];
 
-	return [ bulletinMetaRow( meta, isPinned ), [ 'core/post-title', { level: 3, fontSize: 'large' } ], postContent() ];
+	return [
+		bulletinMetaRow( meta, isPinned ),
+		[ 'core/post-title', { level: 3, fontSize: 'large' } ],
+		postContent(),
+	];
 }
 
 /**
@@ -1316,7 +1379,10 @@ function bulletinFullStoryBox( slugs: string[] ): TemplateItem {
 						{
 							width: '11rem',
 							metadata: {
-								name: __( 'Image', 'newspack-rolling-coverage' ),
+								name: __(
+									'Image',
+									'newspack-rolling-coverage'
+								),
 							},
 						},
 						[ fullStoryImage( { besideText: true } ) ],
@@ -1372,7 +1438,11 @@ function bulletinEntryTemplate( slugs: string[] ): TemplateItem[] {
 				},
 			},
 			[
-				stack( __( 'Text', 'newspack-rolling-coverage' ), bulletinEntryBlocks( slugs, false ), 'var:preset|spacing|30' ),
+				stack(
+					__( 'Text', 'newspack-rolling-coverage' ),
+					bulletinEntryBlocks( slugs, false ),
+					'var:preset|spacing|30'
+				),
 				[ 'core/separator', { className: 'is-style-wide' } ],
 			],
 		],
@@ -1412,7 +1482,10 @@ function streamByline( slugs: string[] ): TemplateItem {
 						spacing: { blockGap: 'var:preset|spacing|20' },
 					},
 					metadata: {
-						name: __( 'Author + Date', 'newspack-rolling-coverage' ),
+						name: __(
+							'Author + Date',
+							'newspack-rolling-coverage'
+						),
 					},
 				},
 				[
@@ -1454,7 +1527,11 @@ function streamPin(): TemplateItem {
  *                                when the row runs out of room.
  * @return {TemplateItem} The row.
  */
-function streamMetaRow( byline: TemplateItem, end: TemplateItem[], wrap: boolean ): TemplateItem {
+function streamMetaRow(
+	byline: TemplateItem,
+	end: TemplateItem[],
+	wrap: boolean
+): TemplateItem {
 	return [
 		'core/group',
 		{
@@ -1482,11 +1559,14 @@ function streamMetaRow( byline: TemplateItem, end: TemplateItem[], wrap: boolean
 								spacing: { blockGap: 'var:preset|spacing|20' },
 							},
 							metadata: {
-								name: __( 'Marks', 'newspack-rolling-coverage' ),
+								name: __(
+									'Marks',
+									'newspack-rolling-coverage'
+								),
 							},
 						},
 						end,
-				  ]
+					]
 				: end[ 0 ],
 		],
 	];
@@ -1524,9 +1604,15 @@ function streamFooter(): TemplateItem {
  * @param {boolean}  isPinned Whether the blocks are the pinned card's.
  * @return {TemplateItem[]} The entry's blocks.
  */
-function streamEntryBlocks( slugs: string[], sizes: string[], isPinned: boolean ): TemplateItem[] {
+function streamEntryBlocks(
+	slugs: string[],
+	sizes: string[],
+	isPinned: boolean
+): TemplateItem[] {
 	return [
-		isPinned ? streamMetaRow( streamByline( slugs ), [ streamPin() ], false ) : streamByline( slugs ),
+		isPinned
+			? streamMetaRow( streamByline( slugs ), [ streamPin() ], false )
+			: streamByline( slugs ),
 		postContent( themeFontSize( sizes, 'medium', 'normal' ) ),
 		streamFooter(),
 	];
@@ -1543,7 +1629,10 @@ function streamEntryBlocks( slugs: string[], sizes: string[], isPinned: boolean 
  * @param {string[]} sizes The theme's font size slugs.
  * @return {TemplateItem[]} The template.
  */
-function streamEntryTemplate( slugs: string[], sizes: string[] ): TemplateItem[] {
+function streamEntryTemplate(
+	slugs: string[],
+	sizes: string[]
+): TemplateItem[] {
 	return [
 		[
 			'core/group',
@@ -1584,12 +1673,20 @@ function streamEntryTemplate( slugs: string[], sizes: string[] ): TemplateItem[]
 			[
 				fullStoryBox(
 					[
-						streamMetaRow( streamByline( slugs ), [ streamPin(), fullStoryLabel(), fullStoryArrow() ], true ),
+						streamMetaRow(
+							streamByline( slugs ),
+							[ streamPin(), fullStoryLabel(), fullStoryArrow() ],
+							true
+						),
 						fullStoryImage( { margin: 'var:preset|spacing|30' } ),
 						fullStoryTitle( 3, 'large' ),
 						fullStoryExcerpt( slugs, {
 							asEntries: true,
-							fontSize: themeFontSize( sizes, 'medium', 'normal' ),
+							fontSize: themeFontSize(
+								sizes,
+								'medium',
+								'normal'
+							),
 						} ),
 						streamFooter(),
 					],
@@ -1695,10 +1792,13 @@ function railRow( slugs: string[], kind: EntryKind ): TemplateItem {
 			earlierDayDate( slugs, { align: 'right' } ),
 		],
 	];
-	const markers: TemplateItem[] = kind === 'entry' ? [ dates ] : [ railPin(), dates ];
+	const markers: TemplateItem[] =
+		kind === 'entry' ? [ dates ] : [ railPin(), dates ];
 	const links = linksRow( [ authorGroup(), shareLink() ] );
 	const entry: TemplateItem[] =
-		kind === 'fullStory' ? [ clockFullStoryBox( slugs, links ) ] : [ [ 'core/post-title', { level: 4 } ], postContent(), links ];
+		kind === 'fullStory'
+			? [ clockFullStoryBox( slugs, links ) ]
+			: [ [ 'core/post-title', { level: 4 } ], postContent(), links ];
 
 	return [
 		'core/columns',
@@ -1735,7 +1835,9 @@ function railRow( slugs: string[], kind: EntryKind ): TemplateItem {
 					style: {
 						border: {
 							left: {
-								color: isPinned ? READABLE_ACCENT : BORDER_COLOR,
+								color: isPinned
+									? READABLE_ACCENT
+									: BORDER_COLOR,
 								style: 'solid',
 								width: '1px',
 							},
@@ -1764,7 +1866,7 @@ function railRow( slugs: string[], kind: EntryKind ): TemplateItem {
 												background: PINNED_BACKGROUND,
 											},
 											border: { radius: RADIUS_MEDIUM },
-									  }
+										}
 									: {} ),
 								spacing: {
 									...( isPinned
@@ -1775,13 +1877,16 @@ function railRow( slugs: string[], kind: EntryKind ): TemplateItem {
 													bottom: 'var:preset|spacing|40',
 													left: 'var:preset|spacing|40',
 												},
-										  }
+											}
 										: {} ),
 									blockGap: DEFAULT_ENTRY_GAP,
 								},
 							},
 							metadata: {
-								name: __( 'Entry', 'newspack-rolling-coverage' ),
+								name: __(
+									'Entry',
+									'newspack-rolling-coverage'
+								),
 							},
 						},
 						entry,
@@ -1800,7 +1905,7 @@ function railRow( slugs: string[], kind: EntryKind ): TemplateItem {
  * @return {TemplateItem[]} The template.
  */
 function railEntryTemplate( slugs: string[] ): TemplateItem[] {
-	return rowEntryTemplate( kind => railRow( slugs, kind ), true );
+	return rowEntryTemplate( ( kind ) => railRow( slugs, kind ), true );
 }
 
 /**
@@ -1813,7 +1918,11 @@ function railEntryTemplate( slugs: string[] ): TemplateItem[] {
  * @param {string}         [gap]  The space between the blocks.
  * @return {TemplateItem} The group.
  */
-function stack( name: string, blocks: TemplateItem[], gap = DEFAULT_ENTRY_GAP ): TemplateItem {
+function stack(
+	name: string,
+	blocks: TemplateItem[],
+	gap = DEFAULT_ENTRY_GAP
+): TemplateItem {
 	return [
 		'core/group',
 		{
@@ -1907,29 +2016,40 @@ function ruledRow(
  * @param {EntryKind} kind  Which part of the template the row is.
  * @return {TemplateItem} The row.
  */
-function clockRow( slugs: string[], sizes: string[], kind: EntryKind ): TemplateItem {
-	const time: TemplateItem = stack( __( 'Dates', 'newspack-rolling-coverage' ), [
-		...( kind === 'entry' ? [] : [ pinnedRow( { color: READABLE_ACCENT } ) ] ),
-		stack( __( 'Time', 'newspack-rolling-coverage' ), [
-			newLabel(),
-			[
-				'core/post-date',
-				{
-					...POST_DATE_ATTRIBUTES,
-					format: siteTimeFormat(),
-					fontSize: themeFontSize( sizes, 'x-large', 'large' ),
-					style: {
-						color: { text: CONTRAST },
-						typography: { fontWeight: '300' },
+function clockRow(
+	slugs: string[],
+	sizes: string[],
+	kind: EntryKind
+): TemplateItem {
+	const time: TemplateItem = stack(
+		__( 'Dates', 'newspack-rolling-coverage' ),
+		[
+			...( kind === 'entry'
+				? []
+				: [ pinnedRow( { color: READABLE_ACCENT } ) ] ),
+			stack( __( 'Time', 'newspack-rolling-coverage' ), [
+				newLabel(),
+				[
+					'core/post-date',
+					{
+						...POST_DATE_ATTRIBUTES,
+						format: siteTimeFormat(),
+						fontSize: themeFontSize( sizes, 'x-large', 'large' ),
+						style: {
+							color: { text: CONTRAST },
+							typography: { fontWeight: '300' },
+						},
 					},
-				},
-			],
-		] ),
-		earlierDayDate( slugs ),
-	] );
+				],
+			] ),
+			earlierDayDate( slugs ),
+		]
+	);
 	const links = linksRow( [ authorGroup(), shareLink() ] );
 	const entry: TemplateItem[] =
-		kind === 'fullStory' ? [ clockFullStoryBox( slugs, links ) ] : [ [ 'core/post-title', { level: 4 } ], postContent(), links ];
+		kind === 'fullStory'
+			? [ clockFullStoryBox( slugs, links ) ]
+			: [ [ 'core/post-title', { level: 4 } ], postContent(), links ];
 
 	return ruledRow( { color: BORDER_COLOR, width: '1px' }, DEFAULT_ENTRY_GAP, [
 		[
@@ -1978,7 +2098,10 @@ function marginRow( slugs: string[], kind: EntryKind ): TemplateItem {
 		],
 		earlierDayDate( slugs )
 	);
-	const title: TemplateItem = [ 'core/post-title', { level: 4, fontSize: 'medium' } ];
+	const title: TemplateItem = [
+		'core/post-title',
+		{ level: 4, fontSize: 'medium' },
+	];
 	let summary: TemplateItem[] = [ date, title ];
 	let rule = { color: BORDER_COLOR, width: '1px' };
 
@@ -2002,7 +2125,13 @@ function marginRow( slugs: string[], kind: EntryKind ): TemplateItem {
 						name: __( 'Side', 'newspack-rolling-coverage' ),
 					},
 				},
-				[ stack( __( 'Summary', 'newspack-rolling-coverage' ), [ ...summary, authorGroup(), shareLink() ] ) ],
+				[
+					stack( __( 'Summary', 'newspack-rolling-coverage' ), [
+						...summary,
+						authorGroup(),
+						shareLink(),
+					] ),
+				],
 			],
 			[
 				'core/column',
@@ -2025,7 +2154,7 @@ function marginRow( slugs: string[], kind: EntryKind ): TemplateItem {
 									fullStoryReadMore( { muted: true } ),
 								],
 								'var:preset|spacing|30'
-						  )
+							)
 						: postContent(),
 				],
 			],
@@ -2043,7 +2172,10 @@ function marginRow( slugs: string[], kind: EntryKind ): TemplateItem {
  *                                  Entry group.
  * @return {TemplateItem[]} The template.
  */
-function rowEntryTemplate( row: ( kind: EntryKind ) => TemplateItem, hasFullStory = false ): TemplateItem[] {
+function rowEntryTemplate(
+	row: ( kind: EntryKind ) => TemplateItem,
+	hasFullStory = false
+): TemplateItem[] {
 	return [
 		[
 			'core/group',
@@ -2079,8 +2211,11 @@ function rowEntryTemplate( row: ( kind: EntryKind ) => TemplateItem, hasFullStor
  * @param {string[]} sizes The theme's font size slugs.
  * @return {TemplateItem[]} The template.
  */
-function clockEntryTemplate( slugs: string[], sizes: string[] ): TemplateItem[] {
-	return rowEntryTemplate( kind => clockRow( slugs, sizes, kind ), true );
+function clockEntryTemplate(
+	slugs: string[],
+	sizes: string[]
+): TemplateItem[] {
+	return rowEntryTemplate( ( kind ) => clockRow( slugs, sizes, kind ), true );
 }
 
 /**
@@ -2091,7 +2226,7 @@ function clockEntryTemplate( slugs: string[], sizes: string[] ): TemplateItem[] 
  * @return {TemplateItem[]} The template.
  */
 function marginEntryTemplate( slugs: string[] ): TemplateItem[] {
-	return rowEntryTemplate( kind => marginRow( slugs, kind ), true );
+	return rowEntryTemplate( ( kind ) => marginRow( slugs, kind ), true );
 }
 
 /**
@@ -2149,7 +2284,11 @@ function minuteEntryTemplate( slugs: string[] ): TemplateItem[] {
 					name: __( 'Pinned Entry', 'newspack-rolling-coverage' ),
 				},
 			},
-			[ pinnedRow(), newLabel( { visuallyHidden: true } ), postContent() ],
+			[
+				pinnedRow(),
+				newLabel( { visuallyHidden: true } ),
+				postContent(),
+			],
 		],
 		[
 			'core/group',
@@ -2199,7 +2338,10 @@ function minuteEntryTemplate( slugs: string[] ): TemplateItem[] {
 								justifyContent: 'right',
 							},
 							metadata: {
-								name: __( 'Arrow', 'newspack-rolling-coverage' ),
+								name: __(
+									'Arrow',
+									'newspack-rolling-coverage'
+								),
 							},
 						},
 						[ fullStoryArrow() ],
@@ -2252,7 +2394,10 @@ function bylineRow( slugs: string[], kind: EntryKind ): TemplateItem {
 							spacing: { blockGap: 'var:preset|spacing|20' },
 						},
 						metadata: {
-							name: __( 'Author + Date', 'newspack-rolling-coverage' ),
+							name: __(
+								'Author + Date',
+								'newspack-rolling-coverage'
+							),
 						},
 					},
 					[
@@ -2268,7 +2413,10 @@ function bylineRow( slugs: string[], kind: EntryKind ): TemplateItem {
 									},
 								},
 								metadata: {
-									name: __( 'Time', 'newspack-rolling-coverage' ),
+									name: __(
+										'Time',
+										'newspack-rolling-coverage'
+									),
 								},
 							},
 							[
@@ -2287,12 +2435,17 @@ function bylineRow( slugs: string[], kind: EntryKind ): TemplateItem {
 						],
 					],
 				],
-				...( kind === 'entry' ? [] : [ pinnedRow( { color: READABLE_ACCENT } ) ] ),
+				...( kind === 'entry'
+					? []
+					: [ pinnedRow( { color: READABLE_ACCENT } ) ] ),
 			],
 		],
 		...( kind === 'fullStory'
 			? [ columnFullStoryBox( slugs, BYLINE_CARD ) ]
-			: [ [ 'core/post-title', { level: 4 } ] as TemplateItem, postContent() ] ),
+			: [
+					[ 'core/post-title', { level: 4 } ] as TemplateItem,
+					postContent(),
+				] ),
 		linksRow( [ shareLink() ] ),
 	];
 
@@ -2345,7 +2498,7 @@ function bylineRow( slugs: string[], kind: EntryKind ): TemplateItem {
  * @return {TemplateItem[]} The template.
  */
 function bylineEntryTemplate( slugs: string[] ): TemplateItem[] {
-	return rowEntryTemplate( kind => bylineRow( slugs, kind ), true );
+	return rowEntryTemplate( ( kind ) => bylineRow( slugs, kind ), true );
 }
 
 /**
@@ -2419,8 +2572,14 @@ function wireEntryTemplate( slugs: string[], sizes: string[] ): TemplateItem[] {
 	];
 
 	return [
-		entry( PINNED_CARD_CLASS, __( 'Pinned Entry', 'newspack-rolling-coverage' ) ),
-		entry( REGULAR_ENTRY_CLASS, __( 'Entry', 'newspack-rolling-coverage' ) ),
+		entry(
+			PINNED_CARD_CLASS,
+			__( 'Pinned Entry', 'newspack-rolling-coverage' )
+		),
+		entry(
+			REGULAR_ENTRY_CLASS,
+			__( 'Entry', 'newspack-rolling-coverage' )
+		),
 		fullStoryGroup(
 			[
 				date,
@@ -2451,7 +2610,10 @@ const DIGEST_FEED_STYLE = {
  * @param {Object} attributes More attributes for the heading.
  * @return {TemplateItem} The heading.
  */
-function coverageNameHeading( fontSize = 'large', attributes: Record< string, unknown > = {} ): TemplateItem {
+function coverageNameHeading(
+	fontSize = 'large',
+	attributes: Record< string, unknown > = {}
+): TemplateItem {
 	return [
 		'core/heading',
 		{
@@ -2514,7 +2676,11 @@ function digestFooter(): TemplateItem {
  * @param {EntryKind} kind  Which part of the template the row is.
  * @return {TemplateItem} The row.
  */
-function digestRow( slugs: string[], sizes: string[], kind: EntryKind ): TemplateItem {
+function digestRow(
+	slugs: string[],
+	sizes: string[],
+	kind: EntryKind
+): TemplateItem {
 	const titleSize = themeFontSize( sizes, 'medium', 'normal' );
 
 	return [
@@ -2576,11 +2742,14 @@ function digestRow( slugs: string[], sizes: string[], kind: EntryKind ): Templat
 								boxGap: TIGHT_GAP,
 								boxInset: 'var:preset|spacing|30',
 								boxMargin: undefined,
-						  } )
+							} )
 						: stack(
 								__( 'Details', 'newspack-rolling-coverage' ),
 								[
-									[ 'core/post-title', { level: 4, fontSize: titleSize } ],
+									[
+										'core/post-title',
+										{ level: 4, fontSize: titleSize },
+									],
 									[
 										'core/post-excerpt',
 										{
@@ -2593,7 +2762,7 @@ function digestRow( slugs: string[], sizes: string[], kind: EntryKind ): Templat
 									],
 								],
 								TIGHT_GAP
-						  ),
+							),
 				],
 			],
 		],
@@ -2689,7 +2858,10 @@ function flashEntryTemplate(): TemplateItem[] {
 			fontSize: 'small',
 		},
 	];
-	const [ labelName, labelAttributes ] = fullStoryLabel() as [ string, Record< string, unknown > ];
+	const [ labelName, labelAttributes ] = fullStoryLabel() as [
+		string,
+		Record< string, unknown >,
+	];
 	const entry = ( className: string, name: string ): TemplateItem => [
 		'core/group',
 		{
@@ -2702,8 +2874,14 @@ function flashEntryTemplate(): TemplateItem[] {
 	];
 
 	return [
-		entry( PINNED_CARD_CLASS, __( 'Pinned Entry', 'newspack-rolling-coverage' ) ),
-		entry( REGULAR_ENTRY_CLASS, __( 'Entry', 'newspack-rolling-coverage' ) ),
+		entry(
+			PINNED_CARD_CLASS,
+			__( 'Pinned Entry', 'newspack-rolling-coverage' )
+		),
+		entry(
+			REGULAR_ENTRY_CLASS,
+			__( 'Entry', 'newspack-rolling-coverage' )
+		),
 		fullStoryGroup(
 			[
 				date,
@@ -2765,7 +2943,10 @@ function tickerHeader( sizes: string[] ): TemplateItem {
 			style: { spacing: { blockGap: '0.25em' } },
 			metadata: { name: __( 'Header', 'newspack-rolling-coverage' ) },
 		},
-		[ [ STATUS_BLOCK_NAME, {} ], coverageNameHeading( themeFontSize( sizes, 'medium', 'normal' ) ) ],
+		[
+			[ STATUS_BLOCK_NAME, {} ],
+			coverageNameHeading( themeFontSize( sizes, 'medium', 'normal' ) ),
+		],
 	];
 }
 
@@ -2816,8 +2997,14 @@ function tickerEntryTemplate( slugs: string[] ): TemplateItem[] {
 	];
 
 	return [
-		entry( PINNED_CARD_CLASS, __( 'Pinned Entry', 'newspack-rolling-coverage' ) ),
-		entry( REGULAR_ENTRY_CLASS, __( 'Entry', 'newspack-rolling-coverage' ) ),
+		entry(
+			PINNED_CARD_CLASS,
+			__( 'Pinned Entry', 'newspack-rolling-coverage' )
+		),
+		entry(
+			REGULAR_ENTRY_CLASS,
+			__( 'Entry', 'newspack-rolling-coverage' )
+		),
 	];
 }
 
@@ -2909,7 +3096,10 @@ function splitFullStoryBlocks( slugs: string[] ): TemplateItem[] {
  * @param {boolean}  isFullStory Whether the group is the Full Story Entry group.
  * @return {TemplateItem} The group.
  */
-function splitEntryGroup( slugs: string[], isFullStory: boolean ): TemplateItem {
+function splitEntryGroup(
+	slugs: string[],
+	isFullStory: boolean
+): TemplateItem {
 	const attributes = {
 		lock: LOCKED_IN_PLACE,
 		style: {
@@ -2988,7 +3178,11 @@ function splitEntryGroup( slugs: string[], isFullStory: boolean ): TemplateItem 
 						__( 'Entry', 'newspack-rolling-coverage' ),
 						isFullStory
 							? splitFullStoryBlocks( slugs )
-							: [ [ 'core/post-title', { level: 4 } ], postContent(), linksRow( [ authorGroup(), shareLink() ] ) ]
+							: [
+									[ 'core/post-title', { level: 4 } ],
+									postContent(),
+									linksRow( [ authorGroup(), shareLink() ] ),
+								]
 					),
 				],
 			],
@@ -3096,7 +3290,11 @@ function splitPinnedStack( slugs: string[] ): TemplateItem {
 				],
 			],
 			fullStoryGroup(
-				[ pinnedRow( { icon: false, hidden: true } ), newLabel(), ...splitFullStoryBlocks( slugs ) ],
+				[
+					pinnedRow( { icon: false, hidden: true } ),
+					newLabel(),
+					...splitFullStoryBlocks( slugs ),
+				],
 				{ layout: vertical, style: SPLIT_PINNED_STYLE },
 				__( 'Pinned Full Story', 'newspack-rolling-coverage' )
 			),
@@ -3115,7 +3313,11 @@ function splitPinnedStack( slugs: string[] ): TemplateItem {
  * @return {TemplateItem[]} The template.
  */
 function splitEntryTemplate( slugs: string[] ): TemplateItem[] {
-	return [ splitPinnedStack( slugs ), splitEntryGroup( slugs, false ), splitEntryGroup( slugs, true ) ];
+	return [
+		splitPinnedStack( slugs ),
+		splitEntryGroup( slugs, false ),
+		splitEntryGroup( slugs, true ),
+	];
 }
 
 /**
@@ -3126,15 +3328,28 @@ function splitEntryTemplate( slugs: string[] ): TemplateItem[] {
  * @param {Object} block.attributes Its attributes.
  * @return {boolean} Whether it sets a placement.
  */
-function hasGridPlacement( block?: { attributes?: Record< string, unknown > } ): boolean {
-	const style = block?.attributes?.style as Record< string, unknown > | undefined;
+function hasGridPlacement( block?: {
+	attributes?: Record< string, unknown >;
+} ): boolean {
+	const style = block?.attributes?.style as
+		Record< string, unknown > | undefined;
 	const setsPlacement = ( styles: unknown ) => {
-		const layout = ( styles as { layout?: Record< string, unknown > } )?.layout;
+		const layout = ( styles as { layout?: Record< string, unknown > } )
+			?.layout;
 
-		return [ 'columnStart', 'columnSpan', 'rowStart', 'rowSpan' ].some( key => Boolean( layout?.[ key ] ) );
+		return [ 'columnStart', 'columnSpan', 'rowStart', 'rowSpan' ].some(
+			( key ) => Boolean( layout?.[ key ] )
+		);
 	};
 
-	return !! style && ( setsPlacement( style ) || Object.keys( style ).some( key => key.startsWith( '@' ) && setsPlacement( style[ key ] ) ) );
+	return (
+		!! style &&
+		( setsPlacement( style ) ||
+			Object.keys( style ).some(
+				( key ) =>
+					key.startsWith( '@' ) && setsPlacement( style[ key ] )
+			) )
+	);
 }
 
 /**
@@ -3146,9 +3361,14 @@ function hasGridPlacement( block?: { attributes?: Record< string, unknown > } ):
  * @param {Object} block.attributes Its attributes.
  * @return {Object} Top border settings, as a group's style holds them.
  */
-function topBorder( block?: { attributes?: Record< string, unknown > } ): Record< string, unknown > {
+function topBorder( block?: {
+	attributes?: Record< string, unknown >;
+} ): Record< string, unknown > {
 	const border = {
-		...( ( block?.attributes?.style as { border?: Record< string, unknown > } | undefined )?.border ?? {} ),
+		...( (
+			block?.attributes?.style as
+				{ border?: Record< string, unknown > } | undefined
+		 )?.border ?? {} ),
 	};
 	const top = { ...( border.top as Record< string, unknown > | undefined ) };
 	const preset = block?.attributes?.borderColor;
@@ -3157,10 +3377,14 @@ function topBorder( block?: { attributes?: Record< string, unknown > } ): Record
 		border.color = `var:preset|color|${ preset }`;
 	}
 
-	[ 'color', 'width', 'style' ].forEach( property => {
+	[ 'color', 'width', 'style' ].forEach( ( property ) => {
 		const value = border[ property ];
 
-		if ( top[ property ] === undefined && typeof value === 'string' && value ) {
+		if (
+			top[ property ] === undefined &&
+			typeof value === 'string' &&
+			value
+		) {
 			top[ property ] = value;
 		}
 	} );
@@ -3186,7 +3410,9 @@ function withColumnRule< T extends { name: string; [ key: string ]: unknown } >(
 	feedLayout: Record< string, unknown > | undefined
 ): T[] {
 	const pinnedGroup = template.find( isPinnedStack );
-	const card = pinnedGroup ? pinnedStackGroups( template ).find( isPinnedCard ) : template.find( isPinnedCard );
+	const card = pinnedGroup
+		? pinnedStackGroups( template ).find( isPinnedCard )
+		: template.find( isPinnedCard );
 	const top = topBorder( card );
 
 	if (
@@ -3198,13 +3424,16 @@ function withColumnRule< T extends { name: string; [ key: string ]: unknown } >(
 		return blocks;
 	}
 
-	return blocks.map( block => {
+	return blocks.map( ( block ) => {
 		const attributes = ( block.attributes ?? {} ) as {
 			className?: string;
 			style?: { border?: Record< string, unknown > };
 		};
 
-		if ( ! isRegularEntry( { name: block.name, attributes } ) && ! isBreakoutEntry( { name: block.name, attributes } ) ) {
+		if (
+			! isRegularEntry( { name: block.name, attributes } ) &&
+			! isBreakoutEntry( { name: block.name, attributes } )
+		) {
 			return block;
 		}
 
@@ -3248,9 +3477,15 @@ function entryPreviewPlacement(
 		return undefined;
 	}
 
-	const placementOf = ( block?: { attributes?: Record< string, unknown > } ) =>
-		( block?.attributes?.style as { layout?: Record< string, string | number > } | undefined )?.layout;
-	const cardBlock = template.find( isPinnedStack ) ?? template.find( isPinnedCard );
+	const placementOf = ( block?: {
+		attributes?: Record< string, unknown >;
+	} ) =>
+		(
+			block?.attributes?.style as
+				{ layout?: Record< string, string | number > } | undefined
+		 )?.layout;
+	const cardBlock =
+		template.find( isPinnedStack ) ?? template.find( isPinnedCard );
 	const card = placementOf( cardBlock );
 	const entry = placementOf( template.find( isRegularEntry ) );
 	const breakout = placementOf( template.find( isBreakoutEntry ) );
@@ -3284,7 +3519,7 @@ function entryPreviewPlacement(
 		? {
 				...( gridColumn ? { gridColumn } : {} ),
 				...( gridRow ? { gridRow } : {} ),
-		  }
+			}
 		: undefined;
 }
 
@@ -3298,8 +3533,14 @@ function entryPreviewPlacement(
  * @param {string[]} sizes The theme's font size slugs.
  * @return {TemplateItem[]} The template.
  */
-function digestEntryTemplate( slugs: string[], sizes: string[] ): TemplateItem[] {
-	return rowEntryTemplate( kind => digestRow( slugs, sizes, kind ), true );
+function digestEntryTemplate(
+	slugs: string[],
+	sizes: string[]
+): TemplateItem[] {
+	return rowEntryTemplate(
+		( kind ) => digestRow( slugs, sizes, kind ),
+		true
+	);
 }
 
 /**
@@ -3311,7 +3552,10 @@ function digestEntryTemplate( slugs: string[], sizes: string[] ): TemplateItem[]
  * @param {Object} block.attributes Block attributes.
  * @return {boolean} Whether it's the coverage name heading.
  */
-function isCoverageNameHeading( block: { name: string; attributes?: Record< string, unknown > } ): boolean {
+function isCoverageNameHeading( block: {
+	name: string;
+	attributes?: Record< string, unknown >;
+} ): boolean {
 	const metadata = block.attributes?.metadata as
 		| {
 				bindings?: {
@@ -3321,7 +3565,11 @@ function isCoverageNameHeading( block: { name: string; attributes?: Record< stri
 		| undefined;
 	const content = metadata?.bindings?.content;
 
-	return block.name === 'core/heading' && content?.source === ENTRY_BINDINGS_SOURCE && content?.args?.key === 'coverageName';
+	return (
+		block.name === 'core/heading' &&
+		content?.source === ENTRY_BINDINGS_SOURCE &&
+		content?.args?.key === 'coverageName'
+	);
 }
 
 /**
@@ -3333,10 +3581,17 @@ function isCoverageNameHeading( block: { name: string; attributes?: Record< stri
  * @param {Object} block.attributes Block attributes.
  * @return {boolean} Whether it's the all-updates paragraph.
  */
-function isAllUpdatesParagraph( block: { name: string; attributes?: Record< string, unknown > } ): boolean {
+function isAllUpdatesParagraph( block: {
+	name: string;
+	attributes?: Record< string, unknown >;
+} ): boolean {
 	const className = block.attributes?.className;
 
-	return block.name === 'core/paragraph' && typeof className === 'string' && className.split( ' ' ).includes( ALL_UPDATES_CLASS );
+	return (
+		block.name === 'core/paragraph' &&
+		typeof className === 'string' &&
+		className.split( ' ' ).includes( ALL_UPDATES_CLASS )
+	);
 }
 
 /**
@@ -3347,10 +3602,17 @@ function isAllUpdatesParagraph( block: { name: string; attributes?: Record< stri
  * @param {Object} block.attributes Block attributes.
  * @return {boolean} Whether it's the summary card.
  */
-function isSummaryCard( block: { name: string; attributes?: Record< string, unknown > } ): boolean {
+function isSummaryCard( block: {
+	name: string;
+	attributes?: Record< string, unknown >;
+} ): boolean {
 	const className = block.attributes?.className;
 
-	return block.name === 'core/group' && typeof className === 'string' && className.split( ' ' ).includes( SUMMARY_CARD_CLASS );
+	return (
+		block.name === 'core/group' &&
+		typeof className === 'string' &&
+		className.split( ' ' ).includes( SUMMARY_CARD_CLASS )
+	);
 }
 
 /**
@@ -3417,7 +3679,9 @@ function summaryCard(
 					fontSize: 'small',
 					style: {
 						color: {
-							text: muted ? SUMMARY_UPDATED_MUTED_COLOR : SUMMARY_UPDATED_COLOR,
+							text: muted
+								? SUMMARY_UPDATED_MUTED_COLOR
+								: SUMMARY_UPDATED_COLOR,
 						},
 						...( fontWeight ? { typography: { fontWeight } } : {} ),
 					},
@@ -3450,13 +3714,21 @@ function summaryCard(
  * @param {string} block.name Block name.
  * @return {boolean} Whether it's a coverage-level block.
  */
-function isCoverageItem( block: { name: string; [ key: string ]: unknown } ): boolean {
+function isCoverageItem( block: {
+	name: string;
+	[ key: string ]: unknown;
+} ): boolean {
 	const typed = block as {
 		name: string;
 		attributes?: Record< string, unknown >;
 	};
 
-	if ( isPinnedStack( typed ) || isPinnedCard( typed ) || isRegularEntry( typed ) || isBreakoutEntry( typed ) ) {
+	if (
+		isPinnedStack( typed ) ||
+		isPinnedCard( typed ) ||
+		isRegularEntry( typed ) ||
+		isBreakoutEntry( typed )
+	) {
 		return false;
 	}
 
@@ -3473,7 +3745,8 @@ function isCoverageItem( block: { name: string; [ key: string ]: unknown } ): bo
 		typed.name === SCOREBOARD_BLOCK_NAME ||
 		isCoverageNameHeading( typed ) ||
 		isAllUpdatesParagraph( typed ) ||
-		( Array.isArray( block.innerBlocks ) && ( block.innerBlocks as { name: string }[] ).some( isCoverageItem ) )
+		( Array.isArray( block.innerBlocks ) &&
+			( block.innerBlocks as { name: string }[] ).some( isCoverageItem ) )
 	);
 }
 
@@ -3487,13 +3760,17 @@ function isCoverageItem( block: { name: string; [ key: string ]: unknown } ): bo
  * @param {Object[]} items The layout's items.
  * @return {Object} The header, template and footer blocks.
  */
-function layoutParts< T extends { name: string; [ key: string ]: unknown } >( items: T[] ): { header: T[]; template: T[]; footer: T[] } {
+function layoutParts< T extends { name: string; [ key: string ]: unknown } >(
+	items: T[]
+): { header: T[]; template: T[]; footer: T[] } {
 	return items.reduce(
 		( parts, item ) => {
 			if ( ! isCoverageItem( item ) ) {
 				parts.template.push( item );
 			} else {
-				( parts.template.length ? parts.footer : parts.header ).push( item );
+				( parts.template.length ? parts.footer : parts.header ).push(
+					item
+				);
 			}
 
 			return parts;
@@ -3511,19 +3788,30 @@ function layoutParts< T extends { name: string; [ key: string ]: unknown } >( it
  * @param {Function} isDropped Whether a block is left out.
  * @return {Object[]} The blocks left.
  */
-function withoutBlocks< T extends { name: string; [ key: string ]: unknown } >( blocks: T[], isDropped: ( block: T ) => boolean ): T[] {
-	return blocks.flatMap( block => {
+function withoutBlocks< T extends { name: string; [ key: string ]: unknown } >(
+	blocks: T[],
+	isDropped: ( block: T ) => boolean
+): T[] {
+	return blocks.flatMap( ( block ) => {
 		if ( isDropped( block ) ) {
 			return [];
 		}
 
-		if ( ! Array.isArray( block.innerBlocks ) || ! block.innerBlocks.length ) {
+		if (
+			! Array.isArray( block.innerBlocks ) ||
+			! block.innerBlocks.length
+		) {
 			return [ block ];
 		}
 
-		const innerBlocks = withoutBlocks( block.innerBlocks as T[], isDropped );
+		const innerBlocks = withoutBlocks(
+			block.innerBlocks as T[],
+			isDropped
+		);
 
-		return block.name === 'core/group' && ! innerBlocks.length ? [] : [ { ...block, innerBlocks } ];
+		return block.name === 'core/group' && ! innerBlocks.length
+			? []
+			: [ { ...block, innerBlocks } ];
 	} );
 }
 
@@ -3534,8 +3822,12 @@ function withoutBlocks< T extends { name: string; [ key: string ]: unknown } >( 
  * @param {Object[]} blocks The blocks.
  * @return {Object[]} The blocks without the summary card.
  */
-function withoutSummaryCard< T extends { name: string; [ key: string ]: unknown } >( blocks: T[] ): T[] {
-	return withoutBlocks( blocks, block => isSummaryCard( block as { name: string } ) );
+function withoutSummaryCard<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[] ): T[] {
+	return withoutBlocks( blocks, ( block ) =>
+		isSummaryCard( block as { name: string } )
+	);
 }
 
 /**
@@ -3544,11 +3836,17 @@ function withoutSummaryCard< T extends { name: string; [ key: string ]: unknown 
  * @param {Object[]} blocks The blocks.
  * @return {string[]} Client IDs.
  */
-function summaryCardIds( blocks: { name: string; [ key: string ]: unknown }[] ): string[] {
-	return blocks.flatMap( block =>
+function summaryCardIds(
+	blocks: { name: string; [ key: string ]: unknown }[]
+): string[] {
+	return blocks.flatMap( ( block ) =>
 		isSummaryCard( block as { name: string } )
 			? [ block.clientId as string ]
-			: summaryCardIds( Array.isArray( block.innerBlocks ) ? ( block.innerBlocks as typeof blocks ) : [] )
+			: summaryCardIds(
+					Array.isArray( block.innerBlocks )
+						? ( block.innerBlocks as typeof blocks )
+						: []
+				)
 	);
 }
 
@@ -3559,8 +3857,13 @@ function summaryCardIds( blocks: { name: string; [ key: string ]: unknown }[] ):
  * @param {Object[]} blocks The blocks.
  * @return {Object[]} The blocks without follow buttons.
  */
-function withoutFollowButtons< T extends { name: string; [ key: string ]: unknown } >( blocks: T[] ): T[] {
-	return withoutBlocks( blocks, block => block.name === FOLLOW_BLOCK_NAME );
+function withoutFollowButtons<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[] ): T[] {
+	return withoutBlocks(
+		blocks,
+		( block ) => block.name === FOLLOW_BLOCK_NAME
+	);
 }
 
 /**
@@ -3570,8 +3873,13 @@ function withoutFollowButtons< T extends { name: string; [ key: string ]: unknow
  * @param {Object[]} blocks The blocks.
  * @return {Object[]} The blocks without Check for Updates blocks.
  */
-function withoutCheckUpdatesButtons< T extends { name: string; [ key: string ]: unknown } >( blocks: T[] ): T[] {
-	return withoutBlocks( blocks, block => block.name === CHECK_UPDATES_BLOCK_NAME );
+function withoutCheckUpdatesButtons<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[] ): T[] {
+	return withoutBlocks(
+		blocks,
+		( block ) => block.name === CHECK_UPDATES_BLOCK_NAME
+	);
 }
 
 /**
@@ -3581,8 +3889,13 @@ function withoutCheckUpdatesButtons< T extends { name: string; [ key: string ]: 
  * @param {Object[]} blocks The blocks.
  * @return {Object[]} The blocks without Load More blocks.
  */
-function withoutLoadMoreButtons< T extends { name: string; [ key: string ]: unknown } >( blocks: T[] ): T[] {
-	return withoutBlocks( blocks, block => block.name === LOAD_MORE_BLOCK_NAME );
+function withoutLoadMoreButtons<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[] ): T[] {
+	return withoutBlocks(
+		blocks,
+		( block ) => block.name === LOAD_MORE_BLOCK_NAME
+	);
 }
 
 /**
@@ -3592,11 +3905,19 @@ function withoutLoadMoreButtons< T extends { name: string; [ key: string ]: unkn
  * @param {string}   name   Block type name.
  * @return {string[]} Client IDs.
  */
-function blockIdsOfType( blocks: { name: string; [ key: string ]: unknown }[], name: string ): string[] {
-	return blocks.flatMap( block =>
+function blockIdsOfType(
+	blocks: { name: string; [ key: string ]: unknown }[],
+	name: string
+): string[] {
+	return blocks.flatMap( ( block ) =>
 		block.name === name
 			? [ block.clientId as string ]
-			: blockIdsOfType( Array.isArray( block.innerBlocks ) ? ( block.innerBlocks as typeof blocks ) : [], name )
+			: blockIdsOfType(
+					Array.isArray( block.innerBlocks )
+						? ( block.innerBlocks as typeof blocks )
+						: [],
+					name
+				)
 	);
 }
 
@@ -3610,15 +3931,25 @@ function blockIdsOfType( blocks: { name: string; [ key: string ]: unknown }[], n
  * @param {boolean}  showAvatar The block's Author avatar setting.
  * @return {string[]} Client IDs.
  */
-function hiddenAuthorBlockIds( blocks: { name: string; [ key: string ]: unknown }[], showAuthor: boolean, showAvatar: boolean ): string[] {
+function hiddenAuthorBlockIds(
+	blocks: { name: string; [ key: string ]: unknown }[],
+	showAuthor: boolean,
+	showAvatar: boolean
+): string[] {
 	const idsOf = ( items: typeof blocks ): string[] =>
-		items.flatMap( block => [
+		items.flatMap( ( block ) => [
 			block.clientId as string,
-			...idsOf( Array.isArray( block.innerBlocks ) ? ( block.innerBlocks as typeof blocks ) : [] ),
+			...idsOf(
+				Array.isArray( block.innerBlocks )
+					? ( block.innerBlocks as typeof blocks )
+					: []
+			),
 		] );
-	const kept = new Set( idsOf( withAuthorSettings( blocks, showAuthor, showAvatar ) ) );
+	const kept = new Set(
+		idsOf( withAuthorSettings( blocks, showAuthor, showAvatar ) )
+	);
 
-	return idsOf( blocks ).filter( id => ! kept.has( id ) );
+	return idsOf( blocks ).filter( ( id ) => ! kept.has( id ) );
 }
 
 /**
@@ -3628,9 +3959,19 @@ function hiddenAuthorBlockIds( blocks: { name: string; [ key: string ]: unknown 
  * @param {string}   name   Block type name.
  * @return {boolean} Whether one of them is, or holds, that type.
  */
-function holdsBlockType( blocks: { name: string; [ key: string ]: unknown }[], name: string ): boolean {
+function holdsBlockType(
+	blocks: { name: string; [ key: string ]: unknown }[],
+	name: string
+): boolean {
 	return blocks.some(
-		block => block.name === name || holdsBlockType( Array.isArray( block.innerBlocks ) ? ( block.innerBlocks as typeof blocks ) : [], name )
+		( block ) =>
+			block.name === name ||
+			holdsBlockType(
+				Array.isArray( block.innerBlocks )
+					? ( block.innerBlocks as typeof blocks )
+					: [],
+				name
+			)
 	);
 }
 
@@ -3640,11 +3981,17 @@ function holdsBlockType( blocks: { name: string; [ key: string ]: unknown }[], n
  * @param {Object[]} blocks The blocks.
  * @return {string[]} Client IDs.
  */
-function followBlockIds( blocks: { name: string; [ key: string ]: unknown }[] ): string[] {
-	return blocks.flatMap( block =>
+function followBlockIds(
+	blocks: { name: string; [ key: string ]: unknown }[]
+): string[] {
+	return blocks.flatMap( ( block ) =>
 		block.name === FOLLOW_BLOCK_NAME
 			? [ block.clientId as string ]
-			: followBlockIds( Array.isArray( block.innerBlocks ) ? ( block.innerBlocks as typeof blocks ) : [] )
+			: followBlockIds(
+					Array.isArray( block.innerBlocks )
+						? ( block.innerBlocks as typeof blocks )
+						: []
+				)
 	);
 }
 
@@ -3655,7 +4002,9 @@ function followBlockIds( blocks: { name: string; [ key: string ]: unknown }[] ):
  * @param {Object[]} blocks The blocks.
  * @return {Object[]} The blocks without the paragraph.
  */
-function withoutAllUpdatesParagraph< T extends { name: string; [ key: string ]: unknown } >( blocks: T[] ): T[] {
+function withoutAllUpdatesParagraph<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[] ): T[] {
 	return withoutBlocks( blocks, isAllUpdatesParagraph );
 }
 
@@ -3668,8 +4017,10 @@ function withoutAllUpdatesParagraph< T extends { name: string; [ key: string ]: 
  * @param {string}   text   The link text.
  * @return {Object[]} The blocks.
  */
-function withAllUpdatesText< T extends { name: string; [ key: string ]: unknown } >( blocks: T[], text: string ): T[] {
-	return blocks.map( block => {
+function withAllUpdatesText<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[], text: string ): T[] {
+	return blocks.map( ( block ) => {
 		if ( isAllUpdatesParagraph( block ) ) {
 			return {
 				...block,
@@ -3683,8 +4034,11 @@ function withAllUpdatesText< T extends { name: string; [ key: string ]: unknown 
 		return Array.isArray( block.innerBlocks ) && block.innerBlocks.length
 			? {
 					...block,
-					innerBlocks: withAllUpdatesText( block.innerBlocks as T[], text ),
-			  }
+					innerBlocks: withAllUpdatesText(
+						block.innerBlocks as T[],
+						text
+					),
+				}
 			: block;
 	} );
 }
@@ -3696,15 +4050,27 @@ function withAllUpdatesText< T extends { name: string; [ key: string ]: unknown 
  * @param {Object[]} blocks The blocks.
  * @return {string|null} The text, or null without the paragraph.
  */
-function allUpdatesTextOf( blocks: { name: string; [ key: string ]: unknown }[] ): string | null {
+function allUpdatesTextOf(
+	blocks: { name: string; [ key: string ]: unknown }[]
+): string | null {
 	for ( const block of blocks ) {
 		if ( isAllUpdatesParagraph( block ) ) {
-			const content = ( block.attributes as Record< string, unknown > )?.content;
+			const content = ( block.attributes as Record< string, unknown > )
+				?.content;
 
-			return ( new DOMParser().parseFromString( String( content ?? '' ), 'text/html' ).body.textContent ?? '' ).trim();
+			return (
+				new DOMParser().parseFromString(
+					String( content ?? '' ),
+					'text/html'
+				).body.textContent ?? ''
+			).trim();
 		}
 
-		const text = allUpdatesTextOf( Array.isArray( block.innerBlocks ) ? ( block.innerBlocks as typeof blocks ) : [] );
+		const text = allUpdatesTextOf(
+			Array.isArray( block.innerBlocks )
+				? ( block.innerBlocks as typeof blocks )
+				: []
+		);
 
 		if ( text !== null ) {
 			return text;
@@ -3721,11 +4087,17 @@ function allUpdatesTextOf( blocks: { name: string; [ key: string ]: unknown }[] 
  * @param {Object[]} blocks The blocks.
  * @return {string[]} Client IDs.
  */
-function allUpdatesBlockIds( blocks: { name: string; [ key: string ]: unknown }[] ): string[] {
-	return blocks.flatMap( block =>
+function allUpdatesBlockIds(
+	blocks: { name: string; [ key: string ]: unknown }[]
+): string[] {
+	return blocks.flatMap( ( block ) =>
 		isAllUpdatesParagraph( block )
 			? [ block.clientId as string ]
-			: allUpdatesBlockIds( Array.isArray( block.innerBlocks ) ? ( block.innerBlocks as typeof blocks ) : [] )
+			: allUpdatesBlockIds(
+					Array.isArray( block.innerBlocks )
+						? ( block.innerBlocks as typeof blocks )
+						: []
+				)
 	);
 }
 
@@ -3737,18 +4109,30 @@ function allUpdatesBlockIds( blocks: { name: string; [ key: string ]: unknown }[
  * @param {string[]} hiddenIds The client IDs of the hidden blocks.
  * @return {string[]} Client IDs.
  */
-function emptiedGroupIds( blocks: { name: string; [ key: string ]: unknown }[], hiddenIds: string[] ): string[] {
+function emptiedGroupIds(
+	blocks: { name: string; [ key: string ]: unknown }[],
+	hiddenIds: string[]
+): string[] {
 	const hidden = new Set( hiddenIds );
 	const emptied: string[] = [];
-	const isHidden = ( block: { name: string; [ key: string ]: unknown } ): boolean => {
+	const isHidden = ( block: {
+		name: string;
+		[ key: string ]: unknown;
+	} ): boolean => {
 		if ( hidden.has( block.clientId as string ) ) {
 			return true;
 		}
 
-		const inner = Array.isArray( block.innerBlocks ) ? ( block.innerBlocks as typeof blocks ) : [];
+		const inner = Array.isArray( block.innerBlocks )
+			? ( block.innerBlocks as typeof blocks )
+			: [];
 		const innerHidden = inner.map( isHidden );
 
-		if ( block.name === 'core/group' && inner.length > 0 && innerHidden.every( Boolean ) ) {
+		if (
+			block.name === 'core/group' &&
+			inner.length > 0 &&
+			innerHidden.every( Boolean )
+		) {
 			emptied.push( block.clientId as string );
 			return true;
 		}
@@ -3769,7 +4153,9 @@ function emptiedGroupIds( blocks: { name: string; [ key: string ]: unknown }[], 
  *                         justification or margin.
  * @return {Array} The template item.
  */
-function loadMoreBlock( buttons: Record< string, unknown > = {} ): TemplateItem {
+function loadMoreBlock(
+	buttons: Record< string, unknown > = {}
+): TemplateItem {
 	return [ LOAD_MORE_BLOCK_NAME, {}, [ loadMoreButtonsTemplate( buttons ) ] ];
 }
 
@@ -3822,7 +4208,9 @@ function feedTemplate(
 		'core/group',
 		{
 			...attributes,
-			className: [ FEED_CLASS, attributes.className ].filter( Boolean ).join( ' ' ),
+			className: [ FEED_CLASS, attributes.className ]
+				.filter( Boolean )
+				.join( ' ' ),
 			lock: LOCKED_IN_PLACE,
 			layout,
 			style: {
@@ -3844,10 +4232,17 @@ function feedTemplate(
  * @param {Object} block.attributes Block attributes.
  * @return {boolean} Whether it's the Feed group.
  */
-function isFeedGroup( block: { name: string; attributes?: Record< string, unknown > } ): boolean {
+function isFeedGroup( block: {
+	name: string;
+	attributes?: Record< string, unknown >;
+} ): boolean {
 	const className = block.attributes?.className;
 
-	return block.name === 'core/group' && typeof className === 'string' && className.split( ' ' ).includes( FEED_CLASS );
+	return (
+		block.name === 'core/group' &&
+		typeof className === 'string' &&
+		className.split( ' ' ).includes( FEED_CLASS )
+	);
 }
 
 /**
@@ -3858,7 +4253,9 @@ function isFeedGroup( block: { name: string; attributes?: Record< string, unknow
  * @param {Object[]} blocks The layout's top-level blocks.
  * @return {Object[]} The groups, the Feed last, or none for a layout without one.
  */
-function feedPathOf< T extends { name: string; [ key: string ]: unknown } >( blocks: T[] ): T[] {
+function feedPathOf< T extends { name: string; [ key: string ]: unknown } >(
+	blocks: T[]
+): T[] {
 	for ( const block of blocks ) {
 		if ( block.name !== 'core/group' ) {
 			continue;
@@ -3875,7 +4272,9 @@ function feedPathOf< T extends { name: string; [ key: string ]: unknown } >( blo
 			return [ block ];
 		}
 
-		const path = Array.isArray( block.innerBlocks ) ? feedPathOf( block.innerBlocks as T[] ) : [];
+		const path = Array.isArray( block.innerBlocks )
+			? feedPathOf( block.innerBlocks as T[] )
+			: [];
 
 		if ( path.length > 0 ) {
 			return [ block, ...path ];
@@ -3891,7 +4290,9 @@ function feedPathOf< T extends { name: string; [ key: string ]: unknown } >( blo
  * @param {Object[]} blocks The layout's top-level blocks.
  * @return {Object|undefined} The Feed group.
  */
-function feedGroupOf< T extends { name: string; [ key: string ]: unknown } >( blocks: T[] ): T | undefined {
+function feedGroupOf< T extends { name: string; [ key: string ]: unknown } >(
+	blocks: T[]
+): T | undefined {
 	return feedPathOf( blocks ).pop();
 }
 
@@ -3903,10 +4304,14 @@ function feedGroupOf< T extends { name: string; [ key: string ]: unknown } >( bl
  * @param {Object[]} blocks The layout's top-level blocks.
  * @return {Object[]} The items.
  */
-function feedItems< T extends { name: string; [ key: string ]: unknown } >( blocks: T[] ): T[] {
+function feedItems< T extends { name: string; [ key: string ]: unknown } >(
+	blocks: T[]
+): T[] {
 	const feed = feedGroupOf( blocks );
 
-	return feed && Array.isArray( feed.innerBlocks ) ? ( feed.innerBlocks as T[] ) : blocks;
+	return feed && Array.isArray( feed.innerBlocks )
+		? ( feed.innerBlocks as T[] )
+		: blocks;
 }
 
 /**
@@ -3918,10 +4323,17 @@ function feedItems< T extends { name: string; [ key: string ]: unknown } >( bloc
  * @param {Object} block.attributes Block attributes.
  * @return {boolean} Whether it's the pinned label.
  */
-function isPinnedLabel( block: { name: string; attributes?: Record< string, unknown > } ): boolean {
+function isPinnedLabel( block: {
+	name: string;
+	attributes?: Record< string, unknown >;
+} ): boolean {
 	const className = block.attributes?.className;
 
-	return block.name === 'core/paragraph' && typeof className === 'string' && className.split( ' ' ).includes( PINNED_LABEL_CLASS );
+	return (
+		block.name === 'core/paragraph' &&
+		typeof className === 'string' &&
+		className.split( ' ' ).includes( PINNED_LABEL_CLASS )
+	);
 }
 
 /**
@@ -3933,10 +4345,21 @@ function isPinnedLabel( block: { name: string; attributes?: Record< string, unkn
  * @param {Object[]} block.innerBlocks Inner blocks.
  * @return {boolean} Whether it's the pinned row.
  */
-function isPinnedRow( block: { name: string; innerBlocks?: unknown } ): boolean {
-	const inner = Array.isArray( block.innerBlocks ) ? ( block.innerBlocks as { name: string }[] ) : [];
+function isPinnedRow( block: {
+	name: string;
+	innerBlocks?: unknown;
+} ): boolean {
+	const inner = Array.isArray( block.innerBlocks )
+		? ( block.innerBlocks as { name: string }[] )
+		: [];
 
-	return block.name === 'core/group' && inner.some( isPinnedLabel ) && inner.every( child => isPinnedLabel( child ) || child.name === 'core/icon' );
+	return (
+		block.name === 'core/group' &&
+		inner.some( isPinnedLabel ) &&
+		inner.every(
+			( child ) => isPinnedLabel( child ) || child.name === 'core/icon'
+		)
+	);
 }
 
 /**
@@ -3946,15 +4369,21 @@ function isPinnedRow( block: { name: string; innerBlocks?: unknown } ): boolean 
  * @param {Object[]} blocks The template blocks.
  * @return {Object[]} The blocks an unpinned entry shows.
  */
-function withoutPinnedRow< T extends { name: string; [ key: string ]: unknown } >( blocks: T[] ): T[] {
+function withoutPinnedRow<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[] ): T[] {
 	return blocks
-		.filter( block => ! isPinnedLabel( block ) && ! isPinnedRow( block ) )
-		.map( block =>
+		.filter(
+			( block ) => ! isPinnedLabel( block ) && ! isPinnedRow( block )
+		)
+		.map( ( block ) =>
 			Array.isArray( block.innerBlocks ) && block.innerBlocks.length
 				? {
 						...block,
-						innerBlocks: withoutPinnedRow( block.innerBlocks as T[] ),
-				  }
+						innerBlocks: withoutPinnedRow(
+							block.innerBlocks as T[]
+						),
+					}
 				: block
 		);
 }
@@ -3966,8 +4395,15 @@ function withoutPinnedRow< T extends { name: string; [ key: string ]: unknown } 
  * @param {Object[]} blocks The blocks.
  * @return {boolean} Whether the pinned row is among them.
  */
-function holdsPinnedRow( blocks: { name: string; innerBlocks?: unknown }[] ): boolean {
-	return blocks.some( block => isPinnedRow( block ) || ( Array.isArray( block.innerBlocks ) && holdsPinnedRow( block.innerBlocks ) ) );
+function holdsPinnedRow(
+	blocks: { name: string; innerBlocks?: unknown }[]
+): boolean {
+	return blocks.some(
+		( block ) =>
+			isPinnedRow( block ) ||
+			( Array.isArray( block.innerBlocks ) &&
+				holdsPinnedRow( block.innerBlocks ) )
+	);
 }
 
 /**
@@ -3988,7 +4424,12 @@ function fullStoryTakesPinned(
 ): boolean {
 	return (
 		pinnedStackGroups( blocks ).some( isBreakoutEntry ) ||
-		blocks.some( block => isBreakoutEntry( block ) && Array.isArray( block.innerBlocks ) && holdsPinnedRow( block.innerBlocks ) )
+		blocks.some(
+			( block ) =>
+				isBreakoutEntry( block ) &&
+				Array.isArray( block.innerBlocks ) &&
+				holdsPinnedRow( block.innerBlocks )
+		)
 	);
 }
 
@@ -3999,13 +4440,17 @@ function fullStoryTakesPinned(
  * @param {Object[]} blocks The blocks.
  * @return {string[]} Client IDs.
  */
-function pinnedRowBlockIds( blocks: { name: string; [ key: string ]: unknown }[] ): string[] {
-	return blocks.flatMap( block => {
+function pinnedRowBlockIds(
+	blocks: { name: string; [ key: string ]: unknown }[]
+): string[] {
+	return blocks.flatMap( ( block ) => {
 		if ( isPinnedLabel( block ) || isPinnedRow( block ) ) {
 			return [ block.clientId as string ];
 		}
 
-		return Array.isArray( block.innerBlocks ) ? pinnedRowBlockIds( block.innerBlocks as typeof blocks ) : [];
+		return Array.isArray( block.innerBlocks )
+			? pinnedRowBlockIds( block.innerBlocks as typeof blocks )
+			: [];
 	} );
 }
 
@@ -4018,10 +4463,17 @@ function pinnedRowBlockIds( blocks: { name: string; [ key: string ]: unknown }[]
  * @param {Object} block.attributes Block attributes.
  * @return {boolean} Whether it's the "Read more" paragraph.
  */
-function isReadMoreParagraph( block: { name: string; attributes?: Record< string, unknown > } ): boolean {
+function isReadMoreParagraph( block: {
+	name: string;
+	attributes?: Record< string, unknown >;
+} ): boolean {
 	const className = block.attributes?.className;
 
-	return block.name === 'core/paragraph' && typeof className === 'string' && className.split( ' ' ).includes( READ_MORE_CLASS );
+	return (
+		block.name === 'core/paragraph' &&
+		typeof className === 'string' &&
+		className.split( ' ' ).includes( READ_MORE_CLASS )
+	);
 }
 
 /**
@@ -4034,8 +4486,14 @@ function isReadMoreParagraph( block: { name: string; attributes?: Record< string
  * @param {Object} block.attributes Block attributes.
  * @return {boolean} Whether it's the breakout link.
  */
-function isBreakoutLink( block: { name: string; attributes?: Record< string, unknown > } ): boolean {
-	if ( block.name === 'newspack-rolling-coverage/breakout-post-link' || isReadMoreParagraph( block ) ) {
+function isBreakoutLink( block: {
+	name: string;
+	attributes?: Record< string, unknown >;
+} ): boolean {
+	if (
+		block.name === 'newspack-rolling-coverage/breakout-post-link' ||
+		isReadMoreParagraph( block )
+	) {
 		return true;
 	}
 
@@ -4048,7 +4506,11 @@ function isBreakoutLink( block: { name: string; attributes?: Record< string, unk
 		| undefined;
 	const url = metadata?.bindings?.url;
 
-	return block.name === 'core/button' && url?.source === ENTRY_BINDINGS_SOURCE && url?.args?.key === 'breakoutUrl';
+	return (
+		block.name === 'core/button' &&
+		url?.source === ENTRY_BINDINGS_SOURCE &&
+		url?.args?.key === 'breakoutUrl'
+	);
 }
 
 /**
@@ -4062,19 +4524,30 @@ function isBreakoutLink( block: { name: string; attributes?: Record< string, unk
  * @param {boolean}  insideCard Whether the blocks are inside the pinned card.
  * @return {Object[]} The blocks an entry without a breakout shows.
  */
-function withoutBreakoutLink< T extends { name: string; [ key: string ]: unknown } >( blocks: T[], insideCard = false ): T[] {
-	return blocks.flatMap( block => {
+function withoutBreakoutLink<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[], insideCard = false ): T[] {
+	return blocks.flatMap( ( block ) => {
 		if ( isBreakoutLink( block ) ) {
 			return [];
 		}
 
-		if ( ! Array.isArray( block.innerBlocks ) || ! block.innerBlocks.length ) {
+		if (
+			! Array.isArray( block.innerBlocks ) ||
+			! block.innerBlocks.length
+		) {
 			return [ block ];
 		}
 
-		const innerBlocks = withoutBreakoutLink( block.innerBlocks as T[], insideCard || isPinnedCard( block ) );
+		const innerBlocks = withoutBreakoutLink(
+			block.innerBlocks as T[],
+			insideCard || isPinnedCard( block )
+		);
 
-		if ( ! innerBlocks.length && ( insideCard || block.name === 'core/buttons' ) ) {
+		if (
+			! innerBlocks.length &&
+			( insideCard || block.name === 'core/buttons' )
+		) {
 			return [];
 		}
 
@@ -4089,12 +4562,24 @@ function withoutBreakoutLink< T extends { name: string; [ key: string ]: unknown
  * @param {Object[]} blocks The blocks to look through.
  * @return {string[]} Their client IDs.
  */
-function breakoutBlockIds( blocks: { name: string; [ key: string ]: unknown }[] ): string[] {
-	return blocks.flatMap( block => {
-		const innerBlocks = Array.isArray( block.innerBlocks ) ? ( block.innerBlocks as typeof blocks ) : [];
-		const holdsOnlyLinks = block.name === 'core/buttons' && innerBlocks.length > 0 && innerBlocks.every( isBreakoutLink );
+function breakoutBlockIds(
+	blocks: { name: string; [ key: string ]: unknown }[]
+): string[] {
+	return blocks.flatMap( ( block ) => {
+		const innerBlocks = Array.isArray( block.innerBlocks )
+			? ( block.innerBlocks as typeof blocks )
+			: [];
+		const holdsOnlyLinks =
+			block.name === 'core/buttons' &&
+			innerBlocks.length > 0 &&
+			innerBlocks.every( isBreakoutLink );
 
-		return [ ...( isBreakoutLink( block ) || holdsOnlyLinks ? [ block.clientId as string ] : [] ), ...breakoutBlockIds( innerBlocks ) ];
+		return [
+			...( isBreakoutLink( block ) || holdsOnlyLinks
+				? [ block.clientId as string ]
+				: [] ),
+			...breakoutBlockIds( innerBlocks ),
+		];
 	} );
 }
 
@@ -4107,10 +4592,17 @@ function breakoutBlockIds( blocks: { name: string; [ key: string ]: unknown }[] 
  * @param {Object} block.attributes Block attributes.
  * @return {boolean} Whether it's such a title.
  */
-function isEntryLinkTitle( block: { name: string; attributes?: Record< string, unknown > } ): boolean {
+function isEntryLinkTitle( block: {
+	name: string;
+	attributes?: Record< string, unknown >;
+} ): boolean {
 	const className = block.attributes?.className;
 
-	return block.name === 'core/post-title' && typeof className === 'string' && className.split( ' ' ).includes( ENTRY_LINK_CLASS );
+	return (
+		block.name === 'core/post-title' &&
+		typeof className === 'string' &&
+		className.split( ' ' ).includes( ENTRY_LINK_CLASS )
+	);
 }
 
 /**
@@ -4122,8 +4614,10 @@ function isEntryLinkTitle( block: { name: string; attributes?: Record< string, u
  * @param {boolean}  entryLinksOnly Whether only titles carrying ENTRY_LINK_CLASS link.
  * @return {Object[]} The blocks with the titles linked.
  */
-function withLinkedTitle< T extends { name: string; [ key: string ]: unknown } >( blocks: T[], entryLinksOnly = false ): T[] {
-	return blocks.map( block => {
+function withLinkedTitle<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[], entryLinksOnly = false ): T[] {
+	return blocks.map( ( block ) => {
 		if (
 			block.name === 'core/post-title' &&
 			( ! entryLinksOnly ||
@@ -4146,8 +4640,11 @@ function withLinkedTitle< T extends { name: string; [ key: string ]: unknown } >
 		return Array.isArray( block.innerBlocks ) && block.innerBlocks.length
 			? {
 					...block,
-					innerBlocks: withLinkedTitle( block.innerBlocks as T[], entryLinksOnly ),
-			  }
+					innerBlocks: withLinkedTitle(
+						block.innerBlocks as T[],
+						entryLinksOnly
+					),
+				}
 			: block;
 	} );
 }
@@ -4161,10 +4658,17 @@ function withLinkedTitle< T extends { name: string; [ key: string ]: unknown } >
  * @param {Object} block.attributes Block attributes.
  * @return {boolean} Whether it's the Pinned group.
  */
-function isPinnedStack( block: { name: string; attributes?: Record< string, unknown > } ): boolean {
+function isPinnedStack( block: {
+	name: string;
+	attributes?: Record< string, unknown >;
+} ): boolean {
 	const className = block.attributes?.className;
 
-	return block.name === 'core/group' && typeof className === 'string' && className.split( ' ' ).includes( PINNED_STACK_CLASS );
+	return (
+		block.name === 'core/group' &&
+		typeof className === 'string' &&
+		className.split( ' ' ).includes( PINNED_STACK_CLASS )
+	);
 }
 
 /**
@@ -4175,10 +4679,16 @@ function isPinnedStack( block: { name: string; attributes?: Record< string, unkn
  * @return {Object[]} The groups.
  */
 function pinnedStackGroups< T extends { name: string } >( blocks: T[] ): T[] {
-	const pinnedGroup = blocks.find( isPinnedStack ) as ( T & { innerBlocks?: unknown } ) | undefined;
+	const pinnedGroup = blocks.find( isPinnedStack ) as
+		( T & { innerBlocks?: unknown } ) | undefined;
 
 	return Array.isArray( pinnedGroup?.innerBlocks )
-		? ( pinnedGroup.innerBlocks as T[] ).filter( block => isPinnedCard( block ) || isRegularEntry( block ) || isBreakoutEntry( block ) )
+		? ( pinnedGroup.innerBlocks as T[] ).filter(
+				( block ) =>
+					isPinnedCard( block ) ||
+					isRegularEntry( block ) ||
+					isBreakoutEntry( block )
+			)
 		: [];
 }
 
@@ -4195,13 +4705,18 @@ type InsetBlock = {
  * @param {string}   name   Block name.
  * @return {Object|undefined} The block.
  */
-function firstBlockNamed( blocks: InsetBlock[], name: string ): InsetBlock | undefined {
+function firstBlockNamed(
+	blocks: InsetBlock[],
+	name: string
+): InsetBlock | undefined {
 	for ( const block of blocks ) {
 		if ( block.name === name ) {
 			return block;
 		}
 
-		const found = Array.isArray( block.innerBlocks ) ? firstBlockNamed( block.innerBlocks as InsetBlock[], name ) : undefined;
+		const found = Array.isArray( block.innerBlocks )
+			? firstBlockNamed( block.innerBlocks as InsetBlock[], name )
+			: undefined;
 
 		if ( found ) {
 			return found;
@@ -4222,30 +4737,50 @@ function firstBlockNamed( blocks: InsetBlock[], name: string ): InsetBlock | und
  * @return {Object|undefined} The inset as a CSS length, and whether the row
  *                            stacks on phones; undefined without one.
  */
-function loadMoreInset( template: InsetBlock[] ): { inset: string; stacks: boolean } | undefined {
+function loadMoreInset(
+	template: InsetBlock[]
+): { inset: string; stacks: boolean } | undefined {
 	const entry = template.find( isRegularEntry );
-	const row = Array.isArray( entry?.innerBlocks ) ? firstBlockNamed( entry.innerBlocks as InsetBlock[], 'core/columns' ) : undefined;
-	const columns = Array.isArray( row?.innerBlocks ) ? ( row.innerBlocks as InsetBlock[] ) : [];
+	const row = Array.isArray( entry?.innerBlocks )
+		? firstBlockNamed( entry.innerBlocks as InsetBlock[], 'core/columns' )
+		: undefined;
+	const columns = Array.isArray( row?.innerBlocks )
+		? ( row.innerBlocks as InsetBlock[] )
+		: [];
 	const width = columns[ 0 ]?.attributes?.width;
 
 	if ( typeof width !== 'string' || width === '' ) {
 		return undefined;
 	}
 
-	const gap = ( row?.attributes?.style as { spacing?: { blockGap?: string | { left?: string } } } | undefined )?.spacing?.blockGap;
+	const gap = (
+		row?.attributes?.style as
+			{ spacing?: { blockGap?: string | { left?: string } } } | undefined
+	 )?.spacing?.blockGap;
 	const left = typeof gap === 'object' ? gap.left : gap;
 	// A unitless 0 isn't a length in calc().
-	const lengthCss = ( value?: string ) => ( value === '0' ? '0px' : blockGapCss( value ) );
+	const lengthCss = ( value?: string ) =>
+		value === '0' ? '0px' : blockGapCss( value );
 	const gapCss = lengthCss( left ) ?? 'var(--wp--style--block-gap, 2em)';
 	const parts = [ width, gapCss ];
-	const widths = columns.map( column => String( column.attributes?.width ?? '' ) );
+	const widths = columns.map( ( column ) =>
+		String( column.attributes?.width ?? '' )
+	);
 	let shrink = '';
 
-	if ( widths.length > 1 && widths.every( value => /^\d+(\.\d+)?%$/.test( value ) ) ) {
-		const total = widths.reduce( ( sum, value ) => sum + parseFloat( value ), 0 );
+	if (
+		widths.length > 1 &&
+		widths.every( ( value ) => /^\d+(\.\d+)?%$/.test( value ) )
+	) {
+		const total = widths.reduce(
+			( sum, value ) => sum + parseFloat( value ),
+			0
+		);
 
 		if ( total > 0 ) {
-			shrink = ` - max(0px, ${ total }% - 100% + ${ widths.length - 1 } * ${ gapCss }) * ${
+			shrink = ` - max(0px, ${ total }% - 100% + ${
+				widths.length - 1
+			} * ${ gapCss }) * ${
 				Math.round( ( parseFloat( width ) / total ) * 10000 ) / 10000
 			}`;
 		}
@@ -4260,7 +4795,7 @@ function loadMoreInset( template: InsetBlock[] ): { inset: string; stacks: boole
 	const border = textStyle?.border?.left?.width ?? textStyle?.border?.width;
 	const padding = textStyle?.spacing?.padding?.left;
 
-	[ border, padding ].forEach( length => {
+	[ border, padding ].forEach( ( length ) => {
 		const css = lengthCss( length );
 
 		if ( css ) {
@@ -4288,7 +4823,9 @@ function loadMoreInset( template: InsetBlock[] ): { inset: string; stacks: boole
  * @param {Object[]} template The layout's per-entry blocks.
  * @return {Object} The properties, empty without an inset.
  */
-function loadMoreInsetStyle( template: InsetBlock[] ): Record< string, string > {
+function loadMoreInsetStyle(
+	template: InsetBlock[]
+): Record< string, string > {
 	const inset = loadMoreInset( template );
 
 	if ( ! inset ) {
@@ -4300,8 +4837,9 @@ function loadMoreInsetStyle( template: InsetBlock[] ): Record< string, string > 
 		...( inset.stacks
 			? {}
 			: {
-					'--newspack-rolling-coverage-load-more-inset-narrow': inset.inset,
-			  } ),
+					'--newspack-rolling-coverage-load-more-inset-narrow':
+						inset.inset,
+				} ),
 	};
 }
 
@@ -4313,8 +4851,11 @@ function loadMoreInsetStyle( template: InsetBlock[] ): Record< string, string > 
  * @return {boolean} Whether its Buttons block justifies its content left.
  */
 function startsAtInlineStart( block: InsetBlock ): boolean {
-	const buttons = Array.isArray( block.innerBlocks ) ? firstBlockNamed( block.innerBlocks as InsetBlock[], 'core/buttons' ) : undefined;
-	const layout = buttons?.attributes?.layout as { justifyContent?: string } | undefined;
+	const buttons = Array.isArray( block.innerBlocks )
+		? firstBlockNamed( block.innerBlocks as InsetBlock[], 'core/buttons' )
+		: undefined;
+	const layout = buttons?.attributes?.layout as
+		{ justifyContent?: string } | undefined;
 
 	return ( layout?.justifyContent ?? 'left' ) === 'left';
 }
@@ -4328,10 +4869,17 @@ function startsAtInlineStart( block: InsetBlock ): boolean {
  * @param {Object} block.attributes Block attributes.
  * @return {boolean} Whether it's the pinned card.
  */
-function isPinnedCard( block: { name: string; attributes?: Record< string, unknown > } ): boolean {
+function isPinnedCard( block: {
+	name: string;
+	attributes?: Record< string, unknown >;
+} ): boolean {
 	const className = block.attributes?.className;
 
-	return block.name === 'core/group' && typeof className === 'string' && className.split( ' ' ).includes( PINNED_CARD_CLASS );
+	return (
+		block.name === 'core/group' &&
+		typeof className === 'string' &&
+		className.split( ' ' ).includes( PINNED_CARD_CLASS )
+	);
 }
 
 /**
@@ -4343,10 +4891,17 @@ function isPinnedCard( block: { name: string; attributes?: Record< string, unkno
  * @param {Object} block.attributes Block attributes.
  * @return {boolean} Whether it's the entry group.
  */
-function isRegularEntry( block: { name: string; attributes?: Record< string, unknown > } ): boolean {
+function isRegularEntry( block: {
+	name: string;
+	attributes?: Record< string, unknown >;
+} ): boolean {
 	const className = block.attributes?.className;
 
-	return block.name === 'core/group' && typeof className === 'string' && className.split( ' ' ).includes( REGULAR_ENTRY_CLASS );
+	return (
+		block.name === 'core/group' &&
+		typeof className === 'string' &&
+		className.split( ' ' ).includes( REGULAR_ENTRY_CLASS )
+	);
 }
 
 /**
@@ -4358,10 +4913,17 @@ function isRegularEntry( block: { name: string; attributes?: Record< string, unk
  * @param {Object} block.attributes Block attributes.
  * @return {boolean} Whether it's the Full Story Entry group.
  */
-function isBreakoutEntry( block: { name: string; attributes?: Record< string, unknown > } ): boolean {
+function isBreakoutEntry( block: {
+	name: string;
+	attributes?: Record< string, unknown >;
+} ): boolean {
 	const className = block.attributes?.className;
 
-	return block.name === 'core/group' && typeof className === 'string' && className.split( ' ' ).includes( BREAKOUT_ENTRY_CLASS );
+	return (
+		block.name === 'core/group' &&
+		typeof className === 'string' &&
+		className.split( ' ' ).includes( BREAKOUT_ENTRY_CLASS )
+	);
 }
 
 /**
@@ -4381,33 +4943,37 @@ function isBreakoutEntry( block: { name: string; attributes?: Record< string, un
  *                                 through the Full Story Entry group.
  * @return {Object[]} The blocks that kind of entry shows.
  */
-function forEntryKind< T extends { name: string; attributes?: Record< string, unknown > } >(
-	blocks: T[],
-	isPinned: boolean,
-	isFullStory = false
-): T[] {
+function forEntryKind<
+	T extends { name: string; attributes?: Record< string, unknown > },
+>( blocks: T[], isPinned: boolean, isFullStory = false ): T[] {
 	if ( blocks.some( isPinnedStack ) ) {
 		if ( isPinned ) {
 			const groups = pinnedStackGroups( blocks );
 			const breakouts = groups.filter( isBreakoutEntry );
 
-			return isFullStory && breakouts.length ? breakouts : groups.filter( block => ! isBreakoutEntry( block ) );
+			return isFullStory && breakouts.length
+				? breakouts
+				: groups.filter( ( block ) => ! isBreakoutEntry( block ) );
 		}
 
-		blocks = blocks.filter( block => ! isPinnedStack( block ) );
+		blocks = blocks.filter( ( block ) => ! isPinnedStack( block ) );
 	}
 
 	if ( isFullStory && blocks.some( isBreakoutEntry ) ) {
-		return blocks.filter( block => ! isPinnedCard( block ) && ! isRegularEntry( block ) );
+		return blocks.filter(
+			( block ) => ! isPinnedCard( block ) && ! isRegularEntry( block )
+		);
 	}
 
-	const kinds = blocks.filter( block => ! isBreakoutEntry( block ) );
+	const kinds = blocks.filter( ( block ) => ! isBreakoutEntry( block ) );
 
 	if ( ! kinds.some( isPinnedCard ) || ! kinds.some( isRegularEntry ) ) {
 		return kinds;
 	}
 
-	return kinds.filter( block => ! ( isPinned ? isRegularEntry : isPinnedCard )( block ) );
+	return kinds.filter(
+		( block ) => ! ( isPinned ? isRegularEntry : isPinnedCard )( block )
+	);
 }
 
 /**
@@ -4424,7 +4990,12 @@ function hasPinnedCard(
 		innerBlocks?: unknown;
 	}[]
 ): boolean {
-	return blocks.some( block => isPinnedCard( block ) || ( Array.isArray( block.innerBlocks ) && hasPinnedCard( block.innerBlocks ) ) );
+	return blocks.some(
+		( block ) =>
+			isPinnedCard( block ) ||
+			( Array.isArray( block.innerBlocks ) &&
+				hasPinnedCard( block.innerBlocks ) )
+	);
 }
 
 /**
@@ -4435,15 +5006,19 @@ function hasPinnedCard(
  * @param {Object[]} blocks The template blocks.
  * @return {Object[]} The blocks an unpinned entry shows.
  */
-function withoutPinnedCard< T extends { name: string; [ key: string ]: unknown } >( blocks: T[] ): T[] {
-	return blocks.flatMap( block => {
+function withoutPinnedCard<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[] ): T[] {
+	return blocks.flatMap( ( block ) => {
 		if ( ! Array.isArray( block.innerBlocks ) ) {
 			return [ block ];
 		}
 
 		const innerBlocks = withoutPinnedCard( block.innerBlocks as T[] );
 
-		return isPinnedCard( block ) ? innerBlocks : [ { ...block, innerBlocks } ];
+		return isPinnedCard( block )
+			? innerBlocks
+			: [ { ...block, innerBlocks } ];
 	} );
 }
 
@@ -4468,10 +5043,19 @@ function withoutClosingSeparator<
 		return blocks.slice( 0, -1 );
 	}
 
-	const innerBlocks = Array.isArray( last?.innerBlocks ) ? ( last.innerBlocks as { name: string }[] ) : [];
+	const innerBlocks = Array.isArray( last?.innerBlocks )
+		? ( last.innerBlocks as { name: string }[] )
+		: [];
 
-	if ( last && ( isRegularEntry( last ) || isBreakoutEntry( last ) ) && innerBlocks.at( -1 )?.name === 'core/separator' ) {
-		return [ ...blocks.slice( 0, -1 ), { ...last, innerBlocks: innerBlocks.slice( 0, -1 ) } ];
+	if (
+		last &&
+		( isRegularEntry( last ) || isBreakoutEntry( last ) ) &&
+		innerBlocks.at( -1 )?.name === 'core/separator'
+	) {
+		return [
+			...blocks.slice( 0, -1 ),
+			{ ...last, innerBlocks: innerBlocks.slice( 0, -1 ) },
+		];
 	}
 
 	return blocks;
@@ -4486,8 +5070,10 @@ function withoutClosingSeparator<
  * @param {Object[]} blocks The template blocks.
  * @return {Object[]} The blocks without featured images.
  */
-function withoutFeaturedImage< T extends { name: string; [ key: string ]: unknown } >( blocks: T[] ): T[] {
-	return blocks.flatMap( block => {
+function withoutFeaturedImage<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[] ): T[] {
+	return blocks.flatMap( ( block ) => {
 		if ( block.name === 'core/post-featured-image' ) {
 			return [];
 		}
@@ -4498,7 +5084,11 @@ function withoutFeaturedImage< T extends { name: string; [ key: string ]: unknow
 
 		const innerBlocks = withoutFeaturedImage( block.innerBlocks as T[] );
 
-		if ( EMPTIED_CONTAINERS.includes( block.name ) && block.innerBlocks.length > 0 && innerBlocks.length === 0 ) {
+		if (
+			EMPTIED_CONTAINERS.includes( block.name ) &&
+			block.innerBlocks.length > 0 &&
+			innerBlocks.length === 0
+		) {
 			return [];
 		}
 
@@ -4515,17 +5105,25 @@ function withoutFeaturedImage< T extends { name: string; [ key: string ]: unknow
  * @param {Object[]} blocks The blocks.
  * @return {string[]} Client IDs.
  */
-function featuredImageBlockIds( blocks: { name: string; [ key: string ]: unknown }[] ): string[] {
-	return blocks.flatMap( block => {
+function featuredImageBlockIds(
+	blocks: { name: string; [ key: string ]: unknown }[]
+): string[] {
+	return blocks.flatMap( ( block ) => {
 		if ( block.name === 'core/post-featured-image' ) {
 			return [ block.clientId as string ];
 		}
 
-		const inner = Array.isArray( block.innerBlocks ) ? ( block.innerBlocks as typeof blocks ) : [];
+		const inner = Array.isArray( block.innerBlocks )
+			? ( block.innerBlocks as typeof blocks )
+			: [];
 		const ids = featuredImageBlockIds( inner );
 		const innerIds = new Set( ids );
 		const isEmptied =
-			EMPTIED_CONTAINERS.includes( block.name ) && inner.length > 0 && inner.every( child => innerIds.has( child.clientId as string ) );
+			EMPTIED_CONTAINERS.includes( block.name ) &&
+			inner.length > 0 &&
+			inner.every( ( child ) =>
+				innerIds.has( child.clientId as string )
+			);
 
 		return isEmptied ? [ ...ids, block.clientId as string ] : ids;
 	} );
@@ -4538,7 +5136,9 @@ function featuredImageBlockIds( blocks: { name: string; [ key: string ]: unknown
  * @param {Object} block The block.
  * @return {Object} The block without its bottom margin.
  */
-function withoutBottomMargin< T extends { [ key: string ]: unknown } >( block: T ): T {
+function withoutBottomMargin< T extends { [ key: string ]: unknown } >(
+	block: T
+): T {
 	const attributes = ( block.attributes ?? {} ) as {
 		style?: { spacing?: { margin?: Record< string, unknown > } };
 	};
@@ -4571,11 +5171,13 @@ function withoutBottomMargin< T extends { [ key: string ]: unknown } >( block: T
  * @param {boolean}  options.isLastCard Whether the card drops its own.
  * @return {Object[]} The blocks with the card changed.
  */
-function withShapedPinnedCard< T extends { name: string; [ key: string ]: unknown } >(
+function withShapedPinnedCard<
+	T extends { name: string; [ key: string ]: unknown },
+>(
 	blocks: T[],
 	{ closeUp, isLastCard }: { closeUp: boolean; isLastCard: boolean }
 ): T[] {
-	return blocks.map( block => {
+	return blocks.map( ( block ) => {
 		if ( ! Array.isArray( block.innerBlocks ) ) {
 			return block;
 		}
@@ -4595,7 +5197,13 @@ function withShapedPinnedCard< T extends { name: string; [ key: string ]: unknow
 		const last = innerBlocks.at( -1 );
 		const card = {
 			...block,
-			innerBlocks: closeUp && last ? [ ...innerBlocks.slice( 0, -1 ), withoutBottomMargin( last ) ] : innerBlocks,
+			innerBlocks:
+				closeUp && last
+					? [
+							...innerBlocks.slice( 0, -1 ),
+							withoutBottomMargin( last ),
+						]
+					: innerBlocks,
 		};
 
 		return isLastCard ? withoutBottomMargin( card ) : card;
@@ -4608,8 +5216,15 @@ function withShapedPinnedCard< T extends { name: string; [ key: string ]: unknow
  * @param {Object[]} blocks The blocks.
  * @return {boolean} Whether a Post Title is among them.
  */
-function holdsPostTitle( blocks: { name: string; innerBlocks?: unknown }[] ): boolean {
-	return blocks.some( block => block.name === 'core/post-title' || ( Array.isArray( block.innerBlocks ) && holdsPostTitle( block.innerBlocks ) ) );
+function holdsPostTitle(
+	blocks: { name: string; innerBlocks?: unknown }[]
+): boolean {
+	return blocks.some(
+		( block ) =>
+			block.name === 'core/post-title' ||
+			( Array.isArray( block.innerBlocks ) &&
+				holdsPostTitle( block.innerBlocks ) )
+	);
 }
 
 /**
@@ -4620,8 +5235,10 @@ function holdsPostTitle( blocks: { name: string; innerBlocks?: unknown }[] ): bo
  * @param {Object[]} blocks The template blocks.
  * @return {Object[]} The blocks an entry without a title shows.
  */
-function withCenteredTitleRows< T extends { name: string; [ key: string ]: unknown } >( blocks: T[] ): T[] {
-	return blocks.map( block => {
+function withCenteredTitleRows<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[] ): T[] {
+	return blocks.map( ( block ) => {
 		if ( ! Array.isArray( block.innerBlocks ) ) {
 			return block;
 		}
@@ -4647,7 +5264,7 @@ function withCenteredTitleRows< T extends { name: string; [ key: string ]: unkno
 							verticalAlignment: 'center',
 						},
 					},
-			  }
+				}
 			: { ...block, innerBlocks };
 	} );
 }
@@ -4661,10 +5278,12 @@ function withCenteredTitleRows< T extends { name: string; [ key: string ]: unkno
  * @param {Object[]} blocks The template blocks.
  * @return {Object[]} The blocks without Post Title.
  */
-function withoutPostTitle< T extends { name: string; [ key: string ]: unknown } >( blocks: T[] ): T[] {
+function withoutPostTitle<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[] ): T[] {
 	return blocks
 		.filter(
-			block =>
+			( block ) =>
 				block.name !== 'core/post-title' ||
 				isEntryLinkTitle(
 					block as {
@@ -4673,12 +5292,14 @@ function withoutPostTitle< T extends { name: string; [ key: string ]: unknown } 
 					}
 				)
 		)
-		.map( block =>
+		.map( ( block ) =>
 			Array.isArray( block.innerBlocks )
 				? {
 						...block,
-						innerBlocks: withoutPostTitle( block.innerBlocks as T[] ),
-				  }
+						innerBlocks: withoutPostTitle(
+							block.innerBlocks as T[]
+						),
+					}
 				: block
 		);
 }
@@ -4695,16 +5316,28 @@ function withoutPostTitle< T extends { name: string; [ key: string ]: unknown } 
  * @param {string}   text   The entry's opening words, from the server.
  * @return {Object[]} The blocks with those titles filled in.
  */
-function withEntryLinkTitleText< T extends { name: string; [ key: string ]: unknown } >( blocks: T[], text: string ): T[] {
-	return blocks.flatMap( block => {
-		const attributes = ( block.attributes ?? {} ) as Record< string, unknown >;
+function withEntryLinkTitleText<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[], text: string ): T[] {
+	return blocks.flatMap( ( block ) => {
+		const attributes = ( block.attributes ?? {} ) as Record<
+			string,
+			unknown
+		>;
 
 		if ( isEntryLinkTitle( { name: block.name, attributes } ) ) {
 			if ( ! text ) {
 				return [];
 			}
 
-			const { isLink, linkTarget, rel, level = 2, className, ...settings } = attributes;
+			const {
+				isLink,
+				linkTarget,
+				rel,
+				level = 2,
+				className,
+				...settings
+			} = attributes;
 			const content = `<a href="#">${ escapeHTML( text ) }</a>`;
 
 			return [
@@ -4725,8 +5358,11 @@ function withEntryLinkTitleText< T extends { name: string; [ key: string ]: unkn
 			Array.isArray( block.innerBlocks )
 				? {
 						...block,
-						innerBlocks: withEntryLinkTitleText( block.innerBlocks as T[], text ),
-				  }
+						innerBlocks: withEntryLinkTitleText(
+							block.innerBlocks as T[],
+							text
+						),
+					}
 				: block,
 		];
 	} );
@@ -4747,7 +5383,9 @@ function withEntryLinkTitleText< T extends { name: string; [ key: string ]: unkn
  * @param {boolean}  drops.preserveNewspackAuthors Whether Newspack author blocks stay.
  * @return {Object[]} The blocks without them.
  */
-function withoutAuthorBlocks< T extends { name: string; [ key: string ]: unknown } >(
+function withoutAuthorBlocks<
+	T extends { name: string; [ key: string ]: unknown },
+>(
 	blocks: T[],
 	drops: {
 		name: boolean;
@@ -4757,11 +5395,19 @@ function withoutAuthorBlocks< T extends { name: string; [ key: string ]: unknown
 	}
 ): T[] {
 	return blocks.flatMap( ( block ): T[] => {
-		const innerBlocks = Array.isArray( block.innerBlocks ) ? ( block.innerBlocks as T[] ) : null;
+		const innerBlocks = Array.isArray( block.innerBlocks )
+			? ( block.innerBlocks as T[] )
+			: null;
 
 		if (
-			( drops.avatars && ( block.name === 'core/avatar' || ( ! drops.preserveNewspackAuthors && block.name === 'newspack/avatar' ) ) ) ||
-			( drops.name && ( block.name === 'core/post-author-name' || ( ! drops.preserveNewspackAuthors && block.name === 'newspack/byline' ) ) )
+			( drops.avatars &&
+				( block.name === 'core/avatar' ||
+					( ! drops.preserveNewspackAuthors &&
+						block.name === 'newspack/avatar' ) ) ) ||
+			( drops.name &&
+				( block.name === 'core/post-author-name' ||
+					( ! drops.preserveNewspackAuthors &&
+						block.name === 'newspack/byline' ) ) )
 		) {
 			return [];
 		}
@@ -4770,7 +5416,9 @@ function withoutAuthorBlocks< T extends { name: string; [ key: string ]: unknown
 			drops.avatarColumns &&
 			block.name === 'core/column' &&
 			innerBlocks?.length === 1 &&
-			[ 'core/avatar', 'newspack/avatar' ].includes( innerBlocks[ 0 ].name )
+			[ 'core/avatar', 'newspack/avatar' ].includes(
+				innerBlocks[ 0 ].name
+			)
 		) {
 			return [];
 		}
@@ -4781,7 +5429,11 @@ function withoutAuthorBlocks< T extends { name: string; [ key: string ]: unknown
 
 		const kept = withoutAuthorBlocks( innerBlocks, drops );
 
-		if ( block.name === 'core/group' && innerBlocks.length > 0 && kept.length === 0 ) {
+		if (
+			block.name === 'core/group' &&
+			innerBlocks.length > 0 &&
+			kept.length === 0
+		) {
 			return [];
 		}
 
@@ -4797,7 +5449,10 @@ function withoutAuthorBlocks< T extends { name: string; [ key: string ]: unknown
  * @param {Object[]} blocks The template blocks.
  * @return {Object[]} The blocks without the byline.
  */
-function withoutByline< T extends { name: string; [ key: string ]: unknown } >( blocks: T[], preserveNewspackAuthors = false ): T[] {
+function withoutByline< T extends { name: string; [ key: string ]: unknown } >(
+	blocks: T[],
+	preserveNewspackAuthors = false
+): T[] {
 	return withoutAuthorBlocks( blocks, {
 		name: true,
 		avatars: true,
@@ -4818,7 +5473,9 @@ function withoutByline< T extends { name: string; [ key: string ]: unknown } >( 
  * @param {boolean}  showAvatar The block's Author avatar setting.
  * @return {Object[]} The blocks as the settings show them.
  */
-function withAuthorSettings< T extends { name: string; [ key: string ]: unknown } >( blocks: T[], showAuthor: boolean, showAvatar: boolean ): T[] {
+function withAuthorSettings<
+	T extends { name: string; [ key: string ]: unknown },
+>( blocks: T[], showAuthor: boolean, showAvatar: boolean ): T[] {
 	if ( showAuthor && showAvatar ) {
 		return blocks;
 	}

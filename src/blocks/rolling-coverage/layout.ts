@@ -73,7 +73,13 @@ import type { EntryContext, TemplateBlocks, TemplateItem } from './types';
 
 export const BLOCK_NAME = metadata.name;
 
-export { FOLLOW_BLOCK_NAME, CHECK_UPDATES_BLOCK_NAME, LOAD_MORE_BLOCK_NAME, UPDATE_TIMER_BLOCK_NAME, SCOREBOARD_BLOCK_NAME };
+export {
+	FOLLOW_BLOCK_NAME,
+	CHECK_UPDATES_BLOCK_NAME,
+	LOAD_MORE_BLOCK_NAME,
+	UPDATE_TIMER_BLOCK_NAME,
+	SCOREBOARD_BLOCK_NAME,
+};
 
 type PaletteColor = { slug: string };
 
@@ -94,7 +100,9 @@ function palette(): PaletteColor[] {
 			};
 		}
 	 ).getSettings();
-	const origins = Object.values( settings.__experimentalFeatures?.color?.palette ?? {} );
+	const origins = Object.values(
+		settings.__experimentalFeatures?.color?.palette ?? {}
+	);
 
 	return [ ...origins.flat(), ...( settings.colors ?? [] ) ];
 }
@@ -105,7 +113,7 @@ function palette(): PaletteColor[] {
  * @return {string[]} Color slugs.
  */
 function paletteSlugs(): string[] {
-	return palette().map( color => color.slug );
+	return palette().map( ( color ) => color.slug );
 }
 
 /**
@@ -126,7 +134,9 @@ function themeFontSizeSlugs(): string[] {
 		}
 	 ).getSettings();
 
-	return ( settings.__experimentalFeatures?.typography?.fontSizes?.theme ?? [] ).map( size => size.slug );
+	return (
+		settings.__experimentalFeatures?.typography?.fontSizes?.theme ?? []
+	).map( ( size ) => size.slug );
 }
 
 /**
@@ -136,7 +146,13 @@ function themeFontSizeSlugs(): string[] {
  * @return {TemplateItem[]} The template.
  */
 export function innerTemplate(): TemplateItem[] {
-	return [ feedTemplate( [ summaryCard( 3 ), ...bulletinEntryTemplate( paletteSlugs() ), loadMoreBlock() ] ) ];
+	return [
+		feedTemplate( [
+			summaryCard( 3 ),
+			...bulletinEntryTemplate( paletteSlugs() ),
+			loadMoreBlock(),
+		] ),
+	];
 }
 
 /**
@@ -208,7 +224,13 @@ export function clockInnerTemplate(): TemplateItem[] {
  * @return {TemplateItem[]} The template.
  */
 export function marginInnerTemplate(): TemplateItem[] {
-	return [ feedTemplate( [ summaryCard( 4 ), ...marginEntryTemplate( paletteSlugs() ), loadMoreBlock() ] ) ];
+	return [
+		feedTemplate( [
+			summaryCard( 4 ),
+			...marginEntryTemplate( paletteSlugs() ),
+			loadMoreBlock(),
+		] ),
+	];
 }
 
 /**
@@ -220,7 +242,11 @@ export function marginInnerTemplate(): TemplateItem[] {
 export function minuteInnerTemplate(): TemplateItem[] {
 	return [
 		feedTemplate(
-			[ summaryCard( 4 ), ...minuteEntryTemplate( paletteSlugs() ), loadMoreBlock( loadMoreTopUp( '30' ) ) ],
+			[
+				summaryCard( 4 ),
+				...minuteEntryTemplate( paletteSlugs() ),
+				loadMoreBlock( loadMoreTopUp( '30' ) ),
+			],
 			'var:preset|spacing|30'
 		),
 	];
@@ -256,7 +282,11 @@ export function bylineInnerTemplate(): TemplateItem[] {
 export function tickerInnerTemplate(): TemplateItem[] {
 	return [
 		feedTemplate(
-			[ tickerHeader( themeFontSizeSlugs() ), ...tickerEntryTemplate( paletteSlugs() ), allUpdatesLink() ],
+			[
+				tickerHeader( themeFontSizeSlugs() ),
+				...tickerEntryTemplate( paletteSlugs() ),
+				allUpdatesLink(),
+			],
 			'var:preset|spacing|40',
 			{},
 			TICKER_FEED_LAYOUT,
@@ -301,7 +331,15 @@ export function splitInnerTemplate(): TemplateItem[] {
  * @return {TemplateItem[]} The template.
  */
 export function wireInnerTemplate(): TemplateItem[] {
-	return [ feedTemplate( [ ...wireEntryTemplate( paletteSlugs(), themeFontSizeSlugs() ), allUpdatesLink() ], 'var:preset|spacing|30' ) ];
+	return [
+		feedTemplate(
+			[
+				...wireEntryTemplate( paletteSlugs(), themeFontSizeSlugs() ),
+				allUpdatesLink(),
+			],
+			'var:preset|spacing|30'
+		),
+	];
 }
 
 /**
@@ -314,7 +352,11 @@ export function wireInnerTemplate(): TemplateItem[] {
 export function digestInnerTemplate(): TemplateItem[] {
 	return [
 		feedTemplate(
-			[ coverageNameHeading(), ...digestEntryTemplate( paletteSlugs(), themeFontSizeSlugs() ), digestFooter() ],
+			[
+				coverageNameHeading(),
+				...digestEntryTemplate( paletteSlugs(), themeFontSizeSlugs() ),
+				digestFooter(),
+			],
 			'var:preset|spacing|30',
 			DIGEST_FEED_STYLE
 		),
@@ -334,7 +376,14 @@ export function flashInnerTemplate(): TemplateItem[] {
 	return [
 		flashBar(
 			feedTemplate(
-				[ [ STATUS_BLOCK_NAME, { backgroundColors: { active: 'base' } } ], ...flashEntryTemplate(), allUpdatesLink() ],
+				[
+					[
+						STATUS_BLOCK_NAME,
+						{ backgroundColors: { active: 'base' } },
+					],
+					...flashEntryTemplate(),
+					allUpdatesLink(),
+				],
 				'var:preset|spacing|30',
 				{},
 				FLASH_FEED_LAYOUT,
@@ -357,7 +406,10 @@ export function alertInnerTemplate(): TemplateItem[] {
 	return [
 		feedTemplate(
 			[
-				[ STATUS_BLOCK_NAME, { backgroundColors: { active: 'accent' } } ],
+				[
+					STATUS_BLOCK_NAME,
+					{ backgroundColors: { active: 'accent' } },
+				],
 				coverageNameHeading( 'small', {
 					className: 'newspack-rolling-coverage-name',
 					style: { layout: { selfStretch: 'fill' } },
@@ -413,7 +465,10 @@ type PreviewTemplates = {
  *                                     fullStoryTakesPinned()).
  * @return {boolean} Whether the entry is a Full Story entry.
  */
-export function isFullStoryContext( context: EntryContext, takesPinned = false ): boolean {
+export function isFullStoryContext(
+	context: EntryContext,
+	takesPinned = false
+): boolean {
 	return ( ! context.pinned || takesPinned ) && Boolean( context.breakout );
 }
 
@@ -438,7 +493,10 @@ export function isFullStoryContext( context: EntryContext, takesPinned = false )
  * @param {EntryContext} context                               The entry.
  * @return {TemplateBlocks} The blocks to preview the entry with.
  */
-export function previewTemplateFor( templates: PreviewTemplates, context: EntryContext ): TemplateBlocks {
+export function previewTemplateFor(
+	templates: PreviewTemplates,
+	context: EntryContext
+): TemplateBlocks {
 	const [ fullStory, fullStoryWithoutImage ] = context.pinned
 		? [ templates.pinnedFullStory, templates.pinnedFullStoryWithoutImage ]
 		: [ templates.fullStory, templates.fullStoryWithoutImage ];
@@ -451,7 +509,9 @@ export function previewTemplateFor( templates: PreviewTemplates, context: EntryC
 		return context.pinned ? templates.pinned : templates.unpinned;
 	}
 
-	return context.pinned ? templates.pinnedWithoutBreakout : templates.unpinnedWithoutBreakout;
+	return context.pinned
+		? templates.pinnedWithoutBreakout
+		: templates.unpinnedWithoutBreakout;
 }
 
 /**
@@ -461,8 +521,16 @@ export function previewTemplateFor( templates: PreviewTemplates, context: EntryC
  * @param {Function} change    Returns a variant changed.
  * @return {Object} The changed variants.
  */
-function mapTemplates( templates: PreviewTemplates, change: ( blocks: TemplateBlocks ) => TemplateBlocks ): PreviewTemplates {
-	return Object.fromEntries( Object.entries( templates ).map( ( [ key, blocks ] ) => [ key, blocks && change( blocks ) ] ) ) as PreviewTemplates;
+function mapTemplates(
+	templates: PreviewTemplates,
+	change: ( blocks: TemplateBlocks ) => TemplateBlocks
+): PreviewTemplates {
+	return Object.fromEntries(
+		Object.entries( templates ).map( ( [ key, blocks ] ) => [
+			key,
+			blocks && change( blocks ),
+		] )
+	) as PreviewTemplates;
 }
 
 /**
@@ -472,8 +540,13 @@ function mapTemplates( templates: PreviewTemplates, change: ( blocks: TemplateBl
  * @param {Object} templates Template variants, as previewTemplateFor() takes them.
  * @return {Object} The same variants without the byline.
  */
-function withoutBylines( templates: PreviewTemplates, preserveNewspackAuthors = false ): PreviewTemplates {
-	return mapTemplates( templates, blocks => withoutByline( blocks, preserveNewspackAuthors ) );
+function withoutBylines(
+	templates: PreviewTemplates,
+	preserveNewspackAuthors = false
+): PreviewTemplates {
+	return mapTemplates( templates, ( blocks ) =>
+		withoutByline( blocks, preserveNewspackAuthors )
+	);
 }
 
 /**
@@ -486,7 +559,11 @@ function withoutBylines( templates: PreviewTemplates, preserveNewspackAuthors = 
  * @param {boolean}      takesPinned  Whether that group takes pinned entries.
  * @return {boolean} Whether it previews as untitled.
  */
-function isUntitled( context: EntryContext, hasFullStory: boolean, takesPinned: boolean ): boolean {
+function isUntitled(
+	context: EntryContext,
+	hasFullStory: boolean,
+	takesPinned: boolean
+): boolean {
 	if ( hasFullStory && isFullStoryContext( context, takesPinned ) ) {
 		return context.breakout?.title === '' && context.hasTitle === false;
 	}
@@ -513,7 +590,10 @@ export function useLayoutPreview(
 	entryContexts: EntryContext[],
 	entriesPerPage: number,
 	isLastPage = false,
-	{ showAuthor = true, showAvatar = true }: { showAuthor?: boolean; showAvatar?: boolean } = {}
+	{
+		showAuthor = true,
+		showAvatar = true,
+	}: { showAuthor?: boolean; showAvatar?: boolean } = {}
 ): {
 	headerBlocks: TemplateBlocks;
 	footerBlocks: TemplateBlocks;
@@ -530,41 +610,72 @@ export function useLayoutPreview(
 			footerBlocks: footer,
 		};
 	}, [ allBlocks ] );
-	const hasFullStory = [ ...templateBlocks, ...pinnedStackGroups( templateBlocks ) ].some( isBreakoutEntry );
+	const hasFullStory = [
+		...templateBlocks,
+		...pinnedStackGroups( templateBlocks ),
+	].some( isBreakoutEntry );
 	const takesPinned = fullStoryTakesPinned( templateBlocks );
-	const hasBotEntry = entryContexts.some( context => context.isBotAuthored );
-	const hasBotEntryWithAlternativeByline = entryContexts.some( context => context.isBotAuthored && context.hasAlternativeByline );
+	const hasBotEntry = entryContexts.some(
+		( context ) => context.isBotAuthored
+	);
+	const hasBotEntryWithAlternativeByline = entryContexts.some(
+		( context ) => context.isBotAuthored && context.hasAlternativeByline
+	);
 	const previewTemplates = useMemo( () => {
-		const entryBlocks = withAuthorSettings( templateBlocks, showAuthor, showAvatar );
+		const entryBlocks = withAuthorSettings(
+			templateBlocks,
+			showAuthor,
+			showAvatar
+		);
 		const pinnedBlocks = forEntryKind( entryBlocks, true );
 		const hasCard = hasPinnedCard( pinnedBlocks );
-		const pinned = hasCard ? withoutClosingSeparator( pinnedBlocks ) : pinnedBlocks;
-		const unpinned = withoutPinnedCard( withoutPinnedRow( forEntryKind( entryBlocks, false ) ) );
-		const fullStoryBlocks = hasFullStory ? withoutPinnedCard( forEntryKind( entryBlocks, false, true ) ) : undefined;
-		const fullStory = fullStoryBlocks && withLinkedTitle( withoutPinnedRow( fullStoryBlocks ) );
+		const pinned = hasCard
+			? withoutClosingSeparator( pinnedBlocks )
+			: pinnedBlocks;
+		const unpinned = withoutPinnedCard(
+			withoutPinnedRow( forEntryKind( entryBlocks, false ) )
+		);
+		const fullStoryBlocks = hasFullStory
+			? withoutPinnedCard( forEntryKind( entryBlocks, false, true ) )
+			: undefined;
+		const fullStory =
+			fullStoryBlocks &&
+			withLinkedTitle( withoutPinnedRow( fullStoryBlocks ) );
 		const pinnedFullStory =
-			hasFullStory && takesPinned ? withLinkedTitle( withoutPinnedCard( forEntryKind( entryBlocks, true, true ) ) ) : undefined;
+			hasFullStory && takesPinned
+				? withLinkedTitle(
+						withoutPinnedCard(
+							forEntryKind( entryBlocks, true, true )
+						)
+					)
+				: undefined;
 
-		const asUntitled = ( blocks: TemplateBlocks ) => withoutPostTitle( withCenteredTitleRows( blocks ) );
+		const asUntitled = ( blocks: TemplateBlocks ) =>
+			withoutPostTitle( withCenteredTitleRows( blocks ) );
 		const titled: PreviewTemplates = {
 			pinned: withLinkedTitle( pinned ),
 			unpinned: withLinkedTitle( unpinned ),
-			pinnedWithoutBreakout: withShapedPinnedCard( withLinkedTitle( withoutBreakoutLink( pinned ), true ), {
-				closeUp: true,
-				isLastCard: false,
-			} ),
-			unpinnedWithoutBreakout: withLinkedTitle( withoutBreakoutLink( unpinned ), true ),
+			pinnedWithoutBreakout: withShapedPinnedCard(
+				withLinkedTitle( withoutBreakoutLink( pinned ), true ),
+				{ closeUp: true, isLastCard: false }
+			),
+			unpinnedWithoutBreakout: withLinkedTitle(
+				withoutBreakoutLink( unpinned ),
+				true
+			),
 			...( fullStory
 				? {
 						fullStory,
-						fullStoryWithoutImage: withoutFeaturedImage( fullStory ),
-				  }
+						fullStoryWithoutImage:
+							withoutFeaturedImage( fullStory ),
+					}
 				: {} ),
 			...( pinnedFullStory
 				? {
 						pinnedFullStory,
-						pinnedFullStoryWithoutImage: withoutFeaturedImage( pinnedFullStory ),
-				  }
+						pinnedFullStoryWithoutImage:
+							withoutFeaturedImage( pinnedFullStory ),
+					}
 				: {} ),
 		};
 		const untitled = mapTemplates( titled, asUntitled );
@@ -573,27 +684,53 @@ export function useLayoutPreview(
 			hasCard,
 			titled,
 			untitled,
-			titledWithoutByline: hasBotEntry ? withoutBylines( titled ) : undefined,
-			untitledWithoutByline: hasBotEntry ? withoutBylines( untitled ) : undefined,
-			titledWithoutCoreByline: hasBotEntryWithAlternativeByline ? withoutBylines( titled, true ) : undefined,
-			untitledWithoutCoreByline: hasBotEntryWithAlternativeByline ? withoutBylines( untitled, true ) : undefined,
+			titledWithoutByline: hasBotEntry
+				? withoutBylines( titled )
+				: undefined,
+			untitledWithoutByline: hasBotEntry
+				? withoutBylines( untitled )
+				: undefined,
+			titledWithoutCoreByline: hasBotEntryWithAlternativeByline
+				? withoutBylines( titled, true )
+				: undefined,
+			untitledWithoutCoreByline: hasBotEntryWithAlternativeByline
+				? withoutBylines( untitled, true )
+				: undefined,
 		};
-	}, [ templateBlocks, hasFullStory, takesPinned, hasBotEntry, hasBotEntryWithAlternativeByline, showAuthor, showAvatar ] );
+	}, [
+		templateBlocks,
+		hasFullStory,
+		takesPinned,
+		hasBotEntry,
+		hasBotEntryWithAlternativeByline,
+		showAuthor,
+		showAvatar,
+	] );
 
 	// The last entry drops its separator once no more entries would load
 	// (see Rolling_Coverage_Block::shape_entry_template()).
-	const lastContext = isLastPage || entryContexts.length < entriesPerPage ? entryContexts.at( -1 ) : undefined;
+	const lastContext =
+		isLastPage || entryContexts.length < entriesPerPage
+			? entryContexts.at( -1 )
+			: undefined;
 	const lastPreviewBlocks = useMemo( () => {
 		if ( ! lastContext ) {
 			return undefined;
 		}
 
 		const blocks = previewTemplateFor(
-			isUntitled( lastContext, hasFullStory, takesPinned ) ? previewTemplates.untitled : previewTemplates.titled,
+			isUntitled( lastContext, hasFullStory, takesPinned )
+				? previewTemplates.untitled
+				: previewTemplates.titled,
 			lastContext
 		);
 		const closing = blocks.at( -1 );
-		const showsCard = lastContext.pinned && previewTemplates.hasCard && ! ( hasFullStory && isFullStoryContext( lastContext, takesPinned ) );
+		const showsCard =
+			lastContext.pinned &&
+			previewTemplates.hasCard &&
+			! (
+				hasFullStory && isFullStoryContext( lastContext, takesPinned )
+			);
 		let shaped = blocks;
 
 		if ( ! showsCard ) {
@@ -605,15 +742,25 @@ export function useLayoutPreview(
 			} );
 		}
 
-		return lastContext.isBotAuthored ? withoutByline( shaped, lastContext.hasAlternativeByline ) : shaped;
+		return lastContext.isBotAuthored
+			? withoutByline( shaped, lastContext.hasAlternativeByline )
+			: shaped;
 	}, [ previewTemplates, lastContext, hasFullStory, takesPinned ] );
 
 	// Untitled entries' blocks carry their own text, so they're kept per entry
 	// to hand the preview the same blocks on every render.
-	const untitledBlocks = useMemo( () => new WeakMap< EntryContext, TemplateBlocks >(), [ lastPreviewBlocks, previewTemplates ] );
+	const untitledBlocks = useMemo(
+		() => new WeakMap< EntryContext, TemplateBlocks >(),
+		[ lastPreviewBlocks, previewTemplates ]
+	);
 
-	const newestContext = entryContexts.find( context => ! context.pinned ) ?? entryContexts[ 0 ];
-	const strippedBlocks = useMemo( () => new WeakMap< TemplateBlocks, TemplateBlocks >(), [] );
+	const newestContext =
+		entryContexts.find( ( context ) => ! context.pinned ) ??
+		entryContexts[ 0 ];
+	const strippedBlocks = useMemo(
+		() => new WeakMap< TemplateBlocks, TemplateBlocks >(),
+		[]
+	);
 	const blocksWithNewLabel = useCallback(
 		( context: EntryContext ) => {
 			const untitled = isUntitled( context, hasFullStory, takesPinned );
@@ -628,13 +775,19 @@ export function useLayoutPreview(
 			if ( context === lastContext && lastPreviewBlocks ) {
 				blocks = lastPreviewBlocks;
 			} else {
-				const templates = untitled ? previewTemplates.untitled : previewTemplates.titled;
+				const templates = untitled
+					? previewTemplates.untitled
+					: previewTemplates.titled;
 				let bylineless: typeof templates | undefined;
 				if ( context.isBotAuthored ) {
 					if ( context.hasAlternativeByline ) {
-						bylineless = untitled ? previewTemplates.untitledWithoutCoreByline : previewTemplates.titledWithoutCoreByline;
+						bylineless = untitled
+							? previewTemplates.untitledWithoutCoreByline
+							: previewTemplates.titledWithoutCoreByline;
 					} else {
-						bylineless = untitled ? previewTemplates.untitledWithoutByline : previewTemplates.titledWithoutByline;
+						bylineless = untitled
+							? previewTemplates.untitledWithoutByline
+							: previewTemplates.titledWithoutByline;
 					}
 				}
 
@@ -645,12 +798,22 @@ export function useLayoutPreview(
 				return blocks;
 			}
 
-			const filled = withEntryLinkTitleText( blocks, context.fallbackTitle ?? '' );
+			const filled = withEntryLinkTitleText(
+				blocks,
+				context.fallbackTitle ?? ''
+			);
 			untitledBlocks.set( context, filled );
 
 			return filled;
 		},
-		[ lastContext, lastPreviewBlocks, previewTemplates, untitledBlocks, hasFullStory, takesPinned ]
+		[
+			lastContext,
+			lastPreviewBlocks,
+			previewTemplates,
+			untitledBlocks,
+			hasFullStory,
+			takesPinned,
+		]
 	);
 
 	const blocksForEntry = useCallback(
@@ -679,8 +842,13 @@ export function useLayoutPreview(
 		() =>
 			new Map(
 				entryContexts
-					.filter( context => isUntitled( context, hasFullStory, takesPinned ) )
-					.map( context => [ context.postId, context.fallbackTitle ?? '' ] )
+					.filter( ( context ) =>
+						isUntitled( context, hasFullStory, takesPinned )
+					)
+					.map( ( context ) => [
+						context.postId,
+						context.fallbackTitle ?? '',
+					] )
 			),
 		[ entryContexts, hasFullStory, takesPinned ]
 	);

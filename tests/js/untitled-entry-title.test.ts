@@ -9,7 +9,11 @@
 import './editor-config';
 
 import { render, renderHook, waitFor } from '@testing-library/react';
-import { createBlocksFromInnerBlocksTemplate, getBlockType, registerBlockType } from '@wordpress/blocks';
+import {
+	createBlocksFromInnerBlocksTemplate,
+	getBlockType,
+	registerBlockType,
+} from '@wordpress/blocks';
 import { createElement } from '@wordpress/element';
 import { applyFilters } from '@wordpress/hooks';
 
@@ -18,7 +22,10 @@ import { useLayoutPreview } from '../../src/blocks/rolling-coverage/layout';
 import { useSampleEntries } from '../../src/blocks/rolling-coverage/samples';
 import { feedItems } from '../../src/blocks/rolling-coverage/template';
 import UntitledEntriesContext from '../../src/blocks/rolling-coverage/untitled-entry-title';
-import type { EntryContext, TemplateBlocks } from '../../src/blocks/rolling-coverage/types';
+import type {
+	EntryContext,
+	TemplateBlocks,
+} from '../../src/blocks/rolling-coverage/types';
 import { registerBlocks } from './layout-templates';
 
 jest.mock( '@wordpress/block-editor', () => ( {
@@ -40,10 +47,17 @@ const ENTRY_LINK_CLASS = 'newspack-rolling-coverage-entry-link';
  * @param {number} props.context.postId The entry the block previews.
  */
 function PostTitleEdit( { context }: { context: { postId: number } } ) {
-	return createElement( 'h2', null, context.postId === 1 ? 'Polls close at 8' : '(no title)' );
+	return createElement(
+		'h2',
+		null,
+		context.postId === 1 ? 'Polls close at 8' : '(no title)'
+	);
 }
 
-const FilteredEdit = applyFilters( 'editor.BlockEdit', PostTitleEdit ) as typeof PostTitleEdit;
+const FilteredEdit = applyFilters(
+	'editor.BlockEdit',
+	PostTitleEdit
+) as typeof PostTitleEdit;
 
 /**
  * Renders a block's edit through the editor's filters, previewing the entry
@@ -86,13 +100,22 @@ describe( 'an editable Post Title', () => {
 	] );
 
 	it( 'shows nothing for an untitled entry', () => {
-		const { container } = renderTitle( { name: 'core/post-title', attrs: { level: 2 } }, 2, untitledEntries );
+		const { container } = renderTitle(
+			{ name: 'core/post-title', attrs: { level: 2 } },
+			2,
+			untitledEntries
+		);
 
 		expect( container.innerHTML ).toBe( '' );
 	} );
 
 	it( "keeps core's edit, and so its controls, for an untitled entry's selected title", () => {
-		const { container } = renderTitle( { name: 'core/post-title', attrs: { level: 2 } }, 2, untitledEntries, true );
+		const { container } = renderTitle(
+			{ name: 'core/post-title', attrs: { level: 2 } },
+			2,
+			untitledEntries,
+			true
+		);
 
 		expect( container.textContent ).toBe( '(no title)' );
 	} );
@@ -108,7 +131,9 @@ describe( 'an editable Post Title', () => {
 		);
 		const title = container.querySelector( 'h4.wp-block-post-title' );
 
-		expect( title?.querySelector( 'a' )?.textContent ).toBe( 'Halvorsen at full stretch' );
+		expect( title?.querySelector( 'a' )?.textContent ).toBe(
+			'Halvorsen at full stretch'
+		);
 		expect( container.textContent ).not.toContain( '(no title)' );
 	} );
 
@@ -126,13 +151,21 @@ describe( 'an editable Post Title', () => {
 	} );
 
 	it( "leaves a titled entry's title to core", () => {
-		const { container } = renderTitle( { name: 'core/post-title', attrs: { level: 2 } }, 1, untitledEntries );
+		const { container } = renderTitle(
+			{ name: 'core/post-title', attrs: { level: 2 } },
+			1,
+			untitledEntries
+		);
 
 		expect( container.textContent ).toBe( 'Polls close at 8' );
 	} );
 
 	it( 'leaves other blocks alone', () => {
-		const { container } = renderTitle( { name: 'core/heading', attrs: {} }, 2, untitledEntries );
+		const { container } = renderTitle(
+			{ name: 'core/heading', attrs: {} },
+			2,
+			untitledEntries
+		);
 
 		expect( container.textContent ).toBe( '(no title)' );
 	} );
@@ -147,7 +180,7 @@ describe( "a layout preview's untitled entries", () => {
 			if ( ! getBlockType( name ) ) {
 				registerBlockType(
 					{
-						apiVersion: 3,
+					apiVersion: 3,
 						name,
 						title: name,
 						category: 'text',
@@ -159,11 +192,17 @@ describe( "a layout preview's untitled entries", () => {
 				);
 			}
 		}
-		const byline = getBuiltInLayouts().find( layout => layout.slug === 'byline' );
+		const byline = getBuiltInLayouts().find(
+			( layout ) => layout.slug === 'byline'
+		);
 		if ( ! byline ) {
 			throw new Error( 'The Byline layout is missing.' );
 		}
-		const layoutBlocks = feedItems( createBlocksFromInnerBlocksTemplate( byline.template() ) as unknown as TemplateBlocks );
+		const layoutBlocks = feedItems(
+			createBlocksFromInnerBlocksTemplate(
+				byline.template()
+			) as unknown as TemplateBlocks
+		);
 		bylineLayout = [
 			{ name: 'core/post-author-name', innerBlocks: [] },
 			{ name: 'core/avatar', innerBlocks: [] },
@@ -181,11 +220,15 @@ describe( "a layout preview's untitled entries", () => {
 			isBotAuthored: true,
 			hasAlternativeByline: true,
 		};
-		const { result } = renderHook( () => useLayoutPreview( bylineLayout, [ context ], 10 ) );
+		const { result } = renderHook( () =>
+			useLayoutPreview( bylineLayout, [ context ], 10 )
+		);
 		const blockNames = ( blocks: TemplateBlocks ): string[] =>
-			blocks.flatMap( block => [
+			blocks.flatMap( ( block ) => [
 				block.name,
-				...( Array.isArray( block.innerBlocks ) ? blockNames( block.innerBlocks as TemplateBlocks ) : [] ),
+				...( Array.isArray( block.innerBlocks )
+					? blockNames( block.innerBlocks as TemplateBlocks )
+					: [] ),
 			] );
 		const names = blockNames( result.current.blocksForEntry( context ) );
 
@@ -203,18 +246,28 @@ describe( "a layout preview's untitled entries", () => {
 	async function pickerSamples(): Promise< EntryContext[] > {
 		const { result } = renderHook( () => useSampleEntries( true ) );
 
-		await waitFor( () => expect( result.current.length ).toBeGreaterThan( 0 ) );
+		await waitFor( () =>
+			expect( result.current.length ).toBeGreaterThan( 0 )
+		);
 
 		return result.current.slice( 0, PICKER_ENTRIES );
 	}
 
 	it( "list the layout picker's untitled sample, with its opening words", async () => {
 		const samples = await pickerSamples();
-		const untitled = samples.find( context => context.hasTitle === false ) as EntryContext;
-		const { result } = renderHook( () => useLayoutPreview( bulletin, samples, PICKER_ENTRIES ) );
+		const untitled = samples.find(
+			( context ) => context.hasTitle === false
+		) as EntryContext;
+		const { result } = renderHook( () =>
+			useLayoutPreview( bulletin, samples, PICKER_ENTRIES )
+		);
 
-		expect( untitled.fallbackTitle ).toMatch( /^Halvorsen at full stretch/ );
-		expect( [ ...result.current.untitledEntries ] ).toEqual( [ [ untitled.postId, untitled.fallbackTitle ] ] );
+		expect( untitled.fallbackTitle ).toMatch(
+			/^Halvorsen at full stretch/
+		);
+		expect( [ ...result.current.untitledEntries ] ).toEqual( [
+			[ untitled.postId, untitled.fallbackTitle ],
+		] );
 	} );
 
 	/**
@@ -244,9 +297,18 @@ describe( "a layout preview's untitled entries", () => {
 	it.each( [
 		[ 'How Riverbend turned a corner', [] ],
 		[ '', [ [ 5, 'Riverbend rehearsed' ] ] ],
-	] )( 'count an untitled Full Story entry as untitled only when its post has no title either (post title %j)', ( postTitle, expected ) => {
-		const { result } = renderHook( () => useLayoutPreview( bulletin, [ untitledFullStory( postTitle ) ], 10 ) );
+	] )(
+		'count an untitled Full Story entry as untitled only when its post has no title either (post title %j)',
+		( postTitle, expected ) => {
+			const { result } = renderHook( () =>
+				useLayoutPreview(
+					bulletin,
+					[ untitledFullStory( postTitle ) ],
+					10
+				)
+			);
 
-		expect( [ ...result.current.untitledEntries ] ).toEqual( expected );
-	} );
+			expect( [ ...result.current.untitledEntries ] ).toEqual( expected );
+		}
+	);
 } );
