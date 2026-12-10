@@ -572,8 +572,28 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 		foreach ( self::$author_block_attributes['newspack/avatar'] as $attributes ) {
 			$this->assertFalse( $attributes['linkToAuthorArchive'] );
 			$this->assertSame( '50%', $attributes['style']['border']['radius'] ?? null );
+			$this->assertSame( Rolling_Coverage_Block::AVATAR_STYLE_CLASS, $attributes['className'] ?? null, 'Co-authors\' avatars stack.' );
 			$this->assertArrayNotHasKey( Rolling_Coverage_Block::LAYOUT_AVATAR_ATTR, $attributes );
 		}
+	}
+
+	/**
+	 * A converted avatar takes Newspack's Overlapped style only when it has
+	 * no block style of its own, and goes back to core without it.
+	 */
+	public function test_a_converted_avatar_takes_the_overlapped_style_unless_it_has_one() {
+		$this->register_newspack_author_blocks();
+
+		$avatars = Rolling_Coverage_Block::with_newspack_author_blocks( parse_blocks( '<!-- wp:avatar /--><!-- wp:avatar {"className":"my-avatar"} /--><!-- wp:avatar {"className":"my-avatar is-style-rounded"} /-->' ) );
+
+		$this->assertSame( [ 'is-style-overlapped', 'my-avatar is-style-overlapped', 'my-avatar is-style-rounded' ], array_map( static fn( $avatar ) => $avatar['attrs']['className'] ?? null, $avatars ) );
+
+		$core = Rolling_Coverage_Block::with_core_author_blocks( $avatars );
+
+		$this->assertSame( [ 'core/avatar', 'core/avatar', 'core/avatar' ], array_column( $core, 'blockName' ) );
+		$this->assertArrayNotHasKey( 'className', $core[0]['attrs'] );
+		$this->assertSame( 'my-avatar', $core[1]['attrs']['className'] );
+		$this->assertSame( 'my-avatar is-style-rounded', $core[2]['attrs']['className'] );
 	}
 
 	/**

@@ -101,10 +101,34 @@ describe( 'where the site uses Newspack author blocks', () => {
 			block( 'newspack/avatar', 'avatar-1', {
 				size: 40,
 				style: { border: { radius: '50%' } },
+				className: 'is-style-overlapped',
 				linkToAuthorArchive: false,
 			} )
 		);
 	} );
+
+	test.each( [
+		[ 'no class', {}, 'is-style-overlapped' ],
+		[
+			'a class of its own',
+			{ className: 'my-avatar' },
+			'my-avatar is-style-overlapped',
+		],
+		[
+			'a block style of its own',
+			{ className: 'my-avatar is-style-rounded' },
+			'my-avatar is-style-rounded',
+		],
+	] )(
+		"an avatar with %s takes Newspack's Overlapped style only when it has no block style",
+		( _label, attributes, className ) => {
+			const [ avatar ] = withSiteAuthorBlocks( [
+				block( 'core/avatar', 'avatar', { size: 24, ...attributes } ),
+			] );
+
+			expect( avatar.attributes.className ).toBe( className );
+		}
+	);
 
 	test( "an avatar without a size keeps core's default rather than Newspack's", () => {
 		const [ avatar ] = withSiteAuthorBlocks( [
@@ -194,6 +218,7 @@ describe( 'where the site uses Newspack author blocks', () => {
 					block( 'core/column', 'column', {}, [
 						block( 'newspack/avatar', 'avatar', {
 							size: 24,
+							className: 'is-style-overlapped',
 							linkToAuthorArchive: false,
 						} ),
 					] ),
@@ -348,6 +373,18 @@ describe( "where the site doesn't use Newspack author blocks", () => {
 			linkTarget: '_self',
 			style: { border: { radius: '50%' } },
 		} );
+	} );
+
+	test( 'an avatar goes back to core without the Overlapped style, keeping its other classes', () => {
+		const [ styled, classed ] = withSiteAuthorBlocks(
+			parse(
+				'<!-- wp:newspack/avatar {"size":24,"className":"is-style-overlapped"} /--><!-- wp:newspack/avatar {"size":24,"className":"my-avatar is-style-overlapped"} /-->'
+			)
+		);
+
+		expect( styled.name ).toBe( 'core/avatar' );
+		expect( styled.attributes ).not.toHaveProperty( 'className' );
+		expect( classed.attributes.className ).toBe( 'my-avatar' );
 	} );
 
 	test.each( [

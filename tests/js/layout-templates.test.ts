@@ -267,8 +267,9 @@ function layoutNodes( slug: string ): TemplateNode[] {
  * gives them on a site where newspack-plugin registers its author blocks:
  * core's author name and avatar swapped for Newspack's, with no prefix, the
  * entry's text color unless the name has one, and on a linked name's link
- * unless it has one, core's link setting, which is off unless set, and no
- * link target.
+ * unless it has one, Newspack's Overlapped style on an avatar without a
+ * block style, core's link setting, which is off unless set, and no link
+ * target.
  *
  * @param {Object[]} nodes The layout's blocks.
  * @return {Object[]} The blocks with Newspack's author blocks.
@@ -318,9 +319,20 @@ function withNewspackAuthorBlocks( nodes: TemplateNode[] ): TemplateNode[] {
 		}
 
 		if ( node.name === 'core/avatar' ) {
+			const className = String( attributes.className ?? '' );
+
 			return {
 				name: 'newspack/avatar',
-				attributes: { ...attributes, linkToAuthorArchive },
+				attributes: {
+					...attributes,
+					...( /(^|\s)is-style-/.test( className )
+						? {}
+						: {
+								className:
+									`${ className } is-style-overlapped`.trim(),
+							} ),
+					linkToAuthorArchive,
+				},
 				innerBlocks: [],
 			};
 		}

@@ -38,6 +38,13 @@ const BYLINE_TEXT_COLOR = 'currentColor';
 const NEWSPACK_AVATAR_SIZE = 48;
 
 /**
+ * The block style a converted avatar takes when it has none of its own, as
+ * core stores a block style: newspack-plugin's Overlapped, which stacks
+ * co-authors' avatars, mirroring Rolling_Coverage_Block::AVATAR_STYLE_CLASS.
+ */
+const AVATAR_STYLE_CLASS = 'is-style-overlapped';
+
+/**
  * Whether layouts use newspack-plugin's Byline and Avatar blocks, as
  * Rolling_Coverage_Block::uses_newspack_author_blocks() decides: only a
  * newspack-plugin whose Byline renders an empty prefix as no prefix can stand
@@ -56,10 +63,12 @@ export function usesNewspackAuthorBlocks(): boolean {
  * prefix. Newspack's blocks link to the author's archive unless told not to,
  * and core's do not, so the link follows core's setting and stays off when it
  * is unset. A name without a text color takes the entry's (BYLINE_TEXT_COLOR),
- * as core's showed it, and so does a linked name's link. An avatar without a size keeps core's default rather
- * than taking Newspack's. Only attributes the Newspack block can store are kept. An
- * avatar set to a chosen user shows that person rather than the entry's
- * author, so it stays core's.
+ * as core's showed it, and so does a linked name's link. An avatar without a
+ * size keeps core's default rather than taking Newspack's, and one without a
+ * block style of its own takes Overlapped (AVATAR_STYLE_CLASS), so
+ * co-authors' avatars stack. Only attributes the Newspack block can store are
+ * kept. An avatar set to a chosen user shows that person rather than the
+ * entry's author, so it stays core's.
  *
  * @param {string} name       The block's name.
  * @param {Object} attributes The block's attributes.
@@ -109,17 +118,25 @@ export function newspackAuthorBlock(
 			},
 		};
 	}
-	const size =
-		newspackName === 'newspack/avatar'
-			? ( settings.size ??
-				getBlockType( name )?.attributes?.size?.default )
-			: undefined;
+
+	const isAvatar = newspackName === 'newspack/avatar';
+	const size = isAvatar
+		? ( settings.size ?? getBlockType( name )?.attributes?.size?.default )
+		: undefined;
+	const className = String( settings.className ?? '' );
+	const takesStyle = isAvatar && ! /(^|\s)is-style-/.test( className );
 
 	return {
 		name: newspackName,
 		attributes: sanitizeBlockAttributes( newspackName, {
 			...settings,
 			...( size !== undefined ? { size } : {} ),
+			...( takesStyle
+				? {
+						className:
+							`${ className } ${ AVATAR_STYLE_CLASS }`.trim(),
+					}
+				: {} ),
 			...( isByline ? { prefix: '' } : {} ),
 			...( style !== settings.style && Object.keys( style ).length
 				? { style }
@@ -219,8 +236,9 @@ function withoutBylineColors( style: unknown ): Attributes | undefined {
  * Rolling_Coverage_Block::with_core_author_blocks(). The link follows
  * Newspack's setting, which links the byline and leaves the avatar unlinked
  * when unset. An avatar without a size keeps Newspack's default. The prefix
- * goes, and so do the text and link colors the swap to Newspack's gave a name
- * and anything else core's block can't store.
+ * goes, and so do the text and link colors the swap to Newspack's gave a
+ * name, the Overlapped style it gave an avatar, and anything else core's
+ * block can't store.
  *
  * @param {string} name       The block's name.
  * @param {Object} attributes The block's attributes.
@@ -242,15 +260,25 @@ export function coreAuthorBlock(
 
 	const { linkToAuthorArchive, style, ...settings } = newspack.attributes;
 	const keptStyle = withoutBylineColors( style );
-	const size =
-		newspack.name === 'newspack/avatar'
-			? ( settings.size ?? NEWSPACK_AVATAR_SIZE )
-			: undefined;
+	const isAvatar = newspack.name === 'newspack/avatar';
+	const size = isAvatar
+		? ( settings.size ?? NEWSPACK_AVATAR_SIZE )
+		: undefined;
+	const { className, ...rest } = settings;
+	const keptClassName = isAvatar
+		? String( className ?? '' )
+				.split( /\s+/ )
+				.filter(
+					( token ) => token !== '' && token !== AVATAR_STYLE_CLASS
+				)
+				.join( ' ' )
+		: className;
 
 	return {
 		name: coreName,
 		attributes: sanitizeBlockAttributes( coreName, {
-			...settings,
+			...rest,
+			...( keptClassName ? { className: keptClassName } : {} ),
 			...( keptStyle ? { style: keptStyle } : {} ),
 			...( size !== undefined ? { size } : {} ),
 			isLink:
