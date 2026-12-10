@@ -44,10 +44,12 @@ class Layout_Templates {
 	private static $parsed = [];
 
 	/**
-	 * A built-in layout's inner blocks, filled in for this site, with
-	 * Newspack's author blocks while newspack-plugin registers them, as the
-	 * editor builds the layout. The source templates keep core's blocks so
-	 * Rolling Coverage works alone.
+	 * A built-in layout's inner blocks, filled in for this site, with the
+	 * author blocks the site renders, as the editor builds the layout:
+	 * Newspack's while Rolling_Coverage_Block::uses_newspack_author_blocks()
+	 * says so, and core's otherwise
+	 * (Rolling_Coverage_Block::with_site_author_blocks()). The source
+	 * templates keep core's blocks so Rolling Coverage works alone.
 	 *
 	 * @param string $slug Built-in layout slug.
 	 * @return array[]|null Parsed blocks, or null for a slug without a template.
