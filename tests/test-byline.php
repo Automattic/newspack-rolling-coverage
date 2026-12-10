@@ -220,12 +220,15 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 	 * Render a coverage's entries through a built-in layout, as a block
 	 * without a layout of its own renders the default one.
 	 *
-	 * @param int    $coverage_id Coverage term ID.
-	 * @param string $slug        Built-in layout slug.
+	 * @param int           $coverage_id Coverage term ID.
+	 * @param string        $slug        Built-in layout slug.
+	 * @param callable|null $edit        Takes the layout's blocks and gives
+	 *                                   them back changed, before rendering.
 	 * @return string Rendered feed.
 	 */
-	private static function render_built_in( int $coverage_id, string $slug = 'byline' ): string {
+	private static function render_built_in( int $coverage_id, string $slug = 'byline', ?callable $edit = null ): string {
 		$inner      = Layout_Templates::get_blocks( $slug );
+		$inner      = $edit ? $edit( $inner ) : $inner;
 		$attributes = [ 'coverageId' => $coverage_id ];
 		$block      = new WP_Block(
 			[
@@ -971,14 +974,34 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 	/**
 	 * A page cached while newspack-plugin was active polls with a template
 	 * stored with Newspack's author blocks. Once newspack-plugin is gone,
-	 * polls render core's blocks from it, with the layout's avatar still
-	 * showing whatever Avatar Display says.
+	 * polls render core's blocks from it, in the entries and in the summary
+	 * card, with the layout's avatar still showing whatever Avatar Display
+	 * says.
 	 */
 	public function test_polls_from_a_stored_template_keep_bylines_once_newspack_is_gone() {
 		$this->register_newspack_author_blocks();
 		$coverage_id = self::create_coverage();
 		self::create_entry( $coverage_id, [ 'post_author' => self::factory()->user->create( [ 'display_name' => 'Jane Reporter' ] ) ] );
-		$html = self::render_built_in( $coverage_id );
+		self::create_entry(
+			$coverage_id,
+			[
+				'post_author' => self::factory()->user->create( [ 'display_name' => 'Sam Summary' ] ),
+				'meta_input'  => [ Summary::META_KEY => true ],
+			]
+		);
+		$with_summary_byline = static function ( array $blocks ) use ( &$with_summary_byline ): array {
+			foreach ( $blocks as &$block ) {
+				if ( Rolling_Coverage_Block::is_summary_card( $block ) ) {
+					array_unshift( $block['innerBlocks'], parse_blocks( '<!-- wp:post-author-name /-->' )[0] );
+					array_splice( $block['innerContent'], 1, 0, [ null ] );
+				} else {
+					$block['innerBlocks'] = $with_summary_byline( $block['innerBlocks'] ?? [] );
+				}
+			}
+
+			return $blocks;
+		};
+		$html = self::render_built_in( $coverage_id, 'byline', $with_summary_byline );
 
 		foreach ( $this->registered_author_blocks as $name ) {
 			unregister_block_type( $name );
@@ -987,20 +1010,22 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 		update_option( 'show_avatars', 0 );
 
 		preg_match( '/data-template-key="([^"]+)"/', $html, $key );
-		$entries = self::dispatch(
+		$poll   = self::dispatch(
 			'GET',
 			'/coverages/' . $coverage_id . '/entries',
 			[
 				'cursor'       => '0:2000-01-01 00:00:00',
 				'template_key' => $key[1] ?? '',
 			]
-		)->get_data()['entries'];
-		$polled  = implode( '', wp_list_pluck( $entries, 'html' ) );
+		)->get_data();
+		$polled = implode( '', wp_list_pluck( $poll['entries'], 'html' ) );
 
 		$this->assertNotSame( '', $key[1] ?? '' );
+		$this->assertStringContainsString( '<div class="wp-block-newspack-byline">Sam Summary</div>', $html );
 		$this->assertMatchesRegularExpression( '#wp-block-post-author-name[^>]*>Jane Reporter<#', $polled );
 		$this->assertMatchesRegularExpression( '/class="wp-block-avatar[ "][^>]*><img /', $polled );
 		$this->assertStringNotContainsString( 'newspack-byline', $polled );
+		$this->assertMatchesRegularExpression( '#wp-block-post-author-name[^>]*>Sam Summary<#', $poll['summary']['html'] ?? '' );
 	}
 
 	/**
