@@ -254,7 +254,14 @@ function withNewspackAuthorBlocks( blocks: TemplateBlocks ): {
 			getBlockType( 'newspack/byline' )
 		) {
 			name = 'newspack/byline';
-			nextAttributes = { ...attributes, prefix: '' };
+			const { isLink, ...compatibleAttributes } = attributes;
+			nextAttributes = {
+				...compatibleAttributes,
+				prefix: '',
+				...( typeof isLink === 'boolean'
+					? { linkToAuthorArchive: isLink }
+					: {} ),
+			};
 			count++;
 		} else if (
 			name === 'core/avatar' &&
