@@ -79,6 +79,73 @@ class Rolling_Coverage_Block {
 	// Level of a title from a Slack message in a layout that shows no titles: the level most layouts give entry titles.
 	const MESSAGE_TITLE_HEADING_LEVEL = 4;
 
+	/**
+	 * Core's author blocks and the newspack-plugin blocks that stand in for
+	 * them (see with_newspack_author_blocks()).
+	 *
+	 * @var array<string, string>
+	 */
+	const NEWSPACK_AUTHOR_BLOCKS = [
+		'core/post-author-name' => 'newspack/byline',
+		'core/avatar'           => 'newspack/avatar',
+	];
+
+	/**
+	 * The text color a converted byline takes when it has none of its own:
+	 * the entry's, as core's author name shows it. The Newspack Block Theme
+	 * mutes `newspack/byline` otherwise. A linked name's link and link hover
+	 * take it too, by design.
+	 *
+	 * @var string
+	 */
+	const BYLINE_TEXT_COLOR = 'currentColor';
+
+	/**
+	 * The size newspack-plugin's Avatar block shows when it sets none.
+	 *
+	 * @var int
+	 */
+	const NEWSPACK_AVATAR_SIZE = 48;
+
+	/**
+	 * The block style a converted avatar takes when it has none of its own,
+	 * as core stores a block style: newspack-plugin's Overlapped, which
+	 * stacks co-authors' avatars.
+	 *
+	 * @var string
+	 */
+	const AVATAR_STYLE_CLASS = 'is-style-overlapped';
+
+	/**
+	 * Attributes the editor's block supports add, and the supports that add
+	 * each, as `@wordpress/block-editor` registers them. A block type declares
+	 * them on the server only once core registers its supports, so a
+	 * conversion checks the supports themselves. `className`, the color
+	 * attributes and `style` are checked in supports_attribute().
+	 *
+	 * @var array<string, array[]>
+	 */
+	const SUPPORT_ATTRIBUTES = [
+		'align'       => [ [ 'align' ] ],
+		'anchor'      => [ [ 'anchor' ] ],
+		'ariaLabel'   => [ [ 'ariaLabel' ] ],
+		'borderColor' => [ [ 'border', 'color' ], [ '__experimentalBorder', 'color' ] ],
+		'fontFamily'  => [ [ 'typography', '__experimentalFontFamily' ], [ 'typography', 'fontFamily' ] ],
+		'fontSize'    => [ [ 'typography', 'fontSize' ] ],
+		'gradient'    => [ [ 'color', 'gradients' ] ],
+		'layout'      => [ [ 'layout' ] ],
+		'style'       => [ [ 'typography' ], [ 'border' ], [ '__experimentalBorder' ], [ 'color' ], [ 'dimensions' ], [ 'background' ], [ 'spacing' ], [ 'shadow' ] ],
+	];
+
+	/**
+	 * The newspack-plugin helper that shipped with the Byline block update
+	 * the conversion needs (see uses_newspack_author_blocks()). It enqueues
+	 * newspack-plugin's block stylesheet, which render_block() calls it for.
+	 *
+	 * @var callable
+	 */
+	private static $newspack_byline_update = [ '\\Newspack\\Blocks', 'enqueue_frontend_style' ];
+
 	// Option name prefix for persisted entry templates: rc_tpl_{coverage_id}_{hash}.
 	const TEMPLATE_OPTION_PREFIX = 'rc_tpl_';
 
@@ -227,7 +294,7 @@ class Rolling_Coverage_Block {
 		'core/avatar',
 	];
 
-	// Marks the layout's own Avatar blocks, the only ones show_entry_avatars() turns Avatar Display on for.
+	// Marks the layout's own core Avatar blocks, the only ones show_entry_avatars() turns Avatar Display on for.
 	const LAYOUT_AVATAR_ATTR = 'newspackRollingCoverageLayoutAvatar';
 
 	/**
@@ -257,6 +324,14 @@ class Rolling_Coverage_Block {
 	 * @var int
 	 */
 	private static $entry_render_depth = 0;
+
+	/**
+	 * Whether each entry has an alternative byline, by post ID, so a bot
+	 * entry's author blocks look it up once per request.
+	 *
+	 * @var array<int, bool>
+	 */
+	private static $alternative_bylines = [];
 
 	/**
 	 * How many coverage-level block lists are rendering right now. The
@@ -327,8 +402,11 @@ class Rolling_Coverage_Block {
 		add_filter( 'render_block_core/post-date', [ __CLASS__, 'mark_earlier_day_entry_date' ], 10, 3 );
 		add_filter( 'pre_option_show_avatars', [ __CLASS__, 'show_entry_avatars' ] );
 		add_filter( 'render_block_core/avatar', [ __CLASS__, 'hide_slack_bot_byline' ], 10, 3 );
+		add_filter( 'render_block_newspack/avatar', [ __CLASS__, 'hide_slack_bot_byline' ], 10, 3 );
 		add_filter( 'render_block_core/avatar', [ __CLASS__, 'size_entry_avatar' ], 10, 2 );
 		add_filter( 'render_block_core/post-author-name', [ __CLASS__, 'hide_slack_bot_byline' ], 10, 3 );
+		add_filter( 'render_block_newspack/byline', [ __CLASS__, 'hide_slack_bot_byline' ], 10, 3 );
+		add_filter( 'get_coauthors', [ __CLASS__, 'drop_slack_bot_coauthor' ], 10, 2 );
 		add_filter( 'render_block_core/post-content', [ __CLASS__, 'drop_entry_content_class' ], 10, 3 );
 		add_filter( 'render_block_core/group', [ __CLASS__, 'apply_entry_block_gap' ], 10, 3 );
 		add_filter( 'render_block_core/columns', [ __CLASS__, 'apply_entry_block_gap' ], 10, 3 );
@@ -1146,10 +1224,13 @@ class Rolling_Coverage_Block {
 
 	/**
 	 * Hides an entry's avatar and author name while the Slack bot is its
-	 * author. The rule keys on the author, so an entry an editor reassigns
-	 * to a reporter shows that reporter. render_entry() already drops them
-	 * from the template; this catches any that reach the entry another way,
-	 * such as blocks in its own content.
+	 * author, unless the block is Newspack's and the entry has an
+	 * alternative byline for it to show: a custom byline, or a co-author
+	 * other than the bot. Core's blocks only know the post author, so they
+	 * always go. The rule keys on the author, so an entry an editor
+	 * reassigns to a reporter shows that reporter. render_entry() already
+	 * drops them from the template; this catches any that reach the entry
+	 * another way, such as blocks in its own content.
 	 *
 	 * @param string   $block_content Rendered block.
 	 * @param array    $block         Parsed block.
@@ -1161,7 +1242,89 @@ class Rolling_Coverage_Block {
 			return $block_content;
 		}
 
-		return self::is_bot_authored( (int) ( $instance->context['postId'] ?? 0 ) ) ? '' : $block_content;
+		$post_id    = (int) ( $instance->context['postId'] ?? 0 );
+		$block_name = $block['blockName'] ?? '';
+		$supports_alternative_authors = in_array( $block_name, [ 'newspack/avatar', 'newspack/byline' ], true );
+		if ( ! self::should_hide_bot_byline( $post_id, $supports_alternative_authors ) ) {
+			return $block_content;
+		}
+
+		return '';
+	}
+
+	/**
+	 * Whether a post has an active custom byline.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	private static function has_custom_byline( int $post_id ): bool {
+		return class_exists( '\\Newspack\\Bylines' )
+			&& \Newspack\Bylines::is_enabled()
+			&& (bool) \Newspack\Bylines::get_post_byline_html( false, false, $post_id );
+	}
+
+	/**
+	 * Whether Co-Authors Plus supplies an author other than the Slack bot.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	private static function has_alternative_coauthor( int $post_id ): bool {
+		if ( ! function_exists( 'get_coauthors' ) ) {
+			return false;
+		}
+
+		foreach ( (array) get_coauthors( $post_id ) as $coauthor ) {
+			if ( ! Slack_Config::is_bot_user( $coauthor ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Takes the Slack bot out of an entry's Co-Authors Plus authors while the
+	 * entry renders, when anyone else is credited, so the Newspack author
+	 * blocks name and picture only the people who wrote it.
+	 *
+	 * @param mixed $coauthors Co-authors.
+	 * @param int   $post_id   Post ID.
+	 * @return mixed
+	 */
+	public static function drop_slack_bot_coauthor( $coauthors, $post_id = 0 ) {
+		if ( ! is_array( $coauthors ) || ! self::is_rendering_entry() || Post_Type::CPT_SLUG !== get_post_type( (int) $post_id ) ) {
+			return $coauthors;
+		}
+
+		return Slack_Config::without_bot_user( $coauthors );
+	}
+
+	/**
+	 * Whether a post has an alternative attribution the Newspack blocks can show.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	private static function has_alternative_byline( int $post_id ): bool {
+		if ( ! isset( self::$alternative_bylines[ $post_id ] ) ) {
+			self::$alternative_bylines[ $post_id ] = self::has_custom_byline( $post_id ) || self::has_alternative_coauthor( $post_id );
+		}
+
+		return self::$alternative_bylines[ $post_id ];
+	}
+
+	/**
+	 * Whether the Slack bot's default author line should be hidden.
+	 *
+	 * @param int  $post_id                      Post ID.
+	 * @param bool $supports_alternative_authors Whether the block can show an alternative author.
+	 * @return bool
+	 */
+	private static function should_hide_bot_byline( int $post_id, bool $supports_alternative_authors = false ): bool {
+		return self::is_bot_authored( $post_id )
+			&& ( ! $supports_alternative_authors || ! self::has_alternative_byline( $post_id ) );
 	}
 
 	/**
@@ -1177,12 +1340,13 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
-	 * Turns the site's Avatar Display on while one of the layout's Avatar
-	 * blocks renders in an entry (see with_layout_avatars_marked()), so the
-	 * block's Author avatar setting decides whether entries show their
+	 * Turns the site's Avatar Display on while one of the layout's core
+	 * Avatar blocks renders in an entry (see with_layout_avatars_marked()),
+	 * so the block's Author avatar setting decides whether entries show their
 	 * author's picture. A site can keep avatars off everywhere else, such as
 	 * in comments, and still show them in its coverage. Blocks in an entry's
 	 * own content, an Avatar block included, still follow Avatar Display.
+	 * Newspack's Avatar block never reads the setting, so needs no help.
 	 *
 	 * @param mixed $pre The value to return instead of the stored option, or false for the stored one.
 	 * @return mixed
@@ -1332,6 +1496,7 @@ class Rolling_Coverage_Block {
 					'layoutsRestBase'             => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . '/layouts' ) ),
 					'adminUrl'                    => esc_url_raw( admin_url() ),
 					'isBlockTheme'                => wp_is_block_theme(),
+					'newspackAuthorBlocks'        => self::uses_newspack_author_blocks(),
 					'canEditThemeOptions'         => current_user_can( 'edit_theme_options' ),
 					'layoutCategoryId'            => Layout::get_pattern_category_id(),
 					'entryPostType'               => Post_Type::CPT_SLUG,
@@ -1458,6 +1623,10 @@ class Rolling_Coverage_Block {
 			}
 		}
 
+		if ( ! empty( $block->parsed_block['innerBlocks'] ) ) {
+			$block->parsed_block['innerBlocks'] = self::with_site_author_blocks( $block->parsed_block['innerBlocks'] );
+		}
+
 		// Capture the host page's post ID before any entry rendering
 		// swaps the global $post. Used by the share-link block to build
 		// share URLs pointing back to this page. Save the previous
@@ -1472,6 +1641,10 @@ class Rolling_Coverage_Block {
 			foreach ( $entry_block_type ? $entry_block_type->style_handles : [] as $style_handle ) {
 				wp_enqueue_style( $style_handle );
 			}
+		}
+
+		if ( self::uses_newspack_author_blocks() ) {
+			call_user_func( self::$newspack_byline_update );
 		}
 
 		self::enqueue_template_block_styles( ! empty( $block->parsed_block['innerBlocks'] ) ? $block->parsed_block['innerBlocks'] : self::default_entry_template() );
@@ -3715,10 +3888,312 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
-	 * The template with its Avatar blocks marked as the layout's own, so
+	 * Whether layouts use newspack-plugin's Byline and Avatar blocks: both
+	 * are registered, and newspack-plugin has the Byline update that renders
+	 * an empty prefix as no prefix. Before it, the Byline prints "By" for an
+	 * empty prefix, so a converted name would read "By Maria Lopez". That
+	 * update also added `\Newspack\Blocks::enqueue_frontend_style()`, which
+	 * is how it is recognized. The editor gets the answer as
+	 * `newspackAuthorBlocks` in its config.
+	 *
+	 * @return bool
+	 */
+	public static function uses_newspack_author_blocks(): bool {
+		$registry = WP_Block_Type_Registry::get_instance();
+
+		return $registry->is_registered( 'newspack/byline' )
+			&& $registry->is_registered( 'newspack/avatar' )
+			&& is_callable( self::$newspack_byline_update );
+	}
+
+	/**
+	 * Whether either of newspack-plugin's Byline and Avatar blocks is
+	 * registered, which is how newspack-plugin being active shows. An older
+	 * newspack-plugin registers them without the Byline update, so layouts
+	 * then change nothing (see with_site_author_blocks()).
+	 *
+	 * @return bool
+	 */
+	private static function newspack_author_blocks_registered(): bool {
+		$registry = WP_Block_Type_Registry::get_instance();
+
+		return $registry->is_registered( 'newspack/byline' ) || $registry->is_registered( 'newspack/avatar' );
+	}
+
+	/**
+	 * Blocks with the author name and avatar blocks the site renders: Newspack's
+	 * while uses_newspack_author_blocks() says so (with_newspack_author_blocks()),
+	 * core's when Newspack's blocks aren't registered (with_core_author_blocks()),
+	 * so a layout saved with Newspack's blocks keeps showing names and avatars
+	 * without newspack-plugin. Where they are registered but newspack-plugin
+	 * lacks the Byline update, the blocks stay as they are: a publisher's own
+	 * Byline keeps its prefix and Co-Authors Plus support. Applied to a
+	 * layout's blocks before they are split into the header, the entry
+	 * template and the footer, and to the built-in layouts. Mirrors
+	 * withSiteAuthorBlocks() in the editor.
+	 *
+	 * @param array[] $blocks Parsed blocks.
+	 * @return array[]
+	 */
+	public static function with_site_author_blocks( array $blocks ): array {
+		if ( self::uses_newspack_author_blocks() ) {
+			return self::with_newspack_author_blocks( $blocks );
+		}
+
+		return self::newspack_author_blocks_registered() ? $blocks : self::with_core_author_blocks( $blocks );
+	}
+
+	/**
+	 * Blocks with core's author name and avatar swapped for newspack-plugin's
+	 * Byline and Avatar blocks, at any depth, so every layout credits
+	 * Co-Authors Plus authors and custom bylines, whether it is built in, a
+	 * shared layout pattern or a story's own. Mirrors withNewspackAuthorBlocks()
+	 * in the editor.
+	 *
+	 * The byline takes no prefix. Newspack's blocks link to the author's
+	 * archive unless told not to, and core's do not, so the link follows
+	 * core's setting and stays off when it is unset. An avatar without a size
+	 * keeps core's default, and one without a block style of its own takes
+	 * Overlapped (AVATAR_STYLE_CLASS), so co-authors' avatars stack. A name
+	 * without a text color takes the entry's (BYLINE_TEXT_COLOR), as core's
+	 * showed it. A linked name without a link color of its own takes the
+	 * entry's color for its link and, unless it sets a hover color, for its
+	 * hover too. Core's linked name took the site's link color; keeping the
+	 * entry's color instead of the theme's link colors is a design decision.
+	 * A name's text alignment saved before WordPress 7.1, as a `textAlign`
+	 * attribute, moves into its style, as the editor moves it. The attributes
+	 * kept are those the Newspack block can store (supported_attributes()).
+	 * An avatar set to a chosen user shows that person rather than the
+	 * entry's author, so it stays core's.
+	 *
+	 * @param array[] $blocks Parsed blocks.
+	 * @return array[]
+	 */
+	public static function with_newspack_author_blocks( array $blocks ): array {
+		$registry = WP_Block_Type_Registry::get_instance();
+
+		return self::map_author_blocks(
+			$blocks,
+			static function ( string $name, array $attrs ) use ( $registry ): ?array {
+				$newspack = self::NEWSPACK_AUTHOR_BLOCKS[ $name ] ?? null;
+				$type     = $newspack ? $registry->get_registered( $newspack ) : null;
+
+				if ( ! $type || ( 'core/avatar' === $name && isset( $attrs['userId'] ) ) ) {
+					return null;
+				}
+
+				if ( 'core/avatar' === $name && ! isset( $attrs['size'] ) ) {
+					$core = $registry->get_registered( $name );
+
+					if ( $core && isset( $core->attributes['size']['default'] ) ) {
+						$attrs['size'] = $core->attributes['size']['default'];
+					}
+				}
+
+				if ( isset( $attrs['textAlign'] ) && ! isset( $attrs['style']['typography']['textAlign'] ) && block_has_support( $type, [ 'typography', 'textAlign' ] ) ) {
+					$attrs['style']['typography']['textAlign'] = $attrs['textAlign'];
+				}
+
+				$attrs['linkToAuthorArchive'] = true === ( $attrs['isLink'] ?? false );
+
+				if ( 'newspack/byline' === $newspack ) {
+					$attrs['prefix'] = '';
+
+					if ( ! isset( $attrs['textColor'] ) && ! isset( $attrs['style']['color']['text'] ) ) {
+						$attrs['style']['color']['text'] = self::BYLINE_TEXT_COLOR;
+					}
+
+					if ( $attrs['linkToAuthorArchive'] && ! isset( $attrs['style']['elements']['link']['color']['text'] ) ) {
+						$attrs['style']['elements']['link']['color']['text'] = self::BYLINE_TEXT_COLOR;
+
+						if ( ! isset( $attrs['style']['elements']['link'][':hover']['color']['text'] ) ) {
+							$attrs['style']['elements']['link'][':hover']['color']['text'] = self::BYLINE_TEXT_COLOR;
+						}
+					}
+				}
+
+				if ( 'newspack/avatar' === $newspack && ! preg_match( '/(^|\s)is-style-/', (string) ( $attrs['className'] ?? '' ) ) ) {
+					$attrs['className'] = trim( ( $attrs['className'] ?? '' ) . ' ' . self::AVATAR_STYLE_CLASS );
+				}
+
+				return [ $newspack, self::supported_attributes( $type, $attrs ) ];
+			}
+		);
+	}
+
+	/**
+	 * Blocks with newspack-plugin's Byline and Avatar swapped back for core's
+	 * author name and avatar, at any depth, for a site that can't render
+	 * Newspack's (see uses_newspack_author_blocks()). Mirrors
+	 * withCoreAuthorBlocks() in the editor.
+	 *
+	 * The link follows Newspack's setting, which links the byline and leaves
+	 * the avatar unlinked when unset. An avatar without a size keeps
+	 * Newspack's default. The prefix goes, and so do the text, link and link
+	 * hover colors the swap to Newspack's gave a name, the Overlapped style it gave
+	 * an avatar, and anything else core's block can't store
+	 * (supported_attributes()).
+	 *
+	 * @param array[] $blocks Parsed blocks.
+	 * @return array[]
+	 */
+	public static function with_core_author_blocks( array $blocks ): array {
+		$registry = WP_Block_Type_Registry::get_instance();
+
+		return self::map_author_blocks(
+			$blocks,
+			static function ( string $name, array $attrs ) use ( $registry ): ?array {
+				$core = array_search( $name, self::NEWSPACK_AUTHOR_BLOCKS, true );
+				$type = false !== $core ? $registry->get_registered( $core ) : null;
+
+				if ( ! $type ) {
+					return null;
+				}
+
+				$attrs['isLink'] = isset( $attrs['linkToAuthorArchive'] ) ? true === $attrs['linkToAuthorArchive'] : 'newspack/byline' === $name;
+
+				if ( 'newspack/avatar' === $name && ! isset( $attrs['size'] ) ) {
+					$attrs['size'] = self::NEWSPACK_AVATAR_SIZE;
+				}
+
+				foreach ( [ [ 'style', 'color', 'text' ], [ 'style', 'elements', 'link', 'color', 'text' ], [ 'style', 'elements', 'link', ':hover', 'color', 'text' ] ] as $path ) {
+					if ( self::BYLINE_TEXT_COLOR === _wp_array_get( $attrs, $path ) ) {
+						$attrs = self::without_attribute_path( $attrs, $path );
+					}
+				}
+
+				if ( 'newspack/avatar' === $name && isset( $attrs['className'] ) ) {
+					$attrs['className'] = implode( ' ', array_diff( preg_split( '/\s+/', trim( (string) $attrs['className'] ) ), [ self::AVATAR_STYLE_CLASS ] ) );
+
+					if ( '' === $attrs['className'] ) {
+						unset( $attrs['className'] );
+					}
+				}
+
+				return [ $core, self::supported_attributes( $type, $attrs ) ];
+			}
+		);
+	}
+
+	/**
+	 * Attributes without the value at a path, and without any array on the
+	 * path that it leaves empty.
+	 *
+	 * @param array    $attrs Attributes.
+	 * @param string[] $path  Keys leading to the value.
+	 * @return array
+	 */
+	private static function without_attribute_path( array $attrs, array $path ): array {
+		$key = array_shift( $path );
+
+		if ( ! array_key_exists( $key, $attrs ) ) {
+			return $attrs;
+		}
+
+		if ( ! $path ) {
+			unset( $attrs[ $key ] );
+		} elseif ( is_array( $attrs[ $key ] ) ) {
+			$attrs[ $key ] = self::without_attribute_path( $attrs[ $key ], $path );
+
+			if ( [] === $attrs[ $key ] ) {
+				unset( $attrs[ $key ] );
+			}
+		}
+
+		return $attrs;
+	}
+
+	/**
+	 * Blocks with each block `$convert` gives a new name and attributes for
+	 * changed, at any depth. A synced pattern is its own content, so its
+	 * blocks stay as they are. parse_blocks() gives a `core/block` only its
+	 * `ref`, so this guards a pattern's blocks only where code has filled
+	 * them in, as the editor does.
+	 *
+	 * @param array[]  $blocks  Parsed blocks.
+	 * @param callable $convert Takes a block's name and attributes and gives
+	 *                          its new name and attributes, or null to keep it.
+	 * @return array[]
+	 */
+	private static function map_author_blocks( array $blocks, callable $convert ): array {
+		foreach ( $blocks as $index => $block ) {
+			if ( ! is_array( $block ) || 'core/block' === ( $block['blockName'] ?? '' ) ) {
+				continue;
+			}
+
+			$converted = $convert( (string) ( $block['blockName'] ?? '' ), (array) ( $block['attrs'] ?? [] ) );
+
+			if ( $converted ) {
+				[ $blocks[ $index ]['blockName'], $blocks[ $index ]['attrs'] ] = $converted;
+			}
+
+			if ( ! empty( $block['innerBlocks'] ) ) {
+				$blocks[ $index ]['innerBlocks'] = self::map_author_blocks( $block['innerBlocks'], $convert );
+			}
+		}
+
+		return $blocks;
+	}
+
+	/**
+	 * The attributes a block type can store, as `sanitizeBlockAttributes()`
+	 * keeps them in the editor: those it declares and those its block
+	 * supports add.
+	 *
+	 * @param WP_Block_Type $type  The block type.
+	 * @param array         $attrs Attributes.
+	 * @return array
+	 */
+	private static function supported_attributes( WP_Block_Type $type, array $attrs ): array {
+		return array_filter(
+			$attrs,
+			static fn( $key ) => isset( $type->attributes[ $key ] ) || self::supports_attribute( $type, (string) $key ),
+			ARRAY_FILTER_USE_KEY
+		);
+	}
+
+	/**
+	 * Whether a block type's supports add an attribute in the editor, as
+	 * `@wordpress/block-editor`'s support hooks decide.
+	 *
+	 * @param WP_Block_Type $type The block type.
+	 * @param string        $key  The attribute.
+	 * @return bool
+	 */
+	private static function supports_attribute( WP_Block_Type $type, string $key ): bool {
+		switch ( $key ) {
+			case 'lock':
+			case 'metadata':
+				return true;
+			case 'className':
+				return block_has_support( $type, 'customClassName', true );
+			case 'textColor':
+			case 'backgroundColor':
+				$color = $type->supports['color'] ?? false;
+
+				return true === $color || ( is_array( $color ) && ( true === ( $color['link'] ?? null ) || true === ( $color['gradient'] ?? null ) || false !== ( $color['background'] ?? null ) || false !== ( $color['text'] ?? null ) ) );
+			case 'style':
+				if ( block_has_support( $type, 'customCSS', true ) ) {
+					return true;
+				}
+		}
+
+		foreach ( self::SUPPORT_ATTRIBUTES[ $key ] ?? [] as $feature ) {
+			if ( block_has_support( $type, $feature ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * The template with its core Avatar blocks marked as the layout's own, so
 	 * show_entry_avatars() tells them from an Avatar block in an entry's
 	 * content. Applied before the template is stored, so polls, load more
-	 * and the jump to the latest entries carry the same marks.
+	 * and the jump to the latest entries carry the same marks. Newspack's
+	 * Avatar block is left unmarked: it shows a picture whatever Avatar
+	 * Display says.
 	 *
 	 * @param array[] $template Parsed template blocks.
 	 * @return array[]
@@ -3760,7 +4235,7 @@ class Rolling_Coverage_Block {
 	 * @return bool
 	 */
 	private static function is_author_block( array $block ): bool {
-		return in_array( $block['blockName'] ?? '', [ 'core/avatar', 'core/post-author-name' ], true );
+		return in_array( $block['blockName'] ?? '', [ 'core/avatar', 'core/post-author-name', 'newspack/avatar', 'newspack/byline' ], true );
 	}
 
 	/**
@@ -3775,22 +4250,26 @@ class Rolling_Coverage_Block {
 	 * @param bool    $drops_avatars        Whether avatars go.
 	 * @param bool    $drops_avatar_columns Whether columns holding only an
 	 *                                      avatar go.
+	 * @param bool    $preserves_newspack_author_blocks Whether to keep Newspack author blocks.
 	 * @return array[]
 	 */
-	private static function without_author_blocks( array $template, bool $drops_name, bool $drops_avatars, bool $drops_avatar_columns ): array {
+	private static function without_author_blocks( array $template, bool $drops_name, bool $drops_avatars, bool $drops_avatar_columns, bool $preserves_newspack_author_blocks = false ): array {
 		return self::map_template_blocks(
 			$template,
-			static function ( array $block, array $original ) use ( $drops_name, $drops_avatars, $drops_avatar_columns ) {
+			static function ( array $block, array $original ) use ( $drops_name, $drops_avatars, $drops_avatar_columns, $preserves_newspack_author_blocks ) {
 				$name  = $block['blockName'] ?? '';
 				$inner = $original['innerBlocks'] ?? [];
 
-				if ( ( $drops_avatars && 'core/avatar' === $name ) || ( $drops_name && 'core/post-author-name' === $name ) ) {
+				$drop_avatar = $drops_avatars && ( 'core/avatar' === $name || ( ! $preserves_newspack_author_blocks && 'newspack/avatar' === $name ) );
+				$drop_name   = $drops_name && ( 'core/post-author-name' === $name || ( ! $preserves_newspack_author_blocks && 'newspack/byline' === $name ) );
+
+				if ( $drop_avatar || $drop_name ) {
 					return [];
 				}
 
 				$is_avatar_column = 'core/column' === $name
 					&& 1 === count( $inner )
-					&& 'core/avatar' === ( $inner[0]['blockName'] ?? '' );
+					&& ( 'core/avatar' === ( $inner[0]['blockName'] ?? '' ) || ( ! $preserves_newspack_author_blocks && 'newspack/avatar' === ( $inner[0]['blockName'] ?? '' ) ) );
 
 				if ( $drops_avatar_columns && $is_avatar_column ) {
 					return [];
@@ -4627,7 +5106,11 @@ class Rolling_Coverage_Block {
 
 	/**
 	 * Loads a persisted block config (entry template + ad settings) by
-	 * coverage ID and hash key. An empty key loads the defaults.
+	 * coverage ID and hash key. An empty key loads the defaults. The stored
+	 * template and summary card take the author blocks the site renders now
+	 * (with_site_author_blocks()), so a page cached while newspack-plugin
+	 * was active keeps its bylines in polls and load more after it goes, and
+	 * the template's core avatars are marked as the layout's own again.
 	 *
 	 * @param int    $coverage_id  Coverage term ID.
 	 * @param string $template_key Hash returned by persist_block_config().
@@ -4648,6 +5131,12 @@ class Rolling_Coverage_Block {
 
 		if ( ! is_array( $config ) || ! isset( $config['template'] ) ) {
 			return null;
+		}
+
+		$config['template'] = self::with_layout_avatars_marked( self::with_site_author_blocks( (array) $config['template'] ) );
+
+		if ( is_array( $config['summaryCard']['block'] ?? null ) ) {
+			$config['summaryCard']['block'] = self::with_site_author_blocks( [ $config['summaryCard']['block'] ] )[0];
 		}
 
 		return wp_parse_args( $config, $defaults );
@@ -4874,9 +5363,9 @@ class Rolling_Coverage_Block {
 			$template = self::without_featured_images( $template );
 		}
 
-		// The author lookup is skipped for a template with no byline to hide.
+		// Core blocks cannot show alternative bylines; preserve Newspack's blocks only when they have one to display.
 		if ( self::holds_block( $template, static fn( array $block ) => self::is_author_block( $block ) ) && self::is_bot_authored( $entry->ID ) ) {
-			$template = self::without_author_blocks( $template, true, true, false );
+			$template = self::without_author_blocks( $template, true, true, false, self::has_alternative_byline( $entry->ID ) );
 		}
 
 		if ( ( null === $card || '' === $card['title'] ) && ! self::has_title( $entry ) ) {
@@ -5395,7 +5884,7 @@ class Rolling_Coverage_Block {
 
 	/**
 	 * Reduces a post ID to the bare `{ id, type, pinned, hasBreakout, hasTitle,
-	 * hidesByline, fallbackTitle, breakout }` shape the editor preview needs,
+	 * isBotAuthored, hasAlternativeByline, fallbackTitle, breakout }` shape the editor preview needs,
 	 * for get_entries_preview(). `fallbackTitle` holds the opening words an
 	 * untitled entry shows as a title carrying Entry_Bindings::ENTRY_LINK_CLASS,
 	 * and is empty for a titled one. `breakout` describes the entry's
@@ -5403,21 +5892,23 @@ class Rolling_Coverage_Block {
 	 *
 	 * @param int  $id          Entry post ID.
 	 * @param bool $ignore_pins Whether to report the entry as unpinned, as a capped feed does.
-	 * @return array{id: int, type: string, pinned: bool, hasBreakout: bool, hasTitle: bool, hidesByline: bool, fallbackTitle: string, breakout: array|null}
+	 * @return array{id: int, type: string, pinned: bool, hasBreakout: bool, hasTitle: bool, isBotAuthored: bool, hasAlternativeByline: bool, fallbackTitle: string, breakout: array|null}
 	 */
 	private static function map_entry_preview( int $id, bool $ignore_pins = false ): array {
 		$entry     = get_post( $id );
 		$has_title = self::has_title( $entry );
+		$is_bot    = self::is_bot_authored( $id );
 
 		return [
-			'id'            => $id,
-			'type'          => Post_Type::CPT_SLUG,
-			'pinned'        => ! $ignore_pins && Post_Type::is_pinned( $id ),
-			'hasBreakout'   => null !== Breakout::get_published_breakout_url( $id ),
-			'hasTitle'      => $has_title,
-			'hidesByline'   => self::is_bot_authored( $id ),
-			'fallbackTitle' => $has_title ? '' : Entry_Bindings::get_fallback_title( $entry ),
-			'breakout'      => self::breakout_preview( $id ),
+			'id'                   => $id,
+			'type'                 => Post_Type::CPT_SLUG,
+			'pinned'               => ! $ignore_pins && Post_Type::is_pinned( $id ),
+			'hasBreakout'          => null !== Breakout::get_published_breakout_url( $id ),
+			'hasTitle'             => $has_title,
+			'isBotAuthored'        => $is_bot,
+			'hasAlternativeByline' => $is_bot && self::has_alternative_byline( $id ),
+			'fallbackTitle'        => $has_title ? '' : Entry_Bindings::get_fallback_title( $entry ),
+			'breakout'             => self::breakout_preview( $id ),
 		];
 	}
 

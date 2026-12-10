@@ -250,6 +250,8 @@ class Post_Type {
 		add_action( 'set_object_terms', [ __CLASS__, 'sync_coverage_context_meta' ], 10, 6 );
 		add_action( 'rest_api_init', [ __CLASS__, 'register_pinned_rest_field' ] );
 		add_action( 'rest_api_init', [ __CLASS__, 'register_coverage_status_rest_field' ] );
+		add_action( 'rest_api_init', [ __CLASS__, 'register_newspack_author_rest_field' ], 11 );
+		add_filter( 'newspack_bylines_post_types', [ __CLASS__, 'add_to_newspack_bylines' ] );
 		add_filter( 'posts_orderby', [ __CLASS__, 'orderby_pinned_first' ], 10, 2 );
 		add_filter( 'rest_prepare_' . self::CPT_SLUG, [ __CLASS__, 'filter_rest_response' ], 10, 3 );
 		add_action( 'save_post_' . self::CPT_SLUG, [ __CLASS__, 'on_save_post' ], 10, 2 );
@@ -1176,6 +1178,82 @@ class Post_Type {
 				],
 			]
 		);
+	}
+
+	/**
+	 * Gives entries Newspack's custom bylines, set in the entry editor's
+	 * byline panel.
+	 *
+	 * @param mixed $post_types Post types that support custom bylines.
+	 * @return mixed
+	 */
+	public static function add_to_newspack_bylines( $post_types ) {
+		if ( ! is_array( $post_types ) || in_array( self::CPT_SLUG, $post_types, true ) ) {
+			return $post_types;
+		}
+
+		$post_types[] = self::CPT_SLUG;
+
+		return $post_types;
+	}
+
+	/**
+	 * Register Newspack's enriched author data on Rolling Coverage entries.
+	 *
+	 * The Newspack author blocks read this field from the post entity in the
+	 * editor. Newspack registers it for posts; Rolling Coverage entries need
+	 * the same field for Co-Authors Plus previews.
+	 */
+	public static function register_newspack_author_rest_field() {
+		if ( ! is_callable( [ '\\Newspack\\Author_Rest_Fields', 'get_author_info' ] ) ) {
+			return;
+		}
+
+		register_rest_field(
+			self::CPT_SLUG,
+			'newspack_author_info',
+			[
+				'get_callback' => [ __CLASS__, 'get_newspack_author_info' ],
+				'schema'       => [
+					'description' => __( 'Enriched author information for byline and avatar blocks.', 'newspack-rolling-coverage' ),
+					'type'        => 'array',
+					'context'     => [ 'edit' ],
+					'items'       => [
+						'type'       => 'object',
+						'properties' => [
+							'id'            => [ 'type' => 'integer' ],
+							'display_name'  => [ 'type' => 'string' ],
+							'author_link'   => [ 'type' => 'string' ],
+							'user_nicename' => [ 'type' => 'string' ],
+							'is_guest'      => [ 'type' => 'boolean' ],
+							'avatar_urls'   => [
+								'type'                 => 'object',
+								'additionalProperties' => [ 'type' => 'string' ],
+							],
+						],
+					],
+				],
+			]
+		);
+	}
+
+	/**
+	 * REST field callback returning Newspack's author data for an entry,
+	 * without the Slack bot when Co-Authors Plus credits anyone else, as
+	 * the entry shows on the site.
+	 *
+	 * @param array $post REST API post array.
+	 * @return array
+	 */
+	public static function get_newspack_author_info( $post ) {
+		$drop_bot = static fn( $coauthors ) => is_array( $coauthors ) ? Slack_Config::without_bot_user( $coauthors ) : $coauthors;
+		add_filter( 'get_coauthors', $drop_bot );
+
+		try {
+			return \Newspack\Author_Rest_Fields::get_author_info( $post );
+		} finally {
+			remove_filter( 'get_coauthors', $drop_bot );
+		}
 	}
 
 	/**

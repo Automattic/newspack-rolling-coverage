@@ -17,6 +17,7 @@
 import './editor-config';
 
 import { parse } from '@wordpress/block-serialization-default-parser';
+import { getBlockType } from '@wordpress/blocks';
 import { addFilter } from '@wordpress/hooks';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -38,6 +39,11 @@ import {
 	serializeLayouts,
 	TEMPLATES_DIR,
 } from './layout-templates';
+import {
+	NEWSPACK_AUTHOR_BLOCK_NAMES,
+	registerNewspackAuthorBlocks,
+	unregisterNewspackAuthorBlocks,
+} from './newspack-author-block-stubs';
 
 const MUTED_SENTINEL = 'rc-token-muted';
 
@@ -255,6 +261,118 @@ function layoutNodes( slug: string ): TemplateNode[] {
 
 	return templateNodes( layout.template() );
 }
+
+/**
+ * A layout's blocks as `Rolling_Coverage_Block::with_newspack_author_blocks()`
+ * gives them on a site where newspack-plugin registers its author blocks:
+ * core's author name and avatar swapped for Newspack's, with no prefix, the
+ * entry's text color unless the name has one, and on a linked name's link
+ * unless it has one, Newspack's Overlapped style on an avatar without a
+ * block style, core's link setting, which is off unless set, and no link
+ * target.
+ *
+ * @param {Object[]} nodes The layout's blocks.
+ * @return {Object[]} The blocks with Newspack's author blocks.
+ */
+function withNewspackAuthorBlocks( nodes: TemplateNode[] ): TemplateNode[] {
+	return nodes.map( ( node ) => {
+		const { isLink, linkTarget, ...attributes } = node.attributes;
+		const linkToAuthorArchive = Boolean( isLink ?? false );
+
+		if ( node.name === 'core/post-author-name' ) {
+			const style = ( attributes.style ?? {} ) as {
+				color?: Record< string, unknown >;
+				elements?: { link?: { color?: Record< string, unknown > } };
+			};
+			const linkColor =
+				linkToAuthorArchive && ! style.elements?.link?.color?.text
+					? {
+							elements: {
+								...style.elements,
+								link: {
+									...style.elements?.link,
+									color: {
+										...style.elements?.link?.color,
+										text: 'currentColor',
+									},
+								},
+							},
+						}
+					: {};
+			const textColor =
+				attributes.textColor || style.color?.text
+					? {}
+					: { color: { ...style.color, text: 'currentColor' } };
+
+			return {
+				name: 'newspack/byline',
+				attributes: {
+					...attributes,
+					...( Object.keys( { ...textColor, ...linkColor } ).length
+						? { style: { ...style, ...textColor, ...linkColor } }
+						: {} ),
+					prefix: '',
+					linkToAuthorArchive,
+				},
+				innerBlocks: [],
+			};
+		}
+
+		if ( node.name === 'core/avatar' ) {
+			const className = String( attributes.className ?? '' );
+
+			return {
+				name: 'newspack/avatar',
+				attributes: {
+					...attributes,
+					...( /(^|\s)is-style-/.test( className )
+						? {}
+						: {
+								className:
+									`${ className } is-style-overlapped`.trim(),
+							} ),
+					linkToAuthorArchive,
+				},
+				innerBlocks: [],
+			};
+		}
+
+		return {
+			...node,
+			innerBlocks: withNewspackAuthorBlocks( node.innerBlocks ),
+		};
+	} );
+}
+
+test( "with newspack-plugin's author blocks registered, the editor builds each layout as the server renders it", () => {
+	const coreLayouts = LAYOUTS.map( ( { slug } ) => ( {
+		slug,
+		nodes: layoutNodes( slug ),
+	} ) );
+	const names = NEWSPACK_AUTHOR_BLOCK_NAMES;
+
+	for ( const name of names ) {
+		expect( getBlockType( name ) ).toBeUndefined();
+	}
+
+	registerNewspackAuthorBlocks();
+
+	try {
+		for ( const { slug, nodes } of coreLayouts ) {
+			expect( layoutNodes( slug ) ).toEqual(
+				withNewspackAuthorBlocks( nodes )
+			);
+		}
+
+		expect(
+			findNodes( layoutNodes( 'byline' ), ( node ) =>
+				names.includes( node.name )
+			).length
+		).toBeGreaterThan( 0 );
+	} finally {
+		unregisterNewspackAuthorBlocks();
+	}
+} );
 
 const isEntryVariant = ( node: TemplateNode ) =>
 	isPinnedCard( node ) || isRegularEntry( node ) || isBreakoutEntry( node );

@@ -15,6 +15,7 @@ import { blockGapCss } from './spacing';
 import { loadMoreButtonsTemplate } from '../shared/load-more-buttons';
 import { mutedTextColor } from '../shared/muted-color';
 import { themeFontSize } from '../shared/theme-font-size';
+import { newspackAuthorBlock } from './newspack-author-blocks';
 import type { TemplateItem } from './types';
 
 /**
@@ -611,21 +612,49 @@ function shareLink(): TemplateItem {
 }
 
 /**
+ * A core author block, as Newspack's when newspack-plugin registers it.
+ *
+ * @param {string} name       The core block's name.
+ * @param {Object} attributes The core block's attributes.
+ * @return {TemplateItem} The block.
+ */
+function authorBlock(
+	name: string,
+	attributes: Record< string, unknown >
+): TemplateItem {
+	const newspack = newspackAuthorBlock( name, attributes );
+
+	return newspack
+		? [ newspack.name, newspack.attributes ]
+		: [ name, attributes ];
+}
+
+/**
  * The entry author's name. Bold where it leads its row; regular weight
  * beside the links, so it never outweighs the entry's time.
  *
  * @param {string} fontWeight The name's font weight.
- * @return {TemplateItem} The Post Author Name block.
+ * @return {TemplateItem} The author's name block.
  */
 function authorName( fontWeight: '400' | '700' ): TemplateItem {
-	return [
-		'core/post-author-name',
-		{
-			className: 'use-header-font',
-			fontSize: 'small',
-			style: { typography: { fontWeight } },
-		},
-	];
+	return authorBlock( 'core/post-author-name', {
+		className: 'use-header-font',
+		fontSize: 'small',
+		style: { typography: { fontWeight } },
+	} );
+}
+
+/**
+ * The entry author's avatar, using Newspack's block when it is registered.
+ *
+ * @param {number} size The avatar's size in pixels.
+ * @return {TemplateItem} The Avatar block.
+ */
+function authorAvatar( size: number ): TemplateItem {
+	return authorBlock( 'core/avatar', {
+		size,
+		style: { border: { radius: '50%' } },
+	} );
 }
 
 /**
@@ -646,13 +675,7 @@ function authorGroup(): TemplateItem {
 			style: { spacing: { blockGap: 'var:preset|spacing|20' } },
 			metadata: { name: __( 'Author', 'newspack-rolling-coverage' ) },
 		},
-		[
-			[
-				'core/avatar',
-				{ size: 24, style: { border: { radius: '50%' } } },
-			],
-			authorName( '400' ),
-		],
+		[ authorAvatar( 24 ), authorName( '400' ) ],
 	];
 }
 
@@ -1453,10 +1476,7 @@ function streamByline( slugs: string[] ): TemplateItem {
 			metadata: { name: __( 'Byline', 'newspack-rolling-coverage' ) },
 		},
 		[
-			[
-				'core/avatar',
-				{ size: 24, style: { border: { radius: '50%' } } },
-			],
+			authorAvatar( 24 ),
 			[
 				'core/group',
 				{
@@ -2454,16 +2474,12 @@ function bylineRow( slugs: string[], kind: EntryKind ): TemplateItem {
 				'core/column',
 				{
 					width: '40px',
+					className: 'newspack-rolling-coverage-byline-avatar',
 					metadata: {
 						name: __( 'Avatar', 'newspack-rolling-coverage' ),
 					},
 				},
-				[
-					[
-						'core/avatar',
-						{ size: 40, style: { border: { radius: '50%' } } },
-					],
-				],
+				[ authorAvatar( 40 ) ],
 			],
 			[
 				'core/column',
@@ -5363,18 +5379,24 @@ function withEntryLinkTitleText<
  * avatar goes when asked, or stays so the entry's text lines up with the
  * others.
  *
- * @param {Object[]} blocks              The template blocks.
- * @param {Object}   drops               What goes.
- * @param {boolean}  drops.name          Whether author names go.
- * @param {boolean}  drops.avatars       Whether avatars go.
- * @param {boolean}  drops.avatarColumns Whether avatar-only columns go.
+ * @param {Object[]} blocks                        The template blocks.
+ * @param {Object}   drops                         What goes.
+ * @param {boolean}  drops.name                    Whether author names go.
+ * @param {boolean}  drops.avatars                 Whether avatars go.
+ * @param {boolean}  drops.avatarColumns           Whether avatar-only columns go.
+ * @param {boolean}  drops.preserveNewspackAuthors Whether Newspack author blocks stay.
  * @return {Object[]} The blocks without them.
  */
 function withoutAuthorBlocks<
 	T extends { name: string; [ key: string ]: unknown },
 >(
 	blocks: T[],
-	drops: { name: boolean; avatars: boolean; avatarColumns: boolean }
+	drops: {
+		name: boolean;
+		avatars: boolean;
+		avatarColumns: boolean;
+		preserveNewspackAuthors?: boolean;
+	}
 ): T[] {
 	return blocks.flatMap( ( block ): T[] => {
 		const innerBlocks = Array.isArray( block.innerBlocks )
@@ -5382,8 +5404,14 @@ function withoutAuthorBlocks<
 			: null;
 
 		if (
-			( drops.avatars && block.name === 'core/avatar' ) ||
-			( drops.name && block.name === 'core/post-author-name' )
+			( drops.avatars &&
+				( block.name === 'core/avatar' ||
+					( ! drops.preserveNewspackAuthors &&
+						block.name === 'newspack/avatar' ) ) ) ||
+			( drops.name &&
+				( block.name === 'core/post-author-name' ||
+					( ! drops.preserveNewspackAuthors &&
+						block.name === 'newspack/byline' ) ) )
 		) {
 			return [];
 		}
@@ -5392,7 +5420,9 @@ function withoutAuthorBlocks<
 			drops.avatarColumns &&
 			block.name === 'core/column' &&
 			innerBlocks?.length === 1 &&
-			innerBlocks[ 0 ].name === 'core/avatar'
+			[ 'core/avatar', 'newspack/avatar' ].includes(
+				innerBlocks[ 0 ].name
+			)
 		) {
 			return [];
 		}
@@ -5424,12 +5454,14 @@ function withoutAuthorBlocks<
  * @return {Object[]} The blocks without the byline.
  */
 function withoutByline< T extends { name: string; [ key: string ]: unknown } >(
-	blocks: T[]
+	blocks: T[],
+	preserveNewspackAuthors = false
 ): T[] {
 	return withoutAuthorBlocks( blocks, {
 		name: true,
 		avatars: true,
 		avatarColumns: false,
+		preserveNewspackAuthors,
 	} );
 }
 
@@ -5470,6 +5502,8 @@ const ENTRY_ALLOWED_BLOCKS = [
 	'core/post-featured-image',
 	'core/post-author-name',
 	'core/avatar',
+	'newspack/byline',
+	'newspack/avatar',
 	'core/group',
 	'core/columns',
 	'core/column',

@@ -540,8 +540,13 @@ function mapTemplates(
  * @param {Object} templates Template variants, as previewTemplateFor() takes them.
  * @return {Object} The same variants without the byline.
  */
-function withoutBylines( templates: PreviewTemplates ): PreviewTemplates {
-	return mapTemplates( templates, withoutByline );
+function withoutBylines(
+	templates: PreviewTemplates,
+	preserveNewspackAuthors = false
+): PreviewTemplates {
+	return mapTemplates( templates, ( blocks ) =>
+		withoutByline( blocks, preserveNewspackAuthors )
+	);
 }
 
 /**
@@ -611,7 +616,10 @@ export function useLayoutPreview(
 	].some( isBreakoutEntry );
 	const takesPinned = fullStoryTakesPinned( templateBlocks );
 	const hasBotEntry = entryContexts.some(
-		( context ) => context.hidesByline
+		( context ) => context.isBotAuthored
+	);
+	const hasBotEntryWithAlternativeByline = entryContexts.some(
+		( context ) => context.isBotAuthored && context.hasAlternativeByline
 	);
 	const previewTemplates = useMemo( () => {
 		const entryBlocks = withAuthorSettings(
@@ -682,12 +690,19 @@ export function useLayoutPreview(
 			untitledWithoutByline: hasBotEntry
 				? withoutBylines( untitled )
 				: undefined,
+			titledWithoutCoreByline: hasBotEntryWithAlternativeByline
+				? withoutBylines( titled, true )
+				: undefined,
+			untitledWithoutCoreByline: hasBotEntryWithAlternativeByline
+				? withoutBylines( untitled, true )
+				: undefined,
 		};
 	}, [
 		templateBlocks,
 		hasFullStory,
 		takesPinned,
 		hasBotEntry,
+		hasBotEntryWithAlternativeByline,
 		showAuthor,
 		showAvatar,
 	] );
@@ -727,7 +742,9 @@ export function useLayoutPreview(
 			} );
 		}
 
-		return lastContext.hidesByline ? withoutByline( shaped ) : shaped;
+		return lastContext.isBotAuthored
+			? withoutByline( shaped, lastContext.hasAlternativeByline )
+			: shaped;
 	}, [ previewTemplates, lastContext, hasFullStory, takesPinned ] );
 
 	// Untitled entries' blocks carry their own text, so they're kept per entry
@@ -761,14 +778,20 @@ export function useLayoutPreview(
 				const templates = untitled
 					? previewTemplates.untitled
 					: previewTemplates.titled;
-				const bylineless = untitled
-					? previewTemplates.untitledWithoutByline
-					: previewTemplates.titledWithoutByline;
+				let bylineless: typeof templates | undefined;
+				if ( context.isBotAuthored ) {
+					if ( context.hasAlternativeByline ) {
+						bylineless = untitled
+							? previewTemplates.untitledWithoutCoreByline
+							: previewTemplates.titledWithoutCoreByline;
+					} else {
+						bylineless = untitled
+							? previewTemplates.untitledWithoutByline
+							: previewTemplates.titledWithoutByline;
+					}
+				}
 
-				blocks = previewTemplateFor(
-					( context.hidesByline && bylineless ) || templates,
-					context
-				);
+				blocks = previewTemplateFor( bylineless || templates, context );
 			}
 
 			if ( ! untitled ) {

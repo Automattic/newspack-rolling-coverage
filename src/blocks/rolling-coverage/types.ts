@@ -80,6 +80,7 @@ interface BlockConfig {
 	layoutsRestBase: string;
 	adminUrl: string;
 	isBlockTheme: boolean;
+	newspackAuthorBlocks?: boolean;
 	canEditThemeOptions: boolean;
 	layoutCategoryId: number;
 	entryPostType: string;
@@ -137,7 +138,8 @@ interface EntryContext {
 	pinned?: boolean;
 	hasBreakout?: boolean;
 	hasTitle?: boolean;
-	hidesByline?: boolean;
+	isBotAuthored?: boolean;
+	hasAlternativeByline?: boolean;
 	fallbackTitle?: string;
 	breakout?: BreakoutPreview | null;
 	summary?: boolean;

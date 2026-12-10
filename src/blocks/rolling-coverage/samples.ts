@@ -436,7 +436,8 @@ export function useSampleEntries(
 					pinned: Boolean( sample.pinned ),
 					hasBreakout: Boolean( sample.hasBreakout ),
 					hasTitle: '' !== sample.title,
-					hidesByline: false,
+					isBotAuthored: false,
+					hasAlternativeByline: false,
 					fallbackTitle:
 						'' === sample.title
 							? openingWords( sample.content )
