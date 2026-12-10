@@ -25,7 +25,6 @@ import {
 	type BuiltInLayoutSlug,
 } from '../layouts';
 import LoadingState from './loading-state';
-import { withSiteAuthorBlocks } from '../newspack-author-blocks';
 import {
 	createLayout,
 	getLayoutCategoryId,
@@ -95,7 +94,7 @@ function patternInnerBlocks(
 		( block ) => block.name === BLOCK_NAME
 	);
 
-	return holder ? () => withSiteAuthorBlocks( holder.innerBlocks ) : null;
+	return holder ? () => holder.innerBlocks : null;
 }
 
 /**
