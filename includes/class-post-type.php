@@ -1205,7 +1205,7 @@ class Post_Type {
 	 * the same field for Co-Authors Plus previews.
 	 */
 	public static function register_newspack_author_rest_field() {
-		if ( ! class_exists( '\\Newspack\\Author_Rest_Fields' ) ) {
+		if ( ! is_callable( [ '\\Newspack\\Author_Rest_Fields', 'get_author_info' ] ) ) {
 			return;
 		}
 
