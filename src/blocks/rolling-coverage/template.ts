@@ -650,10 +650,7 @@ function authorName( fontWeight: '400' | '700' ): TemplateItem {
 function authorAvatar( size: number ): TemplateItem {
 	return getBlockType( 'newspack/avatar' )
 		? [ 'newspack/avatar', { size } ]
-		: [
-				'core/avatar',
-				{ size, style: { border: { radius: '50%' } } },
-			];
+		: [ 'core/avatar', { size, style: { border: { radius: '50%' } } } ];
 }
 
 /**
@@ -674,10 +671,7 @@ function authorGroup(): TemplateItem {
 			style: { spacing: { blockGap: 'var:preset|spacing|20' } },
 			metadata: { name: __( 'Author', 'newspack-rolling-coverage' ) },
 		},
-		[
-			authorAvatar( 24 ),
-			authorName( '400' ),
-		],
+		[ authorAvatar( 24 ), authorName( '400' ) ],
 	];
 }
 
@@ -2480,9 +2474,7 @@ function bylineRow( slugs: string[], kind: EntryKind ): TemplateItem {
 						name: __( 'Avatar', 'newspack-rolling-coverage' ),
 					},
 				},
-				[
-				authorAvatar( 40 ),
-				],
+				[ authorAvatar( 40 ) ],
 			],
 			[
 				'core/column',
