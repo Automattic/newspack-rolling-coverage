@@ -1149,10 +1149,13 @@ class Rolling_Coverage_Block {
 
 	/**
 	 * Hides an entry's avatar and author name while the Slack bot is its
-	 * author. The rule keys on the author, so an entry an editor reassigns
-	 * to a reporter shows that reporter. render_entry() already drops them
-	 * from the template; this catches any that reach the entry another way,
-	 * such as blocks in its own content.
+	 * author, unless the block is Newspack's and the entry has an
+	 * alternative byline for it to show: a custom byline, or a co-author
+	 * other than the bot. Core's blocks only know the post author, so they
+	 * always go. The rule keys on the author, so an entry an editor
+	 * reassigns to a reporter shows that reporter. render_entry() already
+	 * drops them from the template; this catches any that reach the entry
+	 * another way, such as blocks in its own content.
 	 *
 	 * @param string   $block_content Rendered block.
 	 * @param array    $block         Parsed block.
@@ -4962,7 +4965,7 @@ class Rolling_Coverage_Block {
 			$template = self::without_featured_images( $template );
 		}
 
-		// Core blocks cannot show alternate bylines; preserve Newspack's blocks only when they have one to display.
+		// Core blocks cannot show alternative bylines; preserve Newspack's blocks only when they have one to display.
 		if ( self::holds_block( $template, static fn( array $block ) => self::is_author_block( $block ) ) && self::is_bot_authored( $entry->ID ) ) {
 			$template = self::without_author_blocks( $template, true, true, false, self::has_alternative_byline( $entry->ID ) );
 		}
