@@ -9,7 +9,11 @@
 import './editor-config';
 
 import { render, renderHook, waitFor } from '@testing-library/react';
-import { createBlocksFromInnerBlocksTemplate } from '@wordpress/blocks';
+import {
+	createBlocksFromInnerBlocksTemplate,
+	getBlockType,
+	registerBlockType,
+} from '@wordpress/blocks';
 import { createElement } from '@wordpress/element';
 import { applyFilters } from '@wordpress/hooks';
 
@@ -173,11 +177,55 @@ describe( "a layout preview's untitled entries", () => {
 
 	beforeAll( () => {
 		registerBlocks();
+		for ( const name of [ 'newspack/byline', 'newspack/avatar' ] ) {
+			if ( ! getBlockType( name ) ) {
+				registerBlockType(
+					{
+						apiVersion: 2,
+						name,
+						title: name,
+						category: 'text',
+					},
+					{
+						edit: () => null,
+						save: () => createElement( 'div' ),
+					}
+				);
+			}
+		}
 		bulletin = feedItems(
 			createBlocksFromInnerBlocksTemplate(
 				getBuiltInLayouts()[ 0 ].template()
 			) as unknown as TemplateBlocks
 		);
+	} );
+
+	it( 'keeps Newspack bylines while hiding core author blocks for bot entries with alternative attribution', () => {
+		const context: EntryContext = {
+			postId: 5,
+			postType: 'rolling_cov_entry',
+			queryId: 0,
+			hasTitle: true,
+			pinned: false,
+			isBotAuthored: true,
+			hasAlternativeByline: true,
+		};
+		const { result } = renderHook( () =>
+			useLayoutPreview( bulletin, [ context ], 10 )
+		);
+		const blockNames = ( blocks: TemplateBlocks ): string[] =>
+			blocks.flatMap( ( block ) => [
+				block.name,
+				...( Array.isArray( block.innerBlocks )
+					? blockNames( block.innerBlocks as TemplateBlocks )
+					: [] ),
+			] );
+		const names = blockNames( result.current.blocksForEntry( context ) );
+
+		expect( names ).not.toContain( 'core/post-author-name' );
+		expect( names ).not.toContain( 'core/avatar' );
+		expect( names ).toContain( 'newspack/byline' );
+		expect( names ).toContain( 'newspack/avatar' );
 	} );
 
 	/**

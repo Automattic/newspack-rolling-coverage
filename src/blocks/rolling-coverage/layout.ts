@@ -540,8 +540,13 @@ function mapTemplates(
  * @param {Object} templates Template variants, as previewTemplateFor() takes them.
  * @return {Object} The same variants without the byline.
  */
-function withoutBylines( templates: PreviewTemplates ): PreviewTemplates {
-	return mapTemplates( templates, withoutByline );
+function withoutBylines(
+	templates: PreviewTemplates,
+	preserveNewspackAuthors = false
+): PreviewTemplates {
+	return mapTemplates( templates, ( blocks ) =>
+		withoutByline( blocks, preserveNewspackAuthors )
+	);
 }
 
 /**
@@ -610,8 +615,9 @@ export function useLayoutPreview(
 		...pinnedStackGroups( templateBlocks ),
 	].some( isBreakoutEntry );
 	const takesPinned = fullStoryTakesPinned( templateBlocks );
-	const hasBotEntry = entryContexts.some(
-		( context ) => context.hidesByline
+	const hasBotEntry = entryContexts.some( ( context ) => context.isBotAuthored );
+	const hasBotEntryWithAlternativeByline = entryContexts.some(
+		( context ) => context.isBotAuthored && context.hasAlternativeByline
 	);
 	const previewTemplates = useMemo( () => {
 		const entryBlocks = withAuthorSettings(
@@ -676,11 +682,15 @@ export function useLayoutPreview(
 			hasCard,
 			titled,
 			untitled,
-			titledWithoutByline: hasBotEntry
-				? withoutBylines( titled )
-				: undefined,
+			titledWithoutByline: hasBotEntry ? withoutBylines( titled ) : undefined,
 			untitledWithoutByline: hasBotEntry
 				? withoutBylines( untitled )
+				: undefined,
+			titledWithoutCoreByline: hasBotEntryWithAlternativeByline
+				? withoutBylines( titled, true )
+				: undefined,
+			untitledWithoutCoreByline: hasBotEntryWithAlternativeByline
+				? withoutBylines( untitled, true )
 				: undefined,
 		};
 	}, [
@@ -688,6 +698,7 @@ export function useLayoutPreview(
 		hasFullStory,
 		takesPinned,
 		hasBotEntry,
+		hasBotEntryWithAlternativeByline,
 		showAuthor,
 		showAvatar,
 	] );
@@ -727,7 +738,9 @@ export function useLayoutPreview(
 			} );
 		}
 
-		return lastContext.hidesByline ? withoutByline( shaped ) : shaped;
+		return lastContext.isBotAuthored
+			? withoutByline( shaped, lastContext.hasAlternativeByline )
+			: shaped;
 	}, [ previewTemplates, lastContext, hasFullStory, takesPinned ] );
 
 	// Untitled entries' blocks carry their own text, so they're kept per entry
@@ -761,12 +774,18 @@ export function useLayoutPreview(
 				const templates = untitled
 					? previewTemplates.untitled
 					: previewTemplates.titled;
-				const bylineless = untitled
-					? previewTemplates.untitledWithoutByline
-					: previewTemplates.titledWithoutByline;
+				const bylineless = context.isBotAuthored
+					? context.hasAlternativeByline
+						? untitled
+							? previewTemplates.untitledWithoutCoreByline
+							: previewTemplates.titledWithoutCoreByline
+						: untitled
+							? previewTemplates.untitledWithoutByline
+							: previewTemplates.titledWithoutByline
+					: undefined;
 
 				blocks = previewTemplateFor(
-					( context.hidesByline && bylineless ) || templates,
+					bylineless || templates,
 					context
 				);
 			}

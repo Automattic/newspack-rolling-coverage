@@ -9,6 +9,20 @@ use Newspack_Rolling_Coverage\Post_Type;
 use Newspack_Rolling_Coverage\Rolling_Coverage_Block;
 use Newspack_Rolling_Coverage\Slack_Config;
 
+if ( ! function_exists( 'get_coauthors' ) ) {
+	define( 'NEWSPACK_ROLLING_COVERAGE_TESTS_COAUTHORS_STUB', true );
+
+	/**
+	 * Co-Authors Plus test double for environments where the optional plugin is absent.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return object[] Configured co-authors.
+	 */
+	function get_coauthors( $post_id ) {
+		return $GLOBALS['newspack_rolling_coverage_test_coauthors'][ $post_id ] ?? [];
+	}
+}
+
 /**
  * Entries show their author's avatar and name, except while the Slack bot
  * is the author, whatever the site's Avatar Display says.
@@ -261,10 +275,44 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
 
 		$response = rest_do_request( new WP_REST_Request( 'GET', '/' . NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . '/coverages/' . $coverage_id . '/entries-preview' ) );
-		$flags    = wp_list_pluck( $response->get_data(), 'hidesByline', 'id' );
+		$flags    = wp_list_pluck( $response->get_data(), 'isBotAuthored', 'id' );
 
 		$this->assertTrue( $flags[ $bot_entry ], "The bot's entry should be flagged." );
 		$this->assertFalse( $flags[ $reporter ], "A reporter's entry should not be." );
+	}
+
+	/**
+	 * A single guest co-author is an alternative attribution to the Slack bot.
+	 */
+	public function test_the_editor_preview_preserves_a_single_guest_byline() {
+		if ( ! defined( 'NEWSPACK_ROLLING_COVERAGE_TESTS_COAUTHORS_STUB' ) ) {
+			$this->markTestSkipped( 'This test uses a Co-Authors Plus test double.' );
+		}
+
+		$coverage_id = self::create_coverage();
+		$bot_entry   = self::create_entry( $coverage_id, [ 'post_author' => Slack_Config::get_or_create_bot_user_id() ] );
+		$previous    = $GLOBALS['newspack_rolling_coverage_test_coauthors'] ?? null;
+		$GLOBALS['newspack_rolling_coverage_test_coauthors'][ $bot_entry ] = [
+			(object) [
+				'ID'   => 123,
+				'type' => 'guest-author',
+			],
+		];
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+
+		try {
+			$response = rest_do_request( new WP_REST_Request( 'GET', '/' . NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . '/coverages/' . $coverage_id . '/entries-preview' ) );
+			$entries  = array_column( $response->get_data(), null, 'id' );
+
+			$this->assertTrue( $entries[ $bot_entry ]['isBotAuthored'] );
+			$this->assertTrue( $entries[ $bot_entry ]['hasAlternativeByline'] );
+		} finally {
+			if ( null === $previous ) {
+				unset( $GLOBALS['newspack_rolling_coverage_test_coauthors'] );
+			} else {
+				$GLOBALS['newspack_rolling_coverage_test_coauthors'] = $previous;
+			}
+		}
 	}
 
 	/**

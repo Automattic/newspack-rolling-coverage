@@ -1177,13 +1177,23 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
-	 * Whether Co-Authors Plus supplies more than one author for a post.
+	 * Whether Co-Authors Plus supplies an author other than the Slack bot.
 	 *
 	 * @param int $post_id Post ID.
 	 * @return bool
 	 */
-	private static function has_multiple_coauthors( int $post_id ): bool {
-		return function_exists( 'get_coauthors' ) && count( (array) get_coauthors( $post_id ) ) > 1;
+	private static function has_alternative_coauthor( int $post_id ): bool {
+		if ( ! function_exists( 'get_coauthors' ) ) {
+			return false;
+		}
+
+		foreach ( (array) get_coauthors( $post_id ) as $coauthor ) {
+			if ( ! Slack_Config::is_bot_user( $coauthor ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -1193,7 +1203,7 @@ class Rolling_Coverage_Block {
 	 * @return bool
 	 */
 	private static function has_alternative_byline( int $post_id ): bool {
-		return self::has_custom_byline( $post_id ) || self::has_multiple_coauthors( $post_id );
+		return self::has_custom_byline( $post_id ) || self::has_alternative_coauthor( $post_id );
 	}
 
 	/**
@@ -1205,7 +1215,7 @@ class Rolling_Coverage_Block {
 	 */
 	private static function should_hide_bot_byline( int $post_id, bool $supports_alternative_authors = false ): bool {
 		return self::is_bot_authored( $post_id )
-			&& ( ! $supports_alternative_authors || ( ! self::has_custom_byline( $post_id ) && ! self::has_multiple_coauthors( $post_id ) ) );
+			&& ( ! $supports_alternative_authors || ! self::has_alternative_byline( $post_id ) );
 	}
 
 	/**
@@ -5426,7 +5436,7 @@ class Rolling_Coverage_Block {
 
 	/**
 	 * Reduces a post ID to the bare `{ id, type, pinned, hasBreakout, hasTitle,
-	 * hidesByline, fallbackTitle, breakout }` shape the editor preview needs,
+	 * isBotAuthored, hasAlternativeByline, fallbackTitle, breakout }` shape the editor preview needs,
 	 * for get_entries_preview(). `fallbackTitle` holds the opening words an
 	 * untitled entry shows as a title carrying Entry_Bindings::ENTRY_LINK_CLASS,
 	 * and is empty for a titled one. `breakout` describes the entry's
@@ -5434,11 +5444,12 @@ class Rolling_Coverage_Block {
 	 *
 	 * @param int  $id          Entry post ID.
 	 * @param bool $ignore_pins Whether to report the entry as unpinned, as a capped feed does.
-	 * @return array{id: int, type: string, pinned: bool, hasBreakout: bool, hasTitle: bool, hidesByline: bool, fallbackTitle: string, breakout: array|null}
+	 * @return array{id: int, type: string, pinned: bool, hasBreakout: bool, hasTitle: bool, isBotAuthored: bool, hasAlternativeByline: bool, fallbackTitle: string, breakout: array|null}
 	 */
 	private static function map_entry_preview( int $id, bool $ignore_pins = false ): array {
 		$entry     = get_post( $id );
 		$has_title = self::has_title( $entry );
+		$is_bot    = self::is_bot_authored( $id );
 
 		return [
 			'id'            => $id,
@@ -5446,7 +5457,8 @@ class Rolling_Coverage_Block {
 			'pinned'        => ! $ignore_pins && Post_Type::is_pinned( $id ),
 			'hasBreakout'   => null !== Breakout::get_published_breakout_url( $id ),
 			'hasTitle'      => $has_title,
-			'hidesByline'   => self::should_hide_bot_byline( $id, true ),
+			'isBotAuthored' => $is_bot,
+			'hasAlternativeByline' => $is_bot && self::has_alternative_byline( $id ),
 			'fallbackTitle' => $has_title ? '' : Entry_Bindings::get_fallback_title( $entry ),
 			'breakout'      => self::breakout_preview( $id ),
 		];

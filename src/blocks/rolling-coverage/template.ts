@@ -2470,6 +2470,7 @@ function bylineRow( slugs: string[], kind: EntryKind ): TemplateItem {
 				'core/column',
 				{
 					width: '40px',
+					className: 'newspack-rolling-coverage-byline-avatar',
 					metadata: {
 						name: __( 'Avatar', 'newspack-rolling-coverage' ),
 					},
@@ -5385,7 +5386,12 @@ function withoutAuthorBlocks<
 	T extends { name: string; [ key: string ]: unknown },
 >(
 	blocks: T[],
-	drops: { name: boolean; avatars: boolean; avatarColumns: boolean }
+	drops: {
+		name: boolean;
+		avatars: boolean;
+		avatarColumns: boolean;
+		preserveNewspackAuthors?: boolean;
+	}
 ): T[] {
 	return blocks.flatMap( ( block ): T[] => {
 		const innerBlocks = Array.isArray( block.innerBlocks )
@@ -5394,11 +5400,13 @@ function withoutAuthorBlocks<
 
 		if (
 			( drops.avatars &&
-				[ 'core/avatar', 'newspack/avatar' ].includes( block.name ) ) ||
+				( block.name === 'core/avatar' ||
+					( ! drops.preserveNewspackAuthors &&
+						block.name === 'newspack/avatar' ) ) ) ||
 			( drops.name &&
-				[ 'core/post-author-name', 'newspack/byline' ].includes(
-					block.name
-				) )
+				( block.name === 'core/post-author-name' ||
+					( ! drops.preserveNewspackAuthors &&
+						block.name === 'newspack/byline' ) ) )
 		) {
 			return [];
 		}
@@ -5441,12 +5449,14 @@ function withoutAuthorBlocks<
  * @return {Object[]} The blocks without the byline.
  */
 function withoutByline< T extends { name: string; [ key: string ]: unknown } >(
-	blocks: T[]
+	blocks: T[],
+	preserveNewspackAuthors = false
 ): T[] {
 	return withoutAuthorBlocks( blocks, {
 		name: true,
 		avatars: true,
 		avatarColumns: false,
+		preserveNewspackAuthors,
 	} );
 }
 

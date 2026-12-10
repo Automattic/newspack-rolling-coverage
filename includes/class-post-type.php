@@ -250,6 +250,7 @@ class Post_Type {
 		add_action( 'set_object_terms', [ __CLASS__, 'sync_coverage_context_meta' ], 10, 6 );
 		add_action( 'rest_api_init', [ __CLASS__, 'register_pinned_rest_field' ] );
 		add_action( 'rest_api_init', [ __CLASS__, 'register_coverage_status_rest_field' ] );
+		add_action( 'rest_api_init', [ __CLASS__, 'register_newspack_author_rest_field' ] );
 		add_filter( 'posts_orderby', [ __CLASS__, 'orderby_pinned_first' ], 10, 2 );
 		add_filter( 'rest_prepare_' . self::CPT_SLUG, [ __CLASS__, 'filter_rest_response' ], 10, 3 );
 		add_action( 'save_post_' . self::CPT_SLUG, [ __CLASS__, 'on_save_post' ], 10, 2 );
@@ -1173,6 +1174,46 @@ class Post_Type {
 				'schema'       => [
 					'type'    => 'string',
 					'context' => [ 'edit', 'view' ],
+				],
+			]
+		);
+	}
+
+	/**
+	 * Register Newspack's enriched author data on Rolling Coverage entries.
+	 *
+	 * The Newspack author blocks read this field from the post entity in the
+	 * editor. Newspack registers it for posts; Rolling Coverage entries need
+	 * the same field for Co-Authors Plus previews.
+	 */
+	public static function register_newspack_author_rest_field() {
+		if ( ! class_exists( '\\Newspack\\Author_Rest_Fields' ) ) {
+			return;
+		}
+
+		register_rest_field(
+			self::CPT_SLUG,
+			'newspack_author_info',
+			[
+				'get_callback' => [ '\\Newspack\\Author_Rest_Fields', 'get_author_info' ],
+				'schema'       => [
+					'description' => __( 'Enriched author information for byline and avatar blocks.', 'newspack-rolling-coverage' ),
+					'type'        => 'array',
+					'context'     => [ 'edit' ],
+					'items'       => [
+						'type'       => 'object',
+						'properties' => [
+							'id'            => [ 'type' => 'integer' ],
+							'display_name'  => [ 'type' => 'string' ],
+							'author_link'   => [ 'type' => 'string' ],
+							'user_nicename' => [ 'type' => 'string' ],
+							'is_guest'      => [ 'type' => 'boolean' ],
+							'avatar_urls'   => [
+								'type'                 => 'object',
+								'additionalProperties' => [ 'type' => 'string' ],
+							],
+						],
+					],
 				],
 			]
 		);
