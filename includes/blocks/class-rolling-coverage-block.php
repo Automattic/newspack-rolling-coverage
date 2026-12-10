@@ -331,6 +331,7 @@ class Rolling_Coverage_Block {
 		add_filter( 'render_block_core/avatar', [ __CLASS__, 'size_entry_avatar' ], 10, 2 );
 		add_filter( 'render_block_core/post-author-name', [ __CLASS__, 'hide_slack_bot_byline' ], 10, 3 );
 		add_filter( 'render_block_newspack/byline', [ __CLASS__, 'hide_slack_bot_byline' ], 10, 3 );
+		add_filter( 'get_coauthors', [ __CLASS__, 'drop_slack_bot_coauthor' ], 10, 2 );
 		add_filter( 'render_block_core/post-content', [ __CLASS__, 'drop_entry_content_class' ], 10, 3 );
 		add_filter( 'render_block_core/group', [ __CLASS__, 'apply_entry_block_gap' ], 10, 3 );
 		add_filter( 'render_block_core/columns', [ __CLASS__, 'apply_entry_block_gap' ], 10, 3 );
@@ -1203,6 +1204,23 @@ class Rolling_Coverage_Block {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Takes the Slack bot out of an entry's Co-Authors Plus authors while the
+	 * entry renders, when anyone else is credited, so the Newspack author
+	 * blocks name and picture only the people who wrote it.
+	 *
+	 * @param mixed $coauthors Co-authors.
+	 * @param int   $post_id   Post ID.
+	 * @return mixed
+	 */
+	public static function drop_slack_bot_coauthor( $coauthors, $post_id = 0 ) {
+		if ( ! is_array( $coauthors ) || ! self::is_rendering_entry() || Post_Type::CPT_SLUG !== get_post_type( (int) $post_id ) ) {
+			return $coauthors;
+		}
+
+		return Slack_Config::without_bot_user( $coauthors );
 	}
 
 	/**

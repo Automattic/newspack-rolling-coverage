@@ -1195,7 +1195,7 @@ class Post_Type {
 			self::CPT_SLUG,
 			'newspack_author_info',
 			[
-				'get_callback' => [ '\\Newspack\\Author_Rest_Fields', 'get_author_info' ],
+				'get_callback' => [ __CLASS__, 'get_newspack_author_info' ],
 				'schema'       => [
 					'description' => __( 'Enriched author information for byline and avatar blocks.', 'newspack-rolling-coverage' ),
 					'type'        => 'array',
@@ -1217,6 +1217,25 @@ class Post_Type {
 				],
 			]
 		);
+	}
+
+	/**
+	 * REST field callback returning Newspack's author data for an entry,
+	 * without the Slack bot when Co-Authors Plus credits anyone else, as
+	 * the entry shows on the site.
+	 *
+	 * @param array $post REST API post array.
+	 * @return array
+	 */
+	public static function get_newspack_author_info( $post ) {
+		$drop_bot = static fn( $coauthors ) => is_array( $coauthors ) ? Slack_Config::without_bot_user( $coauthors ) : $coauthors;
+		add_filter( 'get_coauthors', $drop_bot );
+
+		try {
+			return \Newspack\Author_Rest_Fields::get_author_info( $post );
+		} finally {
+			remove_filter( 'get_coauthors', $drop_bot );
+		}
 	}
 
 	/**
