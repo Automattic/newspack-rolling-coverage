@@ -17,12 +17,7 @@
 import './editor-config';
 
 import { parse } from '@wordpress/block-serialization-default-parser';
-import {
-	getBlockType,
-	registerBlockType,
-	unregisterBlockType,
-} from '@wordpress/blocks';
-import { createElement } from '@wordpress/element';
+import { getBlockType } from '@wordpress/blocks';
 import { addFilter } from '@wordpress/hooks';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -44,6 +39,11 @@ import {
 	serializeLayouts,
 	TEMPLATES_DIR,
 } from './layout-templates';
+import {
+	NEWSPACK_AUTHOR_BLOCK_NAMES,
+	registerNewspackAuthorBlocks,
+	unregisterNewspackAuthorBlocks,
+} from './newspack-author-block-stubs';
 
 const MUTED_SENTINEL = 'rc-token-muted';
 
@@ -263,17 +263,17 @@ function layoutNodes( slug: string ): TemplateNode[] {
 }
 
 /**
- * A layout's blocks as `Layout_Templates::with_newspack_author_blocks()`
+ * A layout's blocks as `Rolling_Coverage_Block::with_newspack_author_blocks()`
  * gives them on a site where newspack-plugin registers its author blocks:
  * core's author name and avatar swapped for Newspack's, with no prefix and
- * core's link setting, which is off unless set.
+ * core's link setting, which is off unless set, and no link target.
  *
  * @param {Object[]} nodes The layout's blocks.
  * @return {Object[]} The blocks with Newspack's author blocks.
  */
 function withNewspackAuthorBlocks( nodes: TemplateNode[] ): TemplateNode[] {
 	return nodes.map( ( node ) => {
-		const { isLink, ...attributes } = node.attributes;
+		const { isLink, linkTarget, ...attributes } = node.attributes;
 		const linkToAuthorArchive = Boolean( isLink ?? false );
 
 		if ( node.name === 'core/post-author-name' ) {
@@ -304,15 +304,13 @@ test( "with newspack-plugin's author blocks registered, the editor builds each l
 		slug,
 		nodes: layoutNodes( slug ),
 	} ) );
-	const names = [ 'newspack/byline', 'newspack/avatar' ];
+	const names = NEWSPACK_AUTHOR_BLOCK_NAMES;
 
 	for ( const name of names ) {
 		expect( getBlockType( name ) ).toBeUndefined();
-		registerBlockType(
-			{ apiVersion: 3, name, title: name, category: 'text' },
-			{ edit: () => null, save: () => createElement( 'div' ) }
-		);
 	}
+
+	registerNewspackAuthorBlocks();
 
 	try {
 		for ( const { slug, nodes } of coreLayouts ) {
@@ -327,7 +325,7 @@ test( "with newspack-plugin's author blocks registered, the editor builds each l
 			).length
 		).toBeGreaterThan( 0 );
 	} finally {
-		names.forEach( ( name ) => unregisterBlockType( name ) );
+		unregisterNewspackAuthorBlocks();
 	}
 } );
 

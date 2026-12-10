@@ -2,7 +2,6 @@
  * WordPress dependencies
  */
 import { getSettings } from '@wordpress/date';
-import { getBlockType } from '@wordpress/blocks';
 import { escapeHTML } from '@wordpress/escape-html';
 import { __, sprintf } from '@wordpress/i18n';
 
@@ -16,6 +15,7 @@ import { blockGapCss } from './spacing';
 import { loadMoreButtonsTemplate } from '../shared/load-more-buttons';
 import { mutedTextColor } from '../shared/muted-color';
 import { themeFontSize } from '../shared/theme-font-size';
+import { newspackAuthorBlock } from './newspack-author-blocks';
 import type { TemplateItem } from './types';
 
 /**
@@ -612,6 +612,24 @@ function shareLink(): TemplateItem {
 }
 
 /**
+ * A core author block, as Newspack's when newspack-plugin registers it.
+ *
+ * @param {string} name       The core block's name.
+ * @param {Object} attributes The core block's attributes.
+ * @return {TemplateItem} The block.
+ */
+function authorBlock(
+	name: string,
+	attributes: Record< string, unknown >
+): TemplateItem {
+	const newspack = newspackAuthorBlock( name, attributes );
+
+	return newspack
+		? [ newspack.name, newspack.attributes ]
+		: [ name, attributes ];
+}
+
+/**
  * The entry author's name. Bold where it leads its row; regular weight
  * beside the links, so it never outweighs the entry's time.
  *
@@ -619,27 +637,11 @@ function shareLink(): TemplateItem {
  * @return {TemplateItem} The author's name block.
  */
 function authorName( fontWeight: '400' | '700' ): TemplateItem {
-	if ( getBlockType( 'newspack/byline' ) ) {
-		return [
-			'newspack/byline',
-			{
-				className: 'use-header-font',
-				fontSize: 'small',
-				prefix: '',
-				linkToAuthorArchive: false,
-				style: { typography: { fontWeight } },
-			},
-		];
-	}
-
-	return [
-		'core/post-author-name',
-		{
-			className: 'use-header-font',
-			fontSize: 'small',
-			style: { typography: { fontWeight } },
-		},
-	];
+	return authorBlock( 'core/post-author-name', {
+		className: 'use-header-font',
+		fontSize: 'small',
+		style: { typography: { fontWeight } },
+	} );
 }
 
 /**
@@ -649,11 +651,10 @@ function authorName( fontWeight: '400' | '700' ): TemplateItem {
  * @return {TemplateItem} The Avatar block.
  */
 function authorAvatar( size: number ): TemplateItem {
-	const style = { border: { radius: '50%' } };
-
-	return getBlockType( 'newspack/avatar' )
-		? [ 'newspack/avatar', { size, linkToAuthorArchive: false, style } ]
-		: [ 'core/avatar', { size, style } ];
+	return authorBlock( 'core/avatar', {
+		size,
+		style: { border: { radius: '50%' } },
+	} );
 }
 
 /**
