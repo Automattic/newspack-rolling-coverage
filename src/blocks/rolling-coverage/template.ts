@@ -649,9 +649,11 @@ function authorName( fontWeight: '400' | '700' ): TemplateItem {
  * @return {TemplateItem} The Avatar block.
  */
 function authorAvatar( size: number ): TemplateItem {
+	const style = { border: { radius: '50%' } };
+
 	return getBlockType( 'newspack/avatar' )
-		? [ 'newspack/avatar', { size, linkToAuthorArchive: false } ]
-		: [ 'core/avatar', { size, style: { border: { radius: '50%' } } } ];
+		? [ 'newspack/avatar', { size, linkToAuthorArchive: false, style } ]
+		: [ 'core/avatar', { size, style } ];
 }
 
 /**
