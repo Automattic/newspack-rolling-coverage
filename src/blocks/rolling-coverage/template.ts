@@ -5380,7 +5380,7 @@ function withEntryLinkTitleText<
  * @param {boolean}  drops.name          Whether author names go.
  * @param {boolean}  drops.avatars       Whether avatars go.
  * @param {boolean}  drops.avatarColumns Whether avatar-only columns go.
- * @param {boolean}  drops.preserveNewspackAuthors Whether Newspack author blocks stay.
+ * @param {boolean}  drops.preserveNewspackAuthors            Whether Newspack author blocks stay.
  * @return {Object[]} The blocks without them.
  */
 function withoutAuthorBlocks<

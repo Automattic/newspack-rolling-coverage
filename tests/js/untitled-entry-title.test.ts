@@ -173,6 +173,7 @@ describe( 'an editable Post Title', () => {
 
 describe( "a layout preview's untitled entries", () => {
 	let bylineLayout: TemplateBlocks;
+	let bulletin: TemplateBlocks;
 
 	beforeAll( () => {
 		registerBlocks();
@@ -208,6 +209,17 @@ describe( "a layout preview's untitled entries", () => {
 			{ name: 'core/avatar', innerBlocks: [] },
 			...layoutBlocks,
 		] as TemplateBlocks;
+		const bulletinTemplate = getBuiltInLayouts().find(
+			( layout ) => layout.slug === 'bulletin'
+		);
+		if ( ! bulletinTemplate ) {
+			throw new Error( 'The Bulletin layout is missing.' );
+		}
+		bulletin = feedItems(
+			createBlocksFromInnerBlocksTemplate(
+				bulletinTemplate.template()
+			) as unknown as TemplateBlocks
+		);
 	} );
 
 	it( 'keeps Newspack bylines while hiding core author blocks for bot entries with alternative attribution', () => {
