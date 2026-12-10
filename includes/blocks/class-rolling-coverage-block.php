@@ -1603,6 +1603,10 @@ class Rolling_Coverage_Block {
 			}
 		}
 
+		if ( ! empty( $block->parsed_block['innerBlocks'] ) ) {
+			$block->parsed_block['innerBlocks'] = self::with_site_author_blocks( $block->parsed_block['innerBlocks'] );
+		}
+
 		// Capture the host page's post ID before any entry rendering
 		// swaps the global $post. Used by the share-link block to build
 		// share URLs pointing back to this page. Save the previous
@@ -1725,7 +1729,7 @@ class Rolling_Coverage_Block {
 
 		$feed         = self::feed_group( $block );
 		$feed_layout  = (array) ( $feed['attrs']['layout'] ?? [] );
-		$template     = self::with_layout_avatars_marked( self::with_author_settings( self::with_site_author_blocks( self::get_entry_template( $block ) ), $attributes ) );
+		$template     = self::with_layout_avatars_marked( self::with_author_settings( self::get_entry_template( $block ), $attributes ) );
 		$layout_parts = self::layout_parts( $block );
 		$summary_card = $is_capped ? null : self::summary_card( array_merge( $layout_parts['header'], $layout_parts['footer'] ) );
 		$template_key = self::persist_block_config( $coverage_id, $template, $ads_enabled_attr, $ads_interval, $latest_count, $feed_layout, $summary_card );
@@ -3887,8 +3891,8 @@ class Rolling_Coverage_Block {
 	 * while uses_newspack_author_blocks() says so (with_newspack_author_blocks()),
 	 * otherwise core's (with_core_author_blocks()), so a layout saved with
 	 * Newspack's blocks keeps showing names and avatars without them. Applied
-	 * to the entry template before the author settings and before it is
-	 * stored, and to the built-in layouts. Mirrors
+	 * to a layout's blocks before they are split into the header, the entry
+	 * template and the footer, and to the built-in layouts. Mirrors
 	 * withSiteAuthorBlocks() in the editor.
 	 *
 	 * @param array[] $blocks Parsed blocks.

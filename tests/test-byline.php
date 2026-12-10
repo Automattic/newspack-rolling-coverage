@@ -10,6 +10,7 @@ use Newspack_Rolling_Coverage\Layout_Templates;
 use Newspack_Rolling_Coverage\Post_Type;
 use Newspack_Rolling_Coverage\Rolling_Coverage_Block;
 use Newspack_Rolling_Coverage\Slack_Config;
+use Newspack_Rolling_Coverage\Summary;
 
 if ( ! function_exists( 'get_coauthors' ) ) {
 	define( 'NEWSPACK_ROLLING_COVERAGE_TESTS_COAUTHORS_STUB', true );
@@ -704,6 +705,39 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 		$this->assertStringContainsString( 'has-small-font-size', $html );
 		$this->assertMatchesRegularExpression( '/<img [^>]*style="[^"]*width:48px;height:48px;/', $html );
 		$this->assertStringNotContainsString( 'newspack-byline', $html );
+	}
+
+	/**
+	 * Author blocks outside the entry template, such as in the summary card,
+	 * render as Newspack's too, and the card polls render is stored that way.
+	 */
+	public function test_the_summary_card_uses_the_newspack_author_blocks() {
+		$this->register_newspack_author_blocks();
+		$coverage_id = self::create_coverage();
+		self::create_entry( $coverage_id );
+		self::create_entry(
+			$coverage_id,
+			[
+				'post_author' => self::factory()->user->create( [ 'display_name' => 'Sam Summary' ] ),
+				'meta_input'  => [ Summary::META_KEY => true ],
+			]
+		);
+		$name   = Rolling_Coverage_Block::BLOCK_NAME;
+		$attrs  = [ 'coverageId' => $coverage_id ];
+		$layout = '<!-- wp:group {"className":"newspack-rolling-coverage-feed"} --><div class="wp-block-group newspack-rolling-coverage-feed">'
+			. '<!-- wp:group {"className":"newspack-rolling-coverage-summary-card"} --><div class="wp-block-group newspack-rolling-coverage-summary-card"><!-- wp:post-author-name /--><!-- wp:post-title /--></div><!-- /wp:group -->'
+			. '<!-- wp:group {"className":"newspack-rolling-coverage-regular-entry"} --><div class="wp-block-group newspack-rolling-coverage-regular-entry"><!-- wp:post-title /--></div><!-- /wp:group -->'
+			. '</div><!-- /wp:group -->';
+		$markup = '<!-- wp:' . $name . ' ' . wp_json_encode( $attrs ) . ' -->' . $layout . '<!-- /wp:' . $name . ' -->';
+
+		$html = Rolling_Coverage_Block::render_block( $attrs, '', new WP_Block( parse_blocks( $markup )[0] ) );
+
+		$this->assertStringContainsString( '<div class="wp-block-newspack-byline">Sam Summary</div>', $html );
+		$this->assertStringNotContainsString( 'wp-block-post-author-name', $html );
+
+		$hashes = get_term_meta( $coverage_id, 'rolling_coverage_template_hashes', true );
+		$stored = wp_json_encode( get_option( Rolling_Coverage_Block::TEMPLATE_OPTION_PREFIX . $coverage_id . '_' . end( $hashes ) )['summaryCard']['block'] ?? null );
+		$this->assertStringContainsString( '"blockName":"newspack\/byline"', $stored );
 	}
 
 	/**
