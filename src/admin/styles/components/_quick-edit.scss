@@ -366,3 +366,22 @@ $quick-edit-footer-clearance: 72px;
 		opacity: 1;
 	}
 }
+
+.newspack-rolling-coverage-quick-edit-summary-field__icon,
+.newspack-rolling-coverage-quick-edit-summary-field__avatar {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	block-size: 1lh;
+	inline-size: var(--wpds-dimension-size-2xs, #{wp-vars.$grid-unit-20});
+}
+
+.newspack-rolling-coverage-quick-edit-summary-field__glyph {
+	margin-inline: calc((var(--wpds-dimension-size-2xs, #{wp-vars.$grid-unit-20}) - var(--wpds-dimension-size-sm, #{wp-vars.$icon-size})) / 2);
+	fill: currentcolor;
+}
+
+.newspack-rolling-coverage-quick-edit-summary-field__name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}

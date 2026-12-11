@@ -192,9 +192,45 @@ class Placements {
 	}
 
 	/**
+	 * The coverages a published post shows every entry of, from the uncapped
+	 * Rolling Coverage blocks in its own content: the coverages it can be the
+	 * main page of. The same rule picks the map's pages, so the two agree.
+	 *
+	 * @param WP_Post $post Post.
+	 * @return int[] Coverage term IDs.
+	 */
+	public static function full_feed_coverages( WP_Post $post ): array {
+		if ( 'publish' !== $post->post_status || '' !== $post->post_password || ! self::can_be_page( $post->post_type ) ) {
+			return [];
+		}
+
+		// Most saves are of posts with no feed, so skip parsing them. A feed in
+		// the post's own content or in a theme pattern can make it a main page;
+		// one in a synced pattern can't, so `wp:block` alone isn't a reason to parse.
+		if (
+			false === strpos( $post->post_content, '<!-- wp:' . Rolling_Coverage_Block::BLOCK_NAME . ' ' )
+			&& false === strpos( $post->post_content, '<!-- wp:pattern ' )
+		) {
+			return [];
+		}
+
+		$coverage_ids = [];
+
+		foreach ( self::scan( $post->post_content )['coverages'] as $coverage_id => $tags ) {
+			if ( self::has_uncapped_feed( array_keys( $tags ) ) ) {
+				$coverage_ids[] = (int) $coverage_id;
+			}
+		}
+
+		return $coverage_ids;
+	}
+
+	/**
 	 * The newest published post whose own content holds an uncapped Rolling
-	 * Coverage block for a coverage. A capped block only shows a few entries
-	 * and links to the coverage page, so it never makes a post that page.
+	 * Coverage block for a coverage, from the stored map. A capped block only
+	 * shows a few entries and links to the main page, so it never makes a
+	 * post the main page. Taxonomy::get_coverage_page_url() uses it for
+	 * coverages with no saved main page until Main_Page::fill() saves it.
 	 *
 	 * @param int $coverage_id Coverage term ID.
 	 * @return int Post ID, or 0 when there is none.
@@ -206,7 +242,8 @@ class Placements {
 	/**
 	 * Rebuilds the stored map now when it is out of date, missing, or was
 	 * built for another theme. For admin reads, which must show what was just
-	 * saved; the front end keeps the stored map until the scheduled rebuild.
+	 * saved, and the one-time main page fill; the front end keeps the stored
+	 * map until the scheduled rebuild.
 	 * Checks once per request until the next change. When another rebuild
 	 * holds the lock, the stored map is used as it is.
 	 */
@@ -223,6 +260,26 @@ class Placements {
 		if ( null !== self::read_token() || ! self::is_map( $stored ) || self::theme_signature() !== $stored['theme'] ) {
 			self::rebuild_locked();
 		}
+	}
+
+	/**
+	 * The newest published post showing every entry of each coverage, from a
+	 * map rebuilt first if it was out of date. Null while the map can't be
+	 * trusted, because another rebuild holds the lock or none has run, so a
+	 * caller that acts once can wait instead of acting on a missing page.
+	 *
+	 * @return array<int,int>|null Map of coverage term ID => post ID.
+	 */
+	public static function fresh_pages(): ?array {
+		self::ensure_fresh();
+
+		$stored = get_option( self::OPTION );
+
+		if ( null !== self::read_token() || ! self::is_map( $stored ) || self::theme_signature() !== $stored['theme'] ) {
+			return null;
+		}
+
+		return array_map( 'intval', $stored['pages'] );
 	}
 
 	/**
@@ -264,27 +321,27 @@ class Placements {
 			}
 		}
 
-		return self::put_main_page_first( $rows, (string) get_term_meta( $coverage_id, Taxonomy::CANONICAL_URL_META_KEY, true ) );
+		return self::put_main_page_first( $rows, Taxonomy::get_coverage_page_url( $coverage_id ) );
 	}
 
 	/**
-	 * Marks the row whose page is the coverage's canonical URL as the main
-	 * page and moves it to the top, or adds a row for the canonical URL when
-	 * no place matches it.
+	 * Marks the row whose page is the coverage's page as the main page and
+	 * moves it to the top, or adds a row for it when no place matches, since
+	 * an editor can choose a page that holds no Rolling Coverage block.
 	 *
-	 * @param array[] $rows          Placement rows.
-	 * @param string  $canonical_url Coverage's canonical URL.
+	 * @param array[] $rows     Placement rows.
+	 * @param string  $page_url Coverage's page URL.
 	 * @return array[]
 	 */
-	private static function put_main_page_first( array $rows, string $canonical_url ): array {
-		if ( '' === $canonical_url ) {
+	private static function put_main_page_first( array $rows, string $page_url ): array {
+		if ( '' === $page_url ) {
 			return $rows;
 		}
 
-		$canonical = self::comparable_url( $canonical_url );
+		$page = self::comparable_url( $page_url );
 
 		foreach ( $rows as $index => $row ) {
-			if ( ! $row['breakout'] && '' !== $row['viewUrl'] && self::comparable_url( $row['viewUrl'] ) === $canonical ) {
+			if ( ! $row['breakout'] && '' !== $row['viewUrl'] && self::comparable_url( $row['viewUrl'] ) === $page ) {
 				$row['isMain'] = true;
 				unset( $rows[ $index ] );
 				array_unshift( $rows, $row );
@@ -297,10 +354,10 @@ class Placements {
 			$rows,
 			[
 				'id'       => 'canonical',
-				'title'    => untrailingslashit( (string) preg_replace( '#^https?://#i', '', $canonical_url ) ),
+				'title'    => untrailingslashit( (string) preg_replace( '#^https?://#i', '', $page_url ) ),
 				'type'     => '',
 				'blocks'   => [],
-				'viewUrl'  => $canonical_url,
+				'viewUrl'  => $page_url,
 				'editUrl'  => '',
 				'isMain'   => true,
 				'breakout' => false,

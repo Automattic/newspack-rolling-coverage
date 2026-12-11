@@ -326,7 +326,7 @@ class Test_Summary extends Rolling_Coverage_TestCase {
 		$this->assertStringContainsString( 'data-rc-summary="' . $summary_id . '"', $html );
 		$this->assertStringContainsString( '<h3 class="wp-block-post-title">What we know</h3>', $html );
 		$this->assertStringContainsString( 'River at 19.8 feet', $html );
-		$this->assertMatchesRegularExpression( '#Updated <time datetime="\d{4}-\d{2}-\d{2}T[^"]+" data-rc-relative>[^<]+ ago</time>#', $html, 'The Updated line reads how long ago, as the Coverage Status block does.' );
+		$this->assertMatchesRegularExpression( '#Updated <time data-rc-relative datetime="\d{4}-\d{2}-\d{2}T[^"]+">[^<]+ ago</time>#', self::canonical_html( $html ), 'The Updated line reads how long ago, as the Coverage Status block does.' );
 		$this->assertStringContainsString( 'data-entry-id="' . $entry_id . '"', $html );
 		$this->assertStringNotContainsString( 'data-entry-id="' . $summary_id . '"', $html );
 	}

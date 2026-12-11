@@ -78,13 +78,13 @@ function getCoverageFormFields( labels: StatusLabels ) {
 		{
 			id: 'canonicalUrl',
 			type: 'text' as const,
-			label: __( 'Canonical URL', 'newspack-rolling-coverage' ),
+			label: __( 'Main page', 'newspack-rolling-coverage' ),
 			placeholder: __(
 				'https://yourgroovydomain.com/live-coverage',
 				'newspack-rolling-coverage'
 			),
 			description: __(
-				"The page readers land on when they open a link to one of this liveblog's entries.",
+				"Where links to this liveblog's entries go.",
 				'newspack-rolling-coverage'
 			),
 		},
@@ -220,7 +220,8 @@ function CoverageDrawer( {
 			taxMeta.canonicalUrlKey,
 			taxMeta.adsDisabledKey,
 			data,
-			isEditing && coverage ? coverage.id : undefined
+			isEditing && coverage ? coverage.id : undefined,
+			isEditing ? initialData : undefined
 		);
 
 		setIsSaving( false );

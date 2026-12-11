@@ -1385,8 +1385,8 @@ class Test_Slack_Webhook extends Rolling_Coverage_TestCase {
 		$this->assertSame( $entry->ID, $image->post_parent, 'The image should be attached to the entry.' );
 		$this->assertSame( Slack_Config::get_or_create_bot_user_id(), (int) $image->post_author, 'The bot user should own the image.' );
 		$this->assertMatchesRegularExpression(
-			'#<p>Polls have closed across the county\.</p>.*<!-- wp:image \{"id":' . $image->ID . ',"sizeSlug":"large","linkDestination":"none"\} -->\s*<figure class="wp-block-image size-large"><img src="' . preg_quote( wp_get_attachment_url( $image->ID ), '#' ) . '" alt="" class="wp-image-' . $image->ID . '" ?/></figure>\s*<!-- /wp:image -->#s',
-			$entry->post_content,
+			'#<p>Polls have closed across the county\.</p>.*<!-- wp:image \{"id":' . $image->ID . ',"sizeSlug":"large","linkDestination":"none"\} -->\s*<figure class="wp-block-image size-large"><img alt="" class="wp-image-' . $image->ID . '" src="' . preg_quote( wp_get_attachment_url( $image->ID ), '#' ) . '"></figure>\s*<!-- /wp:image -->#s',
+			self::canonical_html( $entry->post_content ),
 			'The image block should follow the message text.'
 		);
 		$this->assertSame(

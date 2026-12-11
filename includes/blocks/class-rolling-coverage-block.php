@@ -247,6 +247,15 @@ class Rolling_Coverage_Block {
 	private static $host_post_id = 0;
 
 	/**
+	 * Whether the feed rendering right now is capped. It shows only a few
+	 * entries, so Social_Sharing::get_entry_share_url() sends readers to the
+	 * coverage's page rather than back to the page holding the feed.
+	 *
+	 * @var bool
+	 */
+	private static $is_capped_feed = false;
+
+	/**
 	 * How many entries are rendering right now. The entry filters below act
 	 * only while it's non-zero, so an entry's own single page is left alone.
 	 *
@@ -318,6 +327,7 @@ class Rolling_Coverage_Block {
 		add_action( 'transition_post_status', [ __CLASS__, 'update_coverage_last_modified' ], 11, 3 );
 		add_filter( 'posts_where', [ __CLASS__, 'load_more_bound_where' ], 10, 2 );
 		add_filter( 'posts_where', [ __CLASS__, 'marker_where' ], 10, 2 );
+		add_filter( 'render_block_core/post-date', [ __CLASS__, 'mark_absolute_entry_date' ], 9, 3 );
 		add_filter( 'render_block_core/post-date', [ __CLASS__, 'mark_relative_entry_date' ], 10, 3 );
 		add_filter( 'render_block_core/post-date', [ __CLASS__, 'mark_earlier_day_entry_date' ], 10, 3 );
 		add_filter( 'pre_option_show_avatars', [ __CLASS__, 'show_entry_avatars' ] );
@@ -1000,6 +1010,43 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
+	 * Marks an entry's absolute date, any format but the relative one, the
+	 * site's default included, so Newspack's site-wide relative dates leave it
+	 * alone: converted text would never update as entries arrive. Runs before
+	 * that conversion, which is at priority 10. Dates of other posts rendered
+	 * inside an entry, such as a Query Loop in its content, keep the site's
+	 * behavior.
+	 *
+	 * Parameters stay untyped, as in mark_relative_entry_date().
+	 *
+	 * @param string   $block_content Rendered block.
+	 * @param array    $block         Parsed block.
+	 * @param WP_Block $instance      Block instance.
+	 * @return string
+	 */
+	public static function mark_absolute_entry_date( $block_content, $block, $instance ) {
+		$format = $block['attrs']['format'] ?? '';
+
+		if (
+			! is_string( $block_content ) ||
+			! $instance instanceof WP_Block ||
+			'human-diff' === $format ||
+			! self::$entry_render_depth ||
+			Post_Type::CPT_SLUG !== ( $instance->context['postType'] ?? '' )
+		) {
+			return $block_content;
+		}
+
+		$date = new WP_HTML_Tag_Processor( $block_content );
+
+		if ( $date->next_tag() ) {
+			$date->set_attribute( 'data-newspack-absolute-date', '' );
+		}
+
+		return $date->get_updated_html();
+	}
+
+	/**
 	 * Marks an entry's relative date ("5 mins ago") so the front-end script
 	 * keeps it current; the text is only true when the page is rendered.
 	 *
@@ -1457,11 +1504,16 @@ class Rolling_Coverage_Block {
 		$coverage_id     = (int) ( $attributes['coverageId'] ?? 0 );
 		$latest_count    = self::latest_count( $attributes );
 		$is_capped       = $latest_count > 0;
+		$previous_capped = self::$is_capped_feed;
+
+		self::$is_capped_feed = $is_capped;
+
 		// Capped feeds sit in site-wide placements, where readers must never see the notices meant for editors.
 		$hides_when_gone = ! empty( $attributes['hideWhenEnded'] ) || $is_capped;
 
 		if ( ! $coverage_id || ! term_exists( $coverage_id, Taxonomy::TAXONOMY_SLUG ) ) {
-			self::$host_post_id = $previous_post_id;
+			self::$host_post_id   = $previous_post_id;
+			self::$is_capped_feed = $previous_capped;
 
 			return $hides_when_gone ? '' : sprintf(
 				'<p %s>%s</p>',
@@ -1477,7 +1529,8 @@ class Rolling_Coverage_Block {
 		$status           = $status ? $status : 'active';
 
 		if ( ! empty( $attributes['hideWhenEnded'] ) && Taxonomy::STATUS_ARCHIVED === $status ) {
-			self::$host_post_id = $previous_post_id;
+			self::$host_post_id   = $previous_post_id;
+			self::$is_capped_feed = $previous_capped;
 
 			return '';
 		}
@@ -1489,7 +1542,8 @@ class Rolling_Coverage_Block {
 
 		// A trashed coverage is effectively invisible on the frontend.
 		if ( 'trash' === $status ) {
-			self::$host_post_id = $previous_post_id;
+			self::$host_post_id   = $previous_post_id;
+			self::$is_capped_feed = $previous_capped;
 
 			return $hides_when_gone ? '' : sprintf(
 				'<p %s>%s</p>',
@@ -1825,7 +1879,8 @@ class Rolling_Coverage_Block {
 				$is_lite ? $items_html : self::render_feed( $block, $items_html )
 			);
 		} finally {
-			self::$host_post_id = $previous_post_id;
+			self::$host_post_id   = $previous_post_id;
+			self::$is_capped_feed = $previous_capped;
 		}
 	}
 
@@ -5019,6 +5074,15 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
+	 * Whether the feed rendering right now is capped.
+	 *
+	 * @return bool
+	 */
+	public static function is_rendering_capped_feed(): bool {
+		return self::$is_capped_feed;
+	}
+
+	/**
 	 * Raw GMT creation date string for a post (Y-m-d H:i:s).
 	 *
 	 * @param WP_Post $post Post object.
@@ -5511,6 +5575,9 @@ class Rolling_Coverage_Block {
 		$latest_count     = $latest_count ? $latest_count : self::requested_latest_count( $params );
 		$is_capped        = $latest_count > 0;
 		$ads_interval     = max( 1, (int) $config['adsInterval'] );
+
+		self::$is_capped_feed = $is_capped;
+
 		$ads_enabled_attr = (bool) $config['adsEnabled'];
 		$ads_enabled      = ! $is_capped && $ads_enabled_attr && ! self::is_coverage_ads_disabled( $term_id );
 		$feed_layout      = is_array( $config['feedLayout'] ?? null ) ? $config['feedLayout'] : [];

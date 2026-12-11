@@ -46,6 +46,7 @@ import {
 	createInterpolateElement,
 	useState,
 	useEffect,
+	useLayoutEffect,
 	useCallback,
 	useMemo,
 	useRef,
@@ -67,7 +68,6 @@ import { liveStreaming } from '../../shared/icons/live-streaming';
 import {
 	searchCoverages,
 	getCoverage,
-	updateCoverageCanonicalUrl,
 	fetchEntryPreviewContexts,
 	generateKeyTakeaways,
 	getLayoutEditUrl,
@@ -781,6 +781,19 @@ function clampEntriesPerPage( value: number ): number {
 }
 
 /**
+ * Whether two addresses name the same page, so a trailing slash on one of
+ * them doesn't count as a different page.
+ *
+ * @param {string} a First address.
+ * @param {string} b Second address.
+ * @return {boolean} Whether they match.
+ */
+function isSameUrl( a: string, b: string ): boolean {
+	const withoutSlash = ( url: string ) => url.replace( /\/+$/, '' );
+	return withoutSlash( a ) === withoutSlash( b );
+}
+
+/**
  * Copies text to the clipboard, falling back to the copy command where the
  * Clipboard API is missing (pages served over http).
  *
@@ -991,9 +1004,6 @@ export default function Edit( {
 	const [ loadedSearch, setLoadedSearch ] = useState< string | null >( null );
 	const [ currentCoverage, setCurrentCoverage ] =
 		useState< CoverageOption | null >( null );
-	const [ pendingCanonicalUrl, setPendingCanonicalUrl ] =
-		useState< string >( '' );
-	const [ isApplyingUrl, setIsApplyingUrl ] = useState( false );
 	const [ entryContexts, setEntryContexts ] = useState< EntryContext[] >(
 		[]
 	);
@@ -2061,23 +2071,26 @@ export default function Edit( {
 		]
 	);
 
-	// Derives the current page's permalink, and whether it's still a
-	// placeholder ".../auto-draft/" URL because the post is unsaved.
-	const { currentPagePermalink, isCurrentPageUnsaved } = useSelect(
+	// Derives the current page's permalink and whether its saved state lets
+	// it become a liveblog's main page: published, with no password, as the
+	// server requires.
+	const { currentPagePermalink, canCurrentPageBeMainPage } = useSelect(
 		( select ) => {
 			const editor = select( editorStore ) as unknown as {
 				getPermalink: () => string | null;
-				isEditedPostNew: () => boolean;
+				getCurrentPostAttribute: ( attribute: string ) => unknown;
 			};
 			return {
 				currentPagePermalink: editor.getPermalink(),
-				isCurrentPageUnsaved: editor.isEditedPostNew(),
+				canCurrentPageBeMainPage:
+					'publish' === editor.getCurrentPostAttribute( 'status' ) &&
+					! editor.getCurrentPostAttribute( 'password' ),
 			};
 		},
 		[]
 	);
 
-	// Drives auto-applying the canonical URL on post save, below.
+	// Drives the check for a new main page when a save finishes, below.
 	const { isSavingPost, isAutosavingPost } = useSelect( ( select ) => {
 		const editor = select( editorStore ) as unknown as {
 			isSavingPost: () => boolean;
@@ -2237,7 +2250,6 @@ export default function Edit( {
 			}
 			setCurrentCoverage( coverage );
 			setCoverageLoadedFor( coverageId );
-			setPendingCanonicalUrl( coverage?.canonicalUrl || '' );
 		} );
 		return () => {
 			cancelled = true;
@@ -2245,6 +2257,12 @@ export default function Edit( {
 	}, [ coverageId ] );
 
 	const coverageAdsDisabled = currentCoverage?.adsDisabled ?? false;
+	const isAllUpdatesLinkMissing =
+		!! currentCoverage &&
+		coverageLoadedFor === coverageId &&
+		! currentCoverage.pageUrl &&
+		! isAllUpdatesHidden &&
+		allUpdatesBlockIds( [ ...headerBlocks, ...footerBlocks ] ).length > 0;
 
 	const showCopied = useCallback( () => {
 		setCopied( true );
@@ -2338,45 +2356,83 @@ export default function Edit( {
 		);
 	}, [ generatedOutput, showCopied, createErrorNotice ] );
 
-	const handleApplyCanonicalUrl = useCallback( async () => {
-		if ( ! coverageId ) {
+	// The liveblog the block shows now, for checks that finish after a switch.
+	const latestCoverageId = useRef( coverageId );
+	useLayoutEffect( () => {
+		latestCoverageId.current = coverageId;
+	}, [ coverageId ] );
+
+	/**
+	 * After a save, checks whether publishing made this post the liveblog's
+	 * main page, which the server saves when the liveblog had none, and if
+	 * so tells the editor.
+	 */
+	const checkForNewMainPage = useCallback( async () => {
+		const coverage = await getCoverage( coverageId );
+
+		// The block may have switched liveblogs while this was loading.
+		if (
+			! coverage?.canonicalUrl ||
+			latestCoverageId.current !== coverageId
+		) {
 			return;
 		}
-		setIsApplyingUrl( true );
-		const success = await updateCoverageCanonicalUrl(
-			coverageId,
-			pendingCanonicalUrl
-		);
-		setIsApplyingUrl( false );
-		if ( success ) {
-			setCurrentCoverage( ( prev ) =>
-				prev ? { ...prev, canonicalUrl: pendingCanonicalUrl } : prev
+
+		setCurrentCoverage( coverage );
+
+		if (
+			currentPagePermalink &&
+			isSameUrl( coverage.canonicalUrl, currentPagePermalink )
+		) {
+			createSuccessNotice(
+				sprintf(
+					/* translators: %s: liveblog name. */
+					__(
+						'This is now the main page for “%s”.',
+						'newspack-rolling-coverage'
+					),
+					coverage.label
+				),
+				{
+					type: 'snackbar',
+					id: `newspack-rolling-coverage-main-page-${ coverageId }`,
+				}
 			);
 		}
-	}, [ coverageId, pendingCanonicalUrl ] );
+	}, [ coverageId, currentPagePermalink, createSuccessNotice ] );
 
-	const canonicalUrlUnchanged =
-		( currentCoverage?.canonicalUrl || '' ) === pendingCanonicalUrl;
-
-	// Applies the canonical URL automatically when the post is manually saved.
+	// When a manual save finishes, looks for a main page the save itself set.
 	const wasSavingPost = useRef( false );
+	const wasAutosaving = useRef( false );
 	useEffect( () => {
-		if (
-			isSavingPost &&
-			! isAutosavingPost &&
-			! wasSavingPost.current &&
-			coverageId &&
-			! canonicalUrlUnchanged
-		) {
-			handleApplyCanonicalUrl();
-		}
+		const justSaved =
+			wasSavingPost.current && ! isSavingPost && ! wasAutosaving.current;
+
 		wasSavingPost.current = isSavingPost;
+
+		if ( isSavingPost ) {
+			wasAutosaving.current = isAutosavingPost;
+		}
+
+		if ( ! justSaved || ! coverageId ) {
+			return;
+		}
+
+		if (
+			canCurrentPageBeMainPage &&
+			! isCapped &&
+			! currentCoverage?.canonicalUrl
+		) {
+			checkForNewMainPage();
+		}
 	}, [
 		isSavingPost,
 		isAutosavingPost,
 		coverageId,
-		canonicalUrlUnchanged,
-		handleApplyCanonicalUrl,
+		canCurrentPageBeMainPage,
+		isCapped,
+		currentCoverage?.canonicalUrl,
+		checkForNewMainPage,
 	] );
 
 	/**
@@ -2460,61 +2516,6 @@ export default function Edit( {
 			<PanelBody title={ __( 'Liveblog', 'newspack-rolling-coverage' ) }>
 				<Stack direction="column" gap="lg">
 					{ renderCoverageCombobox( ! coverageId ) }
-
-					{ coverageId ? (
-						<div>
-							<TextControl
-								__next40pxDefaultSize
-								type="url"
-								label={ __(
-									'Canonical URL',
-									'newspack-rolling-coverage'
-								) }
-								placeholder={ __(
-									'https://yourgroovydomain.com/live-coverage',
-									'newspack-rolling-coverage'
-								) }
-								value={ pendingCanonicalUrl }
-								onChange={ setPendingCanonicalUrl }
-								disabled={ isApplyingUrl }
-								help={ __(
-									"The page readers land on when they open a link to one of this liveblog's entries. Shared across every block connected to this liveblog.",
-									'newspack-rolling-coverage'
-								) }
-							/>
-							{ ! latestOnly && (
-								<Stack direction="column" gap="sm">
-									<Button
-										className="newspack-rolling-coverage-centered-button"
-										variant="secondary"
-										onClick={ () =>
-											setPendingCanonicalUrl(
-												currentPagePermalink || ''
-											)
-										}
-										disabled={
-											isCurrentPageUnsaved ||
-											! currentPagePermalink
-										}
-									>
-										{ __(
-											'Use This Page',
-											'newspack-rolling-coverage'
-										) }
-									</Button>
-									{ ( isCurrentPageUnsaved ||
-										! currentPagePermalink ) && (
-										<p className="components-base-control__help">
-											{ __(
-												'Save this page to get its permalink.',
-												'newspack-rolling-coverage'
-											) }
-										</p>
-									) }
-								</Stack>
-							) }
-						</div>
-					) : null }
 				</Stack>
 			</PanelBody>
 
@@ -2652,6 +2653,18 @@ export default function Edit( {
 								}
 							/>
 						</ToggleGroupControl>
+						{ isAllUpdatesLinkMissing && (
+							<Notice
+								className="newspack-rolling-coverage-all-updates-notice"
+								status="warning"
+								isDismissible={ false }
+							>
+								{ __(
+									'No main page yet, so this link won’t show. Publish a block set to Show All, or edit the liveblog and set a main page.',
+									'newspack-rolling-coverage'
+								) }
+							</Notice>
+						) }
 						{ allUpdatesLink !== false &&
 							layoutLinkText !== null && (
 								<TextControl

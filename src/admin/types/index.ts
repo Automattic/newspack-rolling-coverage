@@ -50,6 +50,8 @@ interface AdminConfig {
 		canManageSettings: boolean;
 	};
 	supportsHandoff: boolean;
+	/** True from WordPress 7.2, whose post editor summary shows its rows as DataForm panel fields. */
+	usesSummaryFields: boolean;
 	adminUrls: {
 		coverages: string;
 		settings: string;
