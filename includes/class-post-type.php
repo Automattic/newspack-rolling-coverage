@@ -2414,8 +2414,15 @@ class Post_Type {
 
 		// A draft with no date of its own is dated at each save, as core dates
 		// a post's draft, so the editor shows it as publishing "Immediately".
+		// The stored status is checked too: the save that takes a published
+		// entry down must keep the date readers saw, and an entry created
+		// straight into `publish` has no record of having been published.
 		$entry_id = (int) ( $postarr['ID'] ?? 0 );
-		if ( $entry_id && in_array( $data['post_status'] ?? '', [ 'draft', 'pending' ], true ) && self::takes_date_at_publish( $entry_id ) ) {
+		$drafts   = [ 'draft', 'pending' ];
+		if ( $entry_id
+			&& in_array( $data['post_status'] ?? '', $drafts, true )
+			&& in_array( get_post_status( $entry_id ), $drafts, true )
+			&& self::takes_date_at_publish( $entry_id ) ) {
 			$data['post_date']     = $data['post_modified'];
 			$data['post_date_gmt'] = $data['post_modified_gmt'];
 		}

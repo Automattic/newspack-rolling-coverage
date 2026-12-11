@@ -216,6 +216,24 @@ class Test_Entry_Publish_Date extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * So does an entry that was created already published, as Slack entries
+	 * in an Auto-publish channel are, and so carries no record of it.
+	 */
+	public function test_entry_created_published_keeps_its_date_when_taken_down() {
+		self::log_in_as( 'editor' );
+		$entry_id = self::create_entry( self::create_coverage() );
+		delete_post_meta( $entry_id, Post_Type::META_DATE_SET );
+		$created = self::move_back_an_hour( $entry_id );
+
+		self::save_entry( $entry_id, [ 'status' => 'draft' ] );
+		$taken_down = get_post( $entry_id )->post_date_gmt;
+		self::save_entry( $entry_id, [ 'status' => 'publish' ] );
+
+		$this->assertSame( $created, $taken_down, 'Taking the entry down should keep its date.' );
+		$this->assertSame( $created, get_post( $entry_id )->post_date_gmt, 'Publishing it again should keep its date.' );
+	}
+
+	/**
 	 * A scheduled entry goes out with the date it was scheduled for.
 	 */
 	public function test_scheduled_entry_keeps_its_date() {
