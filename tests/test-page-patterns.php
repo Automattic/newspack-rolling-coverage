@@ -81,6 +81,17 @@ class Test_Page_Patterns extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * A built-in layout's template as markup, in the form canonical_html()
+	 * gives, to compare with a pattern's copy, which comes through kses.
+	 *
+	 * @param string $layout Layout slug.
+	 * @return string
+	 */
+	private static function layout_html( string $layout ): string {
+		return self::canonical_html( serialize_blocks( Layout_Templates::get_blocks( $layout ) ) );
+	}
+
+	/**
 	 * Every Rolling Coverage block in markup, nested ones included.
 	 *
 	 * @param array[] $blocks Parsed blocks.
@@ -158,8 +169,9 @@ class Test_Page_Patterns extends Rolling_Coverage_TestCase {
 	/**
 	 * The patterns print their block markup through wp_kses_post(), so every
 	 * layout a pattern can hold, and every piece the patterns build, must
-	 * come through it whole. kses only writes a void tag's closing `/>` as
-	 * ` />`, which the editor reads as the same markup.
+	 * come through it whole. kses may only rewrite how a tag is written, such
+	 * as its attribute order or a void tag's closing slash, which the editor
+	 * reads as the same markup.
 	 */
 	public function test_pattern_markup_survives_escaping() {
 		$pieces = [
@@ -184,8 +196,8 @@ class Test_Page_Patterns extends Rolling_Coverage_TestCase {
 		foreach ( $pieces as $name => $markup ) {
 			$this->assertNotSame( '', $markup, "{$name} has markup." );
 			$this->assertSame(
-				preg_replace( '#(?<! )/>#', ' />', $markup ),
-				preg_replace( '#(?<! )/>#', ' />', wp_kses_post( $markup ) ),
+				self::canonical_html( $markup ),
+				self::canonical_html( wp_kses_post( $markup ) ),
 				"wp_kses_post() changes the {$name} markup."
 			);
 		}
@@ -195,10 +207,10 @@ class Test_Page_Patterns extends Rolling_Coverage_TestCase {
 	 * The pattern's layout is the built-in template, filled in for the site.
 	 */
 	public function test_embedded_layout_matches_the_built_in_template() {
-		$expected = serialize_blocks( Layout_Templates::get_blocks( 'clock' ) );
+		$expected = self::layout_html( 'clock' );
 		$feed     = self::feeds( parse_blocks( self::pattern( 'live-page' )['content'] ) )[0];
 
-		$this->assertSame( $expected, serialize_blocks( $feed['innerBlocks'] ) );
+		$this->assertSame( $expected, self::canonical_html( serialize_blocks( $feed['innerBlocks'] ) ) );
 		$this->assertFalse( $feed['attrs']['showAvatar'] );
 	}
 
@@ -211,17 +223,17 @@ class Test_Page_Patterns extends Rolling_Coverage_TestCase {
 
 		$this->assertCount( 1, $latest );
 		$this->assertArrayNotHasKey( 'latestOnly', $latest[0]['attrs'] );
-		$this->assertSame( serialize_blocks( Layout_Templates::get_blocks( 'stream' ) ), serialize_blocks( $latest[0]['innerBlocks'] ) );
+		$this->assertSame( self::layout_html( 'stream' ), self::canonical_html( serialize_blocks( $latest[0]['innerBlocks'] ) ) );
 
 		$flash = self::feeds( parse_blocks( self::pattern( 'breaking-news' )['content'] ) )[0];
 
 		$this->assertTrue( $flash['attrs']['hideWhenEnded'] );
-		$this->assertSame( serialize_blocks( Layout_Templates::get_blocks( 'flash' ) ), serialize_blocks( $flash['innerBlocks'] ) );
+		$this->assertSame( self::layout_html( 'flash' ), self::canonical_html( serialize_blocks( $flash['innerBlocks'] ) ) );
 
 		$wire = self::feeds( parse_blocks( self::pattern( 'follow-band' )['content'] ) )[0];
 
 		$this->assertSame( 5, $wire['attrs']['latestCount'] );
-		$this->assertSame( serialize_blocks( Layout_Templates::get_blocks( 'wire' ) ), serialize_blocks( $wire['innerBlocks'] ) );
+		$this->assertSame( self::layout_html( 'wire' ), self::canonical_html( serialize_blocks( $wire['innerBlocks'] ) ) );
 	}
 
 	/**
@@ -343,7 +355,7 @@ class Test_Page_Patterns extends Rolling_Coverage_TestCase {
 	 * where the match is.
 	 */
 	public function test_match_patterns_show_the_score_and_a_minute_feed() {
-		$minute = serialize_blocks( Layout_Templates::get_blocks( 'minute' ) );
+		$minute = self::layout_html( 'minute' );
 
 		foreach ( [ 'match-side', 'match-centered' ] as $slug ) {
 			$blocks      = parse_blocks( self::pattern( $slug )['content'] );
@@ -354,7 +366,7 @@ class Test_Page_Patterns extends Rolling_Coverage_TestCase {
 			$this->assertArrayNotHasKey( 'coverageId', $scoreboards[0]['attrs'], $slug );
 			$this->assertTrue( $scoreboards[0]['attrs']['showStatusAsBadge'], $slug );
 			$this->assertCount( 1, $feeds, $slug );
-			$this->assertSame( $minute, serialize_blocks( $feeds[0]['innerBlocks'] ), $slug );
+			$this->assertSame( $minute, self::canonical_html( serialize_blocks( $feeds[0]['innerBlocks'] ) ), $slug );
 			$this->assertFalse( $feeds[0]['attrs']['archivedNoticeShow'], $slug );
 			$this->assertCount( 0, self::find( $blocks, 'newspack-rolling-coverage/coverage-status' ), $slug );
 		}

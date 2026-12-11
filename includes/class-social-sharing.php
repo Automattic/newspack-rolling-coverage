@@ -23,8 +23,8 @@ class Social_Sharing {
 
 	// Query var carrying the source page URL (where the block is placed).
 	const SOURCE_QUERY_VAR = 'rc_source';
-  
-	//Script handle of the client-side redirect, printed in <head>.
+
+	// Script handle of the client-side redirect, printed in <head>.
 	const REDIRECT_SCRIPT_HANDLE = 'newspack-rolling-coverage-share-redirect';
 
 	/**
