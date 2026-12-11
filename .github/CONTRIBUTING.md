@@ -286,7 +286,7 @@ Core WordPress routes are also used: `/wp/v2/rolling-coverage` (coverages) and `
 | Coverages | `newestEntry` | view, edit | When the newest published entry went out (ISO 8601); null without `edit_posts`. |
 | Posts | `rolling_coverage_source_entry` | edit | The entry the post broke out of, or 0. |
 
-The `entries-view` endpoint lists the Summary first and flags it `is_summary`, and its page replies carry `summaryId`: the coverage's saved Summary outside the trash, whatever the filters, or 0. It accepts `page`, `per_page`, `orderby` (`date`\|`modified`), `order`, `search`, `status`, `status_exclude`, `source`, `source_exclude`, `author`, `title`, `post_id`, `breakout_status`, `breakout_status_exclude`, `archived`, `category_search`, `tag_search`, `date_filter`, `modified_filter`, and `since`. The sync cursor format is `{id}:{modified_gmt}`.
+The `entries-view` endpoint lists the Summary first and flags it `is_summary`, and its page replies carry `summaryId`: the coverage's saved Summary outside the trash, whatever the filters, or 0. They also carry `authors`, the people credited for the coverage's entries, which the list's Author filter offers. `author` takes one person's nicename. It accepts `page`, `per_page`, `orderby` (`date`\|`modified`), `order`, `search`, `status`, `status_exclude`, `source`, `source_exclude`, `author`, `title`, `post_id`, `breakout_status`, `breakout_status_exclude`, `archived`, `category_search`, `tag_search`, `date_filter`, `modified_filter`, and `since`. The sync cursor format is `{id}:{modified_gmt}`.
 
 ## Developer reference
 

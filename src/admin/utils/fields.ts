@@ -353,6 +353,19 @@ function applyEntryFilters(
 			if ( ! hasFilterValue( filter.value ) ) {
 				return true;
 			}
+			// One person, by nicename: a row matches when they are among
+			// the people it credits.
+			if ( filter.field === 'author' ) {
+				const wanted = Array.isArray( filter.value )
+					? filter.value
+					: [ filter.value ];
+				return (
+					filter.operator !== 'is' ||
+					getEntryAuthors( item ).some( ( author ) =>
+						wanted.includes( author.slug )
+					)
+				);
+			}
 			const itemValue = getEntryFieldValue( item, filter.field );
 			return matchesOperator( itemValue, filter.operator, filter.value );
 		} )

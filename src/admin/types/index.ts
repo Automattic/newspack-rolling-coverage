@@ -165,12 +165,20 @@ type PostStatus =
 	| 'trash'
 	| 'archived';
 
+/** Someone the entries list's Author filter offers: credited for an entry of the coverage. */
+interface CoverageAuthor {
+	slug: string;
+	name: string;
+}
+
 /**
  * Someone credited for an entry: a user, or a Co-Authors Plus guest
  * author, whose ID is its profile's and can match a user's.
  */
 interface EntryAuthor {
 	id: number;
+	/** The nicename, which the Author filter matches on. */
+	slug: string;
 	name: string;
 	avatar_urls?: Record< string, string >;
 }
@@ -457,6 +465,8 @@ interface UseEntriesResult {
 	error: string | null;
 	/** The coverage's saved Summary outside the trash; 0 for none, null until the first page loads. */
 	summaryId: number | null;
+	/** Everyone credited for an entry of the coverage, whatever the view's filters. */
+	authors: CoverageAuthor[];
 }
 
 interface SaveCoverageData {
@@ -892,6 +902,8 @@ interface EntryPageResponse {
 	cursor: string;
 	/** The coverage's saved Summary outside the trash, whatever the view's filters; 0 for none. */
 	summaryId: number;
+	/** Everyone credited for an entry of the coverage, whatever the view's filters. */
+	authors?: CoverageAuthor[];
 }
 
 interface EntrySyncDelta {
@@ -946,6 +958,7 @@ export type {
 	ContextExports,
 	Coverage,
 	Entry,
+	CoverageAuthor,
 	EntryAuthor,
 	EntryViewRow,
 	EntryPageResponse,
