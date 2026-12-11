@@ -9,7 +9,14 @@ import { Icon, pin, wordpress } from '@wordpress/icons';
 /**
  * Internal dependencies
  */
-import type { Field, ViewState, Entry, AdminConfig } from '../types';
+import type {
+	Field,
+	ViewState,
+	Entry,
+	EntryAuthor,
+	CoverageAuthor,
+	AdminConfig,
+} from '../types';
 import { SlackIcon } from '../shared/icons/slack-icon';
 import { UserRow } from '../shared/user-row';
 import { formatSiteDateTime } from '../utils/site-date';
@@ -20,6 +27,7 @@ import {
 	STATUS_ELEMENTS,
 	POST_STATUS_INDICATORS,
 	getRawTitle,
+	getEntryAuthors,
 	getRawAuthor,
 	getCategoryNames,
 	getTermNames,
@@ -48,7 +56,11 @@ const BREAKOUT_ELEMENTS = [
  * @param {AdminConfig} config Admin config containing edit URLs.
  * @return {Field<Entry>[]} Field definitions for the entry DataViews table.
  */
-function getEntryFields( config: AdminConfig ): Field< Entry >[] {
+function getEntryFields(
+	config: AdminConfig,
+	authorOptions: CoverageAuthor[] = [],
+	onFilterByAuthor?: ( author: EntryAuthor ) => void
+): Field< Entry >[] {
 	return [
 		{
 			id: 'id',
@@ -185,22 +197,57 @@ function getEntryFields( config: AdminConfig ): Field< Entry >[] {
 			label: __( 'Author', 'newspack-rolling-coverage' ),
 			enableGlobalSearch: true,
 			enableSorting: false,
+			elements: authorOptions.map( ( author ) => ( {
+				value: author.slug,
+				label: author.name,
+			} ) ),
 			getValue: ( { item } ) => getRawAuthor( item ),
 			render: ( { item } ) => {
-				const author = item._embedded?.author?.[ 0 ];
-				if ( ! author ) {
+				const authors = getEntryAuthors( item );
+				if ( ! authors.length ) {
 					return <span>—</span>;
 				}
 				return (
-					<UserRow
-						label={ author.name }
-						avatarUrls={ author.avatar_urls }
-					/>
+					<Stack render={ <span /> } direction="column" gap="xs">
+						{ authors.map( ( author ) => {
+							const row = (
+								<UserRow
+									key={ author.slug }
+									label={ author.name }
+									avatarUrls={ author.avatar_urls }
+								/>
+							);
+							if ( ! onFilterByAuthor ) {
+								return row;
+							}
+							return (
+								<button
+									key={ author.slug }
+									type="button"
+									className="newspack-rolling-coverage-author-filter"
+									aria-label={ sprintf(
+										/* translators: %s: author name. */
+										__(
+											'Show entries by %s',
+											'newspack-rolling-coverage'
+										),
+										author.name
+									) }
+									onClick={ ( event ) => {
+										event.stopPropagation();
+										onFilterByAuthor( author );
+									} }
+								>
+									{ row }
+								</button>
+							);
+						} ) }
+					</Stack>
 				);
 			},
 			filterBy: {
 				isPrimary: false,
-				operators: [ 'contains' ],
+				operators: [ 'is' ],
 			},
 		},
 		{

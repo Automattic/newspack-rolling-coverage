@@ -129,6 +129,7 @@ function toEntry( row: EntryViewRow ): Entry {
 		rolling_coverage_breakout_status: row.breakout_status,
 		_embedded: {
 			author: row.author ? [ row.author ] : undefined,
+			authors: row.authors,
 			'wp:term': [
 				row.categories.map( ( c ) => ( {
 					...c,

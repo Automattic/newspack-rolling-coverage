@@ -661,6 +661,7 @@ class Admin {
 			'adminTitleSuffix'       => self::$admin_title_suffix,
 			'supportsHandoff'        => class_exists( '\Newspack\Handoff_Banner' ),
 			'usesSummaryFields'      => function_exists( 'wp_register_entity_fields' ),
+			'hasCoauthorsPlus'       => (bool) Post_Type::coauthors_plus(),
 			'restBase'               => array(
 				'entries' => Post_Type::REST_BASE,
 				'slack'   => Slack::REST_NAMESPACE,
