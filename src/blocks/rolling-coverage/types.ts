@@ -94,7 +94,7 @@ interface BlockConfig {
  * Rolling_Coverage_Block::localize_frontend_config().
  */
 interface FrontendConfig {
-	readerTrackingEnabled: string;
+	readerAnalyticsEnabled: string;
 	siteKitGa4Enabled: string;
 	canEditPosts: string;
 	timezone?: SiteTimezone;

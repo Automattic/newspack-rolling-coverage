@@ -86,6 +86,7 @@ On the standalone `post` created from an entry.
 | `rolling_coverage_status_labels` | Custom names for the Live, Paused, and Ended statuses. |
 | `rolling_coverage_entry_name` | What readers see entries called, singular and plural. |
 | `rolling_coverage_latest_label` | The Jump to Latest button label. |
+| `newspack_rolling_coverage_reader_analytics` | Whether reader events go to analytics. Off when absent. |
 | `rolling_coverage_breakout_label` | The site's "Full story" label. |
 | `rolling_coverage_ai_settings` | The key-takeaways prompt settings. |
 | `rolling_coverage_slack_settings` | Slack ingestion settings. |
@@ -100,11 +101,11 @@ These keep the plugin running and are not for editing.
 | Option or cache | Purpose |
 | --- | --- |
 | `rolling_coverage_placements`, `rolling_coverage_placements_stale`, `rolling_coverage_placements_lock` | The map of published places that show each coverage, and its rebuild lock. |
-| `rc_tpl_{coverage_id}_{hash}` | A block's stored template, used when readers' pages check for new entries. |
+| `newspack_rolling_coverage_tpl_{coverage_id}_{hash}` | A block's stored template, used when readers' pages check for new entries. Versions up to 0.3.0 named it `rc_tpl_{coverage_id}_{hash}`. |
 | `rolling_coverage_notification_lock_{post_id}` | Stops a push notification being sent twice. Lasts 60 seconds. |
 | `rolling_coverage_source_ingest_{md5}` | Stops a chat message being ingested twice. Lasts 60 seconds. |
 | `rolling_coverage_{slug}_layout_lock` | Guards creating a layout pattern. |
-| `rolling_coverage_slack_monitor_last_seen`, `rolling_coverage_slack_monitor_filename` | The Slack live monitor. |
+| `rolling_coverage_slack_monitor_last_seen`, `newspack_rolling_coverage_slack_monitor_log` | The Slack live monitor: when it was last watched, and its recent events. |
 
 The plugin also uses a transient per Slack user (`rolling_coverage_slack_user_{id}`, five minutes) and object cache entries for structured data (group `newspack_rolling_coverage_schema`, one week), breakout cards, and entry links.
 

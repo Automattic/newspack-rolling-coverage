@@ -31,6 +31,7 @@ interface AdminConfig {
 		aiSettings: string;
 		statusLabels: string;
 		latestLabel: string;
+		readerAnalytics: string;
 		breakoutLabel: string;
 		entryName: string;
 		posts: string;
@@ -514,6 +515,17 @@ interface LabelSettingResult extends ApiResult {
 }
 
 /**
+ * Whether the site reports reader events to its analytics.
+ */
+interface ReaderAnalyticsSetting {
+	enabled: boolean;
+}
+
+interface ReaderAnalyticsResult extends ApiResult {
+	data?: ReaderAnalyticsSetting;
+}
+
+/**
  * What readers see entries called, each word as it reads mid-sentence, both
  * empty where the site sets none.
  */
@@ -931,6 +943,8 @@ export type {
 	StatusLabelsResult,
 	LabelSetting,
 	LabelSettingResult,
+	ReaderAnalyticsSetting,
+	ReaderAnalyticsResult,
 	EntryName,
 	EntryNameResult,
 	Context,
