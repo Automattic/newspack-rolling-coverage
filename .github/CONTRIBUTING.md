@@ -199,6 +199,7 @@ All PHP classes live under the `Newspack_Rolling_Coverage` namespace and are loa
 | `rolling_coverage_slack_thread_ts` | Thread timestamp | edit only |
 | `_rolling_coverage_published_gmt` | GMT first-publish time (protected) | — |
 | `_rolling_coverage_unpublished_gmt` | GMT time the entry last left `publish` (protected) | — |
+| `_rolling_coverage_date_set` | Marks an entry whose date an editor set by hand, which its first publish keeps; any other draft is dated when it is first published (protected) | — |
 | `_rolling_coverage_title_from_source` | Set when the entry's title came from its source message, such as a Slack message's first line (protected) | — |
 | `rolling_coverage_original_coverage_id`, `rolling_coverage_original_coverage_name`, `rolling_coverage_original_coverage_slug` | Recovery context snapshotted at first term assignment (not at trash time). Writes require `edit_post`; **readable over REST in both contexts** (not stripped). | view + edit |
 | `rolling_coverage_breakout_post_id` | Linked breakout post ID | — |
