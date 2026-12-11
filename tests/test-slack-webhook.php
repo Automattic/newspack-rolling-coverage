@@ -2156,8 +2156,8 @@ class Test_Slack_Webhook extends Rolling_Coverage_TestCase {
 
 	/**
 	 * The publish emoji publishes the draft the draft emoji saved, keeping
-	 * its content and date as publishing from the editor would, and the bot
-	 * swaps its yellow reaction for green.
+	 * its content and dating it at that moment as publishing from the editor
+	 * would, and the bot swaps its yellow reaction for green.
 	 */
 	public function test_publish_emoji_publishes_a_draft_saved_from_the_same_message() {
 		global $wpdb;
@@ -2184,7 +2184,7 @@ class Test_Slack_Webhook extends Rolling_Coverage_TestCase {
 
 		$this->assertSame( [ $entry_id ], wp_list_pluck( $entries, 'ID' ), 'The draft should be the only entry.' );
 		$this->assertSame( 'publish', $entries[0]->post_status, 'The draft should be published.' );
-		$this->assertSame( $an_hour_ago, $entries[0]->post_date_gmt, 'The entry should keep the date the draft was created.' );
+		$this->assertEqualsWithDelta( time(), strtotime( $entries[0]->post_date_gmt . ' UTC' ), 5, 'The entry should be dated when it was published.' );
 		$this->assertStringContainsString( '<iframe src="https://example.test/embed"></iframe>', $entries[0]->post_content, 'Markup an editor added should be kept.' );
 		$this->assertSame(
 			[ 'reactions.add:large_yellow_circle', 'reactions.add:large_green_circle', 'reactions.remove:large_yellow_circle' ],

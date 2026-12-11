@@ -368,11 +368,17 @@ class Test_Reader_Feed extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * A draft keeps the date it was created with when it is published, and is
+	 * A draft an editor dated keeps that date when it is published, and is
 	 * stamped with a distinct publish moment.
 	 */
-	public function test_publishing_a_draft_keeps_the_date_it_was_created_with() {
-		$draft_id = $this->create_entry_at( '2026-01-01 12:00:00', [ 'post_status' => 'draft' ] );
+	public function test_publishing_a_dated_draft_keeps_its_date() {
+		$draft_id = $this->create_entry_at(
+			'2026-01-01 12:00:00',
+			[
+				'post_status'   => 'draft',
+				'post_date_gmt' => '2026-01-01 12:00:00',
+			]
+		);
 
 		$this->assertSame(
 			'2026-01-01 12:00:00',
@@ -389,12 +395,12 @@ class Test_Reader_Feed extends Rolling_Coverage_TestCase {
 
 		$published = get_post( $draft_id );
 
-		$this->assertSame( '2026-01-01 12:00:00', $published->post_date, 'Publishing should keep the created local date.' );
-		$this->assertSame( '2026-01-01 12:00:00', $published->post_date_gmt, 'Publishing should keep the created GMT date.' );
+		$this->assertSame( '2026-01-01 12:00:00', $published->post_date, 'Publishing should keep the local date.' );
+		$this->assertSame( '2026-01-01 12:00:00', $published->post_date_gmt, 'Publishing should keep the GMT date.' );
 		$this->assertNotSame(
 			'2026-01-01 12:00:00',
 			Post_Type::get_entry_published_gmt( $published ),
-			'The recorded publish moment should differ from the created date.'
+			'The recorded publish moment should differ from the date.'
 		);
 	}
 

@@ -260,11 +260,17 @@ class Test_Shared_Poll extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * An entry's `published` is when it first went live, so a draft written
-	 * long ago and published now arrives as new on every page.
+	 * An entry's `published` is when it first went live, so a draft an editor
+	 * dated in the past and published now arrives as new on every page.
 	 */
 	public function test_entries_carry_their_first_publish_time() {
-		$id = $this->entry_at( $this->minutes_ago( 30 ), [ 'post_status' => 'draft' ] );
+		$id = $this->entry_at(
+			$this->minutes_ago( 30 ),
+			[
+				'post_status'   => 'draft',
+				'post_date_gmt' => $this->minutes_ago( 30 ),
+			]
+		);
 		wp_publish_post( $id );
 
 		$changes = array_column( $this->share()->get_data()['changes'], null, 'id' );

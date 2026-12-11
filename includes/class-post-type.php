@@ -66,6 +66,9 @@ class Post_Type {
 	// Protected post-meta key recording the GMT time an entry last left 'publish', which readers may still have on their pages.
 	const META_UNPUBLISHED_GMT = '_rolling_coverage_unpublished_gmt';
 
+	// Protected post-meta key marking an entry whose date an editor set by hand, which its first publish keeps.
+	const META_DATE_SET = '_rolling_coverage_date_set';
+
 	// Entries-view endpoint constants.
 	const PER_PAGE_MAX = 100;
 
@@ -125,6 +128,14 @@ class Post_Type {
 
 	// Max entries to delete per cron batch.
 	const CLEANUP_BATCH_SIZE = 50;
+
+	/**
+	 * Whether the entry being inserted was given a date, kept from the
+	 * `wp_insert_post_data` filter until the entry has an ID.
+	 *
+	 * @var bool
+	 */
+	private static $date_set_on_insert = false;
 
 	/**
 	 * Author-scoping level for the current user's entry queries.
@@ -261,6 +272,9 @@ class Post_Type {
 		add_filter( 'rest_prepare_' . self::CPT_SLUG, [ __CLASS__, 'filter_rest_response' ], 10, 3 );
 		add_action( 'save_post_' . self::CPT_SLUG, [ __CLASS__, 'on_save_post' ], 10, 2 );
 		add_filter( 'wp_insert_post_data', [ __CLASS__, 'normalize_entry_gmt_dates' ], 10, 2 );
+		add_action( 'save_post_' . self::CPT_SLUG, [ __CLASS__, 'record_date_set_on_insert' ], 10, 3 );
+		// Before stamp_publish_modified_gmt() at priority 5, so the entry's modified date is never older than its date.
+		add_action( 'transition_post_status', [ __CLASS__, 'date_entry_at_first_publish' ], 4, 3 );
 		// Before record_entry_published_gmt() at priority 10 and Rolling_Coverage_Block::update_coverage_last_modified() at 11, which copy the stamped date.
 		add_action( 'transition_post_status', [ __CLASS__, 'stamp_publish_modified_gmt' ], 5, 3 );
 		add_action( 'transition_post_status', [ __CLASS__, 'record_entry_published_gmt' ], 10, 3 );
@@ -2374,11 +2388,11 @@ class Post_Type {
 	 * as well as poll ordering. Derive concrete GMT values from the local
 	 * dates so every stored entry has a usable timestamp.
 	 *
-	 * Storing a concrete `post_date_gmt` on drafts is also what preserves an
-	 * entry's created date across publish: core only resets `post_date` to
-	 * "now" when publishing a draft whose `post_date_gmt` is still floating
-	 * (`wp_insert_post()`'s `$clear_date` branch). Once this runs, core leaves
-	 * the date alone.
+	 * Core reads a zero `post_date_gmt` on a draft as "no date set yet" and
+	 * dates the post when it is published. Filling the column in loses that,
+	 * so META_DATE_SET records the other case, a date an editor set by hand,
+	 * and date_entry_at_first_publish() dates every other entry when it first
+	 * goes out.
 	 *
 	 * An auto-draft, which Quick Edit creates before the entry is first
 	 * saved, keeps floating dates for that same reason: its date should be
@@ -2396,6 +2410,16 @@ class Post_Type {
 
 		$zero = '0000-00-00 00:00:00';
 
+		self::track_date_set( $postarr, empty( $data['post_date_gmt'] ) || $zero === $data['post_date_gmt'] );
+
+		// A draft with no date of its own is dated at each save, as core dates
+		// a post's draft, so the editor shows it as publishing "Immediately".
+		$entry_id = (int) ( $postarr['ID'] ?? 0 );
+		if ( $entry_id && in_array( $data['post_status'] ?? '', [ 'draft', 'pending' ], true ) && self::takes_date_at_publish( $entry_id ) ) {
+			$data['post_date']     = $data['post_modified'];
+			$data['post_date_gmt'] = $data['post_modified_gmt'];
+		}
+
 		if ( ( empty( $data['post_date_gmt'] ) || $zero === $data['post_date_gmt'] )
 			&& ! empty( $data['post_date'] ) && $zero !== $data['post_date'] ) {
 			$data['post_date_gmt'] = get_gmt_from_date( $data['post_date'] );
@@ -2407,6 +2431,111 @@ class Post_Type {
 		}
 
 		return $data;
+	}
+
+	/**
+	 * Keep META_DATE_SET in step with a save: whether the entry's date was
+	 * set by hand or is still the moment it was last left to default.
+	 *
+	 * Core leaves the GMT date at zero when a draft is saved without a date,
+	 * or with its date cleared, and passes `edit_date` when a save changes
+	 * the date. A save that does neither keeps what was recorded. A new entry
+	 * has no ID yet, so record_date_set_on_insert() writes its marker.
+	 *
+	 * @param array $postarr  Post data as passed to wp_insert_post().
+	 * @param bool  $floating Whether core left the GMT date at zero.
+	 */
+	private static function track_date_set( array $postarr, bool $floating ): void {
+		$entry_id = (int) ( $postarr['ID'] ?? 0 );
+
+		if ( ! $entry_id ) {
+			self::$date_set_on_insert = ! $floating;
+			return;
+		}
+
+		if ( $floating ) {
+			delete_post_meta( $entry_id, self::META_DATE_SET );
+		} elseif ( ! empty( $postarr['edit_date'] ) ) {
+			update_post_meta( $entry_id, self::META_DATE_SET, '1' );
+		}
+	}
+
+	/**
+	 * Whether an entry is still to be dated by its first publish: no editor
+	 * set its date, and it was never published, so readers saw no date.
+	 *
+	 * @param int $entry_id Entry post ID.
+	 * @return bool
+	 */
+	private static function takes_date_at_publish( int $entry_id ): bool {
+		return ! get_post_meta( $entry_id, self::META_DATE_SET, true )
+			&& ! metadata_exists( 'post', $entry_id, self::META_PUBLISHED_GMT )
+			&& ! metadata_exists( 'post', $entry_id, self::META_UNPUBLISHED_GMT );
+	}
+
+	/**
+	 * Mark a new entry that was created with a date, which track_date_set()
+	 * saw before the entry had an ID.
+	 *
+	 * @param int     $entry_id Entry post ID.
+	 * @param WP_Post $post     Entry post object.
+	 * @param bool    $update   Whether the save updated an existing entry.
+	 */
+	public static function record_date_set_on_insert( int $entry_id, WP_Post $post, bool $update ): void {
+		$date_set                 = self::$date_set_on_insert;
+		self::$date_set_on_insert = false;
+
+		if ( $date_set && ! $update ) {
+			update_post_meta( $entry_id, self::META_DATE_SET, '1' );
+		}
+	}
+
+	/**
+	 * Date an entry at the moment it first goes out, published or private.
+	 *
+	 * Readers see an entry's date as the time it was published, and the feed
+	 * orders by it, so an entry written ahead as a draft would otherwise show
+	 * as older than it is, below entries published before it. An entry keeps
+	 * its date when an editor set it by hand (META_DATE_SET), when it is
+	 * scheduled, and when it was published before, since readers have seen
+	 * that date.
+	 *
+	 * This runs on the status change rather than the save, so that it also
+	 * covers wp_publish_post(), which the Slack publish emoji uses.
+	 *
+	 * @param string  $new_status New post status.
+	 * @param string  $old_status Previous post status.
+	 * @param WP_Post $post       Entry post object, updated in place for later callbacks.
+	 */
+	public static function date_entry_at_first_publish( string $new_status, string $old_status, WP_Post $post ): void {
+		if ( ! in_array( $new_status, [ 'publish', 'private' ], true ) || ! in_array( $old_status, [ 'draft', 'pending' ], true ) || self::CPT_SLUG !== $post->post_type ) {
+			return;
+		}
+
+		if ( ! self::takes_date_at_publish( $post->ID ) ) {
+			return;
+		}
+
+		$now_gmt = current_time( 'mysql', true );
+
+		if ( $post->post_date_gmt >= $now_gmt ) {
+			return;
+		}
+
+		global $wpdb;
+
+		$post->post_date     = get_date_from_gmt( $now_gmt );
+		$post->post_date_gmt = $now_gmt;
+
+		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->posts,
+			[
+				'post_date'     => $post->post_date,
+				'post_date_gmt' => $post->post_date_gmt,
+			],
+			[ 'ID' => $post->ID ]
+		);
+		clean_post_cache( $post->ID );
 	}
 
 	/**
@@ -2455,9 +2584,8 @@ class Post_Type {
 	 * Record the GMT time an entry first reaches 'publish'.
 	 *
 	 * The live feed classifies polled entries as "new" using the entry's
-	 * creation date, which is now preserved across draft→publish. Storing the
-	 * publish moment lets the feed still treat a draft published long after it
-	 * was ingested as new.
+	 * date, which an editor can set in the past. Storing the publish moment
+	 * lets the feed still treat such an entry as new when it goes out.
 	 *
 	 * The moment is the entry's modified date as stamp_publish_modified_gmt()
 	 * left it, which poll and sync cursors take from it: a second reading of
