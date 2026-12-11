@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T19:31:55+00:00\n"
+"POT-Creation-Date: 2026-12-11T20:14:06+00:00\n"
 "Project-Id-Version: Newspack Rolling Coverage 0.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/newspack-rolling-coverage\n"
 "X-Domain: newspack-rolling-coverage\n"
@@ -89,7 +89,7 @@ msgstr ""
 #: includes/blocks/class-rolling-coverage-block.php:5333
 #: includes/blocks/class-rolling-coverage-block.php:5545
 #: includes/blocks/class-rolling-coverage-block.php:5556
-#: includes/class-post-type.php:1587
+#: includes/class-post-type.php:1601
 #: includes/class-score.php:208
 #: includes/class-taxonomy.php:352
 msgid "Liveblog not found."
@@ -373,7 +373,7 @@ msgid "Details"
 msgstr ""
 
 #: includes/blocks/class-layout-templates.php:155
-#: includes/class-post-type.php:289
+#: includes/class-post-type.php:303
 #: dist/admin.js:190
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Entry"
@@ -793,9 +793,9 @@ msgstr ""
 
 #: includes/class-archive-mode.php:285
 #: includes/class-breakout.php:260
-#: includes/class-post-type.php:1500
-#: includes/class-post-type.php:3572
-#: includes/class-post-type.php:3994
+#: includes/class-post-type.php:1514
+#: includes/class-post-type.php:3707
+#: includes/class-post-type.php:4129
 msgid "Entry not found."
 msgstr ""
 
@@ -1031,188 +1031,188 @@ msgstr[1] ""
 msgid "Untitled layout"
 msgstr ""
 
-#: includes/class-post-type.php:288
+#: includes/class-post-type.php:302
 #: dist/admin.js:183
 #: dist/admin.js:186
 #: dist/blocks/rolling-coverage/index.js:10
 msgid "Entries"
 msgstr ""
 
-#: includes/class-post-type.php:290
+#: includes/class-post-type.php:304
 #: dist/admin.js:190
 #: dist/admin.js:211
 #: dist/admin.js:212
 msgid "Add Entry"
 msgstr ""
 
-#: includes/class-post-type.php:291
+#: includes/class-post-type.php:305
 msgid "Edit Entry"
 msgstr ""
 
-#: includes/class-post-type.php:292
+#: includes/class-post-type.php:306
 msgid "New Entry"
 msgstr ""
 
-#: includes/class-post-type.php:293
+#: includes/class-post-type.php:307
 msgid "View Entry"
 msgstr ""
 
-#: includes/class-post-type.php:294
+#: includes/class-post-type.php:308
 msgid "View Entries"
 msgstr ""
 
-#: includes/class-post-type.php:295
+#: includes/class-post-type.php:309
 msgid "Search Entries"
 msgstr ""
 
-#: includes/class-post-type.php:296
+#: includes/class-post-type.php:310
 msgid "No entries found."
 msgstr ""
 
-#: includes/class-post-type.php:297
+#: includes/class-post-type.php:311
 msgid "All Entries"
 msgstr ""
 
-#: includes/class-post-type.php:298
+#: includes/class-post-type.php:312
 #: dist/admin.js:204
 msgid "Entry published."
 msgstr ""
 
-#: includes/class-post-type.php:299
+#: includes/class-post-type.php:313
 msgid "Entry published privately."
 msgstr ""
 
-#: includes/class-post-type.php:300
+#: includes/class-post-type.php:314
 msgid "Entry reverted to draft."
 msgstr ""
 
-#: includes/class-post-type.php:301
+#: includes/class-post-type.php:315
 msgid "Entry scheduled."
 msgstr ""
 
-#: includes/class-post-type.php:302
+#: includes/class-post-type.php:316
 msgid "Entry updated."
 msgstr ""
 
-#: includes/class-post-type.php:303
+#: includes/class-post-type.php:317
 #: dist/admin.js:177
 #: dist/admin.js:205
 msgid "Entry trashed."
 msgstr ""
 
-#: includes/class-post-type.php:305
+#: includes/class-post-type.php:319
 msgid "Individual entries within a liveblog."
 msgstr ""
 
-#: includes/class-post-type.php:613
-#: includes/class-post-type.php:656
+#: includes/class-post-type.php:627
+#: includes/class-post-type.php:670
 msgid "Invalid post ID."
 msgstr ""
 
-#: includes/class-post-type.php:999
+#: includes/class-post-type.php:1013
 msgid "Sorry, you are not allowed to add a summary to this liveblog."
 msgstr ""
 
-#: includes/class-post-type.php:1016
+#: includes/class-post-type.php:1030
 msgid "This liveblog is in the trash. Restore it before adding entries."
 msgstr ""
 
-#: includes/class-post-type.php:3305
-#: includes/class-post-type.php:3389
+#: includes/class-post-type.php:3440
+#: includes/class-post-type.php:3524
 msgid "No entry IDs provided."
 msgstr ""
 
-#: includes/class-post-type.php:3321
+#: includes/class-post-type.php:3456
 msgid "You do not have permission to restore this entry."
 msgstr ""
 
-#: includes/class-post-type.php:3397
+#: includes/class-post-type.php:3532
 msgid "The slug and date can only be changed one entry at a time."
 msgstr ""
 
-#: includes/class-post-type.php:3416
+#: includes/class-post-type.php:3551
 msgid "That person can’t be the author of an entry."
 msgstr ""
 
-#: includes/class-post-type.php:3429
+#: includes/class-post-type.php:3564
 msgid "That date isn’t valid."
 msgstr ""
 
-#: includes/class-post-type.php:3456
+#: includes/class-post-type.php:3591
 msgid "Nothing to change."
 msgstr ""
 
-#: includes/class-post-type.php:3576
+#: includes/class-post-type.php:3711
 msgid "You do not have permission to edit this entry."
 msgstr ""
 
-#: includes/class-post-type.php:3580
+#: includes/class-post-type.php:3715
 msgid "This entry is archived, so it can’t be edited."
 msgstr ""
 
-#: includes/class-post-type.php:3591
+#: includes/class-post-type.php:3726
 msgid "A published entry can’t have a date in the future."
 msgstr ""
 
-#: includes/class-post-type.php:3595
+#: includes/class-post-type.php:3730
 msgid "Saving this entry would publish it, and you do not have permission to publish it."
 msgstr ""
 
-#: includes/class-post-type.php:3640
+#: includes/class-post-type.php:3775
 msgid "Co-Authors Plus couldn’t credit this entry to that person."
 msgstr ""
 
-#: includes/class-post-type.php:3709
+#: includes/class-post-type.php:3844
 msgid "One of the chosen categories doesn’t exist."
 msgstr ""
 
-#: includes/class-post-type.php:3710
+#: includes/class-post-type.php:3845
 msgid "One of the chosen tags doesn’t exist."
 msgstr ""
 
-#: includes/class-post-type.php:3744
+#: includes/class-post-type.php:3879
 msgid "You don’t have permission to assign one of the chosen categories."
 msgstr ""
 
-#: includes/class-post-type.php:3745
+#: includes/class-post-type.php:3880
 msgid "You don’t have permission to assign one of the chosen tags."
 msgstr ""
 
-#: includes/class-post-type.php:3755
+#: includes/class-post-type.php:3890
 msgid "You don’t have permission to create categories."
 msgstr ""
 
-#: includes/class-post-type.php:3756
+#: includes/class-post-type.php:3891
 msgid "You don’t have permission to create tags."
 msgstr ""
 
 #. translators: %s: The status that ends a liveblog, e.g. "Ended".
-#: includes/class-post-type.php:3951
+#: includes/class-post-type.php:4086
 #, php-format
 msgid "This entry’s liveblog is in the trash and was set to “%s”. Restore the liveblog and change its status first."
 msgstr ""
 
-#: includes/class-post-type.php:3961
+#: includes/class-post-type.php:4096
 msgid "An editor needs to restore the liveblog before this entry can be restored."
 msgstr ""
 
-#: includes/class-post-type.php:4002
+#: includes/class-post-type.php:4137
 msgid "Entry is not in trash."
 msgstr ""
 
-#: includes/class-post-type.php:4010
+#: includes/class-post-type.php:4145
 msgid "This entry is archived, so it can’t be restored."
 msgstr ""
 
-#: includes/class-post-type.php:4066
+#: includes/class-post-type.php:4201
 msgid "This entry's liveblog was deleted. An editor needs to restore it."
 msgstr ""
 
-#: includes/class-post-type.php:4088
+#: includes/class-post-type.php:4223
 msgid "This entry has no liveblog to restore to."
 msgstr ""
 
-#: includes/class-post-type.php:4146
+#: includes/class-post-type.php:4281
 msgid "Failed to restore entry."
 msgstr ""
 
