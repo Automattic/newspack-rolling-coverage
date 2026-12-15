@@ -7,6 +7,8 @@
  */
 import type { EVENTS } from './analytics';
 import type { BuiltInLayoutSlug } from './layouts';
+import type { Score } from '../shared/score';
+import type { SiteTimezone } from '../shared/earlier-day-dates';
 
 /**
  * A coverage term, as shown in the editor's coverage combobox.
@@ -16,6 +18,7 @@ interface CoverageOption {
 	label: string;
 	status: string;
 	canonicalUrl: string;
+	pageUrl: string;
 	adsDisabled: boolean;
 }
 
@@ -82,6 +85,7 @@ interface BlockConfig {
 	entryPostType: string;
 	entryPlural: string;
 	sampleAvatarUrls?: Record< string, string >;
+	sampleImageUrls?: { entry: string; breakout: string };
 	breakoutLabel?: string;
 }
 
@@ -90,9 +94,10 @@ interface BlockConfig {
  * Rolling_Coverage_Block::localize_frontend_config().
  */
 interface FrontendConfig {
-	readerTrackingEnabled: string;
+	readerAnalyticsEnabled: string;
 	siteKitGa4Enabled: string;
 	canEditPosts: string;
+	timezone?: SiteTimezone;
 }
 
 /**
@@ -135,6 +140,7 @@ interface EntryContext {
 	hidesByline?: boolean;
 	fallbackTitle?: string;
 	breakout?: BreakoutPreview | null;
+	summary?: boolean;
 }
 
 /**
@@ -150,7 +156,20 @@ interface PollEntry {
 }
 
 /**
+ * The coverage's Summary in a poll reply, for the summary card: its ID, last
+ * edit, the "Updated" line as the server writes it, and the rendered card.
+ */
+interface PollSummary {
+	id: number;
+	modified: string;
+	updated: string;
+	html: string;
+}
+
+/**
  * REST response containing newly-published, edited or removed entries.
+ * A feed whose layout shows the summary card also gets the coverage's
+ * Summary as `summary`, null while it has none.
  * With `replace`, sent only to a capped feed, the entries are the removals,
  * then the feed's newest entries, whole and in order. With `staleTemplate`,
  * the server no longer stores the page's template, so it sends no entries
@@ -166,7 +185,9 @@ interface PollResponse {
 	minPollInterval: number;
 	status?: string;
 	newestEntry?: string | null;
+	score?: Score | null;
 	latestBreakoutUrl?: string | null;
+	summary?: PollSummary | null;
 }
 
 /**
@@ -202,7 +223,9 @@ interface SharedPollResponse {
 	minPollInterval: number;
 	status?: string;
 	newestEntry?: string | null;
+	score?: Score | null;
 	latestBreakoutUrl?: string | null;
+	summary?: PollSummary | null;
 }
 
 /**
@@ -274,6 +297,7 @@ export type {
 	EntryContext,
 	PollEntry,
 	PollResponse,
+	PollSummary,
 	SharedPollChange,
 	SharedPollResponse,
 	AdSlot,

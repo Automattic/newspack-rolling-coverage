@@ -6,6 +6,7 @@
  * @package Newspack_Rolling_Coverage
  */
 
+use Newspack_Rolling_Coverage\Main_Page;
 use Newspack_Rolling_Coverage\Placements;
 use Newspack_Rolling_Coverage\Post_Type;
 use Newspack_Rolling_Coverage\Rolling_Coverage_Block;
@@ -425,14 +426,12 @@ class Test_Taxonomy extends Rolling_Coverage_TestCase {
 	 * The coverage exposes the newest published page embedding it, found
 	 * inside nested blocks, and the next one once that page is unpublished.
 	 */
-	public function test_page_url_points_to_the_newest_published_page_showing_the_coverage() {
+	public function test_map_page_is_the_newest_published_page_showing_the_coverage() {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
 
 		$coverage_id = self::create_coverage();
 		$other_id    = self::create_coverage();
 		$block       = '<!-- wp:newspack-rolling-coverage/rolling-coverage {"coverageId":' . $coverage_id . '} /-->';
-
-		$this->assertSame( '', self::get_coverage_via_rest( $coverage_id, 'view' )[ Taxonomy::PAGE_URL_REST_FIELD ], 'No page embeds the coverage yet.' );
 
 		$older_id  = self::factory()->post->create(
 			[
@@ -461,8 +460,8 @@ class Test_Taxonomy extends Rolling_Coverage_TestCase {
 
 		Placements::rebuild();
 
-		$this->assertSame( get_permalink( $newest_id ), self::get_coverage_via_rest( $coverage_id, 'view' )[ Taxonomy::PAGE_URL_REST_FIELD ], 'The newest published page should win over older and draft ones.' );
-		$this->assertSame( '', Taxonomy::get_coverage_page_url( $other_id ), 'A coverage no page embeds should have no URL.' );
+		$this->assertSame( $newest_id, Placements::page_id( $coverage_id ), 'The newest published page should win over older and draft ones.' );
+		$this->assertSame( 0, Placements::page_id( $other_id ), 'A coverage no page embeds should have no page.' );
 
 		wp_update_post(
 			[
@@ -472,14 +471,14 @@ class Test_Taxonomy extends Rolling_Coverage_TestCase {
 		);
 		Placements::rebuild();
 
-		$this->assertSame( get_permalink( $older_id ), Taxonomy::get_coverage_page_url( $coverage_id ), 'Unpublishing the newest page should hand over to the next one.' );
+		$this->assertSame( $older_id, Placements::page_id( $coverage_id ), 'Unpublishing the newest page should hand over to the next one.' );
 	}
 
 	/**
 	 * A post that only embeds a capped block is never the coverage page,
 	 * while one that also embeds an uncapped block still can be.
 	 */
-	public function test_page_url_skips_posts_that_only_embed_a_capped_block() {
+	public function test_map_page_skips_posts_that_only_embed_a_capped_block() {
 		$coverage_id = self::create_coverage();
 		$full        = '<!-- wp:newspack-rolling-coverage/rolling-coverage {"coverageId":' . $coverage_id . '} /-->';
 		$capped      = '<!-- wp:newspack-rolling-coverage/rolling-coverage {"coverageId":' . $coverage_id . ',"latestOnly":true} /-->';
@@ -503,7 +502,7 @@ class Test_Taxonomy extends Rolling_Coverage_TestCase {
 
 		Placements::rebuild();
 
-		$this->assertSame( get_permalink( $page_id ), Taxonomy::get_coverage_page_url( $coverage_id ), 'A capped-only post should be skipped.' );
+		$this->assertSame( $page_id, Placements::page_id( $coverage_id ), 'A capped-only post should be skipped.' );
 
 		wp_update_post(
 			[
@@ -514,7 +513,7 @@ class Test_Taxonomy extends Rolling_Coverage_TestCase {
 
 		Placements::rebuild();
 
-		$this->assertSame( '', Taxonomy::get_coverage_page_url( $coverage_id ), 'With only capped blocks there is no page.' );
+		$this->assertSame( 0, Placements::page_id( $coverage_id ), 'With only capped blocks there is no page.' );
 
 		wp_update_post(
 			[
@@ -525,7 +524,82 @@ class Test_Taxonomy extends Rolling_Coverage_TestCase {
 
 		Placements::rebuild();
 
-		$this->assertSame( get_permalink( $only_capped_id ), Taxonomy::get_coverage_page_url( $coverage_id ), 'A post with a capped and an uncapped block is eligible.' );
+		$this->assertSame( $only_capped_id, Placements::page_id( $coverage_id ), 'A post with a capped and an uncapped block is eligible.' );
+	}
+
+	/**
+	 * A coverage with a full-feed page but no saved main page, as coverages
+	 * were before main pages were saved.
+	 *
+	 * @return array{0: int, 1: int} Coverage term ID and page ID.
+	 */
+	private static function coverage_with_unsaved_page(): array {
+		$coverage_id = self::create_coverage();
+		$page_id     = self::factory()->post->create(
+			[
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_content' => '<!-- wp:newspack-rolling-coverage/rolling-coverage {"coverageId":' . $coverage_id . '} /-->',
+			]
+		);
+		delete_term_meta( $coverage_id, Taxonomy::CANONICAL_URL_META_KEY );
+		Placements::rebuild();
+
+		return [ $coverage_id, $page_id ];
+	}
+
+	/**
+	 * Once the one-time fill has run, the page a coverage's links lead to is
+	 * only ever its saved main page, never one looked up on the fly, so it
+	 * can't move unless an editor changes it.
+	 */
+	public function test_page_url_is_only_the_saved_value() {
+		[ $coverage_id ] = self::coverage_with_unsaved_page();
+		update_option( Main_Page::FILLED_OPTION, 1 );
+
+		$this->assertSame( '', Taxonomy::get_coverage_page_url( $coverage_id ) );
+	}
+
+	/**
+	 * Until the one-time fill runs, a coverage with no saved main page uses
+	 * the page the fill will save, so links and notifications keep working
+	 * between a site's update and the fill.
+	 */
+	public function test_page_url_uses_the_found_page_until_the_fill_runs() {
+		[ $coverage_id, $page_id ] = self::coverage_with_unsaved_page();
+		delete_option( Main_Page::FILLED_OPTION );
+
+		$this->assertSame( get_permalink( $page_id ), Taxonomy::get_coverage_page_url( $coverage_id ) );
+	}
+
+	/**
+	 * Before the fill, a found page that was unpublished or given a password
+	 * since the map was built isn't used, so readers and notifications aren't
+	 * sent to a page they can't open.
+	 *
+	 * @dataProvider data_page_changes_that_hide_it
+	 *
+	 * @param array $change Post fields that hide the page from readers.
+	 */
+	public function test_page_url_skips_a_found_page_readers_cannot_open( array $change ) {
+		[ $coverage_id, $page_id ] = self::coverage_with_unsaved_page();
+		delete_option( Main_Page::FILLED_OPTION );
+		wp_update_post( array_merge( [ 'ID' => $page_id ], $change ) );
+
+		$this->assertSame( $page_id, Placements::page_id( $coverage_id ), 'The map still lists the page until it rebuilds.' );
+		$this->assertSame( '', Taxonomy::get_coverage_page_url( $coverage_id ) );
+	}
+
+	/**
+	 * Changes that keep readers from opening a page.
+	 *
+	 * @return array[]
+	 */
+	public function data_page_changes_that_hide_it(): array {
+		return [
+			'unpublished'   => [ [ 'post_status' => 'draft' ] ],
+			'password-only' => [ [ 'post_password' => 'secret' ] ],
+		];
 	}
 
 	/**
@@ -620,7 +694,7 @@ class Test_Taxonomy extends Rolling_Coverage_TestCase {
 			]
 		);
 
-		$this->assertSame( '', Taxonomy::get_coverage_page_url( $coverage_id ), 'Readers keep the stored map until the rebuild runs.' );
+		$this->assertSame( 0, Placements::page_id( $coverage_id ), 'Readers keep the stored map until the rebuild runs.' );
 		$this->assertSame( 10, has_action( 'shutdown', [ Placements::class, 'schedule_rebuild' ] ), 'The rebuild is scheduled as the request ends.' );
 		$this->assertFalse( wp_next_scheduled( Placements::REBUILD_HOOK ), 'Not before.' );
 
@@ -668,24 +742,24 @@ class Test_Taxonomy extends Rolling_Coverage_TestCase {
 		delete_option( Placements::STALE_OPTION );
 		remove_all_actions( 'shutdown' );
 
-		$this->assertSame( '', Taxonomy::get_coverage_page_url( $coverage_id ) );
+		$this->assertSame( 0, Placements::page_id( $coverage_id ) );
 		$this->assertFalse( get_option( Placements::OPTION ), 'Nothing was built.' );
 		$this->assertSame( 10, has_action( 'shutdown', [ Placements::class, 'schedule_rebuild' ] ), 'A build is scheduled as the request ends.' );
 
 		remove_all_actions( 'shutdown' );
-		Taxonomy::get_coverage_page_url( $coverage_id );
+		Placements::page_id( $coverage_id );
 
 		$this->assertFalse( has_action( 'shutdown', [ Placements::class, 'schedule_rebuild' ] ), 'Once per request.' );
 
 		Placements::flush();
 		remove_all_actions( 'shutdown' );
-		Taxonomy::get_coverage_page_url( $coverage_id );
+		Placements::page_id( $coverage_id );
 
 		$this->assertSame( 10, has_action( 'shutdown', [ Placements::class, 'schedule_rebuild' ] ), 'Even with an out-of-date mark left behind, for instance by a build that died.' );
 
 		Placements::rebuild();
 
-		$this->assertSame( get_permalink( $page_id ), Taxonomy::get_coverage_page_url( $coverage_id ) );
+		$this->assertSame( $page_id, Placements::page_id( $coverage_id ) );
 	}
 
 	/**

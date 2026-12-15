@@ -31,7 +31,7 @@ export function isConfigEnabled( value: string | undefined ): boolean {
  */
 function canTrackReaderEvents(): boolean {
 	return isConfigEnabled(
-		window.newspackRollingCoverageFrontend?.readerTrackingEnabled
+		window.newspackRollingCoverageFrontend?.readerAnalyticsEnabled
 	);
 }
 

@@ -285,32 +285,54 @@ class Test_Entry_Restore extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * Restoring an entry whose coverage was permanently deleted would create a
-	 * recovery coverage, which is an editorial action. A contributor must be
-	 * refused and no coverage created.
+	 * Roles that can edit their own entries but not manage liveblogs, with
+	 * the status their entry had before it was trashed.
+	 *
+	 * @return array[]
 	 */
-	public function test_contributor_cannot_create_a_recovery_coverage_by_restoring_an_entry() {
+	public function entry_authors_without_coverage_rights(): array {
+		return [
+			'contributor' => [ 'contributor', 'draft' ],
+			'author'      => [ 'author', 'publish' ],
+		];
+	}
+
+	/**
+	 * Restoring an entry whose coverage was permanently deleted would create a
+	 * recovery coverage, which is an editorial action. A user who can edit
+	 * the entry but not manage liveblogs must be refused and no coverage
+	 * created.
+	 *
+	 * @dataProvider entry_authors_without_coverage_rights
+	 *
+	 * @param string $role        Role of the entry's author.
+	 * @param string $post_status Entry status before it was trashed.
+	 */
+	public function test_entry_author_cannot_create_a_recovery_coverage_by_restoring_an_entry( string $role, string $post_status ) {
 		$coverage_id = self::create_coverage(
 			'',
 			[
 				'name' => 'Deleted Coverage',
 				'slug' => 'deleted-coverage',
-			] 
+			]
 		);
-		$contributor = self::log_in_as( 'contributor' );
+		$author_id   = self::log_in_as( $role );
 		$entry_id    = self::create_entry(
 			$coverage_id,
 			[
-				'post_author' => $contributor,
-				'post_status' => 'draft',
+				'post_author' => $author_id,
+				'post_status' => $post_status,
 			]
 		);
 		wp_trash_post( $entry_id );
 		wp_delete_term( $coverage_id, Taxonomy::TAXONOMY_SLUG );
 
+		$this->assertTrue( current_user_can( 'edit_post', $entry_id ), 'The author can edit the trashed entry, so the route lets the request through.' );
+
 		$response = self::dispatch( 'POST', "/entries/{$entry_id}/restore" );
 
-		$this->assertSame( 403, $response->get_status(), 'A contributor should not be able to restore an orphaned entry.' );
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'rolling_coverage_coverage_deleted', $response->get_data()['code'] );
 		$this->assertSame( 'trash', get_post_status( $entry_id ), 'The entry should stay in the trash.' );
 		$this->assertFalse( get_term_by( 'slug', 'deleted-coverage-recovery', Taxonomy::TAXONOMY_SLUG ), 'No recovery coverage should be created.' );
 	}

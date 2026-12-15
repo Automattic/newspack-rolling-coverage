@@ -86,6 +86,7 @@ async function searchCoverages( search: string ): Promise< CoverageOption[] > {
 					( ( term.meta as Record< string, unknown > )?.[
 						CANONICAL_URL_META_KEY
 					] as string ) || '',
+				pageUrl: String( term.pageUrl ?? '' ),
 				adsDisabled: Boolean(
 					( term.meta as Record< string, unknown > )?.[
 						ADS_DISABLED_META_KEY
@@ -125,6 +126,7 @@ async function getCoverage( id: number ): Promise< CoverageOption | null > {
 				( ( term.meta as Record< string, unknown > )?.[
 					CANONICAL_URL_META_KEY
 				] as string ) || '',
+			pageUrl: String( term.pageUrl ?? '' ),
 			adsDisabled: Boolean(
 				( term.meta as Record< string, unknown > )?.[
 					ADS_DISABLED_META_KEY
@@ -137,37 +139,16 @@ async function getCoverage( id: number ): Promise< CoverageOption | null > {
 }
 
 /**
- * Updates a coverage term's canonical URL, used to build push-notification
- * links for its entries.
- *
- * @param {number} id  Coverage term ID.
- * @param {string} url New canonical URL value.
- * @return {Promise<boolean>} Whether the update succeeded.
- */
-async function updateCoverageCanonicalUrl(
-	id: number,
-	url: string
-): Promise< boolean > {
-	try {
-		await apiFetch( {
-			url: `${ COVERAGES_REST_BASE }/${ id }`,
-			method: 'POST',
-			data: { meta: { [ CANONICAL_URL_META_KEY ]: url } },
-		} );
-		return true;
-	} catch ( error ) {
-		return false;
-	}
-}
-
-/**
  * Fetches the IDs of a coverage's current published entries, newest first,
  * for the editor's per-entry template preview.
  *
  * @param {number}  coverageId Coverage term ID.
  * @param {number}  perPage    Maximum number of entries to fetch.
  * @param {boolean} latestOnly Whether the feed is capped, which ignores pinning.
- * @return {Promise<EntryContext[]>} Up to `perPage` entries, newest first.
+ * @return {Promise<EntryContext[]>} Up to `perPage` entries, newest first,
+ *                                   led by the coverage's published Summary,
+ *                                   flagged `summary`, when it has one and the
+ *                                   feed isn't capped.
  */
 async function fetchEntryPreviewContexts(
 	coverageId: number,
@@ -189,6 +170,7 @@ async function fetchEntryPreviewContexts(
 				hidesByline?: boolean;
 				fallbackTitle?: string;
 				breakout?: BreakoutPreview | null;
+				summary?: boolean;
 			} >
 		>( {
 			url: `${ ENTRIES_PREVIEW_REST_BASE }/${ coverageId }/entries-preview?per_page=${ perPage }${
@@ -206,6 +188,7 @@ async function fetchEntryPreviewContexts(
 			hidesByline: Boolean( entry.hidesByline ),
 			fallbackTitle: entry.fallbackTitle ?? '',
 			breakout: entry.breakout ?? null,
+			...( entry.summary ? { summary: true } : {} ),
 		} ) );
 	} catch ( error ) {
 		return [];
@@ -351,7 +334,6 @@ function isLayoutContent( content?: { raw?: string } | string ): boolean {
 export {
 	searchCoverages,
 	getCoverage,
-	updateCoverageCanonicalUrl,
 	fetchEntryPreviewContexts,
 	generateKeyTakeaways,
 	getLayoutId,

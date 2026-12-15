@@ -31,6 +31,7 @@ interface AdminConfig {
 		aiSettings: string;
 		statusLabels: string;
 		latestLabel: string;
+		readerAnalytics: string;
 		breakoutLabel: string;
 		entryName: string;
 		posts: string;
@@ -49,6 +50,10 @@ interface AdminConfig {
 		canManageSettings: boolean;
 	};
 	supportsHandoff: boolean;
+	/** True from WordPress 7.2, whose post editor summary shows its rows as DataForm panel fields. */
+	usesSummaryFields: boolean;
+	/** True when Co-Authors Plus is active and on for entries, so it sets their authors. */
+	hasCoauthorsPlus: boolean;
 	adminUrls: {
 		coverages: string;
 		settings: string;
@@ -161,6 +166,24 @@ type PostStatus =
 	| 'trash'
 	| 'archived';
 
+/** Someone the entries list's Author filter offers: credited for an entry of the coverage. */
+interface CoverageAuthor {
+	slug: string;
+	name: string;
+}
+
+/**
+ * Someone credited for an entry: a user, or a Co-Authors Plus guest
+ * author, whose ID is its profile's and can match a user's.
+ */
+interface EntryAuthor {
+	id: number;
+	/** The nicename, which the Author filter matches on. */
+	slug: string;
+	name: string;
+	avatar_urls?: Record< string, string >;
+}
+
 interface Entry {
 	id: number;
 	date: string;
@@ -184,6 +207,8 @@ interface Entry {
 	author: number;
 	meta: Record< string, unknown >;
 	pinned?: boolean;
+	/** Whether the entry is its coverage's Summary, shown above the feed rather than in it. */
+	isSummary?: boolean;
 	coverageStatus?: 'active' | 'paused' | 'archived' | 'trash' | '';
 	archivedAt?: number;
 	/** Whether the current user may edit this entry (core `edit_post` meta cap). */
@@ -195,11 +220,10 @@ interface Entry {
 	rolling_coverage_breakout_post_id?: number;
 	rolling_coverage_breakout_status?: PostStatus | null;
 	_embedded?: {
-		author?: Array< {
-			id: number;
-			name: string;
-			avatar_urls?: Record< string, string >;
-		} >;
+		/** The entry's WordPress author (`post_author`). */
+		author?: EntryAuthor[];
+		/** Everyone credited, in byline order: the co-authors with Co-Authors Plus, otherwise the author. */
+		authors?: EntryAuthor[];
 		'wp:term'?: Array<
 			Array< {
 				id: number;
@@ -294,6 +318,8 @@ interface DataViewsWrapperProps< T > {
 	paginationInfo: PaginationInfo;
 	isLoading: boolean;
 	onClickItem?: ( item: T ) => void;
+	/** Which items `onClickItem` applies to; all of them when left out. */
+	isItemClickable?: ( item: T ) => boolean;
 	header?: JSX.Element;
 	defaultLayouts?: Record< string, unknown >;
 	config?: { perPageSizes: number[] };
@@ -438,6 +464,10 @@ interface UseEntriesResult {
 	totalPages: number;
 	syncNotices: SyncNotice[];
 	error: string | null;
+	/** The coverage's saved Summary outside the trash; 0 for none, null until the first page loads. */
+	summaryId: number | null;
+	/** Everyone credited for an entry of the coverage, whatever the view's filters. */
+	authors: CoverageAuthor[];
 }
 
 interface SaveCoverageData {
@@ -506,6 +536,17 @@ interface LabelSettingResult extends ApiResult {
 }
 
 /**
+ * Whether the site reports reader events to its analytics.
+ */
+interface ReaderAnalyticsSetting {
+	enabled: boolean;
+}
+
+interface ReaderAnalyticsResult extends ApiResult {
+	data?: ReaderAnalyticsSetting;
+}
+
+/**
  * What readers see entries called, each word as it reads mid-sentence, both
  * empty where the site sets none.
  */
@@ -556,18 +597,25 @@ interface SlackConnectionDrawerProps {
 }
 type QuickEditModalProps = {
 	onClose: () => void;
-	/** Called after each save. A new entry's first save also closes the modal. */
-	onSaved: () => void;
+	/** Called after each successful save: with the entry's ID while Quick Edit stays open, without one once the save closes it. */
+	onSaved: ( id?: number ) => void;
+	/** The entry's row in the list, refreshed after saves and menu actions; null for a new entry until its first save. */
+	entry?: Entry | null;
+	/** The list's row actions, offered in the sidebar's actions menu. */
+	actions?: Action< Entry >[];
 } & (
 	| {
 			/** The entry to edit. */
 			entryId: number;
 			coverageId?: never;
+			isSummary?: never;
 	  }
 	| {
 			/** No entry yet: a new one is added to `coverageId`. */
 			entryId: null;
 			coverageId: number;
+			/** Whether the new entry is the coverage's Summary. */
+			isSummary?: boolean;
 	  }
 );
 
@@ -701,6 +749,63 @@ interface QuickEditSaveBarProps {
 	onSaved: () => void;
 }
 
+interface QuickEditCanvasProps {
+	styles: unknown[];
+	supportsLayout: boolean;
+	/** The theme's `layout` setting: its content and wide sizes. */
+	themeLayout?: { contentSize?: string; wideSize?: string };
+	/** Receives `PostTitle`'s handle, to focus a new entry's title. */
+	titleRef: ( postTitle: { focus: () => void } | null ) => void;
+}
+
+interface QuickEditCommentLayoutProps {
+	canvas: ReactNode;
+	isNew: boolean;
+	onClose: () => void;
+	onSaved: () => void;
+}
+
+interface QuickEditEditorLayoutProps {
+	canvas: ReactNode;
+	/** The entry's row in the list; null for a new entry until its first save. */
+	entry: Entry | null;
+	actions: Action< Entry >[];
+	/** False for an entry locked by Archive Mode, whose status stays as it is. */
+	canChangeStatus: boolean;
+	/** Whether push notifications are set up. */
+	canNotify: boolean;
+	onClose: () => void;
+	/** Called after each successful save. */
+	onSaved: () => void;
+}
+
+interface QuickEditEditorHeaderProps {
+	canChangeStatus: boolean;
+	isSidebarOpen: boolean;
+	onToggleSidebar: () => void;
+	onClose: () => void;
+	/** Called after each successful save. */
+	onSaved: () => void;
+}
+
+interface QuickEditSidebarProps {
+	entry: Entry | null;
+	actions: Action< Entry >[];
+	canChangeStatus: boolean;
+	canNotify: boolean;
+}
+
+interface QuickEditEntryPanelProps {
+	entry: Entry | null;
+	actions: Action< Entry >[];
+	canChangeStatus: boolean;
+}
+
+interface QuickEditEntryActionsProps {
+	entry: Entry;
+	actions: Action< Entry >[];
+}
+
 interface EntityRecord {
 	id: number;
 	type: string;
@@ -725,9 +830,15 @@ type EditorSelectors = {
 	isEditedPostSaveable: () => boolean;
 	isSavingPost: () => boolean;
 	didPostSaveRequestFail: () => boolean;
+	hasNonPostEntityChanges: () => boolean;
 	getCurrentPost: () => EntityRecord;
 	getCurrentPostType: () => string;
 	getCurrentPostId: () => number;
+};
+
+/** Selectors from the notices store. */
+type NoticesSelectors = {
+	getNotices: () => { id: string; status: string; content: string }[];
 };
 
 /** Selectors from the core-data store. */
@@ -737,6 +848,16 @@ type CoreSelectors = {
 		name: string,
 		recordId: number
 	) => { message?: string } | undefined;
+	__experimentalGetDirtyEntityRecords: () => {
+		kind: string;
+		name: string;
+		key: string | number;
+	}[];
+	hasEditsForEntityRecord: (
+		kind: string,
+		name: string,
+		recordId: number
+	) => boolean;
 };
 
 interface EntryViewRow {
@@ -751,13 +872,13 @@ interface EntryViewRow {
 	modified: string;
 	status: PostStatus;
 	pinned: boolean;
+	/** Whether the entry is its coverage's Summary. */
+	is_summary: boolean;
 	archived_at: number;
 	coverage_status: 'active' | 'paused' | 'archived' | 'trash' | '';
-	author: {
-		id: number;
-		name: string;
-		avatar_urls?: Record< string, string >;
-	} | null;
+	author: EntryAuthor | null;
+	/** Everyone credited, in byline order. */
+	authors: EntryAuthor[];
 	source: 'wordpress' | 'slack';
 	categories: Array< {
 		id: number;
@@ -791,6 +912,10 @@ interface EntryPageResponse {
 	totalPages: number;
 	page: number;
 	cursor: string;
+	/** The coverage's saved Summary outside the trash, whatever the view's filters; 0 for none. */
+	summaryId: number;
+	/** Everyone credited for an entry of the coverage, whatever the view's filters. */
+	authors?: CoverageAuthor[];
 }
 
 interface EntrySyncDelta {
@@ -830,6 +955,7 @@ interface SyncPollContext {
 	setTotalItems: Dispatch< SetStateAction< number > >;
 	setTotalPages: Dispatch< SetStateAction< number > >;
 	setSyncNotices: Dispatch< SetStateAction< SyncNotice[] > >;
+	setSummaryId: Dispatch< SetStateAction< number | null > >;
 }
 
 export type {
@@ -838,12 +964,16 @@ export type {
 	StatusLabelsResult,
 	LabelSetting,
 	LabelSettingResult,
+	ReaderAnalyticsSetting,
+	ReaderAnalyticsResult,
 	EntryName,
 	EntryNameResult,
 	Context,
 	ContextExports,
 	Coverage,
 	Entry,
+	CoverageAuthor,
+	EntryAuthor,
 	EntryViewRow,
 	EntryPageResponse,
 	EntrySyncDelta,
@@ -913,9 +1043,17 @@ export type {
 	SyncPollContext,
 	QuickEditModalProps,
 	QuickEditSaveBarProps,
+	QuickEditCanvasProps,
+	QuickEditCommentLayoutProps,
+	QuickEditEditorLayoutProps,
+	QuickEditEditorHeaderProps,
+	QuickEditSidebarProps,
+	QuickEditEntryPanelProps,
+	QuickEditEntryActionsProps,
 	EntityRecord,
 	EditorSelectors,
 	CoreSelectors,
+	NoticesSelectors,
 	BlockEditorSelectors,
 	TogglePinResult,
 };

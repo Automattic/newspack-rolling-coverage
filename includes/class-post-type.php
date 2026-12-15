@@ -66,6 +66,9 @@ class Post_Type {
 	// Protected post-meta key recording the GMT time an entry last left 'publish', which readers may still have on their pages.
 	const META_UNPUBLISHED_GMT = '_rolling_coverage_unpublished_gmt';
 
+	// Protected post-meta key marking an entry whose date an editor set by hand, which its first publish keeps.
+	const META_DATE_SET = '_rolling_coverage_date_set';
+
 	// Entries-view endpoint constants.
 	const PER_PAGE_MAX = 100;
 
@@ -110,6 +113,13 @@ class Post_Type {
 	 */
 	const AUTHOR_SCOPE_VAR = 'rolling_coverage_author_scope';
 
+	/**
+	 * How many of a coverage's entries, newest first, are read for the
+	 * people the entries list's Author filter offers. Anyone credited only
+	 * on older entries is still found by their name in the Author column.
+	 */
+	const AUTHOR_LIST_ENTRIES = 2000;
+
 	const ALLOWED_ORDERBY = [ 'date', 'modified' ];
 	const ALLOWED_ORDER   = [ 'asc', 'desc' ];
 
@@ -118,6 +128,14 @@ class Post_Type {
 
 	// Max entries to delete per cron batch.
 	const CLEANUP_BATCH_SIZE = 50;
+
+	/**
+	 * Whether the entry being inserted was given a date, kept from the
+	 * `wp_insert_post_data` filter until the entry has an ID.
+	 *
+	 * @var bool
+	 */
+	private static $date_set_on_insert = false;
 
 	/**
 	 * Author-scoping level for the current user's entry queries.
@@ -254,6 +272,9 @@ class Post_Type {
 		add_filter( 'rest_prepare_' . self::CPT_SLUG, [ __CLASS__, 'filter_rest_response' ], 10, 3 );
 		add_action( 'save_post_' . self::CPT_SLUG, [ __CLASS__, 'on_save_post' ], 10, 2 );
 		add_filter( 'wp_insert_post_data', [ __CLASS__, 'normalize_entry_gmt_dates' ], 10, 2 );
+		add_action( 'save_post_' . self::CPT_SLUG, [ __CLASS__, 'record_date_set_on_insert' ], 10, 3 );
+		// Before stamp_publish_modified_gmt() at priority 5, so the entry's modified date is never older than its date.
+		add_action( 'transition_post_status', [ __CLASS__, 'date_entry_at_first_publish' ], 4, 3 );
 		// Before record_entry_published_gmt() at priority 10 and Rolling_Coverage_Block::update_coverage_last_modified() at 11, which copy the stamped date.
 		add_action( 'transition_post_status', [ __CLASS__, 'stamp_publish_modified_gmt' ], 5, 3 );
 		add_action( 'transition_post_status', [ __CLASS__, 'record_entry_published_gmt' ], 10, 3 );
@@ -434,6 +455,9 @@ class Post_Type {
 	 * @return array Filtered query arguments.
 	 */
 	public static function filter_rest_query( array $args, \WP_REST_Request $request ): array {
+		// The core route lists the Summary with the entries, flagged by its isSummary field.
+		$args[ Summary::QUERY_VAR ] = 'include';
+
 		if ( 'edit' === $request->get_param( 'context' ) ) {
 			// Core drops uneditable entries from the body but counts them in
 			// X-WP-Total, so core-data fails unless the query is scoped too.
@@ -784,6 +808,10 @@ class Post_Type {
 						'required'          => true,
 						'validate_callback' => [ __CLASS__, 'validate_numeric_id' ],
 					],
+					'summary'     => [
+						'type'    => 'boolean',
+						'default' => false,
+					],
 				],
 			]
 		);
@@ -965,12 +993,28 @@ class Post_Type {
 	 * scheduled here as `post-new.php` schedules it, deletes it after a week
 	 * if it is never saved.
 	 *
+	 * With `summary`, it starts an auto-draft of the coverage's Summary
+	 * instead, which takes Editors and above, as pinning does. Each start is a
+	 * fresh auto-draft of the user's own, so a Cancel never deletes what
+	 * someone else is writing. A coverage holds one saved Summary outside the
+	 * trash, so this answers 409 while it has one; a second auto-draft saved
+	 * later meets Summary::check_rest_save() instead.
+	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response|WP_Error The new entry's ID, or why none was made.
 	 */
 	public static function handle_create_entry( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$coverage_id = (int) $request->get_param( 'coverage_id' );
-		$coverage    = Taxonomy::get_coverage_term( $coverage_id );
+		$is_summary  = (bool) $request->get_param( 'summary' );
+
+		if ( $is_summary && ! current_user_can( self::EDIT_ENTRIES_CAP ) ) {
+			return new WP_Error(
+				'rest_forbidden',
+				__( 'Sorry, you are not allowed to add a summary to this liveblog.', 'newspack-rolling-coverage' ),
+				[ 'status' => rest_authorization_required_code() ]
+			);
+		}
+		$coverage = Taxonomy::get_coverage_term( $coverage_id );
 
 		if ( is_wp_error( $coverage ) ) {
 			return $coverage;
@@ -988,6 +1032,41 @@ class Post_Type {
 			);
 		}
 
+		if ( $is_summary && Summary::get_current( $coverage_id ) ) {
+			return Summary::exists_error();
+		}
+
+		$entry_id = self::insert_auto_draft( $coverage_id, $is_summary ? [ Summary::META_KEY => true ] : [] );
+
+		if ( is_wp_error( $entry_id ) ) {
+			return $entry_id;
+		}
+
+		if ( ! wp_next_scheduled( 'wp_scheduled_auto_draft_delete' ) ) {
+			wp_schedule_event( time(), 'daily', 'wp_scheduled_auto_draft_delete' );
+		}
+
+		$entry_path = rest_get_route_for_post( $entry_id ) . '?context=edit';
+
+		return new WP_REST_Response(
+			[
+				'id'      => $entry_id,
+				'preload' => (object) rest_preload_api_request( [], $entry_path ),
+			],
+			201
+		);
+	}
+
+	/**
+	 * Inserts an empty auto-draft entry credited to the current user and
+	 * assigned to a coverage, for the editor to open before anything is saved.
+	 * The entry is deleted again when the coverage can't be assigned.
+	 *
+	 * @param int   $coverage_id Coverage term ID.
+	 * @param array $meta_input  Post meta to store with it, such as the Summary flag.
+	 * @return int|WP_Error The entry's ID, or why it wasn't made.
+	 */
+	private static function insert_auto_draft( int $coverage_id, array $meta_input = [] ) {
 		// The auto-draft starts with nothing in it, which wp_insert_post() refuses by default.
 		$allow_empty = static fn() => false;
 
@@ -1000,6 +1079,7 @@ class Post_Type {
 					'post_title'   => '',
 					'post_content' => '',
 					'post_author'  => get_current_user_id(),
+					'meta_input'   => $meta_input,
 				],
 				true
 			);
@@ -1019,11 +1099,7 @@ class Post_Type {
 			return $assigned;
 		}
 
-		if ( ! wp_next_scheduled( 'wp_scheduled_auto_draft_delete' ) ) {
-			wp_schedule_event( time(), 'daily', 'wp_scheduled_auto_draft_delete' );
-		}
-
-		return new WP_REST_Response( [ 'id' => $entry_id ], 201 );
+		return $entry_id;
 	}
 
 	/**
@@ -1283,7 +1359,8 @@ class Post_Type {
 	 * recently edited first: a pinned entry is often a summary kept up to
 	 * date, and pinning counts as an edit (see handle_toggle_pin()). Pinned
 	 * entries edited in the same second, and unpinned entries, keep the
-	 * query's own order.
+	 * query's own order. A query that sets Summary::FIRST_QUERY_VAR, the
+	 * entries list's, puts the Summary ahead of them all.
 	 *
 	 * Registered globally on posts_orderby. Guarded by a post_type check
 	 * so non-CPT queries pass through untouched. Queries that need to
@@ -1299,22 +1376,25 @@ class Post_Type {
 			return $orderby;
 		}
 
-		if ( $query->get( self::SKIP_PIN_ORDER_VAR ) ) {
-			return $orderby;
+		$first      = [];
+		$pinned_ids = $query->get( self::SKIP_PIN_ORDER_VAR ) ? [] : self::get_pinned_ids();
+
+		if ( $query->get( Summary::FIRST_QUERY_VAR ) ) {
+			$first[] = Summary::first_order();
 		}
 
-		$pinned_ids = self::get_pinned_ids();
+		if ( $pinned_ids ) {
+			global $wpdb;
+			$ids_list = implode( ',', array_map( 'intval', $pinned_ids ) );
 
-		if ( empty( $pinned_ids ) ) {
-			return $orderby;
+			$first[] = "CASE WHEN {$wpdb->posts}.ID IN ({$ids_list}) THEN 0 ELSE 1 END, CASE WHEN {$wpdb->posts}.ID IN ({$ids_list}) THEN {$wpdb->posts}.post_modified_gmt END DESC";
 		}
 
-		global $wpdb;
-		$ids_list = implode( ',', $pinned_ids );
+		if ( '' !== $orderby ) {
+			$first[] = $orderby;
+		}
 
-		$pinned_order = "CASE WHEN {$wpdb->posts}.ID IN ({$ids_list}) THEN 0 ELSE 1 END, CASE WHEN {$wpdb->posts}.ID IN ({$ids_list}) THEN {$wpdb->posts}.post_modified_gmt END DESC";
-
-		return '' === $orderby ? $pinned_order : $pinned_order . ', ' . $orderby;
+		return implode( ', ', $first );
 	}
 
 	/**
@@ -1434,6 +1514,10 @@ class Post_Type {
 				__( 'Entry not found.', 'newspack-rolling-coverage' ),
 				[ 'status' => 404 ]
 			);
+		}
+
+		if ( Summary::is_summary( $entry_id ) ) {
+			return Summary::unsupported_error();
 		}
 
 		$is_pinned = self::is_pinned( $entry_id );
@@ -1580,6 +1664,8 @@ class Post_Type {
 					'totalPages' => 1,
 					'page'       => $params['page'],
 					'cursor'     => self::coverage_sync_cursor( $term_id ),
+					'summaryId'  => self::summary_id( $term_id ),
+					'authors'    => self::coverage_authors( $term_id ),
 				]
 			);
 		}
@@ -1587,6 +1673,8 @@ class Post_Type {
 		$query_args = [
 			'post_type'              => self::CPT_SLUG,
 			'post_status'            => $params['statuses'],
+			Summary::QUERY_VAR       => 'include',
+			Summary::FIRST_QUERY_VAR => true,
 			self::AUTHOR_SCOPE_VAR   => self::entry_visibility_scope(),
 			'tax_query'              => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 				[
@@ -1668,12 +1756,19 @@ class Post_Type {
 			$query_args['meta_query'] = $meta_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 		}
 
-		// Author filter: display-name substring, resolved to user IDs
-		// (mirrors the DataViews "author name contains X" filter semantics).
+		// Author filter: one person, by nicename. `author_name` is the query
+		// Co-Authors Plus rewrites to cover everyone credited for an entry,
+		// guest authors included; without it WordPress matches the author.
 		if ( '' !== $params['author'] ) {
-			$author_ids = self::search_author_ids( $params['author'] );
-			// No matching authors: force an empty result set.
-			$query_args['author__in'] = ! empty( $author_ids ) ? $author_ids : [ PHP_INT_MAX ];
+			$author_slug = sanitize_title( $params['author'] );
+
+			if ( self::author_exists( $author_slug ) ) {
+				$query_args['author_name'] = $author_slug;
+			} else {
+				// WordPress reads a name nobody has as "no author", which
+				// would list the entries without one.
+				$query_args['post__in'] = [ 0 ];
+			}
 		}
 
 		// Title filter: substring search on post_title.
@@ -1846,8 +1941,24 @@ class Post_Type {
 				'totalPages' => $total_pages,
 				'page'       => $params['page'],
 				'cursor'     => $cursor,
+				'summaryId'  => self::summary_id( $term_id ),
+				'authors'    => self::coverage_authors( $term_id ),
 			]
 		);
+	}
+
+	/**
+	 * The coverage's Summary that the entries list shows, so it can offer Add
+	 * Summary only while there is none: one outside the trash that has been
+	 * saved at least once.
+	 *
+	 * @param int $term_id Coverage term ID.
+	 * @return int The Summary's ID, 0 for none.
+	 */
+	private static function summary_id( int $term_id ): int {
+		$summary = Summary::get_current( $term_id );
+
+		return $summary ? $summary->ID : 0;
 	}
 
 	/**
@@ -1870,6 +1981,7 @@ class Post_Type {
 			[
 				'post_type'              => self::CPT_SLUG,
 				'post_status'            => self::ALLOWED_STATUSES,
+				Summary::QUERY_VAR       => 'include',
 				self::AUTHOR_SCOPE_VAR   => self::entry_visibility_scope(),
 				'tax_query'              => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 					[
@@ -1959,6 +2071,7 @@ class Post_Type {
 			[
 				'post_type'              => self::CPT_SLUG,
 				'post_status'            => self::ALLOWED_STATUSES,
+				Summary::QUERY_VAR       => 'include',
 				self::AUTHOR_SCOPE_VAR   => self::entry_visibility_scope(),
 				'tax_query'              => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 					[
@@ -2098,6 +2211,18 @@ class Post_Type {
 	}
 
 	/**
+	 * Whether the current user may read an entry's text in the admin list.
+	 * Authors see other authors' published entries there, but a
+	 * password-protected one's text is only for those who can edit it.
+	 *
+	 * @param WP_Post $post Entry.
+	 * @return bool
+	 */
+	private static function can_read_entry_text( WP_Post $post ): bool {
+		return '' === $post->post_password || current_user_can( 'edit_post', $post->ID );
+	}
+
+	/**
 	 * Map a WP_Post into the EntryViewRow shape.
 	 *
 	 * The title and summary are plain text, which the list shows as text,
@@ -2116,18 +2241,16 @@ class Post_Type {
 			'id'               => $post->ID,
 			'title'            => self::plain_title( $post->post_title ),
 			'slug'             => $post->post_name,
-			'summary'          => '' === trim( $post->post_title ) ? self::get_entry_summary( $post ) : '',
+			'summary'          => '' === trim( $post->post_title ) && self::can_read_entry_text( $post ) ? self::get_entry_summary( $post ) : '',
 			'date'             => mysql2date( 'c', $post->post_date, false ),
 			'modified'         => mysql2date( 'c', $post->post_modified, false ),
 			'status'           => $post->post_status,
 			'pinned'           => self::is_pinned( $post->ID ),
+			'is_summary'       => Summary::is_summary( $post->ID ),
 			'archived_at'      => Archive_Mode::get_entry_archived_at( $post->ID ),
 			'coverage_status'  => self::get_coverage_status_rest_field( [ 'id' => $post->ID ] ),
-			'author'           => $author ? [
-				'id'          => $author->ID,
-				'name'        => $author->display_name,
-				'avatar_urls' => get_option( 'show_avatars' ) ? rest_get_avatar_urls( $author ) : [],
-			] : null,
+			'author'           => $author ? self::map_author( $author ) : null,
+			'authors'          => self::map_authors( $post, $author ),
 			'source'           => (string) get_post_meta( $post->ID, self::META_ENTRY_SOURCE, true ),
 			'categories'       => self::map_terms( $post, 'category' ),
 			'tags'             => self::map_terms( $post, 'post_tag' ),
@@ -2139,6 +2262,67 @@ class Post_Type {
 			'can_edit'         => current_user_can( 'edit_post', $post->ID ),
 			'can_publish'      => current_user_can( 'publish_post', $post->ID ),
 			'is_own'           => get_current_user_id() === (int) $post->post_author,
+		];
+	}
+
+	/**
+	 * Everyone credited for an entry, in byline order: its co-authors when
+	 * Co-Authors Plus is on for entries, otherwise its author.
+	 *
+	 * @param WP_Post        $post   Entry.
+	 * @param \WP_User|false $author The entry's `post_author`.
+	 * @return array[] Each in the shape map_author() returns.
+	 */
+	private static function map_authors( WP_Post $post, $author ): array {
+		if ( self::coauthors_plus() && function_exists( 'get_coauthors' ) ) {
+			$authors = [];
+
+			foreach ( (array) get_coauthors( $post->ID ) as $coauthor ) {
+				if ( is_object( $coauthor ) && isset( $coauthor->ID, $coauthor->display_name ) ) {
+					$authors[] = self::map_author( $coauthor );
+				}
+			}
+
+			return $authors;
+		}
+
+		return $author ? [ self::map_author( $author ) ] : [];
+	}
+
+	/**
+	 * Maps a user or a Co-Authors Plus guest author into the
+	 * {id,slug,name,avatar_urls} shape. A guest author's ID is its profile's,
+	 * not a user's, so the nicename in `slug` is what tells people apart.
+	 *
+	 * @param object $author A WP_User or a guest author.
+	 * @return array
+	 */
+	private static function map_author( object $author ): array {
+		$avatar_urls = [];
+
+		if ( get_option( 'show_avatars' ) ) {
+			if ( $author instanceof \WP_User ) {
+				$avatar_urls = rest_get_avatar_urls( $author );
+			} else {
+				// A guest author's ID can match a user's, so say which it is:
+				// Co-Authors Plus then answers with the guest author's picture.
+				foreach ( rest_get_avatar_sizes() as $size ) {
+					$avatar_urls[ $size ] = get_avatar_url(
+						(int) $author->ID,
+						[
+							'size'      => $size,
+							'user_type' => 'guest-user',
+						]
+					);
+				}
+			}
+		}
+
+		return [
+			'id'          => (int) $author->ID,
+			'slug'        => (string) ( $author->user_nicename ?? '' ),
+			'name'        => (string) $author->display_name,
+			'avatar_urls' => $avatar_urls,
 		];
 	}
 
@@ -2204,11 +2388,11 @@ class Post_Type {
 	 * as well as poll ordering. Derive concrete GMT values from the local
 	 * dates so every stored entry has a usable timestamp.
 	 *
-	 * Storing a concrete `post_date_gmt` on drafts is also what preserves an
-	 * entry's created date across publish: core only resets `post_date` to
-	 * "now" when publishing a draft whose `post_date_gmt` is still floating
-	 * (`wp_insert_post()`'s `$clear_date` branch). Once this runs, core leaves
-	 * the date alone.
+	 * Core reads a zero `post_date_gmt` on a draft as "no date set yet" and
+	 * dates the post when it is published. Filling the column in loses that,
+	 * so META_DATE_SET records the other case, a date an editor set by hand,
+	 * and date_entry_at_first_publish() dates every other entry when it first
+	 * goes out.
 	 *
 	 * An auto-draft, which Quick Edit creates before the entry is first
 	 * saved, keeps floating dates for that same reason: its date should be
@@ -2226,6 +2410,23 @@ class Post_Type {
 
 		$zero = '0000-00-00 00:00:00';
 
+		self::track_date_set( $postarr, empty( $data['post_date_gmt'] ) || $zero === $data['post_date_gmt'] );
+
+		// A draft with no date of its own is dated at each save, as core dates
+		// a post's draft, so the editor shows it as publishing "Immediately".
+		// The stored status is checked too: the save that takes a published
+		// entry down must keep the date readers saw, and an entry created
+		// straight into `publish` has no record of having been published.
+		$entry_id = (int) ( $postarr['ID'] ?? 0 );
+		$drafts   = [ 'draft', 'pending' ];
+		if ( $entry_id
+			&& in_array( $data['post_status'] ?? '', $drafts, true )
+			&& in_array( get_post_status( $entry_id ), $drafts, true )
+			&& self::takes_date_at_publish( $entry_id ) ) {
+			$data['post_date']     = $data['post_modified'];
+			$data['post_date_gmt'] = $data['post_modified_gmt'];
+		}
+
 		if ( ( empty( $data['post_date_gmt'] ) || $zero === $data['post_date_gmt'] )
 			&& ! empty( $data['post_date'] ) && $zero !== $data['post_date'] ) {
 			$data['post_date_gmt'] = get_gmt_from_date( $data['post_date'] );
@@ -2237,6 +2438,111 @@ class Post_Type {
 		}
 
 		return $data;
+	}
+
+	/**
+	 * Keep META_DATE_SET in step with a save: whether the entry's date was
+	 * set by hand or is still the moment it was last left to default.
+	 *
+	 * Core leaves the GMT date at zero when a draft is saved without a date,
+	 * or with its date cleared, and passes `edit_date` when a save changes
+	 * the date. A save that does neither keeps what was recorded. A new entry
+	 * has no ID yet, so record_date_set_on_insert() writes its marker.
+	 *
+	 * @param array $postarr  Post data as passed to wp_insert_post().
+	 * @param bool  $floating Whether core left the GMT date at zero.
+	 */
+	private static function track_date_set( array $postarr, bool $floating ): void {
+		$entry_id = (int) ( $postarr['ID'] ?? 0 );
+
+		if ( ! $entry_id ) {
+			self::$date_set_on_insert = ! $floating;
+			return;
+		}
+
+		if ( $floating ) {
+			delete_post_meta( $entry_id, self::META_DATE_SET );
+		} elseif ( ! empty( $postarr['edit_date'] ) ) {
+			update_post_meta( $entry_id, self::META_DATE_SET, '1' );
+		}
+	}
+
+	/**
+	 * Whether an entry is still to be dated by its first publish: no editor
+	 * set its date, and it was never published, so readers saw no date.
+	 *
+	 * @param int $entry_id Entry post ID.
+	 * @return bool
+	 */
+	private static function takes_date_at_publish( int $entry_id ): bool {
+		return ! get_post_meta( $entry_id, self::META_DATE_SET, true )
+			&& ! metadata_exists( 'post', $entry_id, self::META_PUBLISHED_GMT )
+			&& ! metadata_exists( 'post', $entry_id, self::META_UNPUBLISHED_GMT );
+	}
+
+	/**
+	 * Mark a new entry that was created with a date, which track_date_set()
+	 * saw before the entry had an ID.
+	 *
+	 * @param int     $entry_id Entry post ID.
+	 * @param WP_Post $post     Entry post object.
+	 * @param bool    $update   Whether the save updated an existing entry.
+	 */
+	public static function record_date_set_on_insert( int $entry_id, WP_Post $post, bool $update ): void {
+		$date_set                 = self::$date_set_on_insert;
+		self::$date_set_on_insert = false;
+
+		if ( $date_set && ! $update ) {
+			update_post_meta( $entry_id, self::META_DATE_SET, '1' );
+		}
+	}
+
+	/**
+	 * Date an entry at the moment it first goes out, published or private.
+	 *
+	 * Readers see an entry's date as the time it was published, and the feed
+	 * orders by it, so an entry written ahead as a draft would otherwise show
+	 * as older than it is, below entries published before it. An entry keeps
+	 * its date when an editor set it by hand (META_DATE_SET), when it is
+	 * scheduled, and when it was published before, since readers have seen
+	 * that date.
+	 *
+	 * This runs on the status change rather than the save, so that it also
+	 * covers wp_publish_post(), which the Slack publish emoji uses.
+	 *
+	 * @param string  $new_status New post status.
+	 * @param string  $old_status Previous post status.
+	 * @param WP_Post $post       Entry post object, updated in place for later callbacks.
+	 */
+	public static function date_entry_at_first_publish( string $new_status, string $old_status, WP_Post $post ): void {
+		if ( ! in_array( $new_status, [ 'publish', 'private' ], true ) || ! in_array( $old_status, [ 'draft', 'pending' ], true ) || self::CPT_SLUG !== $post->post_type ) {
+			return;
+		}
+
+		if ( ! self::takes_date_at_publish( $post->ID ) ) {
+			return;
+		}
+
+		$now_gmt = current_time( 'mysql', true );
+
+		if ( $post->post_date_gmt >= $now_gmt ) {
+			return;
+		}
+
+		global $wpdb;
+
+		$post->post_date     = get_date_from_gmt( $now_gmt );
+		$post->post_date_gmt = $now_gmt;
+
+		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->posts,
+			[
+				'post_date'     => $post->post_date,
+				'post_date_gmt' => $post->post_date_gmt,
+			],
+			[ 'ID' => $post->ID ]
+		);
+		clean_post_cache( $post->ID );
 	}
 
 	/**
@@ -2285,9 +2591,8 @@ class Post_Type {
 	 * Record the GMT time an entry first reaches 'publish'.
 	 *
 	 * The live feed classifies polled entries as "new" using the entry's
-	 * creation date, which is now preserved across draft→publish. Storing the
-	 * publish moment lets the feed still treat a draft published long after it
-	 * was ingested as new.
+	 * date, which an editor can set in the past. Storing the publish moment
+	 * lets the feed still treat such an entry as new when it goes out.
 	 *
 	 * The moment is the entry's modified date as stamp_publish_modified_gmt()
 	 * left it, which poll and sync cursors take from it: a second reading of
@@ -2531,7 +2836,12 @@ class Post_Type {
 		// Untitled entries are listed by their first words, so match those too.
 		$like      = '%' . $wpdb->esc_like( $title ) . '%';
 		$html_like = '%' . $wpdb->esc_like( esc_html( $title ) ) . '%';
-		$where    .= $wpdb->prepare( " AND ( REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( {$wpdb->posts}.post_title, '&lt;', '<' ), '&gt;', '>' ), '&#091;', '[' ), '&#093;', ']' ), '&amp;', '&' ) LIKE %s OR ( {$wpdb->posts}.post_title = '' AND ( {$wpdb->posts}.post_content LIKE %s OR {$wpdb->posts}.post_content LIKE %s ) ) )", $typed_like, $like, $html_like );
+		// The text of another author's password-protected entry is not shown
+		// to users who can't edit it, so it can't be searched by them either.
+		$readable = current_user_can( self::EDIT_ENTRIES_CAP )
+			? ''
+			: $wpdb->prepare( " AND ( {$wpdb->posts}.post_password = '' OR {$wpdb->posts}.post_author = %d )", get_current_user_id() );
+		$where   .= $wpdb->prepare( " AND ( REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( {$wpdb->posts}.post_title, '&lt;', '<' ), '&gt;', '>' ), '&#091;', '[' ), '&#093;', ']' ), '&amp;', '&' ) LIKE %s OR ( {$wpdb->posts}.post_title = '' AND ( {$wpdb->posts}.post_content LIKE %s OR {$wpdb->posts}.post_content LIKE %s ){$readable} ) )", $typed_like, $like, $html_like ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $readable is prepared above.
 
 		return $where;
 	}
@@ -2597,28 +2907,123 @@ class Post_Type {
 	}
 
 	/**
-	 * Resolves an author display-name substring to matching user IDs.
+	 * Whether a nicename belongs to someone entries can be credited to: a
+	 * user, or with Co-Authors Plus on for entries a co-author, which
+	 * includes guest authors.
 	 *
-	 * The DataViews author filter is a free-text "contains" filter over the
-	 * display name, so the value is a substring, not a nicename.
-	 *
-	 * @param string $search Author display-name substring.
-	 * @return int[] Matching user IDs.
+	 * @param string $slug Nicename.
+	 * @return bool
 	 */
-	private static function search_author_ids( string $search ) {
-		$users = get_users(
+	private static function author_exists( string $slug ): bool {
+		if ( '' === $slug ) {
+			return false;
+		}
+
+		$coauthors_plus = self::coauthors_plus();
+
+		return (bool) ( $coauthors_plus ? $coauthors_plus->get_coauthor_by( 'user_nicename', $slug ) : get_user_by( 'slug', $slug ) );
+	}
+
+	/**
+	 * Everyone credited for an entry of a coverage, for the entries list's
+	 * Author filter to offer: a list bounded by the coverage's own bylines,
+	 * never the site's users.
+	 *
+	 * It follows the rule the Author column shows: an entry's co-authors when
+	 * Co-Authors Plus is on for entries and the entry has any, otherwise its
+	 * author. Trashed entries don't count, and in a coverage with more than
+	 * AUTHOR_LIST_ENTRIES entries only the newest ones do.
+	 *
+	 * @param int $term_id Coverage term ID.
+	 * @return array[] Each `{ slug, name }`, sorted by name.
+	 */
+	private static function coverage_authors( int $term_id ): array {
+		$entry_ids = get_posts(
 			[
-				'search'         => '*' . $search . '*',
-				'search_columns' => [ 'display_name' ],
-				'fields'         => 'ID',
+				'post_type'              => self::CPT_SLUG,
+				'post_status'            => array_values( array_diff( get_post_stati(), [ 'trash', 'auto-draft', 'inherit' ] ) ),
+				'posts_per_page'         => self::AUTHOR_LIST_ENTRIES,
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+				'tax_query'              => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+					[
+						'taxonomy' => Taxonomy::TAXONOMY_SLUG,
+						'field'    => 'term_id',
+						'terms'    => $term_id,
+					],
+				],
 			]
 		);
 
-		if ( empty( $users ) ) {
+		$people         = [];
+		$coauthors_plus = self::coauthors_plus();
+		$taxonomy       = $coauthors_plus->coauthor_taxonomy ?? '';
+
+		if ( $coauthors_plus && is_string( $taxonomy ) && taxonomy_exists( $taxonomy ) && $entry_ids ) {
+			$terms    = wp_get_object_terms( $entry_ids, $taxonomy, [ 'fields' => 'all_with_object_id' ] );
+			$terms    = is_array( $terms ) ? $terms : [];
+			$credited = [];
+
+			foreach ( $terms as $term ) {
+				$credited[ (int) $term->object_id ] = true;
+
+				if ( ! isset( $people[ $term->slug ] ) ) {
+					$people[ $term->slug ] = $coauthors_plus->get_coauthor_by( 'user_nicename', preg_replace( '#^cap-#', '', $term->slug ) );
+				}
+			}
+
+			// Co-Authors Plus credits an entry without author terms to its
+			// author, unless it is set to force guest authors.
+			$entry_ids = empty( $coauthors_plus->force_guest_authors ) ? array_values( array_diff( $entry_ids, array_keys( $credited ) ) ) : [];
+		}
+
+		foreach ( self::entry_author_ids( $entry_ids ) as $user_id ) {
+			$people[] = get_userdata( $user_id );
+		}
+
+		$authors = [];
+
+		foreach ( $people as $person ) {
+			if ( is_object( $person ) && isset( $person->user_nicename, $person->display_name ) ) {
+				$authors[ $person->user_nicename ] = [
+					'slug' => (string) $person->user_nicename,
+					'name' => (string) $person->display_name,
+				];
+			}
+		}
+
+		$authors = array_values( $authors );
+		usort(
+			$authors,
+			function ( $a, $b ) {
+				return strnatcasecmp( $a['name'], $b['name'] );
+			}
+		);
+
+		return $authors;
+	}
+
+	/**
+	 * The distinct authors (`post_author`) of a set of entries.
+	 *
+	 * @param int[] $entry_ids Entry IDs.
+	 * @return int[] User IDs.
+	 */
+	private static function entry_author_ids( array $entry_ids ): array {
+		global $wpdb;
+
+		$entry_ids = array_filter( array_map( 'absint', $entry_ids ) );
+
+		if ( ! $entry_ids ) {
 			return [];
 		}
 
-		return array_map( 'absint', (array) $users );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- The IDs are integers; WordPress has no API for distinct post authors.
+		$user_ids = $wpdb->get_col( "SELECT DISTINCT post_author FROM {$wpdb->posts} WHERE post_author > 0 AND ID IN (" . implode( ',', $entry_ids ) . ')' );
+
+		return array_map( 'absint', $user_ids );
 	}
 
 	/**
@@ -3746,6 +4151,10 @@ class Post_Type {
 			return Archive_Mode::coverage_ended_error( 'rolling_coverage_entry_locked' );
 		}
 
+		if ( Summary::is_summary( $entry_id ) && Summary::collides( $entry_id ) ) {
+			return Summary::exists_error();
+		}
+
 		$coverage_id      = 0;
 		$coverage_created = false;
 
@@ -3783,9 +4192,10 @@ class Post_Type {
 
 		// Step 3: Coverage no longer exists — create or reuse a recovery term.
 		if ( ! $coverage_id ) {
-			// Creating or reassigning a coverage is an editorial action, so a
-			// user without `manage_categories` must not reach it.
-			if ( ! current_user_can( 'manage_categories' ) ) {
+			// Creating a coverage is an editorial action: a user who may edit
+			// the entry but not create liveblogs (an author editing their own
+			// entry) must not reach it.
+			if ( ! current_user_can( get_taxonomy( Taxonomy::TAXONOMY_SLUG )->cap->edit_terms ) ) {
 				return new \WP_Error(
 					'rolling_coverage_coverage_deleted',
 					__( 'This entry\'s liveblog was deleted. An editor needs to restore it.', 'newspack-rolling-coverage' ),
@@ -3912,18 +4322,19 @@ class Post_Type {
 
 		$query = new WP_Query(
 			[
-				'post_type'      => self::CPT_SLUG,
-				'post_status'    => 'any', // excludes trash by default.
-				'posts_per_page' => self::CLEANUP_BATCH_SIZE,
-				'fields'         => 'ids',
-				'no_found_rows'  => false,
-				'meta_query'     => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+				'post_type'        => self::CPT_SLUG,
+				'post_status'      => 'any', // excludes trash by default.
+				Summary::QUERY_VAR => 'include',
+				'posts_per_page'   => self::CLEANUP_BATCH_SIZE,
+				'fields'           => 'ids',
+				'no_found_rows'    => false,
+				'meta_query'       => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 					[
 						'key'     => self::META_ORIGINAL_COVERAGE_ID,
 						'compare' => 'EXISTS',
 					],
 				],
-				'tax_query'      => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+				'tax_query'        => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 					[
 						'taxonomy' => Taxonomy::TAXONOMY_SLUG,
 						'field'    => 'term_id',

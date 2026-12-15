@@ -321,6 +321,37 @@ class Test_Entries_View extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * An author sees another author's published protected entry in the list,
+	 * but not its text: no summary, and the title filter does not match it.
+	 * The entry's own author still gets both.
+	 */
+	public function test_protected_entry_text_is_only_for_those_who_can_edit_it() {
+		$owner_id     = self::factory()->user->create( [ 'role' => 'author' ] );
+		$protected_id = $this->create_entry_at(
+			'2026-01-01 10:00:00',
+			[
+				'post_title'    => '',
+				'post_content'  => 'A recount is possible.',
+				'post_password' => 'hunter2',
+				'post_author'   => $owner_id,
+			]
+		);
+
+		self::log_in_as( 'author' );
+		$rows = array_column( $this->get_entries_view()->get_data()['entries'], null, 'id' );
+		$this->assertSame( '', $rows[ $protected_id ]['summary'] );
+		$this->assertSame( [], $this->get_listed_entry_ids( [ 'title' => 'recount' ] ) );
+
+		wp_set_current_user( $owner_id );
+		$rows = array_column( $this->get_entries_view()->get_data()['entries'], null, 'id' );
+		$this->assertSame( 'A recount is possible.', $rows[ $protected_id ]['summary'] );
+		$this->assertSame( [ $protected_id ], $this->get_listed_entry_ids( [ 'title' => 'recount' ] ) );
+
+		self::log_in_as( 'editor' );
+		$this->assertSame( [ $protected_id ], $this->get_listed_entry_ids( [ 'title' => 'recount' ] ) );
+	}
+
+	/**
 	 * The title filter finds untitled entries by text that is stored
 	 * HTML-escaped, such as apostrophes in Slack messages.
 	 */

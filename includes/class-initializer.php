@@ -30,9 +30,12 @@ class Initializer {
 	 */
 	private static function includes() {
 		Post_Type::init();
+		Summary::init();
 		Taxonomy::init();
 		Placements::init();
+		Main_Page::init();
 		Newest_Entry::init();
+		Score::init();
 		Slack::init();
 		Breakout::init();
 		Social_Sharing::init();
@@ -40,6 +43,7 @@ class Initializer {
 		Rolling_Coverage_Block::init();
 		Lite_Feed::init();
 		Layout::init();
+		Page_Patterns::init();
 		Breakout_Post_Link_Block::init();
 		Entry_Bindings::init();
 		Block_Category::init();
@@ -50,6 +54,7 @@ class Initializer {
 		AI_Settings::init();
 		Status_Labels::init();
 		Latest_Label::init();
+		Reader_Analytics::init();
 		Breakout_Label::init();
 		Readable_Accent::init();
 		Entry_Name::init();
@@ -62,6 +67,7 @@ class Initializer {
 		New_Label_Block::init();
 		Coverage_Status_Block::init();
 		Update_Timer_Block::init();
+		Scoreboard_Block::init();
 		Push_Notifications::init();
 
 		// Admin interface (only load in admin context).
@@ -106,6 +112,7 @@ class Initializer {
 		wp_clear_scheduled_hook( Post_Type::CLEANUP_CRON_HOOK );
 
 		Placements::deactivate();
+		Main_Page::deactivate();
 
 		// Clean up the Slack monitor log file and keep-alive options.
 		Slack_Monitor::cleanup();

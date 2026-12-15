@@ -8,7 +8,12 @@ import {
 	useRef,
 	useState,
 } from '@wordpress/element';
-import { Button, Notice, TextControl } from '@wordpress/components';
+import {
+	Button,
+	Notice,
+	TextControl,
+	ToggleControl,
+} from '@wordpress/components';
 import { Stack } from '@wordpress/ui';
 import { __, sprintf } from '@wordpress/i18n';
 import Divider from 'newspack-components/dist/esm/divider';
@@ -30,6 +35,10 @@ import {
 	saveLabelSetting,
 } from '../utils/label-setting-api';
 import { fetchEntryName, saveEntryName } from '../utils/entry-name-api';
+import {
+	fetchReaderAnalytics,
+	saveReaderAnalytics,
+} from '../utils/reader-analytics-api';
 import { notifySuccess } from '../utils/notices';
 import { setStatusLabels } from '../utils/status-labels';
 import { LoadingState } from '../shared/loading-state';
@@ -42,8 +51,9 @@ const EMPTY_NAME: EntryName = { singular: '', plural: '' };
 /**
  * The General tab of Settings: what readers see entries called, the text
  * of the "Jump to latest" button every feed shows, the label over a
- * broken-out entry's full story, and the Coverage Status block's default
- * labels, used by every block that doesn't set its own. Each group saves
+ * broken-out entry's full story, the Coverage Status block's default
+ * labels, used by every block that doesn't set its own, and whether reader
+ * events go to the site's analytics, off until the site opts in. Each group saves
  * its own option through its own route; Save in the header saves the
  * groups that changed.
  *
@@ -69,6 +79,8 @@ function GeneralSettings( {
 	const [ entryName, setEntryName ] = useState< EntryName >( EMPTY_NAME );
 	const [ savedEntryName, setSavedEntryName ] =
 		useState< EntryName >( EMPTY_NAME );
+	const [ readerAnalytics, setReaderAnalytics ] = useState( false );
+	const [ savedReaderAnalytics, setSavedReaderAnalytics ] = useState( false );
 	const [ isLoaded, setIsLoaded ] = useState( false );
 	const [ isSaving, setIsSaving ] = useState( false );
 	const [ error, setError ] = useState< string | null >( null );
@@ -82,8 +94,15 @@ function GeneralSettings( {
 			fetchLabelSetting( config.restBaseUrls.latestLabel ),
 			fetchLabelSetting( config.restBaseUrls.breakoutLabel ),
 			fetchEntryName( config.restBaseUrls.entryName ),
+			fetchReaderAnalytics( config.restBaseUrls.readerAnalytics ),
 		] ).then(
-			( [ labelsResult, latestResult, breakoutResult, nameResult ] ) => {
+			( [
+				labelsResult,
+				latestResult,
+				breakoutResult,
+				nameResult,
+				analyticsResult,
+			] ) => {
 				if ( ! isCurrent ) {
 					return;
 				}
@@ -92,7 +111,8 @@ function GeneralSettings( {
 					labelsResult.data &&
 					latestResult.data &&
 					breakoutResult.data &&
-					nameResult.data
+					nameResult.data &&
+					analyticsResult.data
 				) {
 					setLabels( labelsResult.data );
 					setSavedLabels( labelsResult.data );
@@ -102,6 +122,8 @@ function GeneralSettings( {
 					setSavedBreakoutLabel( breakoutResult.data.label );
 					setEntryName( nameResult.data );
 					setSavedEntryName( nameResult.data );
+					setReaderAnalytics( analyticsResult.data.enabled );
+					setSavedReaderAnalytics( analyticsResult.data.enabled );
 					setIsLoaded( true );
 				} else {
 					setError(
@@ -109,6 +131,7 @@ function GeneralSettings( {
 							latestResult.error ??
 							breakoutResult.error ??
 							nameResult.error ??
+							analyticsResult.error ??
 							__(
 								'The settings couldn’t be loaded.',
 								'newspack-rolling-coverage'
@@ -126,6 +149,7 @@ function GeneralSettings( {
 		config.restBaseUrls.latestLabel,
 		config.restBaseUrls.breakoutLabel,
 		config.restBaseUrls.entryName,
+		config.restBaseUrls.readerAnalytics,
 	] );
 
 	const areLabelsDirty = (
@@ -136,11 +160,13 @@ function GeneralSettings( {
 	const isEntryNameDirty =
 		entryName.singular !== savedEntryName.singular ||
 		entryName.plural !== savedEntryName.plural;
+	const isReaderAnalyticsDirty = readerAnalytics !== savedReaderAnalytics;
 	const isDirty =
 		areLabelsDirty ||
 		isLatestLabelDirty ||
 		isBreakoutLabelDirty ||
-		isEntryNameDirty;
+		isEntryNameDirty ||
+		isReaderAnalyticsDirty;
 
 	useReportDirty( onDirtyChange, isDirty && ! isSaving );
 
@@ -162,28 +188,35 @@ function GeneralSettings( {
 		setIsSaving( true );
 		setError( null );
 
-		const [ labelsResult, latestResult, breakoutResult, nameResult ] =
-			await Promise.all( [
-				areLabelsDirty
-					? saveStatusLabels(
-							config.restBaseUrls.statusLabels,
-							labels
-						)
-					: null,
-				isLatestLabelDirty
-					? saveLabelSetting( config.restBaseUrls.latestLabel, {
-							label: latestLabel,
-						} )
-					: null,
-				isBreakoutLabelDirty
-					? saveLabelSetting( config.restBaseUrls.breakoutLabel, {
-							label: breakoutLabel,
-						} )
-					: null,
-				isEntryNameDirty
-					? saveEntryName( config.restBaseUrls.entryName, entryName )
-					: null,
-			] );
+		const [
+			labelsResult,
+			latestResult,
+			breakoutResult,
+			nameResult,
+			analyticsResult,
+		] = await Promise.all( [
+			areLabelsDirty
+				? saveStatusLabels( config.restBaseUrls.statusLabels, labels )
+				: null,
+			isLatestLabelDirty
+				? saveLabelSetting( config.restBaseUrls.latestLabel, {
+						label: latestLabel,
+					} )
+				: null,
+			isBreakoutLabelDirty
+				? saveLabelSetting( config.restBaseUrls.breakoutLabel, {
+						label: breakoutLabel,
+					} )
+				: null,
+			isEntryNameDirty
+				? saveEntryName( config.restBaseUrls.entryName, entryName )
+				: null,
+			isReaderAnalyticsDirty
+				? saveReaderAnalytics( config.restBaseUrls.readerAnalytics, {
+						enabled: readerAnalytics,
+					} )
+				: null,
+		] );
 
 		setIsSaving( false );
 
@@ -214,11 +247,17 @@ function GeneralSettings( {
 			setSavedEntryName( nameResult.data );
 		}
 
+		if ( analyticsResult?.data ) {
+			setReaderAnalytics( analyticsResult.data.enabled );
+			setSavedReaderAnalytics( analyticsResult.data.enabled );
+		}
+
 		const results: Array< ( ApiResult & { data?: unknown } ) | null > = [
 			nameResult,
 			latestResult,
 			breakoutResult,
 			labelsResult,
+			analyticsResult,
 		];
 		const failed = results.find( ( result ) => result && ! result.data );
 
@@ -260,7 +299,7 @@ function GeneralSettings( {
 		tabbedNavigation,
 		actions: headerActions,
 		subTitle: __(
-			'Set the labels readers see in every liveblog.',
+			'Set the labels readers see in every liveblog, and what the site measures.',
 			'newspack-rolling-coverage'
 		),
 	} );
@@ -402,6 +441,26 @@ function GeneralSettings( {
 					}
 				/>
 			) ),
+		},
+		{
+			key: 'reader-analytics',
+			title: __( 'Reader Analytics', 'newspack-rolling-coverage' ),
+			description: __(
+				'Report which entries readers see, and when the feed can’t check for new entries, to Google Analytics through Site Kit and to any tag manager on the page. Signed-in users who can write posts are never counted.',
+				'newspack-rolling-coverage'
+			),
+			fields: (
+				<ToggleControl
+					__nextHasNoMarginBottom
+					label={ __(
+						'Send reader events to analytics',
+						'newspack-rolling-coverage'
+					) }
+					checked={ readerAnalytics }
+					disabled={ isDisabled }
+					onChange={ setReaderAnalytics }
+				/>
+			),
 		},
 	];
 
