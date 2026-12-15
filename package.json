@@ -78,7 +78,7 @@
 		"@wordpress/core-data": "^8.0.0",
 		"@wordpress/data": "^10.57.0",
 		"@wordpress/dataviews": "^22.0.0",
-		"@wordpress/date": "^5.57.0",
+		"@wordpress/date": "^6.2.0",
 		"@wordpress/editor": "^15.2.0",
 		"@wordpress/element": "^8.7.0",
 		"@wordpress/i18n": "^6.30.0",
