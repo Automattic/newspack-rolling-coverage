@@ -3,10 +3,13 @@
 	"pages": [
 		"index",
 		"layouts",
+		"page-patterns",
 		"edit-a-layout",
 		"custom-layouts",
 		"slack",
 		"pinned-entries",
+		"summary",
+		"summary-pinned-or-takeaways",
 		"full-stories",
 		"archive-entries",
 		"end-a-coverage",

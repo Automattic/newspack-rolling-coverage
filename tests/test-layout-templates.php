@@ -207,6 +207,22 @@ class Test_Layout_Templates extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * Every word a built-in layout names is in the list translation tools
+	 * read, so none reaches readers untranslated.
+	 */
+	public function test_every_layout_word_is_translatable() {
+		$words = [];
+
+		foreach ( glob( NEWSPACK_ROLLING_COVERAGE_PLUGIN_DIR . 'includes/blocks/layouts/*.html' ) as $file ) {
+			preg_match_all( '/\{\{i18n:([^}]*)\}\}/', (string) file_get_contents( $file ), $matches ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown
+			$words = array_merge( $words, $matches[1] );
+		}
+
+		$this->assertNotEmpty( $words );
+		$this->assertSame( [], array_values( array_diff( array_unique( $words ), array_keys( Layout_Templates::strings() ) ) ) );
+	}
+
+	/**
 	 * A built-in layout nobody has edited renders as the plugin ships it, not
 	 * as its pattern was created.
 	 */

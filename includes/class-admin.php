@@ -157,12 +157,36 @@ class Admin {
 	}
 
 	/**
+	 * The named query parameters of the current request, unslashed and
+	 * sanitized as text. Parameters that are missing or not a single value
+	 * are left out.
+	 *
+	 * The admin redirects only compare these values or cast them to IDs, and
+	 * change nothing, so no nonce is needed.
+	 *
+	 * @param string[] $names Parameter names.
+	 * @return array<string, string>
+	 */
+	private static function get_query_params( array $names ): array {
+		$params = [];
+
+		foreach ( $names as $name ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation; see above.
+			if ( isset( $_GET[ $name ] ) && is_scalar( $_GET[ $name ] ) ) {
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation; see above.
+				$params[ $name ] = sanitize_text_field( wp_unslash( (string) $_GET[ $name ] ) );
+			}
+		}
+
+		return $params;
+	}
+
+	/**
 	 * Send the old AI page to the Settings page's AI tab, so existing links
 	 * and bookmarks keep working.
 	 */
 	public static function redirect_legacy_ai_page(): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only navigation check; the value is only compared.
-		$target = self::get_legacy_ai_redirect( wp_unslash( $_GET ) );
+		$target = self::get_legacy_ai_redirect( self::get_query_params( [ 'page' ] ) );
 
 		if ( $target ) {
 			wp_safe_redirect( $target );
@@ -300,17 +324,110 @@ class Admin {
 	 * Send the entries list that core hides to the coverages screen.
 	 */
 	public static function redirect_entry_list(): void {
-		if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'GET' !== $_SERVER['REQUEST_METHOD'] ) {
+		if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'GET' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) {
 			return;
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only navigation check; values are only compared and cast.
-		$target = self::get_entry_list_redirect( wp_unslash( $_GET ) );
+		$target = self::get_entry_list_redirect( self::get_query_params( [ 'post_type', 'action', 'action2', 'ids', 'trashed' ] ) );
 
 		if ( $target ) {
 			wp_safe_redirect( $target );
 			exit;
 		}
+	}
+
+	/**
+	 * Preload the REST responses the block editor waits on before Quick Edit
+	 * can show it, as the post editor's screen does in
+	 * `wp-admin/edit-form-blocks.php`. Without them `EditorProvider` asks for
+	 * the post type, the active theme and the site's settings in chained
+	 * requests after the entry has loaded, each of which boots WordPress again.
+	 */
+	private static function preload_editor_data(): void {
+		$active_theme     = get_stylesheet();
+		$global_styles_id = \WP_Theme_JSON_Resolver::get_user_global_styles_post_id();
+		$global_styles    = current_user_can( 'edit_theme_options' ) ? 'edit' : 'view';
+
+		$preload_paths = [
+			'/wp/v2/types?context=view',
+			sprintf( '/wp/v2/types/%s?context=edit', Post_Type::CPT_SLUG ),
+			[ rest_get_route_for_post_type_items( 'attachment' ), 'OPTIONS' ],
+			[ rest_get_route_for_post_type_items( 'page' ), 'OPTIONS' ],
+			'/wp/v2/settings',
+			[ '/wp/v2/settings', 'OPTIONS' ],
+			'/wp/v2/global-styles/themes/' . $active_theme . '?context=view',
+			'/wp/v2/themes?context=edit&status=active',
+			[ '/wp/v2/global-styles/' . $global_styles_id, 'OPTIONS' ],
+			'/wp/v2/global-styles/' . $global_styles_id . '?context=' . $global_styles,
+			'/wp/v2/block-patterns/categories',
+			'/wp/v2/taxonomies?context=edit',
+			// Must match core-data's request for the site's base data, field order included.
+			'/?_fields=' . implode(
+				',',
+				[
+					'description',
+					'gmt_offset',
+					'home',
+					'image_max_bit_depth',
+					'image_sizes',
+					'image_size_threshold',
+					'image_strip_meta',
+					'name',
+					'site_icon',
+					'site_icon_url',
+					'site_logo',
+					'timezone_string',
+					'url',
+					'page_for_posts',
+					'page_on_front',
+					'show_on_front',
+				]
+			),
+		];
+
+		block_editor_rest_api_preload( $preload_paths, new \WP_Block_Editor_Context() );
+	}
+
+	/**
+	 * Load Co-Authors Plus's Authors panel for Quick Edit. Co-Authors Plus
+	 * only loads it on the edit screens of the post types it supports, and
+	 * an admin page isn't one.
+	 */
+	private static function enqueue_coauthors_panel(): void {
+		$coauthors_plus = Post_Type::coauthors_plus();
+
+		if ( ! $coauthors_plus || ! defined( 'COAUTHORS_PLUS_FILE' ) || ! $coauthors_plus->current_user_can_set_authors( Post_Type::CPT_SLUG ) ) {
+			return;
+		}
+
+		$asset_file = dirname( COAUTHORS_PLUS_FILE ) . '/build/index.asset.php';
+
+		if ( ! file_exists( $asset_file ) ) {
+			return;
+		}
+
+		$asset = include $asset_file;
+
+		wp_enqueue_script(
+			'coauthors-sidebar-js',
+			plugins_url( 'build/index.js', COAUTHORS_PLUS_FILE ),
+			array_merge( $asset['dependencies'] ?? [], [ 'wp-editor' ] ),
+			$asset['version'] ?? false,
+			true
+		);
+
+		wp_set_script_translations(
+			'coauthors-sidebar-js',
+			'co-authors-plus',
+			dirname( COAUTHORS_PLUS_FILE ) . '/languages'
+		);
+
+		wp_enqueue_style(
+			'coauthors-sidebar-css',
+			plugins_url( 'build/style-index.css', COAUTHORS_PLUS_FILE ),
+			[],
+			$asset['version'] ?? false
+		);
 	}
 
 	/**
@@ -490,6 +607,11 @@ class Admin {
 			[ 'Newspack\Blocks', 'enqueue_block_editor_assets' ]
 		);
 
+		if ( isset( self::$page_hooks['coverages'] ) && self::$page_hooks['coverages'] === $hook_suffix ) {
+			self::enqueue_coauthors_panel();
+			self::preload_editor_data();
+		}
+
 		// Media library for Image/Gallery blocks.
 		wp_enqueue_media();
 
@@ -530,7 +652,7 @@ class Admin {
 		$page  = $route ? '/' . $route : '/coverages';
 
 		$block_editor_settings = get_block_editor_settings(
-			array(),
+			array( 'supportsLayout' => wp_theme_has_theme_json() ),
 			new \WP_Block_Editor_Context()
 		);
 
@@ -538,22 +660,25 @@ class Admin {
 			'page'                   => $page,
 			'adminTitleSuffix'       => self::$admin_title_suffix,
 			'supportsHandoff'        => class_exists( '\Newspack\Handoff_Banner' ),
+			'usesSummaryFields'      => function_exists( 'wp_register_entity_fields' ),
+			'hasCoauthorsPlus'       => (bool) Post_Type::coauthors_plus(),
 			'restBase'               => array(
 				'entries' => Post_Type::REST_BASE,
 				'slack'   => Slack::REST_NAMESPACE,
 			),
 			'restBaseUrls'           => array(
-				'coverages'     => esc_url_raw( rest_url( 'wp/v2/' . Taxonomy::REST_BASE ) ),
-				'slack'         => esc_url_raw( rest_url( Slack::REST_NAMESPACE . '/' ) ),
-				'breakout'      => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . '/entries' ) ),
-				'entriesView'   => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . '/coverages' ) ),
-				'aiSettings'    => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . AI_Settings::REST_ROUTE ) ),
-				'statusLabels'  => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . Status_Labels::REST_ROUTE ) ),
-				'latestLabel'   => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . Latest_Label::REST_ROUTE ) ),
-				'breakoutLabel' => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . Breakout_Label::REST_ROUTE ) ),
-				'entryName'     => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . Entry_Name::REST_ROUTE ) ),
-				'restNamespace' => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . '/' ) ),
-				'posts'         => esc_url_raw( rest_url( 'wp/v2/posts' ) ),
+				'coverages'       => esc_url_raw( rest_url( 'wp/v2/' . Taxonomy::REST_BASE ) ),
+				'slack'           => esc_url_raw( rest_url( Slack::REST_NAMESPACE . '/' ) ),
+				'breakout'        => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . '/entries' ) ),
+				'entriesView'     => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . '/coverages' ) ),
+				'aiSettings'      => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . AI_Settings::REST_ROUTE ) ),
+				'statusLabels'    => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . Status_Labels::REST_ROUTE ) ),
+				'latestLabel'     => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . Latest_Label::REST_ROUTE ) ),
+				'readerAnalytics' => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . Reader_Analytics::REST_ROUTE ) ),
+				'breakoutLabel'   => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . Breakout_Label::REST_ROUTE ) ),
+				'entryName'       => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . Entry_Name::REST_ROUTE ) ),
+				'restNamespace'   => esc_url_raw( rest_url( NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . '/' ) ),
+				'posts'           => esc_url_raw( rest_url( 'wp/v2/posts' ) ),
 			),
 			'nonce'                  => wp_create_nonce( 'wp_rest' ),
 			'capabilities'           => array(

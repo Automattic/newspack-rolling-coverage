@@ -46,6 +46,7 @@ import {
 	createInterpolateElement,
 	useState,
 	useEffect,
+	useLayoutEffect,
 	useCallback,
 	useMemo,
 	useRef,
@@ -67,7 +68,6 @@ import { liveStreaming } from '../../shared/icons/live-streaming';
 import {
 	searchCoverages,
 	getCoverage,
-	updateCoverageCanonicalUrl,
 	fetchEntryPreviewContexts,
 	generateKeyTakeaways,
 	getLayoutEditUrl,
@@ -111,6 +111,9 @@ import {
 	entryPreviewPlacement,
 	withColumnRule,
 	RULED_FEED_CLASS,
+	isSummaryCard,
+	summaryCardIds,
+	withoutSummaryCard,
 } from './template';
 import {
 	AI_AVAILABLE,
@@ -123,7 +126,7 @@ import {
 } from './config';
 import { COVERAGE_ID_CONTEXT } from '../shared/entry-bindings';
 import metadata from './block.json';
-import { useSampleEntries } from './samples';
+import { useSampleEntries, useSampleSummary } from './samples';
 import EntryBlockPreview from './components/entry-block-preview';
 import LoadingState from './components/loading-state';
 import LayoutPickerModal, {
@@ -138,6 +141,7 @@ import {
 	type BuiltInLayoutSlug,
 } from './layouts';
 import PinnedEntryContext from './pinned-entry-context';
+import SummaryEntryContext from './summary-entry-context';
 import FullStoryEntryContext, {
 	PinnedFullStoryEntryContext,
 } from './full-story-entry-context';
@@ -491,6 +495,14 @@ function chromePreviewStyle(
 	blocks: TemplateBlocks,
 	feedLayout?: Record< string, unknown >
 ): Record< string, string | number > | undefined {
+	if (
+		feedLayout?.type === 'grid' &&
+		blocks.length === 1 &&
+		isSummaryCard( blocks[ 0 ] )
+	) {
+		return { gridColumn: '1 / -1' };
+	}
+
 	const attributes = blocks.length === 1 ? blocks[ 0 ].attributes : null;
 	const layout = (
 		attributes as { style?: { layout?: Record< string, string > } } | null
@@ -769,6 +781,19 @@ function clampEntriesPerPage( value: number ): number {
 }
 
 /**
+ * Whether two addresses name the same page, so a trailing slash on one of
+ * them doesn't count as a different page.
+ *
+ * @param {string} a First address.
+ * @param {string} b Second address.
+ * @return {boolean} Whether they match.
+ */
+function isSameUrl( a: string, b: string ): boolean {
+	const withoutSlash = ( url: string ) => url.replace( /\/+$/, '' );
+	return withoutSlash( a ) === withoutSlash( b );
+}
+
+/**
  * Copies text to the clipboard, falling back to the copy command where the
  * Clipboard API is missing (pages served over http).
  *
@@ -979,12 +1004,11 @@ export default function Edit( {
 	const [ loadedSearch, setLoadedSearch ] = useState< string | null >( null );
 	const [ currentCoverage, setCurrentCoverage ] =
 		useState< CoverageOption | null >( null );
-	const [ pendingCanonicalUrl, setPendingCanonicalUrl ] =
-		useState< string >( '' );
-	const [ isApplyingUrl, setIsApplyingUrl ] = useState( false );
 	const [ entryContexts, setEntryContexts ] = useState< EntryContext[] >(
 		[]
 	);
+	const [ summaryContext, setSummaryContext ] =
+		useState< EntryContext | null >( null );
 	const [ hasMoreEntries, setHasMoreEntries ] = useState( false );
 	const [ entriesLoadedFor, setEntriesLoadedFor ] = useState( 0 );
 	const [ coverageLoadedFor, setCoverageLoadedFor ] = useState( 0 );
@@ -1093,6 +1117,20 @@ export default function Edit( {
 		__unstableMarkNextChangeAsNotPersistent,
 		invalidateResolution,
 	] );
+
+	// Split sets its pinned entry beside the others, which needs the wide
+	// width wherever the block sits, so it stays wide.
+	const needsWide =
+		isSynced &&
+		builtInLayoutSlugFor( layoutId ) === 'split' &&
+		align !== 'wide';
+
+	useEffect( () => {
+		if ( needsWide ) {
+			__unstableMarkNextChangeAsNotPersistent();
+			setAttributes( { align: 'wide' } );
+		}
+	}, [ needsWide, setAttributes, __unstableMarkNextChangeAsNotPersistent ] );
 
 	const { layoutRecord, hasResolvedLayout, canEditLayout } = useSelect(
 		( select ) => {
@@ -1265,6 +1303,17 @@ export default function Edit( {
 	const previewContexts = showsSampleContexts
 		? sampleContexts
 		: entryContexts;
+	const sampleSummary = useSampleSummary( showsSamples );
+	// A capped feed leaves the summary card out, as the site does.
+	let summaryPreviewContext: EntryContext | null = null;
+
+	if ( ! isCapped ) {
+		summaryPreviewContext = showsSampleContexts
+			? sampleSummary
+			: summaryContext;
+	}
+
+	const isSummaryHidden = ! summaryPreviewContext;
 	const previewHasMore =
 		! isCapped &&
 		olderEntries !== 'none' &&
@@ -1396,11 +1445,19 @@ export default function Edit( {
 				} }
 			/>
 		) : (
-			<EntryBlockPreview
+			<BlockContextProvider
 				key={ index }
-				blocks={ item }
-				style={ chromePreviewStyle( item, feedLayout ) }
-			/>
+				value={
+					summaryPreviewContext && summaryCardIds( item ).length
+						? summaryPreviewContext
+						: {}
+				}
+			>
+				<EntryBlockPreview
+					blocks={ item }
+					style={ chromePreviewStyle( item, feedLayout ) }
+				/>
+			</BlockContextProvider>
 		);
 	const previewPlacementFor = ( context: EntryContext ) => {
 		if ( context === leadPinContext ) {
@@ -1682,6 +1739,7 @@ export default function Edit( {
 		previewContexts[ 0 ];
 	const hiddenIds = useMemo( () => {
 		const ids = [
+			...( isSummaryHidden ? summaryCardIds( allBlocks ) : [] ),
 			...( isFollowHidden ? followBlockIds( allBlocks ) : [] ),
 			...( isCheckUpdatesHidden
 				? blockIdsOfType( allBlocks, CHECK_UPDATES_BLOCK_NAME )
@@ -1751,6 +1809,7 @@ export default function Edit( {
 		return [ ...ids, ...emptiedGroupIds( allBlocks, ids ) ];
 	}, [
 		allBlocks,
+		isSummaryHidden,
 		isFollowHidden,
 		isCheckUpdatesHidden,
 		isLoadMoreHidden,
@@ -1840,6 +1899,7 @@ export default function Edit( {
 		let blocks = isFollowHidden
 			? withoutFollowButtons( headerBlocks )
 			: headerBlocks;
+		blocks = isSummaryHidden ? withoutSummaryCard( blocks ) : blocks;
 		blocks = isCheckUpdatesHidden
 			? withoutCheckUpdatesButtons( blocks )
 			: blocks;
@@ -1850,6 +1910,7 @@ export default function Edit( {
 		return linkText ? withAllUpdatesText( blocks, linkText ) : blocks;
 	}, [
 		headerBlocks,
+		isSummaryHidden,
 		isFollowHidden,
 		isCheckUpdatesHidden,
 		isLoadMoreHidden,
@@ -1860,6 +1921,7 @@ export default function Edit( {
 		let blocks = isFollowHidden
 			? withoutFollowButtons( footerBlocks )
 			: footerBlocks;
+		blocks = isSummaryHidden ? withoutSummaryCard( blocks ) : blocks;
 		blocks = isCheckUpdatesHidden
 			? withoutCheckUpdatesButtons( blocks )
 			: blocks;
@@ -1870,6 +1932,7 @@ export default function Edit( {
 		return linkText ? withAllUpdatesText( blocks, linkText ) : blocks;
 	}, [
 		footerBlocks,
+		isSummaryHidden,
 		isFollowHidden,
 		isCheckUpdatesHidden,
 		isLoadMoreHidden,
@@ -2008,23 +2071,26 @@ export default function Edit( {
 		]
 	);
 
-	// Derives the current page's permalink, and whether it's still a
-	// placeholder ".../auto-draft/" URL because the post is unsaved.
-	const { currentPagePermalink, isCurrentPageUnsaved } = useSelect(
+	// Derives the current page's permalink and whether its saved state lets
+	// it become a liveblog's main page: published, with no password, as the
+	// server requires.
+	const { currentPagePermalink, canCurrentPageBeMainPage } = useSelect(
 		( select ) => {
 			const editor = select( editorStore ) as unknown as {
 				getPermalink: () => string | null;
-				isEditedPostNew: () => boolean;
+				getCurrentPostAttribute: ( attribute: string ) => unknown;
 			};
 			return {
 				currentPagePermalink: editor.getPermalink(),
-				isCurrentPageUnsaved: editor.isEditedPostNew(),
+				canCurrentPageBeMainPage:
+					'publish' === editor.getCurrentPostAttribute( 'status' ) &&
+					! editor.getCurrentPostAttribute( 'password' ),
 			};
 		},
 		[]
 	);
 
-	// Drives auto-applying the canonical URL on post save, below.
+	// Drives the check for a new main page when a save finishes, below.
 	const { isSavingPost, isAutosavingPost } = useSelect( ( select ) => {
 		const editor = select( editorStore ) as unknown as {
 			isSavingPost: () => boolean;
@@ -2042,6 +2108,7 @@ export default function Edit( {
 		let cancelled = false;
 		if ( ! entriesCoverageId ) {
 			setEntryContexts( [] );
+			setSummaryContext( null );
 			setHasMoreEntries( false );
 			setEntriesLoadedFor( 0 );
 			return;
@@ -2067,7 +2134,13 @@ export default function Edit( {
 			isCapped ? perPage : perPage + 1,
 			isCapped
 		)
-			.then( ( fetched ) => {
+			.then( ( fetchedWithSummary ) => {
+				const summary =
+					fetchedWithSummary.find( ( context ) => context.summary ) ??
+					null;
+				const fetched = fetchedWithSummary.filter(
+					( context ) => ! context.summary
+				);
 				const contexts = fetched.slice( 0, perPage );
 
 				receiveBreakoutPreviews( contexts );
@@ -2089,12 +2162,13 @@ export default function Edit( {
 				);
 
 				return Promise.all(
-					contexts.map( ( context ) =>
-						getEntityRecord(
-							'postType',
-							context.postType,
-							context.postId
-						).catch( () => undefined )
+					[ ...contexts, ...( summary ? [ summary ] : [] ) ].map(
+						( context ) =>
+							getEntityRecord(
+								'postType',
+								context.postType,
+								context.postId
+							).catch( () => undefined )
 					)
 				)
 					.then( ( records ) => {
@@ -2121,12 +2195,14 @@ export default function Edit( {
 					.then( () => images )
 					.then( () => ( {
 						contexts,
+						summary,
 						hasMore: fetched.length > perPage,
 					} ) );
 			} )
-			.then( ( { contexts, hasMore } ) => {
+			.then( ( { contexts, summary, hasMore } ) => {
 				if ( ! cancelled ) {
 					setEntryContexts( contexts );
+					setSummaryContext( summary );
 					setHasMoreEntries( hasMore );
 					setEntriesLoadedFor( entriesCoverageId );
 				}
@@ -2174,7 +2250,6 @@ export default function Edit( {
 			}
 			setCurrentCoverage( coverage );
 			setCoverageLoadedFor( coverageId );
-			setPendingCanonicalUrl( coverage?.canonicalUrl || '' );
 		} );
 		return () => {
 			cancelled = true;
@@ -2182,6 +2257,12 @@ export default function Edit( {
 	}, [ coverageId ] );
 
 	const coverageAdsDisabled = currentCoverage?.adsDisabled ?? false;
+	const isAllUpdatesLinkMissing =
+		!! currentCoverage &&
+		coverageLoadedFor === coverageId &&
+		! currentCoverage.pageUrl &&
+		! isAllUpdatesHidden &&
+		allUpdatesBlockIds( [ ...headerBlocks, ...footerBlocks ] ).length > 0;
 
 	const showCopied = useCallback( () => {
 		setCopied( true );
@@ -2275,45 +2356,83 @@ export default function Edit( {
 		);
 	}, [ generatedOutput, showCopied, createErrorNotice ] );
 
-	const handleApplyCanonicalUrl = useCallback( async () => {
-		if ( ! coverageId ) {
+	// The liveblog the block shows now, for checks that finish after a switch.
+	const latestCoverageId = useRef( coverageId );
+	useLayoutEffect( () => {
+		latestCoverageId.current = coverageId;
+	}, [ coverageId ] );
+
+	/**
+	 * After a save, checks whether publishing made this post the liveblog's
+	 * main page, which the server saves when the liveblog had none, and if
+	 * so tells the editor.
+	 */
+	const checkForNewMainPage = useCallback( async () => {
+		const coverage = await getCoverage( coverageId );
+
+		// The block may have switched liveblogs while this was loading.
+		if (
+			! coverage?.canonicalUrl ||
+			latestCoverageId.current !== coverageId
+		) {
 			return;
 		}
-		setIsApplyingUrl( true );
-		const success = await updateCoverageCanonicalUrl(
-			coverageId,
-			pendingCanonicalUrl
-		);
-		setIsApplyingUrl( false );
-		if ( success ) {
-			setCurrentCoverage( ( prev ) =>
-				prev ? { ...prev, canonicalUrl: pendingCanonicalUrl } : prev
+
+		setCurrentCoverage( coverage );
+
+		if (
+			currentPagePermalink &&
+			isSameUrl( coverage.canonicalUrl, currentPagePermalink )
+		) {
+			createSuccessNotice(
+				sprintf(
+					/* translators: %s: liveblog name. */
+					__(
+						'This is now the main page for “%s”.',
+						'newspack-rolling-coverage'
+					),
+					coverage.label
+				),
+				{
+					type: 'snackbar',
+					id: `newspack-rolling-coverage-main-page-${ coverageId }`,
+				}
 			);
 		}
-	}, [ coverageId, pendingCanonicalUrl ] );
+	}, [ coverageId, currentPagePermalink, createSuccessNotice ] );
 
-	const canonicalUrlUnchanged =
-		( currentCoverage?.canonicalUrl || '' ) === pendingCanonicalUrl;
-
-	// Applies the canonical URL automatically when the post is manually saved.
+	// When a manual save finishes, looks for a main page the save itself set.
 	const wasSavingPost = useRef( false );
+	const wasAutosaving = useRef( false );
 	useEffect( () => {
-		if (
-			isSavingPost &&
-			! isAutosavingPost &&
-			! wasSavingPost.current &&
-			coverageId &&
-			! canonicalUrlUnchanged
-		) {
-			handleApplyCanonicalUrl();
-		}
+		const justSaved =
+			wasSavingPost.current && ! isSavingPost && ! wasAutosaving.current;
+
 		wasSavingPost.current = isSavingPost;
+
+		if ( isSavingPost ) {
+			wasAutosaving.current = isAutosavingPost;
+		}
+
+		if ( ! justSaved || ! coverageId ) {
+			return;
+		}
+
+		if (
+			canCurrentPageBeMainPage &&
+			! isCapped &&
+			! currentCoverage?.canonicalUrl
+		) {
+			checkForNewMainPage();
+		}
 	}, [
 		isSavingPost,
 		isAutosavingPost,
 		coverageId,
-		canonicalUrlUnchanged,
-		handleApplyCanonicalUrl,
+		canCurrentPageBeMainPage,
+		isCapped,
+		currentCoverage?.canonicalUrl,
+		checkForNewMainPage,
 	] );
 
 	/**
@@ -2397,61 +2516,6 @@ export default function Edit( {
 			<PanelBody title={ __( 'Liveblog', 'newspack-rolling-coverage' ) }>
 				<Stack direction="column" gap="lg">
 					{ renderCoverageCombobox( ! coverageId ) }
-
-					{ coverageId ? (
-						<div>
-							<TextControl
-								__next40pxDefaultSize
-								type="url"
-								label={ __(
-									'Canonical URL',
-									'newspack-rolling-coverage'
-								) }
-								placeholder={ __(
-									'https://example.com/live-coverage',
-									'newspack-rolling-coverage'
-								) }
-								value={ pendingCanonicalUrl }
-								onChange={ setPendingCanonicalUrl }
-								disabled={ isApplyingUrl }
-								help={ __(
-									"The page readers land on when they open a link to one of this liveblog's entries. Shared across every block connected to this liveblog.",
-									'newspack-rolling-coverage'
-								) }
-							/>
-							{ ! latestOnly && (
-								<Stack direction="column" gap="sm">
-									<Button
-										className="newspack-rolling-coverage-centered-button"
-										variant="secondary"
-										onClick={ () =>
-											setPendingCanonicalUrl(
-												currentPagePermalink || ''
-											)
-										}
-										disabled={
-											isCurrentPageUnsaved ||
-											! currentPagePermalink
-										}
-									>
-										{ __(
-											'Use This Page',
-											'newspack-rolling-coverage'
-										) }
-									</Button>
-									{ ( isCurrentPageUnsaved ||
-										! currentPagePermalink ) && (
-										<p className="components-base-control__help">
-											{ __(
-												'Save this page to get its permalink.',
-												'newspack-rolling-coverage'
-											) }
-										</p>
-									) }
-								</Stack>
-							) }
-						</div>
-					) : null }
 				</Stack>
 			</PanelBody>
 
@@ -2589,6 +2653,18 @@ export default function Edit( {
 								}
 							/>
 						</ToggleGroupControl>
+						{ isAllUpdatesLinkMissing && (
+							<Notice
+								className="newspack-rolling-coverage-all-updates-notice"
+								status="warning"
+								isDismissible={ false }
+							>
+								{ __(
+									'No main page yet, so this link won’t show. Publish a block set to Show All, or edit the liveblog and set a main page.',
+									'newspack-rolling-coverage'
+								) }
+							</Notice>
+						) }
 						{ allUpdatesLink !== false &&
 							layoutLinkText !== null && (
 								<TextControl
@@ -3027,7 +3103,7 @@ export default function Edit( {
 												"When empty, links to the liveblog's latest breakout post, if there is one.",
 												'newspack-rolling-coverage'
 											) }
-											placeholder="https://example.com/story"
+											placeholder="https://yourgroovydomain.com/story"
 											value={ archivedNoticeLinkUrl }
 											onChange={ ( value: string ) =>
 												setAttributes( {
@@ -3453,48 +3529,57 @@ export default function Edit( {
 								</FeedWrappersPreview>
 							) }
 							{ ! isSynced && (
-								<PinnedEntryContext.Provider
-									value={ pinnedContext ?? null }
+								<SummaryEntryContext.Provider
+									value={ summaryPreviewContext }
 								>
-									<FullStoryEntryContext.Provider
-										value={ fullStoryContext ?? null }
+									<PinnedEntryContext.Provider
+										value={ pinnedContext ?? null }
 									>
-										<PinnedFullStoryEntryContext.Provider
-											value={
-												pinnedFullStoryContext ?? null
-											}
+										<FullStoryEntryContext.Provider
+											value={ fullStoryContext ?? null }
 										>
-											<EntryPreviewsAnchorContext.Provider
-												value={ entryPreviewsAnchor }
+											<PinnedFullStoryEntryContext.Provider
+												value={
+													pinnedFullStoryContext ??
+													null
+												}
 											>
-												<EntryPreviewsContext.Provider
-													value={ entryPreviews }
+												<EntryPreviewsAnchorContext.Provider
+													value={
+														entryPreviewsAnchor
+													}
 												>
-													<PinnedPreviewsContext.Provider
-														value={ pinnedPreviews }
+													<EntryPreviewsContext.Provider
+														value={ entryPreviews }
 													>
-														<BlockContextProvider
-															value={ {
-																...layoutContext,
-																...coverageContext,
-															} }
+														<PinnedPreviewsContext.Provider
+															value={
+																pinnedPreviews
+															}
 														>
-															<UntitledEntriesContext.Provider
-																value={
-																	untitledEntries
-																}
+															<BlockContextProvider
+																value={ {
+																	...layoutContext,
+																	...coverageContext,
+																} }
 															>
-																<div
-																	{ ...innerBlocksProps }
-																/>
-															</UntitledEntriesContext.Provider>
-														</BlockContextProvider>
-													</PinnedPreviewsContext.Provider>
-												</EntryPreviewsContext.Provider>
-											</EntryPreviewsAnchorContext.Provider>
-										</PinnedFullStoryEntryContext.Provider>
-									</FullStoryEntryContext.Provider>
-								</PinnedEntryContext.Provider>
+																<UntitledEntriesContext.Provider
+																	value={
+																		untitledEntries
+																	}
+																>
+																	<div
+																		{ ...innerBlocksProps }
+																	/>
+																</UntitledEntriesContext.Provider>
+															</BlockContextProvider>
+														</PinnedPreviewsContext.Provider>
+													</EntryPreviewsContext.Provider>
+												</EntryPreviewsAnchorContext.Provider>
+											</PinnedFullStoryEntryContext.Provider>
+										</FullStoryEntryContext.Provider>
+									</PinnedEntryContext.Provider>
+								</SummaryEntryContext.Provider>
 							) }
 						</>
 					) : (

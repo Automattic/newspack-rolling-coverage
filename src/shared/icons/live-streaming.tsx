@@ -1,11 +1,12 @@
 /**
- * The `liveStreaming` icon from newspack-icons, copied here until a
- * newspack-icons release ships it.
+ * The `liveStreaming` icon from newspack-icons, drawn with
+ * `fill="currentColor"` so it takes the surrounding text color.
  */
 const liveStreaming = (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
 		viewBox="0 0 24 24"
+		fill="currentColor"
 		aria-hidden="true"
 		focusable="false"
 	>

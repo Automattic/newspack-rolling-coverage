@@ -230,13 +230,13 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 
 		$this->assertSame(
 			[
+				'post:' . $page_id     => [ 'Rolling Coverage (Stream)' ],
 				'post:' . $nameless_id => [ 'Rolling Coverage (Untitled layout)' ],
 				'post:' . $emptied_id  => [ 'Rolling Coverage (Bulletin)' ],
 				'post:' . $missing_id  => [ 'Rolling Coverage (Bulletin)' ],
 				'post:' . $default_id  => [ 'Rolling Coverage (Bulletin, latest 5)' ],
 				'post:' . $detached_id => [ 'Rolling Coverage (Detached, latest 3)' ],
 				'post:' . $home_id     => [ 'Rolling Coverage (Flash, latest 5)' ],
-				'post:' . $page_id     => [ 'Rolling Coverage (Stream)' ],
 			],
 			self::blocks( $coverage_id )
 		);
@@ -262,7 +262,7 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 		$this->assertSame( 'Page', $row['type'] );
 		$this->assertSame( get_permalink( $page_id ), $row['viewUrl'] );
 		$this->assertSame( get_edit_post_link( $page_id, 'raw' ), $row['editUrl'] );
-		$this->assertFalse( $row['isMain'] );
+		$this->assertTrue( $row['isMain'], 'A full feed makes the post the main page.' );
 	}
 
 	/**
@@ -305,7 +305,6 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 		Placements::ensure_fresh();
 
 		$this->assertSame( $page_id, Placements::page_id( $coverage_id ) );
-		$this->assertNotSame( $capped_only, Placements::page_id( $coverage_id ) );
 	}
 
 	/**
@@ -486,6 +485,30 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * An Automatic block beside only a capped feed shows that feed's
+	 * coverage, so the page lists it.
+	 */
+	public function test_automatic_blocks_beside_a_capped_feed_tag_the_page() {
+		$coverage_id = self::create_coverage();
+		$page_id     = self::publish( self::status() . self::follow() . self::feed( $coverage_id, [ 'latestOnly' => true ] ) );
+
+		$this->assertSame( [ 'post:' . $page_id => [ 'Rolling Coverage (Bulletin, latest 5)', 'Coverage Status', 'Follow Coverage' ] ], self::blocks( $coverage_id ) );
+	}
+
+	/**
+	 * A breakout post that embeds a capped feed of another coverage tags its
+	 * Automatic blocks to the coverage it was broken out from.
+	 */
+	public function test_automatic_blocks_on_a_breakout_post_tag_its_source_over_a_capped_feed() {
+		$source  = self::create_coverage();
+		$preview = self::create_coverage();
+		$page_id = self::breakout( $source, [ 'post_content' => self::status() . self::feed( $preview, [ 'latestOnly' => true ] ) ] );
+
+		$this->assertSame( [ 'Coverage Status' ], self::blocks( $source )[ 'post:' . $page_id ] );
+		$this->assertSame( [ 'Rolling Coverage (Bulletin, latest 5)' ], self::blocks( $preview )[ 'post:' . $page_id ] );
+	}
+
+	/**
 	 * Block widgets make their widget area a place, opened in the Widgets
 	 * screen; inactive widgets don't count.
 	 */
@@ -597,8 +620,6 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 			self::feed( $coverage_id, [ 'latestOnly' => true ] ),
 			[ 'post_date' => '2026-02-01 10:00:00' ]
 		);
-
-		$this->assertSame( [ 'post:' . $newer_id, 'post:' . $main_id ], array_keys( self::rows( $coverage_id ) ), 'Newest first without a canonical URL.' );
 
 		update_term_meta( $coverage_id, Taxonomy::CANONICAL_URL_META_KEY, set_url_scheme( get_permalink( $main_id ), 'https' ) );
 		$rows = Placements::for_coverage( $coverage_id );
@@ -1098,7 +1119,9 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 
 		$coverage_id = self::create_coverage();
 		$page_id     = self::publish( self::feed( $coverage_id ) );
-		$stored      = [
+		// Leave the coverage without a main page, so the rows show only what the map holds.
+		delete_term_meta( $coverage_id, Taxonomy::CANONICAL_URL_META_KEY );
+		$stored = [
 			'pages'    => [],
 			'places'   => [],
 			'breakout' => [],
@@ -1148,5 +1171,19 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 		$this->assertFalse( get_option( Placements::OPTION ) );
 		$this->assertFalse( get_option( Placements::STALE_OPTION ) );
 		$this->assertFalse( wp_next_scheduled( Placements::REBUILD_HOOK ) );
+	}
+
+	/**
+	 * The map records the post showing the full feed as the coverage's page,
+	 * the one the one-time main page fill saves.
+	 */
+	public function test_map_page_is_the_full_feed_post() {
+		$coverage_id = self::create_coverage();
+		$page_id     = self::publish( self::feed( $coverage_id ), [ 'post_date' => '2026-01-01 10:00:00' ] );
+		$capped_id   = self::publish( self::feed( $coverage_id, [ 'latestOnly' => true ] ), [ 'post_date' => '2026-02-01 10:00:00' ] );
+		$rows        = Placements::for_coverage( $coverage_id );
+
+		$this->assertSame( [ 'post:' . $page_id, 'post:' . $capped_id ], array_column( $rows, 'id' ) );
+		$this->assertSame( [ true, false ], array_column( $rows, 'isMain' ) );
 	}
 }

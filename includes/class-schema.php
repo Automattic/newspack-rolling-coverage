@@ -180,9 +180,9 @@ class Schema {
 
 			// JSON_HEX_TAG escapes `<`/`>` so a user-authored `</script>` inside an
 			// entry body can't break out of the JSON-LD script tag.
-			printf(
-				'<script type="application/ld+json">%s</script>' . "\n",
-				wp_json_encode( $metadata, JSON_HEX_TAG )
+			wp_print_inline_script_tag(
+				wp_json_encode( $metadata, JSON_HEX_TAG ),
+				[ 'type' => 'application/ld+json' ]
 			);
 		}
 	}

@@ -325,15 +325,15 @@ async function getSlackSettings( namespace: string ): Promise< {
 }
 
 /**
- * Fetch Slack monitor log entries since a byte offset.
+ * Fetch the Slack monitor log entries after the last one seen.
  *
  * Each successful poll doubles as the monitor keep-alive signal
- * on the server: the first poll creates the log file and every
+ * on the server: the first poll starts a fresh log and every
  * poll refreshes its last-seen stamp, so no explicit start/stop
  * lifecycle is needed.
  *
  * @param {string} namespace REST namespace.
- * @param {number} offset    Byte offset to read from.
+ * @param {number} offset    The offset the previous poll returned, or 0.
  *
  * @return {Promise<SlackMonitorLogsResult>} Log entries and new offset.
  */
