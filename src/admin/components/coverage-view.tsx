@@ -1,8 +1,8 @@
 /**
  * External dependencies
  */
-import { useNavigate, useOutletContext } from 'react-router';
-import { useState, useCallback, useMemo } from '@wordpress/element';
+import { useNavigate, useOutletContext, useSearchParams } from 'react-router';
+import { useState, useCallback, useEffect, useMemo } from '@wordpress/element';
 import { Button } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import type { View } from '@wordpress/dataviews';
@@ -192,6 +192,31 @@ function CoverageView() {
 		setEditingCoverage( coverage );
 		setIsDrawerOpen( true );
 	}, [] );
+
+	// A link from the block editor (`#/coverages?edit=<id>`) opens that
+	// liveblog's settings. The ID then leaves the URL, so a reload or going
+	// back doesn't open them again.
+	const [ searchParams, setSearchParams ] = useSearchParams();
+	const linkedCoverageId = Number( searchParams.get( 'edit' ) );
+	useEffect( () => {
+		if ( ! linkedCoverageId || isFirstLoad ) {
+			return;
+		}
+		const linked = records?.find(
+			( coverage ) => coverage.id === linkedCoverageId
+		);
+		if ( linked && config.capabilities.canManageTerms ) {
+			handleOpenEdit( linked );
+		}
+		setSearchParams( {}, { replace: true } );
+	}, [
+		linkedCoverageId,
+		isFirstLoad,
+		records,
+		config.capabilities.canManageTerms,
+		handleOpenEdit,
+		setSearchParams,
+	] );
 
 	const handleCloseDrawer = useCallback( () => {
 		setIsDrawerOpen( false );

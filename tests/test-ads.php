@@ -5,6 +5,7 @@
  * @package Newspack_Rolling_Coverage
  */
 
+use Newspack_Rolling_Coverage\Ads;
 use Newspack_Rolling_Coverage\Rolling_Coverage_Block;
 
 /**
@@ -51,5 +52,34 @@ class Test_Ads extends Rolling_Coverage_TestCase {
 		$this->assertTrue( is_feed() );
 		$this->assertStringNotContainsString( 'test-ad-code', $feed, 'A feed shows none.' );
 		$this->assertStringNotContainsString( 'data-ads=', $feed, 'Nor does it tell the view script to expect any.' );
+	}
+
+	/**
+	 * The placement shows ads only once it is enabled and has an ad unit, so
+	 * the editor asks for both.
+	 */
+	public function test_placement_needs_an_ad_unit() {
+		self::enable_ad_placement();
+
+		$this->assertTrue( Ads::is_placement_ready() );
+
+		\Newspack_Ads\Placements::$placements['rolling_coverage_entry']['data']['ad_unit'] = '';
+		$this->assertFalse( Ads::is_placement_ready(), 'Enabled without an ad unit.' );
+
+		\Newspack_Ads\Placements::$placements['rolling_coverage_entry']['data'] = [
+			'enabled' => false,
+			'ad_unit' => 'test-unit',
+		];
+		$this->assertFalse( Ads::is_placement_ready(), 'An ad unit, but not enabled.' );
+	}
+
+	/**
+	 * The Placements screen comes with the Newspack plugin, so there's no link
+	 * to it without that plugin.
+	 */
+	public function test_no_placements_link_without_the_newspack_plugin() {
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+
+		$this->assertSame( '', Ads::get_placements_url() );
 	}
 }

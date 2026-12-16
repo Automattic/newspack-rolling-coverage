@@ -75,7 +75,8 @@ interface BlockConfig {
 	aiAvailable: boolean;
 	aiSettingsUrl: string;
 	newspackAdsAvailable: boolean;
-	newspackAdsPlacementEnabled: boolean;
+	newspackAdsPlacementIsReady: boolean;
+	newspackAdsPlacementsUrl: string;
 	layoutIds: Record< BuiltInLayoutSlug, number >;
 	layoutsRestBase: string;
 	adminUrl: string;
