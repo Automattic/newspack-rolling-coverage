@@ -30,11 +30,12 @@ class Test_Broadstreet_Ads extends Rolling_Coverage_TestCase {
 	 * Render a post's content as its own page does: a feed of two entries,
 	 * with the given number of the post's paragraphs before and after it.
 	 *
-	 * @param int $before Paragraphs before the feed.
-	 * @param int $after  Paragraphs after the feed.
+	 * @param int   $before Paragraphs before the feed.
+	 * @param int   $after  Paragraphs after the feed.
+	 * @param array $args   Optional. More of the post's fields.
 	 * @return string The post's rendered content.
 	 */
-	private function render_post_with_feed( int $before, int $after ): string {
+	private function render_post_with_feed( int $before, int $after, array $args = [] ): string {
 		$coverage_id = self::create_coverage();
 
 		for ( $i = 0; $i < 2; $i++ ) {
@@ -43,7 +44,7 @@ class Test_Broadstreet_Ads extends Rolling_Coverage_TestCase {
 
 		$paragraph = '<!-- wp:paragraph --><p>Post text</p><!-- /wp:paragraph -->';
 		$post_id   = self::factory()->post->create(
-			[
+			$args + [
 				'post_content' => str_repeat( $paragraph, $before )
 					. '<!-- wp:newspack-rolling-coverage/rolling-coverage {"coverageId":' . $coverage_id . '} --><!-- wp:post-content /--><!-- /wp:newspack-rolling-coverage/rolling-coverage -->'
 					. str_repeat( $paragraph, $after ),
@@ -67,6 +68,7 @@ class Test_Broadstreet_Ads extends Rolling_Coverage_TestCase {
 
 		$this->assertSame( 6, substr_count( $feed, 'Entry text</p>' ), "The feed should show both entries' content." );
 		$this->assertStringNotContainsString( '<broadstreet-zone', $feed, 'The feed should hold no ads.' );
+		$this->assertStringNotContainsString( 'street-address', $feed, 'The feed should hold no sponsor ads.' );
 		$this->assertStringNotContainsString( '</p >', $html, 'The closing tags should be put back.' );
 	}
 
@@ -103,6 +105,61 @@ class Test_Broadstreet_Ads extends Rolling_Coverage_TestCase {
 
 		$this->assert_feed_has_no_ads( $html );
 		$this->assertStringNotContainsString( 'zone-id="in"', $html );
+	}
+
+	/**
+	 * On a sponsored post or page, the plugin adds the sponsor's ad to every
+	 * `the_content`. Only the one for the host's own content stays.
+	 */
+	public function test_only_the_host_gets_its_sponsors_ad() {
+		foreach ( [ 'post', 'page' ] as $type ) {
+			$html = $this->render_post_with_feed(
+				1,
+				0,
+				[
+					'post_type'  => $type,
+					'meta_input' => [ 'bs_sponsor_is_sponsored' => '1' ],
+				]
+			);
+
+			$this->assert_feed_has_no_ads( $html );
+			$this->assertSame( 1, substr_count( $html, 'street-address="sponsor"' ), "The $type should keep its sponsor's ad." );
+		}
+	}
+
+	/**
+	 * Where the feed sits outside the post's content, such as in a template,
+	 * the plugin never gets to the entries through the post's content. An
+	 * entry still gets its macros filled in, without the ads, and the plugin's
+	 * callback goes back in place.
+	 */
+	public function test_entries_keep_their_macros_outside_the_posts_content() {
+		$this->go_to( get_permalink( self::factory()->post->create() ) );
+
+		$render = static fn() => apply_filters( 'the_content', '%%timestamp%%' );
+		$entry  = Rolling_Coverage_Block::render_as_entry( $render );
+
+		$this->assertStringContainsString( '1700000000', $entry );
+		$this->assertStringNotContainsString( '<broadstreet-zone', $entry );
+		$this->assertStringContainsString( 'zone-id="above"', $render(), 'The post should still get its ads.' );
+		$this->assertSame( [ 'addAdsContent' ], self::broadstreet_callbacks(), 'Only the callback the plugin added should be left.' );
+	}
+
+	/**
+	 * The plugin's methods on `the_content`.
+	 *
+	 * @return string[]
+	 */
+	private static function broadstreet_callbacks(): array {
+		$methods = [];
+
+		foreach ( $GLOBALS['wp_filter']['the_content']->callbacks[20] ?? [] as $callback ) {
+			if ( is_array( $callback['function'] ) && $callback['function'][0] instanceof Broadstreet_Core ) {
+				$methods[] = $callback['function'][1];
+			}
+		}
+
+		return $methods;
 	}
 
 	/**

@@ -363,7 +363,7 @@ class Rolling_Coverage_Block {
 	 * Keeps what plugins add once per page out of the entry about to render,
 	 * and returns what puts it back.
 	 *
-	 * Some plugins add to every `the_content` on a single post's page,
+	 * Some plugins add to every `the_content` on a post or page's own page,
 	 * whichever post the content is for. Entries run through `the_content`
 	 * inside the host post's content, so each entry would get the additions
 	 * too:
@@ -372,9 +372,11 @@ class Rolling_Coverage_Block {
 	 *   script fills the first one on the page. The feed's first entry, usually
 	 *   the pinned one, would show the host post's related posts, and the
 	 *   post's own placeholder would stay empty.
-	 * - Broadstreet adds its ads above, below and between the paragraphs, so
-	 *   each entry would get a post's worth, whatever the feed's ad settings
-	 *   say. Elsewhere its callback only fills in macros, so it stays.
+	 * - Broadstreet adds its ads above, below and between the paragraphs on a
+	 *   single post, and the sponsor's ad on a sponsored post or page, so each
+	 *   entry would get a post's worth, whatever the feed's ad settings say.
+	 *   The same callback fills in the macros of ad code pasted into an entry,
+	 *   so the plugin's callback that does only that takes its place.
 	 *
 	 * The callbacks are found on the hook rather than through the plugins, so
 	 * the feed only reads what they hooked and never constructs them itself.
@@ -385,13 +387,14 @@ class Rolling_Coverage_Block {
 		global $wp_filter;
 
 		$held_back = [];
+		$stand_ins = [];
 		$methods   = [];
 
 		if ( class_exists( 'Jetpack_RelatedPosts', false ) ) {
 			$methods['Jetpack_RelatedPosts'] = 'filter_add_target_to_dom';
 		}
 
-		if ( class_exists( 'Broadstreet_Core', false ) && is_single() ) {
+		if ( class_exists( 'Broadstreet_Core', false ) && is_singular() ) {
 			$methods['Broadstreet_Core'] = 'addAdsContent';
 		}
 
@@ -407,6 +410,10 @@ class Rolling_Coverage_Block {
 					foreach ( $methods as $class => $method ) {
 						if ( $function[0] instanceof $class && $method === $function[1] ) {
 							$held_back[] = [ $function, $priority, $callback['accepted_args'] ];
+
+							if ( 'Broadstreet_Core' === $class && is_callable( [ $function[0], 'addRSSMacros' ] ) ) {
+								$stand_ins[] = [ [ $function[0], 'addRSSMacros' ], $priority ];
+							}
 						}
 					}
 				}
@@ -417,7 +424,15 @@ class Rolling_Coverage_Block {
 			remove_filter( 'the_content', $function, $priority );
 		}
 
-		return static function () use ( $held_back ) {
+		foreach ( $stand_ins as [ $function, $priority ] ) {
+			add_filter( 'the_content', $function, $priority );
+		}
+
+		return static function () use ( $held_back, $stand_ins ) {
+			foreach ( $stand_ins as [ $function, $priority ] ) {
+				remove_filter( 'the_content', $function, $priority );
+			}
+
 			foreach ( $held_back as [ $function, $priority, $accepted_args ] ) {
 				add_filter( 'the_content', $function, $priority, $accepted_args );
 			}

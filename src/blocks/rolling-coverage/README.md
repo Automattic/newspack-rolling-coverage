@@ -116,7 +116,7 @@ Ads need the Rolling Coverage: Entry placement enabled in Newspack Ads, and ads 
 
 Ads don't appear where the post shows in an RSS feed, including feeds that news apps read. Feed readers can't load them, and apps place their own.
 
-Broadstreet's own plugin adds no ads inside the feed. It still adds them to the rest of the post. Ads you place between entries with Newspack Ads aren't affected.
+Broadstreet's own plugin adds no ads inside the feed. To show Broadstreet ads there, use the Rolling Coverage: Entry placement in Newspack Ads. The plugin still adds its ads to the rest of the post. When the feed itself shows a Broadstreet ad, though, the plugin adds none between the post's own paragraphs, only above and below.
 
 Alignment and the HTML anchor are in the block toolbar and the Advanced section like any other block. Colors, type, and spacing of the feed come from the layout. See [Edit, detach, and change a layout](#edit-detach-and-change-a-layout).
 
