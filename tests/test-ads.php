@@ -5,6 +5,7 @@
  * @package Newspack_Rolling_Coverage
  */
 
+use Newspack_Rolling_Coverage\Ads;
 use Newspack_Rolling_Coverage\Rolling_Coverage_Block;
 
 /**
@@ -63,28 +64,37 @@ class Test_Ads extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * The ads a feed in the given post gets after its page loads, by how each
+	 * The ads a feed brings: on the page, and after it loads, by how each
 	 * request asks for entries.
 	 *
-	 * @param int $host_post_id The post the feed shows in.
-	 * @return array Number of ads, by kind of request.
+	 * @param int    $host_post_id The post current where the feed renders.
+	 * @param string $url          Optional. The page the feed is on, when it
+	 *                             isn't that post's own.
+	 * @return array Number of ads, by where they came from.
 	 */
-	private static function count_later_ads( int $host_post_id ): array {
+	private function count_ads( int $host_post_id, string $url = '' ): array {
 		$coverage_id = self::create_coverage();
 		self::create_dated_entry( $coverage_id, '2026-01-01 10:00:00' );
 		self::create_dated_entry( $coverage_id, '2026-01-01 11:00:00' );
 
 		$attributes = [
 			'coverageId'     => $coverage_id,
+			'enableAds'      => true,
 			'adsInterval'    => 1,
 			'entriesPerPage' => 1,
 		];
 
+		$this->go_to( '' !== $url ? $url : get_permalink( $host_post_id ) );
+		$GLOBALS['post'] = get_post( $host_post_id ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- As in the loop.
+
 		$html = do_blocks( '<!-- wp:newspack-rolling-coverage/rolling-coverage ' . wp_json_encode( $attributes ) . ' /-->' );
 
-		preg_match_all( '/data-(template-key|before)="([^"]*)"/', $html, $data );
+		preg_match_all( '/data-(template-key|before|host-post-id|on-host-page)="([^"]*)"/', $html, $data );
 		$data = array_combine( $data[1], $data[2] );
-		$ads  = [];
+		$ads  = [ 'page' => substr_count( $html, 'test-ad-code' ) ];
+
+		// A REST request is on no post's page.
+		$this->go_to( home_url( '/' ) );
 
 		foreach ( [
 			'poll'        => [ 'cursor' => '0:2020-01-01 00:00:00' ],
@@ -98,7 +108,8 @@ class Test_Ads extends Rolling_Coverage_TestCase {
 					$params,
 					[
 						'template_key' => $data['template-key'],
-						'host_post_id' => $host_post_id,
+						'host_post_id' => $data['host-post-id'],
+						'on_host_page' => $data['on-host-page'] ?? '0',
 					]
 				)
 			);
@@ -110,15 +121,17 @@ class Test_Ads extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * Check that every kind of request for later entries brings ads, or that
-	 * none does.
+	 * Check that the page and every kind of request for later entries bring
+	 * ads, or that none does.
 	 *
-	 * @param bool   $expected     Whether the requests should bring ads.
-	 * @param int    $host_post_id The post the feed shows in.
+	 * @param bool   $expected     Whether there should be ads.
 	 * @param string $message      What the case is.
+	 * @param int    $host_post_id The post current where the feed renders.
+	 * @param string $url          Optional. The page the feed is on, when it
+	 *                             isn't that post's own.
 	 */
-	private function assert_later_ads( bool $expected, int $host_post_id, string $message ) {
-		foreach ( self::count_later_ads( $host_post_id ) as $kind => $count ) {
+	private function assert_ads( bool $expected, string $message, int $host_post_id, string $url = '' ) {
+		foreach ( $this->count_ads( $host_post_id, $url ) as $kind => $count ) {
 			$this->assertSame( $expected, $count > 0, "$message ($kind)" );
 		}
 	}
@@ -130,7 +143,7 @@ class Test_Ads extends Rolling_Coverage_TestCase {
 	public function test_later_entries_keep_to_the_host_posts_ad_settings() {
 		self::enable_ad_placement();
 
-		$this->assert_later_ads( true, self::factory()->post->create(), 'A post with ads on gets them.' );
+		$this->assert_ads( true, 'A post with ads on gets them.', self::factory()->post->create() );
 
 		foreach ( [ 'post', 'page' ] as $type ) {
 			$ads_off = self::factory()->post->create(
@@ -140,18 +153,30 @@ class Test_Ads extends Rolling_Coverage_TestCase {
 				]
 			);
 
-			$this->assert_later_ads( false, $ads_off, "A $type with ads off gets none." );
+			$this->assert_ads( false, "A $type with ads off gets none.", $ads_off );
 		}
 
 		$placement_off = self::factory()->post->create( [ 'meta_input' => [ 'newspack_ads_suppress_ads_placements' => [ 'rolling_coverage_entry' ] ] ] );
 
-		$this->assert_later_ads( false, $placement_off, 'A post with the placement off gets none.' );
+		$this->assert_ads( false, 'A post with the placement off gets none.', $placement_off );
+	}
+
+	/**
+	 * A feed outside a post, such as in a homepage widget, renders with a post
+	 * the page lists as the current one. That post's settings don't apply to
+	 * the page, so they don't apply to later entries.
+	 */
+	public function test_later_entries_ignore_a_listed_posts_ad_settings() {
+		self::enable_ad_placement();
+
+		$listed = self::factory()->post->create( [ 'meta_input' => [ 'newspack_ads_suppress_ads' => true ] ] );
+
+		$this->assert_ads( true, 'The homepage gets ads.', $listed, home_url( '/' ) );
 	}
 
 	/**
 	 * A plugin that turns ads off only on a single post's page, as Newspack
-	 * Sponsors does, is asked as if on that page, and the request is left as
-	 * it was.
+	 * Sponsors does, is asked as if on that page.
 	 */
 	public function test_later_entries_keep_to_other_plugins_ad_rules() {
 		self::enable_ad_placement();
@@ -160,15 +185,32 @@ class Test_Ads extends Rolling_Coverage_TestCase {
 
 		add_filter(
 			'newspack_ads_should_show_ads',
-			static fn( $show, $post_id ) => is_single() && $post_id === $sponsored && get_queried_object_id() === $sponsored ? false : $show,
+			static fn( $show, $post_id ) => is_single() && is_main_query() && $post_id === $sponsored && get_queried_object_id() === $sponsored ? false : $show,
 			10,
 			2
 		);
 
-		$query = $GLOBALS['wp_query'];
+		$this->assert_ads( false, 'A sponsored post gets none.', $sponsored );
+		$this->assert_ads( true, 'Another post keeps its ads.', self::factory()->post->create() );
+	}
 
-		$this->assert_later_ads( false, $sponsored, 'A sponsored post gets none.' );
-		$this->assert_later_ads( true, self::factory()->post->create(), 'Another post keeps its ads.' );
-		$this->assertSame( $query, $GLOBALS['wp_query'], 'The main query is put back.' );
+	/**
+	 * Checking the host post's settings leaves the request as it was.
+	 */
+	public function test_the_ad_check_puts_the_request_back() {
+		self::enable_ad_placement();
+
+		$globals = [ 'post', 'wp_query', 'wp_the_query' ];
+
+		$this->go_to( home_url( '/' ) );
+		$GLOBALS['post'] = self::factory()->post->create_and_get(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restored by the test suite.
+
+		$before = array_map( static fn( $name ) => $GLOBALS[ $name ], $globals );
+
+		Ads::render_placement( self::factory()->post->create() );
+
+		foreach ( $globals as $i => $name ) {
+			$this->assertSame( $before[ $i ], $GLOBALS[ $name ], "\$$name should be put back." );
+		}
 	}
 }

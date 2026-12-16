@@ -88,9 +88,9 @@ class Ads {
 	 * which dispatches to whichever provider (GAM, Broadstreet) is assigned
 	 * and checks that provider is active before rendering anything.
 	 *
-	 * @param int $host_post_id The post the feed shows in, for a request that
-	 *                          isn't that post's page, such as a poll. 0 to go
-	 *                          by the current page.
+	 * @param int $host_post_id The post whose page the feed is on, for a
+	 *                          request that isn't that page, such as a poll. 0
+	 *                          to go by the current request.
 	 * @return array{html: string, slots: array[]} Ad HTML and its slot data.
 	 */
 	public static function render_placement( int $host_post_id = 0 ) {
@@ -184,8 +184,8 @@ class Ads {
 	 * that post's page. A poll or load more request isn't, so for the check
 	 * alone, the main query and the current post are the host post's.
 	 *
-	 * @param int $host_post_id The post the feed shows in, or 0 to go by the
-	 *                          current page.
+	 * @param int $host_post_id The post whose page the feed is on, or 0 to go
+	 *                          by the current request.
 	 * @return bool Whether the placement can currently display an ad.
 	 */
 	private static function can_display( int $host_post_id = 0 ) {
@@ -199,10 +199,11 @@ class Ads {
 			return self::is_allowed_on_page();
 		}
 
-		global $post, $wp_query;
+		global $post, $wp_query, $wp_the_query;
 
-		$previous_post  = $post;
-		$previous_query = $wp_query;
+		$previous_post       = $post;
+		$previous_query      = $wp_query;
+		$previous_main_query = $wp_the_query;
 
 		// Filled in by hand, so it costs no query.
 		$host_query                    = new \WP_Query();
@@ -216,14 +217,16 @@ class Ads {
 		$host_query->queried_object_id = $host_post->ID;
 
 		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- Put back below.
-		$wp_query = $host_query;
-		$post     = $host_post;
+		$wp_query     = $host_query;
+		$wp_the_query = $host_query;
+		$post         = $host_post;
 
 		try {
 			return self::is_allowed_on_page();
 		} finally {
-			$wp_query = $previous_query;
-			$post     = $previous_post;
+			$wp_query     = $previous_query;
+			$wp_the_query = $previous_main_query;
+			$post         = $previous_post;
 		}
 		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
 	}
