@@ -13,6 +13,7 @@ import { filterSortAndPaginate } from '@wordpress/dataviews/wp';
  */
 import { ErrorNotice } from '../shared/error-notice';
 import { useCoverages } from '../hooks/useCoverages';
+import { getCoverage } from '../utils/coverage-api';
 import { DataViewsWrapper } from './data-views-wrapper';
 import { CoverageDrawer } from './coverage-drawer';
 import { SlackConnectionDrawer } from './slack-connection-drawer';
@@ -199,21 +200,37 @@ function CoverageView() {
 	const [ searchParams, setSearchParams ] = useSearchParams();
 	const linkedCoverageId = Number( searchParams.get( 'edit' ) );
 	useEffect( () => {
-		if ( ! linkedCoverageId || isFirstLoad ) {
+		if ( ! linkedCoverageId ) {
 			return;
 		}
-		const linked = records?.find(
-			( coverage ) => coverage.id === linkedCoverageId
-		);
-		if ( linked && config.capabilities.canManageTerms ) {
-			handleOpenEdit( linked );
-		}
-		setSearchParams( {}, { replace: true } );
+		// Prevents opening the drawer if the component is unmounted.
+		let cancelled = false;
+		getCoverage(
+			config.restBaseUrls.coverages,
+			linkedCoverageId,
+			config.capabilities.canManageTerms
+		).then( ( coverage ) => {
+			if ( cancelled ) {
+				return;
+			}
+			// The same coverages the row's Edit action opens.
+			if (
+				coverage &&
+				config.capabilities.canManageTerms &&
+				coverage.meta?.[ config.taxMeta.statusKey ] !== 'trash'
+			) {
+				handleOpenEdit( coverage );
+			}
+			setSearchParams( {}, { replace: true } );
+		} );
+		return () => {
+			cancelled = true;
+		};
 	}, [
 		linkedCoverageId,
-		isFirstLoad,
-		records,
+		config.restBaseUrls.coverages,
 		config.capabilities.canManageTerms,
+		config.taxMeta.statusKey,
 		handleOpenEdit,
 		setSearchParams,
 	] );

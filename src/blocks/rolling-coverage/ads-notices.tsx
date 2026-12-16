@@ -15,6 +15,7 @@ import type { ReactNode } from 'react';
  */
 import {
 	ADMIN_URL,
+	CAN_MANAGE_COVERAGES,
 	NEWSPACK_ADS_PLACEMENTS_URL,
 	NEWSPACK_ADS_PLACEMENT_READY,
 } from './config';
@@ -59,7 +60,7 @@ export function AdsNotices( {
 					{ NEWSPACK_ADS_PLACEMENTS_URL ? (
 						<>
 							{ __(
-								'To show ads, enable the Rolling Coverage: Entry placement in Newspack Ads and choose an ad unit.',
+								'To show ads, enable the Rolling Coverage: Entry placement in Newspack Ads and choose an ad unit. Then reload this page.',
 								'newspack-rolling-coverage'
 							) }{ ' ' }
 							<ExternalLink href={ NEWSPACK_ADS_PLACEMENTS_URL }>
@@ -79,21 +80,33 @@ export function AdsNotices( {
 			) }
 			{ isCoverageWithoutAds && (
 				<Warning>
-					{ __(
-						'Ads are disabled for this liveblog everywhere it appears. To show ads, set Advertising to Enabled in the liveblog’s settings.',
-						'newspack-rolling-coverage'
-					) }{ ' ' }
-					<ExternalLink
-						href={ `${ ADMIN_URL }admin.php?page=rolling-coverage#/coverages?edit=${ coverageId }` }
-					>
-						{ __( 'Edit liveblog', 'newspack-rolling-coverage' ) }
-					</ExternalLink>
+					{ CAN_MANAGE_COVERAGES ? (
+						<>
+							{ __(
+								'Ads are disabled for this liveblog everywhere it appears. To show ads, set Advertising to Enabled in the liveblog’s settings.',
+								'newspack-rolling-coverage'
+							) }{ ' ' }
+							<ExternalLink
+								href={ `${ ADMIN_URL }admin.php?page=rolling-coverage#/coverages?edit=${ coverageId }` }
+							>
+								{ __(
+									'Edit liveblog',
+									'newspack-rolling-coverage'
+								) }
+							</ExternalLink>
+						</>
+					) : (
+						__(
+							'Ads are disabled for this liveblog everywhere it appears. An editor or administrator can change this in the liveblog’s settings.',
+							'newspack-rolling-coverage'
+						)
+					) }
 				</Warning>
 			) }
 			{ isWithoutAds && (
 				<Warning>
 					{ __(
-						'Ads are turned off for this post or page. To show ads, open its settings in this sidebar and change Newspack Ads Settings.',
+						'Ads are turned off for this post or page. To show ads, change its Newspack Ads Settings.',
 						'newspack-rolling-coverage'
 					) }
 				</Warning>

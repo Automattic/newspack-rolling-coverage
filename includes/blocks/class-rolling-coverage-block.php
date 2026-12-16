@@ -1339,6 +1339,7 @@ class Rolling_Coverage_Block {
 					'adminUrl'                    => esc_url_raw( admin_url() ),
 					'isBlockTheme'                => wp_is_block_theme(),
 					'canEditThemeOptions'         => current_user_can( 'edit_theme_options' ),
+					'canManageCoverages'          => current_user_can( 'manage_categories' ),
 					'layoutCategoryId'            => Layout::get_pattern_category_id(),
 					'entryPostType'               => Post_Type::CPT_SLUG,
 					'entryPlural'                 => Entry_Name::word( 2 ),

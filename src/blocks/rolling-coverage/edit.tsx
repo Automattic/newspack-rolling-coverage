@@ -2261,6 +2261,28 @@ export default function Edit( {
 	}, [ coverageId ] );
 
 	const coverageAdsDisabled = currentCoverage?.adsDisabled ?? false;
+
+	// The notice about disabled ads links to the liveblog's settings in a new
+	// tab, so check again when the editor comes back from there.
+	useEffect( () => {
+		if ( ! coverageAdsDisabled ) {
+			return;
+		}
+		let cancelled = false;
+		const checkAgain = () => {
+			getCoverage( coverageId ).then( ( coverage ) => {
+				if ( ! cancelled && coverage ) {
+					setCurrentCoverage( coverage );
+				}
+			} );
+		};
+		window.addEventListener( 'focus', checkAgain );
+		return () => {
+			cancelled = true;
+			window.removeEventListener( 'focus', checkAgain );
+		};
+	}, [ coverageAdsDisabled, coverageId ] );
+
 	// Goes on each option too, since the components in WordPress 7.1 ignore it
 	// on the control.
 	const isAdvertisingLocked =

@@ -82,6 +82,7 @@ interface BlockConfig {
 	adminUrl: string;
 	isBlockTheme: boolean;
 	canEditThemeOptions: boolean;
+	canManageCoverages: boolean;
 	layoutCategoryId: number;
 	entryPostType: string;
 	entryPlural: string;

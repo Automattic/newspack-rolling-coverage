@@ -74,12 +74,20 @@ class Test_Ads extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * The Placements screen comes with the Newspack plugin, so there's no link
-	 * to it without that plugin.
+	 * The Placements screen comes with the Newspack plugin and is for
+	 * administrators, so nobody else gets a link to it.
 	 */
-	public function test_no_placements_link_without_the_newspack_plugin() {
+	public function test_placements_link_needs_the_newspack_plugin_and_an_administrator() {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
 
-		$this->assertSame( '', Ads::get_placements_url() );
+		$this->assertSame( '', Ads::get_placements_url(), 'Without the Newspack plugin.' );
+
+		require_once __DIR__ . '/mocks/class-wizards.php';
+
+		$this->assertSame( admin_url( 'admin.php?page=newspack-ads-display-ads#/placements' ), Ads::get_placements_url() );
+
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+
+		$this->assertSame( '', Ads::get_placements_url(), 'An editor cannot open the screen.' );
 	}
 }
