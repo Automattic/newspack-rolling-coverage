@@ -36,6 +36,23 @@ class Ads {
 	 */
 	public static function init() {
 		add_action( 'init', [ __CLASS__, 'register_placement' ], 9 );
+		add_filter( 'scaip_whether_insert', [ __CLASS__, 'keep_inserted_ads_out_of_entries' ] );
+	}
+
+	/**
+	 * Keeps Super Cool Ad Inserter from adding ads inside a feed's entries.
+	 *
+	 * The plugin adds ads to every `the_content` that runs while a single
+	 * post's page is in the loop, judging by the page's post. Entries run
+	 * through `the_content` inside that post's own content, so each entry
+	 * would get a post's worth of ads, whatever the feed's, the coverage's or
+	 * the post's ad settings say. The post's own content keeps its ads.
+	 *
+	 * @param bool $whether_insert Whether the plugin should add its ads.
+	 * @return bool False while an entry renders, the given value otherwise.
+	 */
+	public static function keep_inserted_ads_out_of_entries( $whether_insert ) {
+		return Rolling_Coverage_Block::is_rendering_entry() ? false : $whether_insert;
 	}
 
 	/**
