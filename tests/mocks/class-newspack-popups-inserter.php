@@ -9,8 +9,9 @@ if ( ! class_exists( 'Newspack_Popups_Inserter' ) ) {
 	/**
 	 * How Campaigns adds prompts to a single post's page: to the first
 	 * `the_content` that runs in the loop, and then no more. The real one
-	 * places them by the length of the content; this one adds a single prompt
-	 * to the start.
+	 * also needs prompts picked for the page and content that still starts
+	 * like the post's, and places prompts by the length of the content. This
+	 * one adds a single prompt to the start.
 	 */
 	class Newspack_Popups_Inserter {
 

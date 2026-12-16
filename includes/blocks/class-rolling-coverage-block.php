@@ -372,13 +372,17 @@ class Rolling_Coverage_Block {
 	 *   fills the first placeholder on the page. The feed's first entry,
 	 *   usually the pinned one, would show the host post's related posts, and
 	 *   the post's own placeholder would stay empty.
-	 * - Newspack Campaigns adds the page's prompts to the first `the_content`
-	 *   it can, and then stops. Where the feed renders before the post's
-	 *   content, as in a block theme's template, the first entry would use up
-	 *   that turn, and the post would get no prompts.
+	 * - Newspack Campaigns adds the page's inline prompts to one
+	 *   `the_content`, and then stops. Where the feed renders before the
+	 *   post's content, as in a block theme's template, the first entry would
+	 *   use up that turn, and the post would get no inline prompts.
+	 * - Newspack's Collections adds the notice that a post is part of a
+	 *   collection the same way, so the first entry would show the post's.
 	 *
 	 * The callbacks are found on the hook, so the feed only reads what the
-	 * plugins hooked and never constructs them itself.
+	 * plugins hooked and never constructs them itself. They go back in the
+	 * order they were in, which Campaigns needs: it skips content that
+	 * Collections has already changed.
 	 *
 	 * @return callable Puts the held-back callbacks back.
 	 */
@@ -398,6 +402,7 @@ class Rolling_Coverage_Block {
 				if (
 					( $function[0] instanceof \Jetpack_RelatedPosts && 'filter_add_target_to_dom' === $function[1] )
 					|| ( $function[0] instanceof \Newspack_Popups_Inserter && 'insert_popups_in_content' === $function[1] )
+					|| [ 'Newspack\Collections\Content_Inserter', 'maybe_insert_collection_indicators' ] === $function
 				) {
 					$held_back[] = [ $function, $priority, $callback['accepted_args'] ];
 				}

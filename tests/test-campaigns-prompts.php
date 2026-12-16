@@ -1,6 +1,7 @@
 <?php
 /**
- * Tests that Newspack Campaigns' prompts stay with the post holding the feed.
+ * Tests that what Newspack Campaigns and Collections add to a post stays with
+ * the post holding the feed.
  *
  * @package Newspack_Rolling_Coverage
  */
@@ -10,6 +11,7 @@
  * `the_content` it can, and then stops. The feed runs each entry's content
  * through `the_content` too, so a feed that renders before the post's
  * content, as in a block theme's template, would use up the post's turn.
+ * Collections adds its notice the same way.
  */
 class Test_Campaigns_Prompts extends Rolling_Coverage_TestCase {
 
@@ -19,6 +21,7 @@ class Test_Campaigns_Prompts extends Rolling_Coverage_TestCase {
 	public function set_up() {
 		parent::set_up();
 		require_once __DIR__ . '/mocks/class-newspack-popups-inserter.php';
+		require_once __DIR__ . '/mocks/class-content-inserter.php';
 		$this->register_feed_block();
 	}
 
@@ -77,5 +80,19 @@ class Test_Campaigns_Prompts extends Rolling_Coverage_TestCase {
 		$this->assertSame( 2, substr_count( $html, 'Entry text' ), "The feed should show both entries' content." );
 		$this->assertSame( 1, substr_count( $html, 'Prompt ' ), 'The page should get one prompt.' );
 		$this->assertLessThan( strpos( $html, '<article' ), strpos( $html, "Prompt $post_id" ), 'The prompt should belong to the post.' );
+	}
+
+	/**
+	 * A feed that renders before the post's content leaves the post its
+	 * collection notice, and leaves Campaigns running before Collections.
+	 */
+	public function test_a_feed_before_the_post_leaves_it_the_collection_notice() {
+		$post_id = $this->open_post( 'Post text' );
+		\Newspack\Collections\Content_Inserter::start();
+		$feed = do_blocks( self::feed() );
+		$html = apply_filters( 'the_content', get_the_content() );
+
+		$this->assertStringNotContainsString( 'In a collection', $feed, 'No entry should get the notice.' );
+		$this->assertStringContainsString( "In a collection, after Campaigns: $post_id", $html, 'The post should get its notice, after its prompt.' );
 	}
 }
