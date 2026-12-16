@@ -1,7 +1,8 @@
 /**
  * Hides the space of a Google Ad Manager slot that shows no ad, for the slots
- * the feed adds after the page has loaded. Newspack Ads does this for the
- * slots it defines, and ignores these.
+ * the feed adds after the page has loaded. Newspack Ads handles only the slots
+ * it defines. Unlike Newspack Ads, which keeps the space of a fixed-height ad
+ * that was in view, this closes every empty slot.
  */
 
 type RenderEvent = {
@@ -50,7 +51,8 @@ function onRenderEnded( event: RenderEvent ): void {
 
 	toggleWrapper( container, ! event.isEmpty );
 
-	const isFluidAd = ! event.size || Number( event.size[ 0 ] ) === 0;
+	const isFluidAd =
+		! event.size || event.size === 'fluid' || event.size[ 0 ] === 0;
 
 	if ( ! event.isEmpty && watched.get( id ) && isFluidAd ) {
 		container
@@ -86,13 +88,14 @@ export function hideWhenEmpty(
 	}
 
 	const container = document.getElementById( containerId );
-	const hasSize =
-		isFluid ||
-		Object.keys( sizeMap ).some(
-			( width ) => parseInt( width, 10 ) <= window.innerWidth
-		);
+	// Google uses only the widest entry that fits, even when it lists no sizes.
+	const widestFit = Math.max(
+		...Object.keys( sizeMap )
+			.map( Number )
+			.filter( ( width ) => width <= window.innerWidth )
+	);
 
-	if ( container && ! hasSize ) {
+	if ( container && ! isFluid && ! sizeMap[ widestFit ]?.length ) {
 		toggleWrapper( container, false );
 	}
 }

@@ -27,11 +27,11 @@ function addAd( id: string ): HTMLElement {
 /**
  * Sends Google's render event for a slot.
  *
- * @param {string}          id   The slot's container ID.
- * @param {number[] | null} size The ad's size, or null for an empty slot.
+ * @param {string}                   id   The slot's container ID.
+ * @param {number[] | string | null} size The ad's size, or null for an empty slot.
  * @return {void}
  */
-function rendered( id: string, size: number[] | null ): void {
+function rendered( id: string, size: number[] | string | null ): void {
 	listeners.forEach( ( listener ) =>
 		listener( {
 			slot: { getSlotElementId: () => id },
@@ -72,13 +72,24 @@ test( 'a slot with no size that fits is hidden without waiting', () => {
 	expect( wrapper.style.display ).toBe( 'none' );
 } );
 
-test( 'a fluid slot waits for its ad, then fills its container', () => {
-	const wrapper = addAd( 'slot-fluid' );
+test( 'the widest size entry that fits decides, as for Google', () => {
+	const wrapper = addAd( 'slot-off-on-desktop' );
 
-	hideWhenEmpty( 'slot-fluid', true, {} );
+	hideWhenEmpty( 'slot-off-on-desktop', false, { ...sizeMap, 1000: [] } );
+	expect( wrapper.style.display ).toBe( 'none' );
+} );
+
+test.each( [
+	[ 'zeros', [ 0, 0 ] ],
+	[ 'a name', 'fluid' ],
+] )( 'a fluid ad sized as %s fills its container', ( name, size ) => {
+	const id = `slot-fluid-${ name }`;
+	const wrapper = addAd( id );
+
+	hideWhenEmpty( id, true, {} );
 	expect( wrapper.style.display ).toBe( '' );
 
-	rendered( 'slot-fluid', [ 0, 0 ] );
+	rendered( id, size );
 	expect( wrapper.querySelector( 'iframe' )?.style.width ).toBe( '100%' );
 } );
 
