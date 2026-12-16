@@ -36,6 +36,43 @@ class Ads {
 	 */
 	public static function init() {
 		add_action( 'init', [ __CLASS__, 'register_placement' ], 9 );
+		add_filter( 'render_block_newspack-rolling-coverage/rolling-coverage', [ __CLASS__, 'hide_feed_paragraphs' ], PHP_INT_MAX );
+		// Right after Broadstreet adds its ads, at priority 20.
+		add_filter( 'the_content', [ __CLASS__, 'restore_feed_paragraphs' ], 21 );
+	}
+
+	/**
+	 * Keeps Broadstreet from placing the host post's own ads inside the feed.
+	 *
+	 * Broadstreet places its in-content ads by splitting the post's content at
+	 * each `</p>`, so it would count the feed's paragraphs as the post's and
+	 * could put an ad inside an entry. A space before the closing bracket keeps
+	 * the tag valid HTML that Broadstreet doesn't match, until
+	 * restore_feed_paragraphs() takes it out.
+	 *
+	 * @param string $block_content Rendered feed.
+	 * @return string
+	 */
+	public static function hide_feed_paragraphs( $block_content ) {
+		if ( ! class_exists( 'Broadstreet_Core', false ) || ! is_single() || ! doing_filter( 'the_content' ) ) {
+			return $block_content;
+		}
+
+		return str_replace( '</p>', '</p >', $block_content );
+	}
+
+	/**
+	 * Puts back the closing tags hide_feed_paragraphs() changed.
+	 *
+	 * @param string $content Post content.
+	 * @return string
+	 */
+	public static function restore_feed_paragraphs( $content ) {
+		if ( ! class_exists( 'Broadstreet_Core', false ) ) {
+			return $content;
+		}
+
+		return str_replace( '</p >', '</p>', $content );
 	}
 
 	/**

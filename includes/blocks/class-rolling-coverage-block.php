@@ -349,45 +349,65 @@ class Rolling_Coverage_Block {
 	 */
 	public static function render_as_entry( callable $render ): string {
 		++self::$entry_render_depth;
-		$restore_related_posts = self::hold_back_related_posts();
+		$restore_callbacks = self::hold_back_page_callbacks();
 
 		try {
 			return (string) $render();
 		} finally {
-			$restore_related_posts();
+			$restore_callbacks();
 			--self::$entry_render_depth;
 		}
 	}
 
 	/**
-	 * Keeps Jetpack's Related Posts out of the entry about to render, and
-	 * returns what puts it back.
+	 * Keeps what plugins add once per page out of the entry about to render,
+	 * and returns what puts it back.
 	 *
-	 * On a classic theme, Jetpack adds its Related Posts placeholder to every
-	 * `the_content` on a single post's page, whichever post the content is
-	 * for, and its script fills the first placeholder on the page. Entries run
-	 * through `the_content` inside the host post's content, so without this
-	 * the feed's first entry, usually the pinned one, shows the host post's
-	 * related posts, and the post's own placeholder stays empty.
+	 * Some plugins add to every `the_content` on a single post's page,
+	 * whichever post the content is for. Entries run through `the_content`
+	 * inside the host post's content, so each entry would get the additions
+	 * too:
 	 *
-	 * The callback is found on the hook rather than through
-	 * Jetpack_RelatedPosts::init(), so the feed only reads what Jetpack
-	 * hooked and never constructs the module itself.
+	 * - Jetpack adds its Related Posts placeholder on a classic theme, and its
+	 *   script fills the first one on the page. The feed's first entry, usually
+	 *   the pinned one, would show the host post's related posts, and the
+	 *   post's own placeholder would stay empty.
+	 * - Broadstreet adds its ads above, below and between the paragraphs, so
+	 *   each entry would get a post's worth, whatever the feed's ad settings
+	 *   say. Elsewhere its callback only fills in macros, so it stays.
+	 *
+	 * The callbacks are found on the hook rather than through the plugins, so
+	 * the feed only reads what they hooked and never constructs them itself.
 	 *
 	 * @return callable Puts the held-back callbacks back.
 	 */
-	private static function hold_back_related_posts(): callable {
+	private static function hold_back_page_callbacks(): callable {
 		global $wp_filter;
 
 		$held_back = [];
+		$methods   = [];
 
-		if ( isset( $wp_filter['the_content'] ) && class_exists( 'Jetpack_RelatedPosts', false ) ) {
+		if ( class_exists( 'Jetpack_RelatedPosts', false ) ) {
+			$methods['Jetpack_RelatedPosts'] = 'filter_add_target_to_dom';
+		}
+
+		if ( class_exists( 'Broadstreet_Core', false ) && is_single() ) {
+			$methods['Broadstreet_Core'] = 'addAdsContent';
+		}
+
+		if ( $methods && isset( $wp_filter['the_content'] ) ) {
 			foreach ( $wp_filter['the_content']->callbacks as $priority => $callbacks ) {
 				foreach ( $callbacks as $callback ) {
 					$function = $callback['function'];
 
-					if ( is_array( $function ) && $function[0] instanceof \Jetpack_RelatedPosts && 'filter_add_target_to_dom' === $function[1] ) {
-						$held_back[] = [ $function, $priority, $callback['accepted_args'] ];
+					if ( ! is_array( $function ) ) {
+						continue;
+					}
+
+					foreach ( $methods as $class => $method ) {
+						if ( $function[0] instanceof $class && $method === $function[1] ) {
+							$held_back[] = [ $function, $priority, $callback['accepted_args'] ];
+						}
 					}
 				}
 			}

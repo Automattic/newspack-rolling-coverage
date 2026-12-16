@@ -105,7 +105,7 @@ See [Share and Read more](../src/blocks/rolling-coverage/DEVELOPMENT.md#share-an
 
 ### Advertising
 
-When [Newspack Ads](https://github.com/Automattic/newspack-ads) is active, Rolling Coverage registers a `rolling_coverage_entry` placement and inserts ad units between entries at the configured interval. Ads can be disabled per coverage and are capped in the initial render and load-more backlog (`INITIAL_AD_CAP`); polled ads advance a separate counter without the cap. Polled and load-more responses include GPT slot data for client-side rendering. For the block's settings, see [Ads](../src/blocks/rolling-coverage/README.md#ads).
+When [Newspack Ads](https://github.com/Automattic/newspack-ads) is active, Rolling Coverage registers a `rolling_coverage_entry` placement and inserts ad units between entries at the configured interval. Ads can be disabled per coverage and are capped in the initial render and load-more backlog (`INITIAL_AD_CAP`); polled ads advance a separate counter without the cap. Polled and load-more responses include GPT slot data for client-side rendering. The Broadstreet plugin's own ads are kept out of the feed. For the block's settings, see [Ads](../src/blocks/rolling-coverage/README.md#ads).
 
 ### AI key takeaways
 
