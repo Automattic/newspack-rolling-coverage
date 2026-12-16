@@ -5690,7 +5690,7 @@ class Rolling_Coverage_Block {
 				$ad_html      = null;
 
 				if ( $ads_enabled && isset( $ad_entry_ids[ $entry->ID ] ) ) {
-					$placement = Ads::render_placement();
+					$placement = Ads::render_placement( self::$host_post_id );
 					if ( $placement['html'] ) {
 						$ad_html = self::place_beside_entries( $placement['html'], $template, $feed_layout );
 						$ad_slot = $placement['slots'][0] ?? null;
@@ -5788,7 +5788,7 @@ class Rolling_Coverage_Block {
 
 			$position = $entry_offset + $entry_index;
 			if ( $ads_enabled && Ads::is_capped_ad_position( $position, $ads_interval ) ) {
-				$placement = Ads::render_placement();
+				$placement = Ads::render_placement( self::$host_post_id );
 				$html     .= self::place_beside_entries( $placement['html'], $template, $feed_layout );
 				$ad_slots  = array_merge( $ad_slots, $placement['slots'] );
 			}
@@ -6074,7 +6074,7 @@ class Rolling_Coverage_Block {
 			// page applies the reply only from a position at or after `since`,
 			// so an entry first published before it is an edit to every page.
 			if ( $ads_enabled && $item['published'] >= $since ) {
-				$placement      = Ads::render_placement();
+				$placement      = Ads::render_placement( self::$host_post_id );
 				$item['adHtml'] = $placement['html'] ? self::place_beside_entries( $placement['html'], $template, $feed_layout ) : null;
 				$item['adSlot'] = $placement['html'] ? ( $placement['slots'][0] ?? null ) : null;
 			}

@@ -88,10 +88,13 @@ class Ads {
 	 * which dispatches to whichever provider (GAM, Broadstreet) is assigned
 	 * and checks that provider is active before rendering anything.
 	 *
+	 * @param int $host_post_id The post the feed shows in, for a request that
+	 *                          isn't that post's page, such as a poll. 0 to go
+	 *                          by the current page.
 	 * @return array{html: string, slots: array[]} Ad HTML and its slot data.
 	 */
-	public static function render_placement() {
-		if ( ! self::is_available() || ! self::can_display() ) {
+	public static function render_placement( int $host_post_id = 0 ) {
+		if ( ! self::is_available() || ! self::can_display( $host_post_id ) ) {
 			return self::empty_result();
 		}
 
@@ -176,13 +179,61 @@ class Ads {
 	/**
 	 * Checks whether the placement can display an ad.
 	 *
+	 * Newspack Ads, and plugins that filter its answer, such as Newspack
+	 * Sponsors, only look for ads turned off on a post when the request is for
+	 * that post's page. A poll or load more request isn't, so for the check
+	 * alone, the main query and the current post are the host post's.
+	 *
+	 * @param int $host_post_id The post the feed shows in, or 0 to go by the
+	 *                          current page.
 	 * @return bool Whether the placement can currently display an ad.
 	 */
-	private static function can_display() {
+	private static function can_display( int $host_post_id = 0 ) {
 		if ( ! self::is_available() ) {
 			return false;
 		}
 
+		$host_post = $host_post_id ? get_post( $host_post_id ) : null;
+
+		if ( ! $host_post ) {
+			return self::is_allowed_on_page();
+		}
+
+		global $post, $wp_query;
+
+		$previous_post  = $post;
+		$previous_query = $wp_query;
+
+		// Filled in by hand, so it costs no query.
+		$host_query                    = new \WP_Query();
+		$host_query->is_singular       = true;
+		$host_query->is_page           = 'page' === $host_post->post_type;
+		$host_query->is_single         = ! $host_query->is_page;
+		$host_query->post              = $host_post;
+		$host_query->posts             = [ $host_post ];
+		$host_query->post_count        = 1;
+		$host_query->queried_object    = $host_post;
+		$host_query->queried_object_id = $host_post->ID;
+
+		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- Put back below.
+		$wp_query = $host_query;
+		$post     = $host_post;
+
+		try {
+			return self::is_allowed_on_page();
+		} finally {
+			$wp_query = $previous_query;
+			$post     = $previous_post;
+		}
+		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
+	}
+
+	/**
+	 * Checks whether Newspack Ads allows the placement on the current page.
+	 *
+	 * @return bool
+	 */
+	private static function is_allowed_on_page() {
 		return \newspack_ads_should_show_ads()
 			&& Placements::can_display_ad_unit( self::PLACEMENT_KEY );
 	}

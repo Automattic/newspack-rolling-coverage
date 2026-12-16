@@ -39,13 +39,14 @@ if ( ! class_exists( Placements::class ) ) {
 		}
 
 		/**
-		 * Whether a placement may show its ad unit.
+		 * Whether a placement may show its ad unit. As in the real one, the
+		 * placements turned off on a post count only on that post's page.
 		 *
 		 * @param string $key Placement key.
 		 * @return bool
 		 */
-		public static function can_display_ad_unit( $key ) { // phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable
-			return true;
+		public static function can_display_ad_unit( $key ) {
+			return ! is_singular() || ! in_array( $key, (array) get_post_meta( get_the_ID(), 'newspack_ads_suppress_ads_placements', true ), true );
 		}
 	}
 }
