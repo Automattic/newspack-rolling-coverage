@@ -34,6 +34,7 @@ import {
 	allowsOverflowReload,
 	OVERFLOW_RELOAD_RETRY_MS,
 } from './overflow-reload';
+import { hideWhenEmpty } from './ad-slots';
 import { NewEntryMarks } from './new-entry-marks';
 import { carryArrival, openSpace, stopArrivalFade } from './entry-arrival';
 import { idsNewerThan, newIdsInReplace } from './new-entry-ids';
@@ -3284,6 +3285,7 @@ function initBlock( root: HTMLElement, newSince?: NewSince ): void {
 				mapping.addSize( [ 0, 0 ], baseSizes );
 				slot.defineSizeMapping( mapping.build() );
 
+				hideWhenEmpty( adSlot.containerId, adSlot.fluid, sizeMap );
 				window.googletag.display( adSlot.containerId );
 
 				// Refresh the slot explicitly when initial load is disabled.
