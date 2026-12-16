@@ -10,7 +10,9 @@ if ( ! function_exists( 'scaip_maybe_insert_shortcode' ) ) {
 	 * When the plugin adds ads, as of 0.7.12: to every `the_content` that runs
 	 * in the main query's loop on a single post's page, judging by the page's
 	 * post, unless its filter says no. The real one counts blocks to place
-	 * them; this one adds a single ad to the end.
+	 * them; this one adds a single ad to the end. The real one also skips a
+	 * post set to get no inserted ads, and content that already holds an
+	 * `[ad]` or `[scaip]` shortcode.
 	 *
 	 * @param string $content Content.
 	 * @return string

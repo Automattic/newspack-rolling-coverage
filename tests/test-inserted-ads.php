@@ -43,24 +43,50 @@ class Test_Inserted_Ads extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * The entries get no inserted ad, and the post holding the feed keeps its
-	 * own, after the feed.
+	 * Render the content of a post holding a feed of two entries.
+	 *
+	 * @return string The post's rendered content.
 	 */
-	public function test_only_the_post_gets_inserted_ads() {
+	private function render_post_with_feed(): string {
 		$coverage_id = self::create_coverage();
 
 		for ( $i = 0; $i < 2; $i++ ) {
 			self::create_entry( $coverage_id, [ 'post_content' => '<!-- wp:paragraph --><p>Entry text</p><!-- /wp:paragraph -->' ] );
 		}
 
-		$html = $this->render_post(
+		return $this->render_post(
 			'<!-- wp:paragraph --><p>Post text</p><!-- /wp:paragraph -->'
 			. '<!-- wp:newspack-rolling-coverage/rolling-coverage {"coverageId":' . $coverage_id . '} --><!-- wp:post-content /--><!-- /wp:newspack-rolling-coverage/rolling-coverage -->'
 		);
+	}
 
+	/**
+	 * Check that a post's only inserted ad is its own, after the feed.
+	 *
+	 * @param string $html The post's rendered content.
+	 */
+	private function assert_only_the_post_has_an_inserted_ad( string $html ) {
 		$this->assertSame( 2, substr_count( $html, 'Entry text' ), "The feed should show both entries' content." );
 		$this->assertSame( 1, substr_count( $html, self::INSERTED_AD ), 'Only the post should get an inserted ad.' );
 		$this->assertGreaterThan( strrpos( $html, '</article>' ), strpos( $html, self::INSERTED_AD ), 'The inserted ad should follow the feed.' );
+	}
+
+	/**
+	 * The entries get no inserted ad, and the post holding the feed keeps its
+	 * own, after the feed.
+	 */
+	public function test_only_the_post_gets_inserted_ads() {
+		$this->assert_only_the_post_has_an_inserted_ad( $this->render_post_with_feed() );
+	}
+
+	/**
+	 * A site's own callback that turns inserted ads on for the post, whatever
+	 * the value it is given, doesn't turn them on inside its entries.
+	 */
+	public function test_a_site_cannot_turn_inserted_ads_on_inside_entries() {
+		add_filter( 'scaip_whether_insert', '__return_true', 20 );
+
+		$this->assert_only_the_post_has_an_inserted_ad( $this->render_post_with_feed() );
 	}
 
 	/**

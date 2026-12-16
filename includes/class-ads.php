@@ -36,7 +36,8 @@ class Ads {
 	 */
 	public static function init() {
 		add_action( 'init', [ __CLASS__, 'register_placement' ], 9 );
-		add_filter( 'scaip_whether_insert', [ __CLASS__, 'keep_inserted_ads_out_of_entries' ] );
+		// Last, so a site's own callback can't turn the ads back on inside entries.
+		add_filter( 'scaip_whether_insert', [ __CLASS__, 'keep_inserted_ads_out_of_entries' ], PHP_INT_MAX );
 	}
 
 	/**
@@ -45,8 +46,9 @@ class Ads {
 	 * The plugin adds ads to every `the_content` that runs while a single
 	 * post's page is in the loop, judging by the page's post. Entries run
 	 * through `the_content` inside that post's own content, so each entry
-	 * would get a post's worth of ads, whatever the feed's, the coverage's or
-	 * the post's ad settings say. The post's own content keeps its ads.
+	 * would get a post's worth of ads, whatever the feed's and the coverage's
+	 * ad settings, or the post's in Newspack Ads, say. The post's own content
+	 * keeps its ads.
 	 *
 	 * @param bool $whether_insert Whether the plugin should add its ads.
 	 * @return bool False while an entry renders, the given value otherwise.
