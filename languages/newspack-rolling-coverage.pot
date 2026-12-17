@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-16T20:09:07+00:00\n"
+"POT-Creation-Date: 2026-12-17T18:16:21+00:00\n"
 "Project-Id-Version: Newspack Rolling Coverage 0.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/newspack-rolling-coverage\n"
 "X-Domain: newspack-rolling-coverage\n"
@@ -771,11 +771,11 @@ msgstr ""
 msgid "Slack"
 msgstr ""
 
-#: includes/class-ads.php:57
+#: includes/class-ads.php:76
 msgid "Rolling Coverage: Entry"
 msgstr ""
 
-#: includes/class-ads.php:58
+#: includes/class-ads.php:77
 msgid "Appears after entries in a Rolling Coverage feed, at the interval set in the block’s Ads settings."
 msgstr ""
 
