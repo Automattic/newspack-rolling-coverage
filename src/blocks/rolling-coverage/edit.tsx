@@ -2257,6 +2257,9 @@ export default function Edit( {
 	}, [ coverageId ] );
 
 	const coverageAdsDisabled = currentCoverage?.adsDisabled ?? false;
+	// Goes on each option too, since the components in WordPress 7.1 ignore it
+	// on the control.
+	const isAdvertisingLocked = coverageAdsDisabled || latestOnly;
 	const isAllUpdatesLinkMissing =
 		!! currentCoverage &&
 		coverageLoadedFor === coverageId &&
@@ -3251,7 +3254,7 @@ export default function Edit( {
 											)
 								}
 								value={ enableAds ? 'enabled' : 'disabled' }
-								disabled={ coverageAdsDisabled || latestOnly }
+								disabled={ isAdvertisingLocked }
 								onChange={ ( value ) =>
 									setAttributes( {
 										enableAds: value === 'enabled',
@@ -3260,6 +3263,7 @@ export default function Edit( {
 							>
 								<ToggleGroupControlOption
 									value="enabled"
+									disabled={ isAdvertisingLocked }
 									label={ _x(
 										'Enabled',
 										'advertising',
@@ -3275,6 +3279,7 @@ export default function Edit( {
 								/>
 								<ToggleGroupControlOption
 									value="disabled"
+									disabled={ isAdvertisingLocked }
 									label={ _x(
 										'Disabled',
 										'advertising',
