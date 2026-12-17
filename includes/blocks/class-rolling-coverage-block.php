@@ -247,6 +247,14 @@ class Rolling_Coverage_Block {
 	private static $host_post_id = 0;
 
 	/**
+	 * The host post whose ad settings apply to the entries get_entries()
+	 * answers with; 0 when the feed isn't on that post's own page.
+	 *
+	 * @var int
+	 */
+	private static $ads_host_post_id = 0;
+
+	/**
 	 * Whether the feed rendering right now is capped. It shows only a few
 	 * entries, so Social_Sharing::get_entry_share_url() sends readers to the
 	 * coverage's page rather than back to the page holding the feed.
@@ -1827,6 +1835,10 @@ class Rolling_Coverage_Block {
 			}
 		}
 
+		if ( self::is_on_host_page() ) {
+			$wrapper_data['data-on-host-page'] = '1';
+		}
+
 		if ( $is_capped ) {
 			$wrapper_data['data-latest'] = $latest_count;
 		}
@@ -1856,7 +1868,7 @@ class Rolling_Coverage_Block {
 			// feeds share links, which lite entries don't carry, and a lite
 			// request's global post isn't the host.
 			$wrapper_data['data-lite'] = '1';
-			unset( $wrapper_data['data-host-post-id'] );
+			unset( $wrapper_data['data-host-post-id'], $wrapper_data['data-on-host-page'] );
 		}
 
 		// Polls carry the minimum too; the page has it so a first poll that fails still waits.
@@ -2334,7 +2346,7 @@ class Rolling_Coverage_Block {
 			return '/' . ltrim( (string) wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ), '/' );
 		}
 
-		if ( $host_url && is_singular() && get_queried_object_id() === self::$host_post_id ) {
+		if ( $host_url && self::is_on_host_page() ) {
 			return $host_url;
 		}
 
@@ -5111,6 +5123,16 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
+	 * Whether the feed is on its host post's own page. Elsewhere, such as in
+	 * a homepage widget, the host post is one the page lists.
+	 *
+	 * @return bool
+	 */
+	private static function is_on_host_page(): bool {
+		return self::$host_post_id && is_singular() && get_queried_object_id() === self::$host_post_id;
+	}
+
+	/**
 	 * Whether the feed rendering right now is capped.
 	 *
 	 * @return bool
@@ -5283,6 +5305,11 @@ class Rolling_Coverage_Block {
 					],
 					'host_post_id' => [
 						'type' => 'integer',
+					],
+					'on_host_page' => [
+						'description' => __( 'Whether the feed is on the page of the post in host_post_id, so that post\'s ad settings apply.', 'newspack-rolling-coverage' ),
+						'type'        => 'boolean',
+						'default'     => false,
 					],
 					'entry_offset' => [
 						'type'    => 'integer',
@@ -5576,6 +5603,8 @@ class Rolling_Coverage_Block {
 			self::$host_post_id = 0;
 		}
 
+		self::$ads_host_post_id = rest_sanitize_boolean( $params['on_host_page'] ?? false ) ? self::$host_post_id : 0;
+
 		if ( ! term_exists( $term_id, Taxonomy::TAXONOMY_SLUG ) ) {
 			return new WP_Error(
 				'rolling_coverage_coverage_not_found',
@@ -5727,7 +5756,7 @@ class Rolling_Coverage_Block {
 				$ad_html      = null;
 
 				if ( $ads_enabled && isset( $ad_entry_ids[ $entry->ID ] ) ) {
-					$placement = Ads::render_placement();
+					$placement = Ads::render_placement( self::$ads_host_post_id );
 					if ( $placement['html'] ) {
 						$ad_html = self::place_beside_entries( $placement['html'], $template, $feed_layout );
 						$ad_slot = $placement['slots'][0] ?? null;
@@ -5825,7 +5854,7 @@ class Rolling_Coverage_Block {
 
 			$position = $entry_offset + $entry_index;
 			if ( $ads_enabled && Ads::is_capped_ad_position( $position, $ads_interval ) ) {
-				$placement = Ads::render_placement();
+				$placement = Ads::render_placement( self::$ads_host_post_id );
 				$html     .= self::place_beside_entries( $placement['html'], $template, $feed_layout );
 				$ad_slots  = array_merge( $ad_slots, $placement['slots'] );
 			}
@@ -6111,7 +6140,7 @@ class Rolling_Coverage_Block {
 			// page applies the reply only from a position at or after `since`,
 			// so an entry first published before it is an edit to every page.
 			if ( $ads_enabled && $item['published'] >= $since ) {
-				$placement      = Ads::render_placement();
+				$placement      = Ads::render_placement( self::$ads_host_post_id );
 				$item['adHtml'] = $placement['html'] ? self::place_beside_entries( $placement['html'], $template, $feed_layout ) : null;
 				$item['adSlot'] = $placement['html'] ? ( $placement['slots'][0] ?? null ) : null;
 			}

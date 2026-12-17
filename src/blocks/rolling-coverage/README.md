@@ -114,6 +114,8 @@ Appears when Newspack Ads is active.
 
 Ads need the Rolling Coverage: Entry placement enabled in Newspack Ads, and ads enabled in the liveblog's own settings. The panel tells you when either is missing.
 
+Ads turned off for a post in Newspack Ads are off in a feed on it too, including in entries that arrive while the page is open and older entries readers load.
+
 Ads don't appear where the post shows in an RSS feed, including feeds that news apps read. Feed readers can't load them, and apps place their own.
 
 Super Cool Ad Inserter adds no ads inside entries. It still adds them to the rest of the post, around the feed.
