@@ -247,8 +247,8 @@ class Rolling_Coverage_Block {
 	private static $host_post_id = 0;
 
 	/**
-	 * The host post whose ad settings apply to the entries get_entries()
-	 * answers with; 0 when the feed isn't on that post's own page.
+	 * The host post whose ad settings and ad targeting apply to the entries
+	 * get_entries() answers with; 0 when the feed isn't on that post's own page.
 	 *
 	 * @var int
 	 */
@@ -5270,7 +5270,7 @@ class Rolling_Coverage_Block {
 						'type' => 'integer',
 					],
 					'on_host_page' => [
-						'description' => __( 'Whether the feed is on the page of the post in host_post_id, so that post\'s ad settings apply.', 'newspack-rolling-coverage' ),
+						'description' => __( 'Whether the feed is on the page of the post in host_post_id, so that post\'s ad settings and ad targeting apply.', 'newspack-rolling-coverage' ),
 						'type'        => 'boolean',
 						'default'     => false,
 					],

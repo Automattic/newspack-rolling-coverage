@@ -20,5 +20,7 @@ if ( ! function_exists( 'newspack_ads_should_show_ads' ) ) {
 	}
 }
 
+require_once __DIR__ . '/newspack-ads/class-gam-model.php';
 require_once __DIR__ . '/newspack-ads/class-placements.php';
 require_once __DIR__ . '/newspack-ads/class-providers.php';
+require_once __DIR__ . '/newspack-ads/class-settings.php';
