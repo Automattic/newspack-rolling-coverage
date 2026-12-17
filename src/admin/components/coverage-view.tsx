@@ -1,8 +1,8 @@
 /**
  * External dependencies
  */
-import { useNavigate, useOutletContext } from 'react-router';
-import { useState, useCallback, useMemo } from '@wordpress/element';
+import { useNavigate, useOutletContext, useSearchParams } from 'react-router';
+import { useState, useCallback, useEffect, useMemo } from '@wordpress/element';
 import { Button } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import type { View } from '@wordpress/dataviews';
@@ -13,6 +13,7 @@ import { filterSortAndPaginate } from '@wordpress/dataviews/wp';
  */
 import { ErrorNotice } from '../shared/error-notice';
 import { useCoverages } from '../hooks/useCoverages';
+import { getCoverage } from '../utils/coverage-api';
 import { DataViewsWrapper } from './data-views-wrapper';
 import { CoverageDrawer } from './coverage-drawer';
 import { SlackConnectionDrawer } from './slack-connection-drawer';
@@ -192,6 +193,47 @@ function CoverageView() {
 		setEditingCoverage( coverage );
 		setIsDrawerOpen( true );
 	}, [] );
+
+	// A link from the block editor (`#/coverages?edit=<id>`) opens that
+	// liveblog's settings. The ID then leaves the URL, so a reload or going
+	// back doesn't open them again.
+	const [ searchParams, setSearchParams ] = useSearchParams();
+	const linkedCoverageId = Number( searchParams.get( 'edit' ) );
+	useEffect( () => {
+		if ( ! linkedCoverageId ) {
+			return;
+		}
+		// Prevents opening the drawer if the component is unmounted.
+		let cancelled = false;
+		getCoverage(
+			config.restBaseUrls.coverages,
+			linkedCoverageId,
+			config.capabilities.canManageTerms
+		).then( ( coverage ) => {
+			if ( cancelled ) {
+				return;
+			}
+			// The same coverages the row's Edit action opens.
+			if (
+				coverage &&
+				config.capabilities.canManageTerms &&
+				coverage.meta?.[ config.taxMeta.statusKey ] !== 'trash'
+			) {
+				handleOpenEdit( coverage );
+			}
+			setSearchParams( {}, { replace: true } );
+		} );
+		return () => {
+			cancelled = true;
+		};
+	}, [
+		linkedCoverageId,
+		config.restBaseUrls.coverages,
+		config.capabilities.canManageTerms,
+		config.taxMeta.statusKey,
+		handleOpenEdit,
+		setSearchParams,
+	] );
 
 	const handleCloseDrawer = useCallback( () => {
 		setIsDrawerOpen( false );

@@ -142,6 +142,30 @@ class Ads {
 	}
 
 	/**
+	 * Checks whether the placement is enabled and has an ad unit. Without both,
+	 * it shows nothing.
+	 *
+	 * @return bool Whether the placement is ready to show ads.
+	 */
+	public static function is_placement_ready() {
+		return self::is_placement_enabled() && ! empty( self::get_placement_data()['ad_unit'] );
+	}
+
+	/**
+	 * The screen where the placement is set up, which comes with the Newspack
+	 * plugin and is for administrators.
+	 *
+	 * @return string URL, or an empty string when the user can't open it.
+	 */
+	public static function get_placements_url() {
+		if ( ! class_exists( 'Newspack\Wizards' ) || ! current_user_can( 'manage_options' ) ) {
+			return '';
+		}
+
+		return admin_url( 'admin.php?page=newspack-ads-display-ads#/placements' );
+	}
+
+	/**
 	 * Renders one instance of the rolling coverage feed placement.
 	 *
 	 * Delegates the ad code itself to Providers::render_placement_ad_code(),

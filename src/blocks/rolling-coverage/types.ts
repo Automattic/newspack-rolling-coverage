@@ -75,12 +75,14 @@ interface BlockConfig {
 	aiAvailable: boolean;
 	aiSettingsUrl: string;
 	newspackAdsAvailable: boolean;
-	newspackAdsPlacementEnabled: boolean;
+	newspackAdsPlacementIsReady: boolean;
+	newspackAdsPlacementsUrl: string;
 	layoutIds: Record< BuiltInLayoutSlug, number >;
 	layoutsRestBase: string;
 	adminUrl: string;
 	isBlockTheme: boolean;
 	canEditThemeOptions: boolean;
+	canManageCoverages: boolean;
 	layoutCategoryId: number;
 	entryPostType: string;
 	entryPlural: string;

@@ -64,6 +64,43 @@ class Test_Ads extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * The placement shows ads only once it is enabled and has an ad unit, so
+	 * the editor asks for both.
+	 */
+	public function test_placement_needs_an_ad_unit() {
+		self::enable_ad_placement();
+
+		$this->assertTrue( Ads::is_placement_ready() );
+
+		\Newspack_Ads\Placements::$placements['rolling_coverage_entry']['data']['ad_unit'] = '';
+		$this->assertFalse( Ads::is_placement_ready(), 'Enabled without an ad unit.' );
+
+		\Newspack_Ads\Placements::$placements['rolling_coverage_entry']['data'] = [
+			'enabled' => false,
+			'ad_unit' => 'test-unit',
+		];
+		$this->assertFalse( Ads::is_placement_ready(), 'An ad unit, but not enabled.' );
+	}
+
+	/**
+	 * The Placements screen comes with the Newspack plugin and is for
+	 * administrators, so nobody else gets a link to it.
+	 */
+	public function test_placements_link_needs_the_newspack_plugin_and_an_administrator() {
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+
+		$this->assertSame( '', Ads::get_placements_url(), 'Without the Newspack plugin.' );
+
+		require_once __DIR__ . '/mocks/class-wizards.php';
+
+		$this->assertSame( admin_url( 'admin.php?page=newspack-ads-display-ads#/placements' ), Ads::get_placements_url() );
+
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+
+		$this->assertSame( '', Ads::get_placements_url(), 'An editor cannot open the screen.' );
+	}
+
+	/**
 	 * What a feed brings: on the page, and after it loads, by how each request
 	 * asks for entries.
 	 *
