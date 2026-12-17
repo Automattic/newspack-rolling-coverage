@@ -109,7 +109,7 @@ Appears when Newspack Ads is active.
 
 | Setting | What it does |
 | --- | --- |
-| Advertising | Enabled or Disabled. Shows ads between entries. Not available when Show is set to Latest. |
+| Advertising | Enabled or Disabled. Shows ads between entries. Not available when Show is set to Latest, or when ads are disabled for the liveblog. |
 | Ads interval | Shows an ad after every N entries (4 by default), counting from the top of the feed with pinned entries included. Up to 3 ads appear among the entries that load with the page and the older ones readers load after them: with an interval of 4, after entries 4, 8 and 12, and none further down. New entries that arrive while the page is open keep that spacing, with an ad after every N entries and no limit, however many arrive at once. |
 
 Ads need the Rolling Coverage: Entry placement enabled in Newspack Ads, and ads enabled in the liveblog's own settings. The panel tells you when either is missing.
@@ -117,6 +117,10 @@ Ads need the Rolling Coverage: Entry placement enabled in Newspack Ads, and ads 
 Ads turned off for a post in Newspack Ads are off in a feed on it too, including in entries that arrive while the page is open and older entries readers load. Google Ad Manager ads in those entries use the post's targeting, such as its categories, tags and author.
 
 Ads don't appear where the post shows in an RSS feed, including feeds that news apps read. Feed readers can't load them, and apps place their own.
+
+Super Cool Ad Inserter adds no ads inside entries. It still adds them to the rest of the post, around the feed.
+
+Broadstreet's own plugin adds no ads inside the feed. To show Broadstreet ads there, use the Rolling Coverage: Entry placement in Newspack Ads. The plugin still adds its ads to the rest of the post. When the feed itself shows a Broadstreet ad, though, the plugin adds none between the post's own paragraphs, only above and below.
 
 Alignment and the HTML anchor are in the block toolbar and the Advanced section like any other block. Colors, type, and spacing of the feed come from the layout. See [Edit, detach, and change a layout](#edit-detach-and-change-a-layout).
 
