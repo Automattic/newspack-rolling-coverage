@@ -39,6 +39,8 @@ class Ads {
 		add_filter( 'render_block_newspack-rolling-coverage/rolling-coverage', [ __CLASS__, 'hide_feed_paragraphs' ], PHP_INT_MAX );
 		// Right after Broadstreet adds its ads, at priority 20.
 		add_filter( 'the_content', [ __CLASS__, 'restore_feed_paragraphs' ], 21 );
+		// Last, so a site's own callback can't turn the ads back on inside entries.
+		add_filter( 'scaip_whether_insert', [ __CLASS__, 'keep_inserted_ads_out_of_entries' ], PHP_INT_MAX );
 	}
 
 	/**
@@ -77,6 +79,23 @@ class Ads {
 		}
 
 		return str_replace( '</p >', '</p>', $content );
+	}
+
+	/**
+	 * Keeps Super Cool Ad Inserter from adding ads inside a feed's entries.
+	 *
+	 * The plugin adds ads to every `the_content` that runs while a single
+	 * post's page is in the loop, judging by the page's post. Entries run
+	 * through `the_content` inside that post's own content, so each entry
+	 * would get a post's worth of ads, whatever the feed's and the coverage's
+	 * ad settings, or the post's in Newspack Ads, say. The post's own content
+	 * keeps its ads.
+	 *
+	 * @param bool $whether_insert Whether the plugin should add its ads.
+	 * @return bool False while an entry renders, the given value otherwise.
+	 */
+	public static function keep_inserted_ads_out_of_entries( $whether_insert ) {
+		return Rolling_Coverage_Block::is_rendering_entry() ? false : $whether_insert;
 	}
 
 	/**
