@@ -626,6 +626,8 @@ function initBlock( root: HTMLElement, newSince?: NewSince ): void {
 	const entriesPerPage = parseInt( root.dataset.entriesPerPage || '20', 10 );
 	const templateKey = root.dataset.templateKey || '';
 	const hostPostId = root.dataset.hostPostId || '0';
+	const isOnHostPage = '1' === root.dataset.onHostPage;
+	const hostKey = root.dataset.hostKey || '';
 	const sentinel = ownElement( root, '.newspack-rolling-coverage-sentinel' );
 	const loadMoreControl = ownElement(
 		root,
@@ -3398,6 +3400,24 @@ function initBlock( root: HTMLElement, newSince?: NewSince ): void {
 	}
 
 	/**
+	 * Names the post the feed is in, for share links, and whether the page is
+	 * that post's own, so later entries follow its ad settings and targeting.
+	 *
+	 * @param {URL} url Request URL to add to.
+	 */
+	function setHostParams( url: URL ) {
+		url.searchParams.set( 'host_post_id', hostPostId );
+
+		if ( isOnHostPage ) {
+			url.searchParams.set( 'on_host_page', '1' );
+
+			if ( hostKey ) {
+				url.searchParams.set( 'host_key', hostKey );
+			}
+		}
+	}
+
+	/**
 	 * The URL a poll asks. A shared poll leaves out the cursor and the ad
 	 * count, so every reader of the page asks the same URL and the edge cache
 	 * can answer it right after a change.
@@ -3421,7 +3441,7 @@ function initBlock( root: HTMLElement, newSince?: NewSince ): void {
 		if ( latestCap ) {
 			url.searchParams.set( 'latest', String( latestCap ) );
 		} else {
-			url.searchParams.set( 'host_post_id', hostPostId );
+			setHostParams( url );
 
 			// A lite page shows no ads either, so it leaves out the ad
 			// count and its readers share one cached reply too.
@@ -3823,7 +3843,7 @@ function initBlock( root: HTMLElement, newSince?: NewSince ): void {
 			if ( latestCap ) {
 				url.searchParams.set( 'latest', String( latestCap ) );
 			} else {
-				url.searchParams.set( 'host_post_id', hostPostId );
+				setHostParams( url );
 			}
 
 			if ( isEntryView ) {
