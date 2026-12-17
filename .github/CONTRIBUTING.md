@@ -105,7 +105,7 @@ See [Share and Read more](../src/blocks/rolling-coverage/DEVELOPMENT.md#share-an
 
 ### Advertising
 
-When [Newspack Ads](https://github.com/Automattic/newspack-ads) is active, Rolling Coverage registers a `rolling_coverage_entry` placement and inserts ad units between entries at the configured interval. Ads can be disabled per coverage and are capped in the initial render and load-more backlog (`INITIAL_AD_CAP`); polled ads advance a separate counter without the cap. Polled and load-more responses include GPT slot data for client-side rendering. For the block's settings, see [Ads](../src/blocks/rolling-coverage/README.md#ads).
+When [Newspack Ads](https://github.com/Automattic/newspack-ads) is active, Rolling Coverage registers a `rolling_coverage_entry` placement and inserts ad units between entries at the configured interval. Ads can be disabled per coverage and are capped in the initial render and load-more backlog (`INITIAL_AD_CAP`); polled ads advance a separate counter without the cap. Polled and load-more responses include GPT slot data for client-side rendering. Super Cool Ad Inserter adds no ads inside entries, and the Broadstreet plugin's own ads are kept out of the feed. For the block's settings, see [Ads](../src/blocks/rolling-coverage/README.md#ads).
 
 ### AI key takeaways
 
@@ -318,6 +318,7 @@ The `entries-view` endpoint lists the Summary first and flags it `is_summary`, a
 | `newspack_rolling_coverage_defer_notification` | `(bool $defer, WP_Post $post)` | Whether an entry's push notification is scheduled instead of sent during the request that published it. |
 | `onesignal_send_notification` | `(array $fields, int $post_id)` | Consumed to scope push notifications. |
 | `newspack_updated_date_override` | `(bool\|null $override, WP_Post $post)` | Consumed to show the updated date in a live post's byline. |
+| `scaip_whether_insert` | `(bool $whether_insert, string $content, mixed $queried_object)` | Consumed to keep Super Cool Ad Inserter's ads out of entries. |
 | `newspack_blocks_display_updated_date` | `(bool $display, WP_Post $post)` | Consumed to show a live post's updated date on its Homepage Posts card. |
 | `newspack_ads_gam_bounds_selectors` | `(array $selectors, $ad_unit, $sizes)` | GAM bounds selectors for in-feed ad slots. |
 | `newspack_ads_gam_bounds_bleed` | `(int $bleed, $ad_unit, $sizes)` | GAM bounds bleed (default 40). |
