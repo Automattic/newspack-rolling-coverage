@@ -128,6 +128,36 @@ class Test_Broadstreet_Ads extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * Newspack's content gate makes a gated post's preview by counting the
+	 * closing tags of its paragraphs, and does it inside the content of a post
+	 * that lists the gated one. A shortcode stands in for that list.
+	 */
+	public function test_a_gated_posts_preview_can_count_the_feeds_paragraphs() {
+		$coverage_id = self::create_coverage();
+		self::create_entry( $coverage_id, [ 'post_content' => str_repeat( '<!-- wp:paragraph --><p>Entry text</p><!-- /wp:paragraph -->', 3 ) ] );
+
+		$gated   = '<!-- wp:newspack-rolling-coverage/rolling-coverage {"coverageId":' . $coverage_id . '} --><!-- wp:post-content /--><!-- /wp:newspack-rolling-coverage/rolling-coverage -->';
+		$preview = '';
+
+		add_filter( 'newspack_gate_content', 'do_blocks', 9 );
+		add_shortcode(
+			'gated_post_list',
+			static function () use ( $gated, &$preview ) {
+				$preview = apply_filters( 'newspack_gate_content', $gated );
+				return '';
+			}
+		);
+
+		$this->go_to( get_permalink( self::factory()->post->create() ) );
+		the_post();
+		apply_filters( 'the_content', '[gated_post_list]' );
+		remove_shortcode( 'gated_post_list' );
+
+		$this->assertSame( 3, substr_count( $preview, 'Entry text</p>' ), 'The gate should find the end of each paragraph in the feed.' );
+		$this->assertStringNotContainsString( '</p >', $preview );
+	}
+
+	/**
 	 * Where the feed sits outside the post's content, such as in a template,
 	 * the plugin never gets to the entries through the post's content. An
 	 * entry still gets its macros filled in, without the ads, and the plugin's

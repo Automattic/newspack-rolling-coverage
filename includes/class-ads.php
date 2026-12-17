@@ -50,11 +50,15 @@ class Ads {
 	 * the tag valid HTML that Broadstreet doesn't match, until
 	 * restore_feed_paragraphs() takes it out.
 	 *
+	 * Newspack's content gate cuts a gated post's preview at each `</p>` too,
+	 * and can do it inside the content of another post that lists the gated
+	 * one. The feed keeps its tags there, or the preview would show all of it.
+	 *
 	 * @param string $block_content Rendered feed.
 	 * @return string
 	 */
 	public static function hide_feed_paragraphs( $block_content ) {
-		if ( ! class_exists( 'Broadstreet_Core', false ) || ! is_single() || ! doing_filter( 'the_content' ) ) {
+		if ( ! class_exists( 'Broadstreet_Core', false ) || ! is_single() || ! doing_filter( 'the_content' ) || doing_filter( 'newspack_gate_content' ) ) {
 			return $block_content;
 		}
 
