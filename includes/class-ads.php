@@ -88,12 +88,16 @@ class Ads {
 	 * which dispatches to whichever provider (GAM, Broadstreet) is assigned
 	 * and checks that provider is active before rendering anything.
 	 *
-	 * @param int $host_post_id The post whose page the feed is on, for a
-	 *                          request that isn't that page, such as a poll. 0
-	 *                          to go by the current request.
+	 * @param int  $host_post_id    The post whose page the feed is on, for a
+	 *                              request that isn't that page, such as a
+	 *                              poll. 0 to go by the current request.
+	 * @param bool $sends_targeting Whether the ad may send the host post's
+	 *                              details. The post's ID comes from the
+	 *                              browser, so only for a request that shows
+	 *                              it comes from that post's page.
 	 * @return array{html: string, slots: array[]} Ad HTML and its slot data.
 	 */
-	public static function render_placement( int $host_post_id = 0 ) {
+	public static function render_placement( int $host_post_id = 0, bool $sends_targeting = false ) {
 		if ( ! self::is_available() || ! self::can_display( $host_post_id ) ) {
 			return self::empty_result();
 		}
@@ -155,7 +159,7 @@ class Ads {
 		);
 
 		$slots = class_exists( GAM_Model::class ) && isset( GAM_Model::$slots[ $unique_id ] )
-			? self::build_slots_response( [ $unique_id ], $host_post_id )
+			? self::build_slots_response( [ $unique_id ], $sends_targeting ? $host_post_id : 0 )
 			: [];
 
 		return [
@@ -191,8 +195,8 @@ class Ads {
 	/**
 	 * The targeting an ad sends to Google Ad Manager.
 	 *
-	 * A reader's browser sends the host post's ID and gets its targeting back,
-	 * so only a post anyone can read gives its details.
+	 * Only a post anyone can read gives its details. One that was public when
+	 * the page loaded may not be now.
 	 *
 	 * @param array $ad_unit      The ad unit to get targeting for.
 	 * @param int   $host_post_id The post whose page the feed is on, or 0 to go
@@ -206,7 +210,7 @@ class Ads {
 			$host_post_id = 0;
 		}
 
-		return self::as_on_host_page( $host_post_id, static fn() => GAM_Model::get_ad_targeting( $ad_unit ) );
+		return (array) self::as_on_host_page( $host_post_id, static fn() => GAM_Model::get_ad_targeting( $ad_unit ) );
 	}
 
 	/**

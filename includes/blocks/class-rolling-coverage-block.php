@@ -247,12 +247,20 @@ class Rolling_Coverage_Block {
 	private static $host_post_id = 0;
 
 	/**
-	 * The host post whose ad settings and ad targeting apply to the entries
-	 * get_entries() answers with; 0 when the feed isn't on that post's own page.
+	 * The host post whose ad settings apply to the entries get_entries()
+	 * answers with; 0 when the feed isn't on that post's own page.
 	 *
 	 * @var int
 	 */
 	private static $ads_host_post_id = 0;
+
+	/**
+	 * Whether the request get_entries() is answering comes from the host
+	 * post's own page, so its ads may send that post's details.
+	 *
+	 * @var bool
+	 */
+	private static $has_host_key = false;
 
 	/**
 	 * Whether the feed rendering right now is capped. It shows only a few
@@ -1800,6 +1808,7 @@ class Rolling_Coverage_Block {
 
 		if ( self::is_on_host_page() ) {
 			$wrapper_data['data-on-host-page'] = '1';
+			$wrapper_data['data-host-key']     = self::host_key( self::$host_post_id );
 		}
 
 		if ( $is_capped ) {
@@ -1831,7 +1840,7 @@ class Rolling_Coverage_Block {
 			// feeds share links, which lite entries don't carry, and a lite
 			// request's global post isn't the host.
 			$wrapper_data['data-lite'] = '1';
-			unset( $wrapper_data['data-host-post-id'], $wrapper_data['data-on-host-page'] );
+			unset( $wrapper_data['data-host-post-id'], $wrapper_data['data-on-host-page'], $wrapper_data['data-host-key'] );
 		}
 
 		// Polls carry the minimum too; the page has it so a first poll that fails still waits.
@@ -5096,6 +5105,18 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
+	 * The key a host post's own page carries, and sends with requests for
+	 * later entries, to show that its reader could open that page. It's the
+	 * same for every reader, so they still share poll URLs.
+	 *
+	 * @param int $host_post_id The host post.
+	 * @return string
+	 */
+	private static function host_key( int $host_post_id ): string {
+		return wp_hash( 'newspack_rolling_coverage_host_page|' . $host_post_id );
+	}
+
+	/**
 	 * Whether the feed rendering right now is capped.
 	 *
 	 * @return bool
@@ -5270,9 +5291,13 @@ class Rolling_Coverage_Block {
 						'type' => 'integer',
 					],
 					'on_host_page' => [
-						'description' => __( 'Whether the feed is on the page of the post in host_post_id, so that post\'s ad settings and ad targeting apply.', 'newspack-rolling-coverage' ),
+						'description' => __( 'Whether the feed is on the page of the post in host_post_id, so that post\'s ad settings apply.', 'newspack-rolling-coverage' ),
 						'type'        => 'boolean',
 						'default'     => false,
+					],
+					'host_key'     => [
+						'description' => __( 'The key the page of the post in host_post_id carries, so ads can send that post\'s targeting.', 'newspack-rolling-coverage' ),
+						'type'        => 'string',
 					],
 					'entry_offset' => [
 						'type'    => 'integer',
@@ -5568,6 +5593,8 @@ class Rolling_Coverage_Block {
 
 		self::$ads_host_post_id = rest_sanitize_boolean( $params['on_host_page'] ?? false ) ? self::$host_post_id : 0;
 
+		self::$has_host_key = self::$ads_host_post_id && hash_equals( self::host_key( self::$ads_host_post_id ), (string) ( $params['host_key'] ?? '' ) );
+
 		if ( ! term_exists( $term_id, Taxonomy::TAXONOMY_SLUG ) ) {
 			return new WP_Error(
 				'rolling_coverage_coverage_not_found',
@@ -5719,7 +5746,7 @@ class Rolling_Coverage_Block {
 				$ad_html      = null;
 
 				if ( $ads_enabled && isset( $ad_entry_ids[ $entry->ID ] ) ) {
-					$placement = Ads::render_placement( self::$ads_host_post_id );
+					$placement = Ads::render_placement( self::$ads_host_post_id, self::$has_host_key );
 					if ( $placement['html'] ) {
 						$ad_html = self::place_beside_entries( $placement['html'], $template, $feed_layout );
 						$ad_slot = $placement['slots'][0] ?? null;
@@ -5817,7 +5844,7 @@ class Rolling_Coverage_Block {
 
 			$position = $entry_offset + $entry_index;
 			if ( $ads_enabled && Ads::is_capped_ad_position( $position, $ads_interval ) ) {
-				$placement = Ads::render_placement( self::$ads_host_post_id );
+				$placement = Ads::render_placement( self::$ads_host_post_id, self::$has_host_key );
 				$html     .= self::place_beside_entries( $placement['html'], $template, $feed_layout );
 				$ad_slots  = array_merge( $ad_slots, $placement['slots'] );
 			}
@@ -6103,7 +6130,7 @@ class Rolling_Coverage_Block {
 			// page applies the reply only from a position at or after `since`,
 			// so an entry first published before it is an edit to every page.
 			if ( $ads_enabled && $item['published'] >= $since ) {
-				$placement      = Ads::render_placement( self::$ads_host_post_id );
+				$placement      = Ads::render_placement( self::$ads_host_post_id, self::$has_host_key );
 				$item['adHtml'] = $placement['html'] ? self::place_beside_entries( $placement['html'], $template, $feed_layout ) : null;
 				$item['adSlot'] = $placement['html'] ? ( $placement['slots'][0] ?? null ) : null;
 			}
