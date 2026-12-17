@@ -148,12 +148,16 @@ class Ads {
 	 * which dispatches to whichever provider (GAM, Broadstreet) is assigned
 	 * and checks that provider is active before rendering anything.
 	 *
-	 * @param int $host_post_id The post whose page the feed is on, for a
-	 *                          request that isn't that page, such as a poll. 0
-	 *                          to go by the current request.
+	 * @param int  $host_post_id    The post whose page the feed is on, for a
+	 *                              request that isn't that page, such as a
+	 *                              poll. 0 to go by the current request.
+	 * @param bool $sends_targeting Whether the ad may send the host post's
+	 *                              details. The post's ID comes from the
+	 *                              browser, so only for a request that shows
+	 *                              it comes from that post's page.
 	 * @return array{html: string, slots: array[]} Ad HTML and its slot data.
 	 */
-	public static function render_placement( int $host_post_id = 0 ) {
+	public static function render_placement( int $host_post_id = 0, bool $sends_targeting = false ) {
 		if ( ! self::is_available() || ! self::can_display( $host_post_id ) ) {
 			return self::empty_result();
 		}
@@ -215,7 +219,7 @@ class Ads {
 		);
 
 		$slots = class_exists( GAM_Model::class ) && isset( GAM_Model::$slots[ $unique_id ] )
-			? self::build_slots_response( [ $unique_id ] )
+			? self::build_slots_response( [ $unique_id ], $sends_targeting ? $host_post_id : 0 )
 			: [];
 
 		return [
@@ -239,31 +243,63 @@ class Ads {
 	/**
 	 * Checks whether the placement can display an ad.
 	 *
-	 * Newspack Ads, and plugins that filter its answer, such as Newspack
-	 * Sponsors, only look for ads turned off on a post when the request is for
-	 * that post's page. A poll or load more request isn't, so for the check
-	 * alone, the main query and the current post are the host post's.
-	 *
 	 * @param int $host_post_id The post whose page the feed is on, or 0 to go
 	 *                          by the current request.
 	 * @return bool Whether the placement can currently display an ad.
 	 */
 	private static function can_display( int $host_post_id = 0 ) {
-		if ( ! self::is_available() ) {
-			return false;
+		return self::is_available()
+			&& self::as_on_host_page( $host_post_id, static fn() => self::is_allowed_on_page() );
+	}
+
+	/**
+	 * The targeting an ad sends to Google Ad Manager.
+	 *
+	 * Only a post anyone can read gives its details. One that was public when
+	 * the page loaded may not be now.
+	 *
+	 * @param array $ad_unit      The ad unit to get targeting for.
+	 * @param int   $host_post_id The post whose page the feed is on, or 0 to go
+	 *                            by the current request.
+	 * @return array Targeting values by key.
+	 */
+	private static function get_targeting( array $ad_unit, int $host_post_id = 0 ): array {
+		$host_post = $host_post_id ? get_post( $host_post_id ) : null;
+
+		if ( $host_post && ( ! is_post_publicly_viewable( $host_post ) || '' !== $host_post->post_password ) ) {
+			$host_post_id = 0;
 		}
 
+		return (array) self::as_on_host_page( $host_post_id, static fn() => GAM_Model::get_ad_targeting( $ad_unit ) );
+	}
+
+	/**
+	 * Runs a callback as if the request were for the host post's page.
+	 *
+	 * Newspack Ads, and plugins that filter its answers, such as Newspack
+	 * Sponsors, only read a post's ad settings and targeting when the request
+	 * is for that post's page. A poll or load more request isn't, so for the
+	 * callback alone, the main query, the current post and its author are the
+	 * host post's.
+	 *
+	 * @param int      $host_post_id The post whose page the feed is on, or 0 to
+	 *                               go by the current request.
+	 * @param callable $callback     What to run.
+	 * @return mixed What the callback returns.
+	 */
+	private static function as_on_host_page( int $host_post_id, callable $callback ) {
 		$host_post = $host_post_id ? get_post( $host_post_id ) : null;
 
 		if ( ! $host_post ) {
-			return self::is_allowed_on_page();
+			return $callback();
 		}
 
-		global $post, $wp_query, $wp_the_query;
+		global $post, $wp_query, $wp_the_query, $authordata;
 
 		$previous_post       = $post;
 		$previous_query      = $wp_query;
 		$previous_main_query = $wp_the_query;
+		$previous_author     = $authordata;
 
 		// Filled in by hand, so it costs no query.
 		$host_query                    = new \WP_Query();
@@ -280,13 +316,15 @@ class Ads {
 		$wp_query     = $host_query;
 		$wp_the_query = $host_query;
 		$post         = $host_post;
+		$authordata   = get_userdata( (int) $host_post->post_author );
 
 		try {
-			return self::is_allowed_on_page();
+			return $callback();
 		} finally {
 			$wp_query     = $previous_query;
 			$wp_the_query = $previous_main_query;
 			$post         = $previous_post;
+			$authordata   = $previous_author;
 		}
 		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
 	}
@@ -319,11 +357,13 @@ class Ads {
 	/**
 	 * Builds GPT slot data for dynamically rendered GAM ads.
 	 *
-	 * @param string[] $slot_keys Unique IDs of slots to serialize, as stored
-	 *                             in GAM_Model::$slots.
+	 * @param string[] $slot_keys    Unique IDs of slots to serialize, as stored
+	 *                               in GAM_Model::$slots.
+	 * @param int      $host_post_id The post whose page the feed is on, or 0 to
+	 *                               go by the current request.
 	 * @return array[] Array of ad slot data arrays ready for JSON encoding.
 	 */
-	private static function build_slots_response( array $slot_keys ) {
+	private static function build_slots_response( array $slot_keys, int $host_post_id = 0 ) {
 		$parent_network_code = GAM_Model::get_parent_network_code();
 		$network_code        = GAM_Model::get_active_network_code();
 		$network_part        = $parent_network_code
@@ -355,7 +395,7 @@ class Ads {
 				'path'            => '/' . implode( '/', $path_parts ),
 				'sizes'           => $sizes,
 				'fluid'           => ! empty( $ad_unit['fluid'] ),
-				'targeting'       => GAM_Model::get_ad_targeting( $ad_unit ),
+				'targeting'       => self::get_targeting( $ad_unit, $host_post_id ),
 				'sizeMap'         => GAM_Model::get_ad_unit_size_map( $ad_unit ),
 				'boundsSelectors' => apply_filters(
 					'newspack_ads_gam_bounds_selectors',
