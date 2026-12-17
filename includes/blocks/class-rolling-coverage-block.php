@@ -357,46 +357,75 @@ class Rolling_Coverage_Block {
 	 */
 	public static function render_as_entry( callable $render ): string {
 		++self::$entry_render_depth;
-		$restore_related_posts = self::hold_back_related_posts();
+		$restore_additions = self::hold_back_page_additions();
 
 		try {
 			return (string) $render();
 		} finally {
-			$restore_related_posts();
+			$restore_additions();
 			--self::$entry_render_depth;
 		}
 	}
 
 	/**
-	 * Keeps Jetpack's Related Posts out of the entry about to render, and
-	 * returns what puts it back.
+	 * Keeps what other plugins add once per page out of the entry about to
+	 * render, and returns what puts it back.
 	 *
-	 * On a classic theme, Jetpack adds its Related Posts placeholder to every
-	 * `the_content` on a single post's page, whichever post the content is
-	 * for, and its script fills the first placeholder on the page. Entries run
-	 * through `the_content` inside the host post's content, so without this
-	 * the feed's first entry, usually the pinned one, shows the host post's
-	 * related posts, and the post's own placeholder stays empty.
+	 * These plugins work on `the_content` of a post or page's own page. Entries
+	 * run through `the_content` on the same page, so without this an entry
+	 * takes what's meant for the host post:
 	 *
-	 * The callback is found on the hook rather than through
-	 * Jetpack_RelatedPosts::init(), so the feed only reads what Jetpack
-	 * hooked and never constructs the module itself.
+	 * - On a classic theme, Jetpack adds its Related Posts placeholder to
+	 *   every `the_content`, whichever post the content is for, and its script
+	 *   fills the first placeholder on the page. The feed's first entry,
+	 *   usually the pinned one, would show the host post's related posts, and
+	 *   the post's own placeholder would stay empty.
+	 * - Broadstreet adds its ads above, below and between the paragraphs on a
+	 *   single post, and the sponsor's ad on a sponsored post or page, so each
+	 *   entry would get a post's worth, whatever the feed's ad settings say.
+	 *   The same callback fills in the macros of ad code pasted into an entry,
+	 *   so the plugin's callback that does only that takes its place.
+	 * - Newspack Campaigns adds the page's inline prompts to one
+	 *   `the_content`, and then stops. Where the feed renders before the
+	 *   post's content, as in a block theme's template, the first entry would
+	 *   use up that turn, and the post would get no inline prompts.
+	 * - Newspack's Collections adds the notice that a post is part of a
+	 *   collection the same way, so the first entry would show the post's.
+	 *
+	 * The callbacks are found on the hook, so the feed only reads what the
+	 * plugins hooked and never constructs them itself. They go back in the
+	 * order they were in, which Campaigns needs: it skips content that
+	 * Collections has already changed.
 	 *
 	 * @return callable Puts the held-back callbacks back.
 	 */
-	private static function hold_back_related_posts(): callable {
+	private static function hold_back_page_additions(): callable {
 		global $wp_filter;
 
 		$held_back = [];
+		$stand_ins = [];
 
-		if ( isset( $wp_filter['the_content'] ) && class_exists( 'Jetpack_RelatedPosts', false ) ) {
-			foreach ( $wp_filter['the_content']->callbacks as $priority => $callbacks ) {
-				foreach ( $callbacks as $callback ) {
-					$function = $callback['function'];
+		foreach ( $wp_filter['the_content']->callbacks ?? [] as $priority => $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				$function = $callback['function'];
 
-					if ( is_array( $function ) && $function[0] instanceof \Jetpack_RelatedPosts && 'filter_add_target_to_dom' === $function[1] ) {
-						$held_back[] = [ $function, $priority, $callback['accepted_args'] ];
-					}
+				if ( ! is_array( $function ) ) {
+					continue;
+				}
+
+				$is_broadstreet = $function[0] instanceof \Broadstreet_Core && 'addAdsContent' === $function[1] && is_singular();
+
+				if (
+					$is_broadstreet
+					|| ( $function[0] instanceof \Jetpack_RelatedPosts && 'filter_add_target_to_dom' === $function[1] )
+					|| ( $function[0] instanceof \Newspack_Popups_Inserter && 'insert_popups_in_content' === $function[1] )
+					|| [ 'Newspack\Collections\Content_Inserter', 'maybe_insert_collection_indicators' ] === $function
+				) {
+					$held_back[] = [ $function, $priority, $callback['accepted_args'] ];
+				}
+
+				if ( $is_broadstreet && is_callable( [ $function[0], 'addRSSMacros' ] ) ) {
+					$stand_ins[] = [ [ $function[0], 'addRSSMacros' ], $priority ];
 				}
 			}
 		}
@@ -405,7 +434,15 @@ class Rolling_Coverage_Block {
 			remove_filter( 'the_content', $function, $priority );
 		}
 
-		return static function () use ( $held_back ) {
+		foreach ( $stand_ins as [ $function, $priority ] ) {
+			add_filter( 'the_content', $function, $priority );
+		}
+
+		return static function () use ( $held_back, $stand_ins ) {
+			foreach ( $stand_ins as [ $function, $priority ] ) {
+				remove_filter( 'the_content', $function, $priority );
+			}
+
 			foreach ( $held_back as [ $function, $priority, $accepted_args ] ) {
 				add_filter( 'the_content', $function, $priority, $accepted_args );
 			}
