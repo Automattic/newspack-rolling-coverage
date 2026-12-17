@@ -2262,24 +2262,28 @@ export default function Edit( {
 
 	const coverageAdsDisabled = currentCoverage?.adsDisabled ?? false;
 
-	// The notice about disabled ads links to the liveblog's settings in a new
-	// tab, so check again when the editor comes back from there.
+	// The notice about disabled ads opens the liveblog in a new tab, so check
+	// again when the editor's tab is back in view. The window's focus event
+	// won't do: it also fires on each move from the canvas to the sidebar.
 	useEffect( () => {
 		if ( ! coverageAdsDisabled ) {
 			return;
 		}
 		let cancelled = false;
 		const checkAgain = () => {
+			if ( document.visibilityState !== 'visible' ) {
+				return;
+			}
 			getCoverage( coverageId ).then( ( coverage ) => {
 				if ( ! cancelled && coverage ) {
 					setCurrentCoverage( coverage );
 				}
 			} );
 		};
-		window.addEventListener( 'focus', checkAgain );
+		document.addEventListener( 'visibilitychange', checkAgain );
 		return () => {
 			cancelled = true;
-			window.removeEventListener( 'focus', checkAgain );
+			document.removeEventListener( 'visibilitychange', checkAgain );
 		};
 	}, [ coverageAdsDisabled, coverageId ] );
 

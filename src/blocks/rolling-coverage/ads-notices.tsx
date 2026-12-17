@@ -83,7 +83,7 @@ export function AdsNotices( {
 					{ CAN_MANAGE_COVERAGES ? (
 						<>
 							{ __(
-								'Ads are disabled for this liveblog everywhere it appears. To show ads, set Advertising to Enabled in the liveblog’s settings.',
+								'Ads are disabled for this liveblog everywhere it appears. To show ads, edit the liveblog and set Advertising to Enabled.',
 								'newspack-rolling-coverage'
 							) }{ ' ' }
 							<ExternalLink
@@ -97,7 +97,7 @@ export function AdsNotices( {
 						</>
 					) : (
 						__(
-							'Ads are disabled for this liveblog everywhere it appears. An editor or administrator can change this in the liveblog’s settings.',
+							'Ads are disabled for this liveblog everywhere it appears. An editor or administrator can change this by editing the liveblog.',
 							'newspack-rolling-coverage'
 						)
 					) }
