@@ -110,7 +110,7 @@ Appears when Newspack Ads is active.
 | Setting | What it does |
 | --- | --- |
 | Advertising | Enabled or Disabled. Shows ads between entries. Not available when Show is set to Latest, or when ads are off for the liveblog or the post. |
-| Ads interval | Shows an ad after every N entries (4 by default), counting from the top of the feed with pinned entries included. Up to 3 ads appear among the entries that load with the page and the older ones readers load after them: with an interval of 4, after entries 4, 8 and 12, and none further down. New entries that arrive while the page is open keep that spacing, with an ad after every N entries and no limit, however many arrive at once. |
+| Ads interval | Shows an ad after every N entries (4 by default), counting from the top of the feed with pinned entries included. Up to 3 ads appear among the entries that load with the page and the older ones readers load after them: with an interval of 4, after entries 4, 8 and 12, and none further down. New entries that arrive while the page is open keep that spacing, with an ad after every N entries and no limit, however many arrive at once. With Google Ad Manager, the space closes when there is no ad to show. |
 
 Ads need three settings outside the block: the Rolling Coverage: Entry placement enabled in Newspack Ads with an ad unit, Advertising set to Enabled when you edit the liveblog, and ads left on in the post's Newspack Ads Settings. The panel tells you which of these is stopping ads and where to change it. While ads are off for the liveblog or the post, Advertising shows as Disabled and the block keeps its own setting for later.
 
