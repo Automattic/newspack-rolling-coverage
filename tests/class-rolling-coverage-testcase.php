@@ -24,9 +24,9 @@ use Newspack_Rolling_Coverage\Taxonomy;
  * The plugin keeps its state in posts, terms and options, all of which the
  * core test case rolls back. Its tear_down() resets the rest, which would
  * otherwise outlast the test: the ad unit a test gave the feed placement,
- * any lite feed it served, the blocks it registered, the entries it put
- * behind the gate and membership stand-ins and the error logging it
- * silenced.
+ * any lite feed it served, the bylines it looked up, the blocks it
+ * registered, the entries it put behind the gate and membership stand-ins
+ * and the error logging it silenced.
  */
 abstract class Rolling_Coverage_TestCase extends WP_UnitTestCase {
 
@@ -94,9 +94,10 @@ abstract class Rolling_Coverage_TestCase extends WP_UnitTestCase {
 
 	/**
 	 * Restore error logging if the test silenced it, take away any ad unit
-	 * the test gave the feed placement, forget any lite feed the test served
-	 * and the entries it gated, which would otherwise last for the rest of
-	 * the run, as they last for the rest of a request.
+	 * the test gave the feed placement, forget any lite feed the test served,
+	 * the entries it gated and the bylines it looked up, which would
+	 * otherwise last for the rest of the run, as they last for the rest of a
+	 * request.
 	 */
 	public function tear_down() {
 		if ( class_exists( \Newspack_Ads\Placements::class ) ) {
@@ -108,6 +109,10 @@ abstract class Rolling_Coverage_TestCase extends WP_UnitTestCase {
 			$property->setAccessible( true );
 			$property->setValue( null, false );
 		}
+
+		$alternative_bylines = new ReflectionProperty( Rolling_Coverage_Block::class, 'alternative_bylines' );
+		$alternative_bylines->setAccessible( true );
+		$alternative_bylines->setValue( null, [] );
 
 		if ( $this->registered_follow_block ) {
 			unregister_block_type( Coverage_Follow_Block::BLOCK_NAME );

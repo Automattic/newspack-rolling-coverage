@@ -167,7 +167,8 @@ async function fetchEntryPreviewContexts(
 				pinned?: boolean;
 				hasBreakout?: boolean;
 				hasTitle?: boolean;
-				hidesByline?: boolean;
+				isBotAuthored?: boolean;
+				hasAlternativeByline?: boolean;
 				fallbackTitle?: string;
 				breakout?: BreakoutPreview | null;
 				summary?: boolean;
@@ -185,7 +186,8 @@ async function fetchEntryPreviewContexts(
 			pinned: Boolean( entry.pinned ),
 			hasBreakout: Boolean( entry.hasBreakout ),
 			hasTitle: entry.hasTitle !== false,
-			hidesByline: Boolean( entry.hidesByline ),
+			isBotAuthored: Boolean( entry.isBotAuthored ),
+			hasAlternativeByline: Boolean( entry.hasAlternativeByline ),
 			fallbackTitle: entry.fallbackTitle ?? '',
 			breakout: entry.breakout ?? null,
 			...( entry.summary ? { summary: true } : {} ),

@@ -77,7 +77,8 @@ export function layoutsQuery( categoryId: number ) {
 
 /**
  * The layout block markup a pattern holds: the Rolling Coverage block's inner
- * blocks, or null when the pattern has no Rolling Coverage block.
+ * blocks, with the author blocks the site renders, or null when the pattern
+ * has no Rolling Coverage block.
  *
  * @param {Object} record The pattern's record.
  * @return {Function|null} A function returning the inner blocks, or null.

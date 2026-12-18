@@ -526,6 +526,18 @@ class Slack_Config {
 	}
 
 	/**
+	 * A list of authors without the bot user, unless the bot is the only one.
+	 *
+	 * @param array $authors Authors, such as Co-Authors Plus co-authors.
+	 * @return array
+	 */
+	public static function without_bot_user( array $authors ): array {
+		$others = array_values( array_filter( $authors, static fn( $author ) => ! self::is_bot_user( $author ) ) );
+
+		return $others ? $others : $authors;
+	}
+
+	/**
 	 * Give the bot user the bundled avatar, so Slack entries are recognisable
 	 * wherever an author avatar shows. The user is matched by login rather
 	 * than the stored ID, which a disconnect deletes while the user and its

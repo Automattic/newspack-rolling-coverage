@@ -23,6 +23,10 @@ import type {
 	TemplateBlocks,
 } from '../../src/blocks/rolling-coverage/types';
 import { registerBlocks } from './layout-templates';
+import {
+	registerNewspackAuthorBlocks,
+	unregisterNewspackAuthorBlocks,
+} from './newspack-author-block-stubs';
 
 jest.mock( '@wordpress/block-editor', () => ( {
 	...jest.requireActual( '@wordpress/block-editor' ),
@@ -168,16 +172,69 @@ describe( 'an editable Post Title', () => {
 } );
 
 describe( "a layout preview's untitled entries", () => {
-	// Bulletin, which has a Full Story Entry group.
+	let bylineLayout: TemplateBlocks;
 	let bulletin: TemplateBlocks;
 
 	beforeAll( () => {
 		registerBlocks();
-		bulletin = feedItems(
+		registerNewspackAuthorBlocks();
+		const byline = getBuiltInLayouts().find(
+			( layout ) => layout.slug === 'byline'
+		);
+		if ( ! byline ) {
+			throw new Error( 'The Byline layout is missing.' );
+		}
+		const layoutBlocks = feedItems(
 			createBlocksFromInnerBlocksTemplate(
-				getBuiltInLayouts()[ 0 ].template()
+				byline.template()
 			) as unknown as TemplateBlocks
 		);
+		bylineLayout = [
+			{ name: 'core/post-author-name', innerBlocks: [] },
+			{ name: 'core/avatar', innerBlocks: [] },
+			...layoutBlocks,
+		] as TemplateBlocks;
+		const bulletinTemplate = getBuiltInLayouts().find(
+			( layout ) => layout.slug === 'default'
+		);
+		if ( ! bulletinTemplate ) {
+			throw new Error( 'The Bulletin layout is missing.' );
+		}
+		bulletin = feedItems(
+			createBlocksFromInnerBlocksTemplate(
+				bulletinTemplate.template()
+			) as unknown as TemplateBlocks
+		);
+	} );
+
+	afterAll( unregisterNewspackAuthorBlocks );
+
+	it( 'keeps Newspack bylines while hiding core author blocks for bot entries with alternative attribution', () => {
+		const context: EntryContext = {
+			postId: 5,
+			postType: 'rolling_cov_entry',
+			queryId: 0,
+			hasTitle: true,
+			pinned: false,
+			isBotAuthored: true,
+			hasAlternativeByline: true,
+		};
+		const { result } = renderHook( () =>
+			useLayoutPreview( bylineLayout, [ context ], 10 )
+		);
+		const blockNames = ( blocks: TemplateBlocks ): string[] =>
+			blocks.flatMap( ( block ) => [
+				block.name,
+				...( Array.isArray( block.innerBlocks )
+					? blockNames( block.innerBlocks as TemplateBlocks )
+					: [] ),
+			] );
+		const names = blockNames( result.current.blocksForEntry( context ) );
+
+		expect( names ).not.toContain( 'core/post-author-name' );
+		expect( names ).not.toContain( 'core/avatar' );
+		expect( names ).toContain( 'newspack/byline' );
+		expect( names ).toContain( 'newspack/avatar' );
 	} );
 
 	/**
