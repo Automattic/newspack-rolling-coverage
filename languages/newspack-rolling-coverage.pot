@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-17T18:58:08+00:00\n"
+"POT-Creation-Date: 2026-12-18T10:44:31+00:00\n"
 "Project-Id-Version: Newspack Rolling Coverage 0.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/newspack-rolling-coverage\n"
 "X-Domain: newspack-rolling-coverage\n"
@@ -86,10 +86,10 @@ msgid "Failed to decode AI response as JSON: %s"
 msgstr ""
 
 #: includes/ai/class-ai-service.php:488
-#: includes/blocks/class-rolling-coverage-block.php:5424
-#: includes/blocks/class-rolling-coverage-block.php:5640
-#: includes/blocks/class-rolling-coverage-block.php:5651
-#: includes/class-post-type.php:1601
+#: includes/blocks/class-rolling-coverage-block.php:5913
+#: includes/blocks/class-rolling-coverage-block.php:6131
+#: includes/blocks/class-rolling-coverage-block.php:6142
+#: includes/class-post-type.php:1679
 #: includes/class-score.php:208
 #: includes/class-taxonomy.php:352
 msgid "Liveblog not found."
@@ -140,7 +140,7 @@ msgid "Site-wide label of the Full story link."
 msgstr ""
 
 #: includes/blocks/class-breakout-label.php:167
-#: includes/blocks/class-layout-templates.php:160
+#: includes/blocks/class-layout-templates.php:165
 #: dist/blocks/coverage-follow/index.js:3
 #: dist/blocks/rolling-coverage/index.js:1
 #: dist/blocks/rolling-coverage/index.js:5
@@ -149,8 +149,8 @@ msgid "Full story"
 msgstr ""
 
 #: includes/blocks/class-breakout-post-link-block.php:66
-#: includes/blocks/class-layout-templates.php:175
-#: includes/blocks/class-rolling-coverage-block.php:3583
+#: includes/blocks/class-layout-templates.php:180
+#: includes/blocks/class-rolling-coverage-block.php:3755
 #: dist/blocks/breakout-post-link/index.js:1
 #: dist/blocks/rolling-coverage/index.js:5
 #: dist/blocks/rolling-coverage/index.js:30
@@ -275,7 +275,7 @@ msgid "Stop alerts"
 msgstr ""
 
 #: includes/blocks/class-entry-bindings.php:1210
-#: includes/blocks/class-layout-templates.php:177
+#: includes/blocks/class-layout-templates.php:182
 #: includes/blocks/class-share-block.php:67
 #: dist/blocks/rolling-coverage/index.js:4
 #: dist/blocks/share/index.js:1
@@ -307,24 +307,24 @@ msgstr ""
 msgid "Jump to latest"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:127
+#: includes/blocks/class-layout-templates.php:132
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "See all entries"
 msgstr ""
 
 #. translators: %s: the site's name for several liveblog entries, as it reads mid-sentence, e.g. "updates".
-#: includes/blocks/class-layout-templates.php:129
+#: includes/blocks/class-layout-templates.php:134
 #: dist/blocks/rolling-coverage/index.js:5
 #, js-format,php-format
 msgid "See all %s"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:145
+#: includes/blocks/class-layout-templates.php:150
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Arrow"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:146
+#: includes/blocks/class-layout-templates.php:151
 #: dist/admin.js:190
 #: dist/admin.js:194
 #: dist/admin.js:206
@@ -332,104 +332,104 @@ msgstr ""
 msgid "Author"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:147
+#: includes/blocks/class-layout-templates.php:152
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Author + Date"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:148
+#: includes/blocks/class-layout-templates.php:153
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Avatar"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:149
+#: includes/blocks/class-layout-templates.php:154
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Bar"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:150
+#: includes/blocks/class-layout-templates.php:155
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Body"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:151
+#: includes/blocks/class-layout-templates.php:156
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Byline"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:152
+#: includes/blocks/class-layout-templates.php:157
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Card"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:153
+#: includes/blocks/class-layout-templates.php:158
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Dates"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:154
+#: includes/blocks/class-layout-templates.php:159
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Details"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:155
-#: includes/class-post-type.php:303
+#: includes/blocks/class-layout-templates.php:160
+#: includes/class-post-type.php:305
 #: dist/admin.js:190
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Entry"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:156
+#: includes/blocks/class-layout-templates.php:161
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Feed"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:157
+#: includes/blocks/class-layout-templates.php:162
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Footer"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:158
+#: includes/blocks/class-layout-templates.php:163
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Full Story Entry"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:159
+#: includes/blocks/class-layout-templates.php:164
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Full Story Label"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:161
+#: includes/blocks/class-layout-templates.php:166
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Header"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:162
+#: includes/blocks/class-layout-templates.php:167
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Image"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:163
+#: includes/blocks/class-layout-templates.php:168
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Label Row"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:164
+#: includes/blocks/class-layout-templates.php:169
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Links"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:165
+#: includes/blocks/class-layout-templates.php:170
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Live coverage"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:166
+#: includes/blocks/class-layout-templates.php:171
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Liveblog Name"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:167
+#: includes/blocks/class-layout-templates.php:172
 #: dist/blocks/load-more/index.js:1
 #: dist/blocks/load-more/index.js:3
 #: dist/blocks/rolling-coverage/index.js:2
@@ -438,76 +438,76 @@ msgid "Load More"
 msgstr ""
 
 #. translators: Button that loads older entries at the end of a liveblog's feed.
-#: includes/blocks/class-layout-templates.php:168
+#: includes/blocks/class-layout-templates.php:173
 #: includes/blocks/class-load-more-block.php:84
-#: includes/blocks/class-rolling-coverage-block.php:2439
+#: includes/blocks/class-rolling-coverage-block.php:2611
 #: dist/blocks/load-more/index.js:3
 #: dist/blocks/rolling-coverage/index.js:4
 #: dist/blocks/rolling-coverage/index.js:8
 msgid "Load more"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:169
+#: includes/blocks/class-layout-templates.php:174
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Marks"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:170
+#: includes/blocks/class-layout-templates.php:175
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Meta"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:171
+#: includes/blocks/class-layout-templates.php:176
 #: includes/blocks/class-lite-feed.php:303
-#: includes/blocks/class-rolling-coverage-block.php:5042
+#: includes/blocks/class-rolling-coverage-block.php:5531
 #: dist/blocks/rolling-coverage/index.js:4
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Pinned"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:172
+#: includes/blocks/class-layout-templates.php:177
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Pinned Entry"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:173
+#: includes/blocks/class-layout-templates.php:178
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Pinned Full Story"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:174
+#: includes/blocks/class-layout-templates.php:179
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Read More"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:176
+#: includes/blocks/class-layout-templates.php:181
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Row"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:178
+#: includes/blocks/class-layout-templates.php:183
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Side"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:179
+#: includes/blocks/class-layout-templates.php:184
 #: dist/admin.js:206
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Summary"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:180
+#: includes/blocks/class-layout-templates.php:185
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Text"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:181
+#: includes/blocks/class-layout-templates.php:186
 #: dist/admin.js:218
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Time"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:182
+#: includes/blocks/class-layout-templates.php:187
 #: dist/blocks/coverage-follow/index.js:4
 #: dist/blocks/rolling-coverage/index.js:2
 #: dist/blocks/rolling-coverage/index.js:5
@@ -614,17 +614,17 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:1576
+#: includes/blocks/class-rolling-coverage-block.php:1748
 #: dist/blocks/rolling-coverage/index.js:33
 msgid "Select a liveblog to display its entries."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:1606
+#: includes/blocks/class-rolling-coverage-block.php:1778
 msgid "This liveblog is no longer available."
 msgstr ""
 
 #. translators: 1: number of liveblog entries newer than the one shown, from 1 to 10. 2: the site's own name for entries, singular or plural to match the number, as it reads mid-sentence.
-#: includes/blocks/class-rolling-coverage-block.php:2291
+#: includes/blocks/class-rolling-coverage-block.php:2463
 #: dist/blocks/rolling-coverage/view.js:6
 #, js-format,php-format
 msgid "%1$d newer %2$s"
@@ -633,7 +633,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of liveblog entries newer than the one shown, from 1 to 10.
-#: includes/blocks/class-rolling-coverage-block.php:2295
+#: includes/blocks/class-rolling-coverage-block.php:2467
 #: dist/blocks/rolling-coverage/view.js:7
 #, js-format,php-format
 msgid "%d newer entry"
@@ -642,7 +642,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: a round number the count of newer liveblog entries has passed: 10, 50 or 100. 2: the site's own name for entries, plural, as it reads mid-sentence.
-#: includes/blocks/class-rolling-coverage-block.php:2310
+#: includes/blocks/class-rolling-coverage-block.php:2482
 #: dist/blocks/rolling-coverage/view.js:8
 #, js-format,php-format
 msgid "%1$d+ newer %2$s"
@@ -651,7 +651,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: a round number the count of newer liveblog entries has passed: 10, 50 or 100.
-#: includes/blocks/class-rolling-coverage-block.php:2314
+#: includes/blocks/class-rolling-coverage-block.php:2486
 #: dist/blocks/rolling-coverage/view.js:9
 #, js-format,php-format
 msgid "%d+ newer entry"
@@ -660,58 +660,58 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the site's own name for liveblog entries, plural, as it reads mid-sentence; its grammatical gender is unknown.
-#: includes/blocks/class-rolling-coverage-block.php:2328
+#: includes/blocks/class-rolling-coverage-block.php:2500
 #, php-format
 msgid "No %s yet."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:2331
+#: includes/blocks/class-rolling-coverage-block.php:2503
 msgid "No entries yet."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:3598
+#: includes/blocks/class-rolling-coverage-block.php:3770
 #: dist/blocks/rolling-coverage/index.js:28
 msgid "Coverage of this news event has concluded and this feed is now archived."
 msgstr ""
 
 #. translators: %s: Liveblog name.
-#: includes/blocks/class-rolling-coverage-block.php:3602
+#: includes/blocks/class-rolling-coverage-block.php:3774
 #: dist/blocks/rolling-coverage/index.js:28
 #, js-format,php-format
 msgid "Coverage of “%s” has concluded and this feed is now archived."
 msgstr ""
 
 #. translators: 1: the site's own name for one liveblog entry, as it reads mid-sentence; its grammatical gender is unknown. 2: the same name for several entries.
-#: includes/blocks/class-rolling-coverage-block.php:5076
+#: includes/blocks/class-rolling-coverage-block.php:5565
 #, php-format
 msgid "This %1$s is now out of date compared to newer %2$s, but is preserved as it originally appeared."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5082
+#: includes/blocks/class-rolling-coverage-block.php:5571
 msgid "This entry is now out of date compared to newer entries, but is preserved as it originally appeared."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5333
+#: includes/blocks/class-rolling-coverage-block.php:5822
 msgid "Whether the feed is on the page of the post in host_post_id, so that post's ad settings apply."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5338
+#: includes/blocks/class-rolling-coverage-block.php:5827
 msgid "The key the page of the post in host_post_id carries, so ads can send that post's targeting."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5354
+#: includes/blocks/class-rolling-coverage-block.php:5843
 msgid "How many entries a capped feed shows, so a Lite or empty-key request stays capped without a stored config."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5359
+#: includes/blocks/class-rolling-coverage-block.php:5848
 msgid "Whether a Lite Site page asks, so entries come as text, as that page renders them."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5364
+#: includes/blocks/class-rolling-coverage-block.php:5853
 msgid "Whether a page asks for the coverage's recent changes rather than those after its own cursor, so every reader of the page asks the same URL."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5659
+#: includes/blocks/class-rolling-coverage-block.php:6150
 msgid "One of cursor, before or recent must be provided."
 msgstr ""
 
@@ -801,9 +801,9 @@ msgstr ""
 
 #: includes/class-archive-mode.php:285
 #: includes/class-breakout.php:260
-#: includes/class-post-type.php:1514
-#: includes/class-post-type.php:3707
-#: includes/class-post-type.php:4129
+#: includes/class-post-type.php:1592
+#: includes/class-post-type.php:3785
+#: includes/class-post-type.php:4207
 msgid "Entry not found."
 msgstr ""
 
@@ -1039,188 +1039,192 @@ msgstr[1] ""
 msgid "Untitled layout"
 msgstr ""
 
-#: includes/class-post-type.php:302
+#: includes/class-post-type.php:304
 #: dist/admin.js:183
 #: dist/admin.js:186
 #: dist/blocks/rolling-coverage/index.js:10
 msgid "Entries"
 msgstr ""
 
-#: includes/class-post-type.php:304
+#: includes/class-post-type.php:306
 #: dist/admin.js:190
 #: dist/admin.js:211
 #: dist/admin.js:212
 msgid "Add Entry"
 msgstr ""
 
-#: includes/class-post-type.php:305
+#: includes/class-post-type.php:307
 msgid "Edit Entry"
 msgstr ""
 
-#: includes/class-post-type.php:306
+#: includes/class-post-type.php:308
 msgid "New Entry"
 msgstr ""
 
-#: includes/class-post-type.php:307
+#: includes/class-post-type.php:309
 msgid "View Entry"
 msgstr ""
 
-#: includes/class-post-type.php:308
+#: includes/class-post-type.php:310
 msgid "View Entries"
 msgstr ""
 
-#: includes/class-post-type.php:309
+#: includes/class-post-type.php:311
 msgid "Search Entries"
 msgstr ""
 
-#: includes/class-post-type.php:310
+#: includes/class-post-type.php:312
 msgid "No entries found."
 msgstr ""
 
-#: includes/class-post-type.php:311
+#: includes/class-post-type.php:313
 msgid "All Entries"
 msgstr ""
 
-#: includes/class-post-type.php:312
+#: includes/class-post-type.php:314
 #: dist/admin.js:204
 msgid "Entry published."
 msgstr ""
 
-#: includes/class-post-type.php:313
+#: includes/class-post-type.php:315
 msgid "Entry published privately."
 msgstr ""
 
-#: includes/class-post-type.php:314
+#: includes/class-post-type.php:316
 msgid "Entry reverted to draft."
 msgstr ""
 
-#: includes/class-post-type.php:315
+#: includes/class-post-type.php:317
 msgid "Entry scheduled."
 msgstr ""
 
-#: includes/class-post-type.php:316
+#: includes/class-post-type.php:318
 msgid "Entry updated."
 msgstr ""
 
-#: includes/class-post-type.php:317
+#: includes/class-post-type.php:319
 #: dist/admin.js:177
 #: dist/admin.js:205
 msgid "Entry trashed."
 msgstr ""
 
-#: includes/class-post-type.php:319
+#: includes/class-post-type.php:321
 msgid "Individual entries within a liveblog."
 msgstr ""
 
-#: includes/class-post-type.php:627
-#: includes/class-post-type.php:670
+#: includes/class-post-type.php:629
+#: includes/class-post-type.php:672
 msgid "Invalid post ID."
 msgstr ""
 
-#: includes/class-post-type.php:1013
+#: includes/class-post-type.php:1015
 msgid "Sorry, you are not allowed to add a summary to this liveblog."
 msgstr ""
 
-#: includes/class-post-type.php:1030
+#: includes/class-post-type.php:1032
 msgid "This liveblog is in the trash. Restore it before adding entries."
 msgstr ""
 
-#: includes/class-post-type.php:3440
-#: includes/class-post-type.php:3524
+#: includes/class-post-type.php:1239
+msgid "Enriched author information for byline and avatar blocks."
+msgstr ""
+
+#: includes/class-post-type.php:3518
+#: includes/class-post-type.php:3602
 msgid "No entry IDs provided."
 msgstr ""
 
-#: includes/class-post-type.php:3456
+#: includes/class-post-type.php:3534
 msgid "You do not have permission to restore this entry."
 msgstr ""
 
-#: includes/class-post-type.php:3532
+#: includes/class-post-type.php:3610
 msgid "The slug and date can only be changed one entry at a time."
 msgstr ""
 
-#: includes/class-post-type.php:3551
+#: includes/class-post-type.php:3629
 msgid "That person can’t be the author of an entry."
 msgstr ""
 
-#: includes/class-post-type.php:3564
+#: includes/class-post-type.php:3642
 msgid "That date isn’t valid."
 msgstr ""
 
-#: includes/class-post-type.php:3591
+#: includes/class-post-type.php:3669
 msgid "Nothing to change."
 msgstr ""
 
-#: includes/class-post-type.php:3711
+#: includes/class-post-type.php:3789
 msgid "You do not have permission to edit this entry."
 msgstr ""
 
-#: includes/class-post-type.php:3715
+#: includes/class-post-type.php:3793
 msgid "This entry is archived, so it can’t be edited."
 msgstr ""
 
-#: includes/class-post-type.php:3726
+#: includes/class-post-type.php:3804
 msgid "A published entry can’t have a date in the future."
 msgstr ""
 
-#: includes/class-post-type.php:3730
+#: includes/class-post-type.php:3808
 msgid "Saving this entry would publish it, and you do not have permission to publish it."
 msgstr ""
 
-#: includes/class-post-type.php:3775
+#: includes/class-post-type.php:3853
 msgid "Co-Authors Plus couldn’t credit this entry to that person."
 msgstr ""
 
-#: includes/class-post-type.php:3844
+#: includes/class-post-type.php:3922
 msgid "One of the chosen categories doesn’t exist."
 msgstr ""
 
-#: includes/class-post-type.php:3845
+#: includes/class-post-type.php:3923
 msgid "One of the chosen tags doesn’t exist."
 msgstr ""
 
-#: includes/class-post-type.php:3879
+#: includes/class-post-type.php:3957
 msgid "You don’t have permission to assign one of the chosen categories."
 msgstr ""
 
-#: includes/class-post-type.php:3880
+#: includes/class-post-type.php:3958
 msgid "You don’t have permission to assign one of the chosen tags."
 msgstr ""
 
-#: includes/class-post-type.php:3890
+#: includes/class-post-type.php:3968
 msgid "You don’t have permission to create categories."
 msgstr ""
 
-#: includes/class-post-type.php:3891
+#: includes/class-post-type.php:3969
 msgid "You don’t have permission to create tags."
 msgstr ""
 
 #. translators: %s: The status that ends a liveblog, e.g. "Ended".
-#: includes/class-post-type.php:4086
+#: includes/class-post-type.php:4164
 #, php-format
 msgid "This entry’s liveblog is in the trash and was set to “%s”. Restore the liveblog and change its status first."
 msgstr ""
 
-#: includes/class-post-type.php:4096
+#: includes/class-post-type.php:4174
 msgid "An editor needs to restore the liveblog before this entry can be restored."
 msgstr ""
 
-#: includes/class-post-type.php:4137
+#: includes/class-post-type.php:4215
 msgid "Entry is not in trash."
 msgstr ""
 
-#: includes/class-post-type.php:4145
+#: includes/class-post-type.php:4223
 msgid "This entry is archived, so it can’t be restored."
 msgstr ""
 
-#: includes/class-post-type.php:4201
+#: includes/class-post-type.php:4279
 msgid "This entry's liveblog was deleted. An editor needs to restore it."
 msgstr ""
 
-#: includes/class-post-type.php:4223
+#: includes/class-post-type.php:4301
 msgid "This entry has no liveblog to restore to."
 msgstr ""
 
-#: includes/class-post-type.php:4281
+#: includes/class-post-type.php:4359
 msgid "Failed to restore entry."
 msgstr ""
 
