@@ -93,8 +93,7 @@ class Rolling_Coverage_Block {
 	/**
 	 * The text color a converted byline takes when it has none of its own:
 	 * the entry's, as core's author name shows it. The Newspack Block Theme
-	 * mutes `newspack/byline` otherwise. A linked name's link and link hover
-	 * take it too, by design.
+	 * mutes `newspack/byline` otherwise.
 	 *
 	 * @var string
 	 */
@@ -3956,10 +3955,15 @@ class Rolling_Coverage_Block {
 	 * keeps core's default, and one without a block style of its own takes
 	 * Overlapped (AVATAR_STYLE_CLASS), so co-authors' avatars stack. A name
 	 * without a text color takes the entry's (BYLINE_TEXT_COLOR), as core's
-	 * showed it. A linked name without a link color of its own takes the
-	 * entry's color for its link and, unless it sets a hover color, for its
-	 * hover too. Core's linked name took the site's link color; keeping the
-	 * entry's color instead of the theme's link colors is a design decision.
+	 * showed it. A linked name without link colors of its own takes its text
+	 * color for its link and hover from style.scss, not from a link color
+	 * here: core names a link color's class per request, so an entry that
+	 * load more or a poll brings would get a class the page styles for
+	 * another block, or not at all. A linked name that sets only a hover
+	 * color already has such a class, so its link takes the entry's color
+	 * (BYLINE_TEXT_COLOR) as a link color. Core's linked name took the site's
+	 * link color; keeping the entry's color instead of the theme's link
+	 * colors is a design decision.
 	 * A name's text alignment saved before WordPress 7.1, as a `textAlign`
 	 * attribute, moves into its style, as the editor moves it. The attributes
 	 * kept are those the Newspack block can store (supported_attributes()).
@@ -4003,12 +4007,8 @@ class Rolling_Coverage_Block {
 						$attrs['style']['color']['text'] = self::BYLINE_TEXT_COLOR;
 					}
 
-					if ( $attrs['linkToAuthorArchive'] && ! isset( $attrs['style']['elements']['link']['color']['text'] ) ) {
+					if ( $attrs['linkToAuthorArchive'] && isset( $attrs['style']['elements']['link'][':hover']['color']['text'] ) && ! isset( $attrs['style']['elements']['link']['color']['text'] ) ) {
 						$attrs['style']['elements']['link']['color']['text'] = self::BYLINE_TEXT_COLOR;
-
-						if ( ! isset( $attrs['style']['elements']['link'][':hover']['color']['text'] ) ) {
-							$attrs['style']['elements']['link'][':hover']['color']['text'] = self::BYLINE_TEXT_COLOR;
-						}
 					}
 				}
 
@@ -4029,9 +4029,9 @@ class Rolling_Coverage_Block {
 	 *
 	 * The link follows Newspack's setting, which links the byline and leaves
 	 * the avatar unlinked when unset. An avatar without a size keeps
-	 * Newspack's default. The prefix goes, and so do the text, link and link
-	 * hover colors the swap to Newspack's gave a name, the Overlapped style it gave
-	 * an avatar, and anything else core's block can't store
+	 * Newspack's default. The prefix goes, and so do the text and link colors
+	 * the swap to Newspack's gave a name, the Overlapped style it gave an
+	 * avatar, and anything else core's block can't store
 	 * (supported_attributes()).
 	 *
 	 * @param array[] $blocks Parsed blocks.
@@ -4056,7 +4056,7 @@ class Rolling_Coverage_Block {
 					$attrs['size'] = self::NEWSPACK_AVATAR_SIZE;
 				}
 
-				foreach ( [ [ 'style', 'color', 'text' ], [ 'style', 'elements', 'link', 'color', 'text' ], [ 'style', 'elements', 'link', ':hover', 'color', 'text' ] ] as $path ) {
+				foreach ( [ [ 'style', 'color', 'text' ], [ 'style', 'elements', 'link', 'color', 'text' ] ] as $path ) {
 					if ( self::BYLINE_TEXT_COLOR === _wp_array_get( $attrs, $path ) ) {
 						$attrs = self::without_attribute_path( $attrs, $path );
 					}

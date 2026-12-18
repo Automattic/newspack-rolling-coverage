@@ -32,8 +32,7 @@ const NEWSPACK_AUTHOR_BLOCKS: Record< string, string > = {
  * The text color a converted byline takes when it has none of its own: the
  * entry's, as core's author name shows it, mirroring
  * Rolling_Coverage_Block::BYLINE_TEXT_COLOR. The Newspack Block Theme mutes
- * `newspack/byline` otherwise. A linked name's link and link hover take it
- * too, by design.
+ * `newspack/byline` otherwise.
  */
 const BYLINE_TEXT_COLOR = 'currentColor';
 
@@ -69,10 +68,13 @@ export function usesNewspackAuthorBlocks(): boolean {
  * prefix. Newspack's blocks link to the author's archive unless told not to,
  * and core's do not, so the link follows core's setting and stays off when it
  * is unset. A name without a text color takes the entry's (BYLINE_TEXT_COLOR),
- * as core's showed it. A linked name without a link color of its own takes
- * the entry's color for its link and, unless it sets a hover color, for its
- * hover too. Core's linked name took the site's link color; keeping the
- * entry's color instead of the theme's link colors is a design decision. An
+ * as core's showed it. A linked name without link colors of its own takes its
+ * text color for its link and hover from style.scss, since core names a link
+ * color's class per request and the server's entries from load more or a
+ * poll would get a class the page styles for another block. A linked name
+ * that sets only a hover color takes the entry's color as its link color.
+ * Core's linked name took the site's link color; keeping the entry's color
+ * instead of the theme's link colors is a design decision. An
  * avatar without a size keeps core's default rather than taking Newspack's,
  * and one without a block style of its own takes Overlapped
  * (AVATAR_STYLE_CLASS), so co-authors' avatars stack. Only attributes the
@@ -112,28 +114,21 @@ export function newspackAuthorBlock(
 		};
 	}
 
-	if ( isByline && isLink === true && ! style.elements?.link?.color?.text ) {
-		const link = style.elements?.link;
-		const hover = link?.[ ':hover' ];
+	const link = style.elements?.link;
 
+	if (
+		isByline &&
+		isLink === true &&
+		link?.[ ':hover' ]?.color?.text &&
+		! link.color?.text
+	) {
 		style = {
 			...style,
 			elements: {
 				...style.elements,
 				link: {
 					...link,
-					color: { ...link?.color, text: BYLINE_TEXT_COLOR },
-					...( hover?.color?.text
-						? {}
-						: {
-								':hover': {
-									...hover,
-									color: {
-										...hover?.color,
-										text: BYLINE_TEXT_COLOR,
-									},
-								},
-							} ),
+					color: { ...link.color, text: BYLINE_TEXT_COLOR },
 				},
 			},
 		};
@@ -225,7 +220,7 @@ function withoutPath(
 }
 
 /**
- * A style without the text, link and link hover colors newspackAuthorBlock()
+ * A style without the text and link colors newspackAuthorBlock()
  * gives a byline, or undefined when nothing else is left.
  *
  * @param {Object} style The block's style.
@@ -247,19 +242,6 @@ function withoutBylineColors( style: unknown ): Attributes | undefined {
 		kept = withoutPath( kept, [ 'elements', 'link', 'color', 'text' ] );
 	}
 
-	if (
-		kept &&
-		typed.elements?.link?.[ ':hover' ]?.color?.text === BYLINE_TEXT_COLOR
-	) {
-		kept = withoutPath( kept, [
-			'elements',
-			'link',
-			':hover',
-			'color',
-			'text',
-		] );
-	}
-
 	return kept && Object.keys( kept ).length ? kept : undefined;
 }
 
@@ -269,8 +251,8 @@ function withoutBylineColors( style: unknown ): Attributes | undefined {
  * Rolling_Coverage_Block::with_core_author_blocks(). The link follows
  * Newspack's setting, which links the byline and leaves the avatar unlinked
  * when unset. An avatar without a size keeps Newspack's default. The prefix
- * goes, and so do the text, link and link hover colors the swap to Newspack's
- * gave a name, the Overlapped style it gave an avatar, and anything else core's
+ * goes, and so do the text and link colors the swap to Newspack's gave a
+ * name, the Overlapped style it gave an avatar, and anything else core's
  * block can't store.
  *
  * @param {string} name       The block's name.

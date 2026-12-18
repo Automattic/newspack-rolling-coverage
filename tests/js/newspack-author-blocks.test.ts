@@ -153,7 +153,7 @@ describe( 'where the site uses Newspack author blocks', () => {
 		expect( converted.attributes ).not.toHaveProperty( 'linkTarget' );
 	} );
 
-	test( "a linked author name's link and hover keep the entry's color, unless it has colors of its own", () => {
+	test( "a linked author name gets no link color, except the entry's beside a hover color of its own", () => {
 		const [ linked, unlinked, own, ownHover ] = withSiteAuthorBlocks( [
 			block( 'core/post-author-name', 'linked', { isLink: true } ),
 			block( 'core/post-author-name', 'unlinked' ),
@@ -177,12 +177,6 @@ describe( 'where the site uses Newspack author blocks', () => {
 
 		expect( linked.attributes.style ).toEqual( {
 			color: { text: 'currentColor' },
-			elements: {
-				link: {
-					color: { text: 'currentColor' },
-					':hover': { color: { text: 'currentColor' } },
-				},
-			},
 		} );
 		expect( unlinked.attributes.style ).toEqual( {
 			color: { text: 'currentColor' },
@@ -367,10 +361,10 @@ describe( "where the site doesn't use Newspack author blocks", () => {
 		} );
 	} );
 
-	test( 'a byline goes back to core without the link and hover colors the swap gave it, keeping the rest of its link style', () => {
+	test( 'a byline goes back to core without the link color the swap gave it, keeping the rest of its link style', () => {
 		const [ inherited, own ] = withSiteAuthorBlocks(
 			parse(
-				'<!-- wp:newspack/byline {"prefix":"","linkToAuthorArchive":true,"style":{"color":{"text":"currentColor"},"elements":{"link":{"color":{"text":"currentColor"},":hover":{"color":{"text":"#000000"}}}}}} /--><!-- wp:newspack/byline {"prefix":"","linkToAuthorArchive":true,"style":{"elements":{"link":{"color":{"text":"currentColor"},":hover":{"color":{"text":"currentColor"}}}}}} /-->'
+				'<!-- wp:newspack/byline {"prefix":"","linkToAuthorArchive":true,"style":{"color":{"text":"currentColor"},"elements":{"link":{"color":{"text":"currentColor"},":hover":{"color":{"text":"#000000"}}}}}} /--><!-- wp:newspack/byline {"prefix":"","linkToAuthorArchive":true,"style":{"elements":{"link":{"color":{"text":"currentColor"}}}}} /-->'
 			)
 		);
 

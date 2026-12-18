@@ -773,16 +773,19 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * A linked name's link and its hover keep the entry's color too, unless
-	 * it has colors of its own, and go back to core without them.
+	 * A linked name gets no link color, so it renders without core's
+	 * per-request elements class, which an entry from load more or a poll
+	 * would carry with a number the page styles for another block. One
+	 * that sets only a hover color gets the entry's color on its link, and
+	 * goes back to core without it.
 	 */
 	public function test_a_linked_byline_keeps_the_entry_color_on_its_link() {
 		$this->register_newspack_author_blocks();
 
 		$bylines = Rolling_Coverage_Block::with_newspack_author_blocks( parse_blocks( '<!-- wp:post-author-name {"isLink":true} /--><!-- wp:post-author-name /--><!-- wp:post-author-name {"isLink":true,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}}} /--><!-- wp:post-author-name {"isLink":true,"style":{"elements":{"link":{":hover":{"color":{"text":"#000000"}}}}}} /-->' ) );
 
-		$this->assertSame( Rolling_Coverage_Block::BYLINE_TEXT_COLOR, $bylines[0]['attrs']['style']['elements']['link']['color']['text'] ?? null );
-		$this->assertSame( Rolling_Coverage_Block::BYLINE_TEXT_COLOR, $bylines[0]['attrs']['style']['elements']['link'][':hover']['color']['text'] ?? null );
+		$this->assertArrayNotHasKey( 'elements', $bylines[0]['attrs']['style'] );
+		$this->assertStringNotContainsString( 'wp-elements-', ( new WP_Block( $bylines[0], [ 'postId' => self::factory()->post->create( [ 'post_author' => self::factory()->user->create() ] ) ] ) )->render() );
 		$this->assertArrayNotHasKey( 'elements', $bylines[1]['attrs']['style'] );
 		$this->assertSame( [ 'color' => [ 'text' => 'var:preset|color|primary' ] ], $bylines[2]['attrs']['style']['elements']['link'] ?? null );
 		$this->assertSame( Rolling_Coverage_Block::BYLINE_TEXT_COLOR, $bylines[3]['attrs']['style']['elements']['link']['color']['text'] ?? null );
@@ -791,7 +794,7 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 		$names = Rolling_Coverage_Block::with_core_author_blocks( $bylines );
 
 		$this->assertTrue( $names[0]['attrs']['isLink'] );
-		$this->assertArrayNotHasKey( 'style', $names[0]['attrs'], 'The text, link and link hover colors the swap gave the name go.' );
+		$this->assertArrayNotHasKey( 'style', $names[0]['attrs'], 'The text color the swap gave the name goes.' );
 		$this->assertSame( 'var:preset|color|primary', $names[2]['attrs']['style']['elements']['link']['color']['text'] ?? null );
 		$this->assertSame( [ 'link' => [ ':hover' => [ 'color' => [ 'text' => '#000000' ] ] ] ], $names[3]['attrs']['style']['elements'] ?? null );
 	}
