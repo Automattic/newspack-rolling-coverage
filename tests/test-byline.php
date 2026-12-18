@@ -14,7 +14,7 @@ use Newspack_Rolling_Coverage\Summary;
 
 if ( ! function_exists( 'get_coauthors' ) ) {
 	define( 'NEWSPACK_ROLLING_COVERAGE_TESTS_COAUTHORS_STUB', true );
-	require_once __DIR__ . '/coauthors-test-double.php';
+	require_once __DIR__ . '/mocks/co-authors-plus.php';
 }
 
 /**
