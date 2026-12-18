@@ -266,10 +266,10 @@ function layoutNodes( slug: string ): TemplateNode[] {
  * A layout's blocks as `Rolling_Coverage_Block::with_newspack_author_blocks()`
  * gives them on a site where newspack-plugin registers its author blocks:
  * core's author name and avatar swapped for Newspack's, with no prefix, the
- * entry's text color unless the name has one, and on the link of a linked
- * name that sets only a hover color, Newspack's Overlapped style on an avatar without a
- * block style, core's link setting, which is off unless set, and no link
- * target.
+ * entry's text color unless the name has one, Newspack's Overlapped style on
+ * an avatar without a block style, core's link setting, which is off unless
+ * set, and no link target. A linked name that sets only a hover color also
+ * takes the entry's text color on its link.
  *
  * @param {Object[]} nodes The layout's blocks.
  * @return {Object[]} The blocks with Newspack's author blocks.

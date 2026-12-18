@@ -779,7 +779,7 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 	 * that sets only a hover color gets the entry's color on its link, and
 	 * goes back to core without it.
 	 */
-	public function test_a_linked_byline_keeps_the_entry_color_on_its_link() {
+	public function test_a_linked_byline_gets_no_link_color_unless_it_sets_only_a_hover_color() {
 		$this->register_newspack_author_blocks();
 
 		$bylines = Rolling_Coverage_Block::with_newspack_author_blocks( parse_blocks( '<!-- wp:post-author-name {"isLink":true} /--><!-- wp:post-author-name /--><!-- wp:post-author-name {"isLink":true,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}}} /--><!-- wp:post-author-name {"isLink":true,"style":{"elements":{"link":{":hover":{"color":{"text":"#000000"}}}}}} /-->' ) );
