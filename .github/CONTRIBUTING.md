@@ -61,7 +61,7 @@ Ten blocks ship with the plugin (namespace `newspack-rolling-coverage`). Each bl
 
 Nine page patterns in the `rolling-coverage-pages` block pattern category are registered by `Page_Patterns`. Each holds its Rolling Coverage blocks' layouts as inner blocks, with no liveblog, and none is offered in the new-page "Choose a pattern" window. See [Page patterns](../src/blocks/rolling-coverage/DEVELOPMENT.md#layouts).
 
-The feed also sends analytics events as readers see entries and when a poll fails (`coverage_entry_seen`, `coverage_poll_error`, in `src/blocks/rolling-coverage/analytics.ts`).
+Once a site turns on Settings > General > Reader Analytics (`Reader_Analytics`, off by default), the feed also sends analytics events as readers see entries and when a poll fails (`coverage_entry_seen`, `coverage_poll_error`, in `src/blocks/rolling-coverage/analytics.ts`). It pushes them to `dataLayer`, and to Site Kit's GA4 tag when Site Kit places one. Users who can edit posts are never tracked. The page carries the choice as `readerAnalyticsEnabled`; pages cached by versions up to 0.3.0 carry the old `readerTrackingEnabled`, which the view script ignores, so they send nothing. Turning the setting off reaches cached pages once the page cache refreshes, like any other setting.
 
 ### Slack ingestion
 
@@ -75,7 +75,7 @@ Connect a Slack channel to a coverage, from the Slack Connection page or with th
 - **Security** — every webhook request is authenticated with HMAC-SHA256 signature verification (timing-safe `hash_equals`) and a 5-minute replay window.
 - **Dedup** — a per-message mutex plus a unique source-reference meta key prevents duplicate entries on webhook retries.
 - **Setup guide and manifest** — the admin generates a ready-to-paste Slack app manifest with the required scopes and request URLs.
-- **Live monitor** — a log viewer streams connection, ingestion, and security events from a protected log file.
+- **Live monitor** — a log viewer streams connection, ingestion, and security events kept in a database option while someone watches it.
 
 > Ingestion flows through `Entry_Ingestion_Service` and a chat-source adapter protocol, so other sources can be added. See [Adding a source](../src/admin/DEVELOPMENT.md#adding-a-source).
 
@@ -105,13 +105,13 @@ See [Share and Read more](../src/blocks/rolling-coverage/DEVELOPMENT.md#share-an
 
 ### Advertising
 
-When [Newspack Ads](https://github.com/Automattic/newspack-ads) is active, Rolling Coverage registers a `rolling_coverage_entry` placement and inserts ad units between entries at the configured interval. Ads can be disabled per coverage and are capped in the initial render and load-more backlog (`INITIAL_AD_CAP`); polled ads advance a separate counter without the cap. Polled and load-more responses include GPT slot data for client-side rendering. For the block's settings, see [Ads](../src/blocks/rolling-coverage/README.md#ads).
+When [Newspack Ads](https://github.com/Automattic/newspack-ads) is active, Rolling Coverage registers a `rolling_coverage_entry` placement and inserts ad units between entries at the configured interval. Ads can be disabled per coverage and are capped in the initial render and load-more backlog (`INITIAL_AD_CAP`); polled ads advance a separate counter without the cap. Polled and load-more responses include GPT slot data for client-side rendering. Super Cool Ad Inserter adds no ads inside entries, and the Broadstreet plugin's own ads are kept out of the feed. For the block's settings, see [Ads](../src/blocks/rolling-coverage/README.md#ads).
 
 ### AI key takeaways
 
 When the WordPress AI plugin and a provider are configured:
 
-- A **Generate Key Takeaways** action in the block editor summarizes up to 20 published entries (pinned first) into a configurable number of takeaways (1–10), and copies the result to the clipboard.
+- A **Generate Key Takeaways** action in the block editor summarizes up to 20 published entries (pinned first, password-protected ones left out) into a configurable number of takeaways (1–10), and copies the result to the clipboard.
 - Administrators edit the prompt on the **AI** tab of Rolling Coverage > Settings (`rolling-coverage-settings`, `#/settings/ai`), with a `{max_takeaways}` placeholder. The old `rolling-coverage-ai` page address redirects there. The block's AI panel links to it for users who can `manage_options`. When key takeaways can't run, the tab shows what to set up instead of the prompt.
 - Exposed both as a REST endpoint and as a WordPress Abilities API ability (`rolling-coverage/generate-key-takeaways`).
 - Prompt and entry context are capped, and the entries are wrapped in delimiters with an anti-prompt-injection instruction.
@@ -199,6 +199,7 @@ All PHP classes live under the `Newspack_Rolling_Coverage` namespace and are loa
 | `rolling_coverage_slack_thread_ts` | Thread timestamp | edit only |
 | `_rolling_coverage_published_gmt` | GMT first-publish time (protected) | — |
 | `_rolling_coverage_unpublished_gmt` | GMT time the entry last left `publish` (protected) | — |
+| `_rolling_coverage_date_set` | Marks an entry whose date an editor set by hand, which its first publish keeps; any other draft is dated when it is first published (protected) | — |
 | `_rolling_coverage_title_from_source` | Set when the entry's title came from its source message, such as a Slack message's first line (protected) | — |
 | `rolling_coverage_original_coverage_id`, `rolling_coverage_original_coverage_name`, `rolling_coverage_original_coverage_slug` | Recovery context snapshotted at first term assignment (not at trash time). Writes require `edit_post`; **readable over REST in both contexts** (not stripped). | view + edit |
 | `rolling_coverage_breakout_post_id` | Linked breakout post ID | — |
@@ -252,6 +253,7 @@ Namespace: **`rolling-coverage/v1`** (constant `NEWSPACK_ROLLING_COVERAGE_REST_N
 | GET/POST | `/settings/status-labels` | `edit_others_posts` | Read/update the coverage status labels. |
 | GET/POST | `/settings/entry-name` | `edit_others_posts` | Read/update what readers see entries called (singular and plural). |
 | GET/POST | `/settings/latest-label` | `edit_others_posts` | Read/update the Jump to Latest button label. |
+| GET/POST | `/settings/reader-analytics` | `edit_others_posts` | Read/update whether reader events go to analytics. |
 | GET/POST | `/settings/breakout-label` | `edit_others_posts` | Read/update the site's Full story label for breakout cards. |
 | POST | `/layouts/{slug}` | create and publish patterns (`wp_block`) | Create the shared layout pattern for a built-in layout, or return the existing one. |
 
@@ -286,7 +288,7 @@ Core WordPress routes are also used: `/wp/v2/rolling-coverage` (coverages) and `
 | Coverages | `newestEntry` | view, edit | When the newest published entry went out (ISO 8601); null without `edit_posts`. |
 | Posts | `rolling_coverage_source_entry` | edit | The entry the post broke out of, or 0. |
 
-The `entries-view` endpoint lists the Summary first and flags it `is_summary`, and its page replies carry `summaryId`: the coverage's saved Summary outside the trash, whatever the filters, or 0. It accepts `page`, `per_page`, `orderby` (`date`\|`modified`), `order`, `search`, `status`, `status_exclude`, `source`, `source_exclude`, `author`, `title`, `post_id`, `breakout_status`, `breakout_status_exclude`, `archived`, `category_search`, `tag_search`, `date_filter`, `modified_filter`, and `since`. The sync cursor format is `{id}:{modified_gmt}`.
+The `entries-view` endpoint lists the Summary first and flags it `is_summary`, and its page replies carry `summaryId`: the coverage's saved Summary outside the trash, whatever the filters, or 0. They also carry `authors`, the people credited for the coverage's entries, which the list's Author filter offers. `author` takes one person's nicename. It accepts `page`, `per_page`, `orderby` (`date`\|`modified`), `order`, `search`, `status`, `status_exclude`, `source`, `source_exclude`, `author`, `title`, `post_id`, `breakout_status`, `breakout_status_exclude`, `archived`, `category_search`, `tag_search`, `date_filter`, `modified_filter`, and `since`. The sync cursor format is `{id}:{modified_gmt}`.
 
 ## Developer reference
 
@@ -316,6 +318,7 @@ The `entries-view` endpoint lists the Summary first and flags it `is_summary`, a
 | `newspack_rolling_coverage_defer_notification` | `(bool $defer, WP_Post $post)` | Whether an entry's push notification is scheduled instead of sent during the request that published it. |
 | `onesignal_send_notification` | `(array $fields, int $post_id)` | Consumed to scope push notifications. |
 | `newspack_updated_date_override` | `(bool\|null $override, WP_Post $post)` | Consumed to show the updated date in a live post's byline. |
+| `scaip_whether_insert` | `(bool $whether_insert, string $content, mixed $queried_object)` | Consumed to keep Super Cool Ad Inserter's ads out of entries. |
 | `newspack_blocks_display_updated_date` | `(bool $display, WP_Post $post)` | Consumed to show a live post's updated date on its Homepage Posts card. |
 | `get_coauthors` | `(array $coauthors, int $post_id)` | Consumed from Co-Authors Plus. Drops the Slack bot from an entry's co-authors while an entry renders or its editor author data is built, when someone else is credited. |
 | `newspack_bylines_post_types` | `(array $post_types)` | Consumed from newspack-plugin. Adds entries to the post types that get custom bylines. |
@@ -336,16 +339,17 @@ Each sets the default its filter starts from, so a filter callback still wins.
 - `rolling_coverage_pinned_entries` (autoloaded array of pinned post IDs).
 - `rolling_coverage_ai_settings` (AI prompt settings).
 - `rolling_coverage_slack_bot_token`, `rolling_coverage_slack_signing_secret`, `rolling_coverage_slack_settings`, `rolling_coverage_slack_channel_map`, `rolling_coverage_slack_bot_user_id` (all non-autoloaded).
-- `rolling_coverage_slack_monitor_last_seen`, `rolling_coverage_slack_monitor_filename`.
+- `rolling_coverage_slack_monitor_last_seen`, `newspack_rolling_coverage_slack_monitor_log` (the monitor's last poll and its recent events, up to 500).
 - `rolling_coverage_main_pages_filled`: set once coverages that predate saved main pages have been given one (see "The main page" in `src/admin/DEVELOPMENT.md`).
 - `rolling_coverage_main_pages_fill_attempts`: how many times that fill has run without finishing. It stops after five, and the option is removed once the fill finishes.
 - `rolling_coverage_placements` (stored map of the published places that show each coverage), `rolling_coverage_placements_stale`, `rolling_coverage_placements_lock` (rebuild lock, 300s TTL).
 - `rolling_coverage_entry_name`, `rolling_coverage_latest_label`, `rolling_coverage_breakout_label` (reader-facing label settings).
+- `newspack_rolling_coverage_reader_analytics` (whether reader events go to analytics; absent means off).
 - `rolling_coverage_status_labels` (custom coverage status labels).
 - `rolling_coverage_{slug}_layout_id` (pattern ID of each built-in shared layout), `rolling_coverage_{slug}_layout_lock` (creation lock, 30s timeout).
 - `rolling_coverage_notification_lock_{post_id}` (push-notification send lock, 60s TTL).
 - `rolling_coverage_source_ingest_{md5}` (short-lived ingestion mutex, 60s TTL).
-- `rc_tpl_{coverage_id}_{hash}` (hashed block template/config for polling renders).
+- `newspack_rolling_coverage_tpl_{coverage_id}_{hash}` (hashed block template/config for polling renders). Versions up to 0.3.0 used `rc_tpl_`; those options move to the new name when first read.
 - Transient `rolling_coverage_slack_user_{id}` (Slack user cache, 5 min).
 - Schema cache: object cache key `nrc_{coverage_id}_{hash}` in the `newspack_rolling_coverage_schema` group (1 week).
 - Object cache groups `newspack_rolling_coverage_breakout_card` (breakout posts' generated summaries), `newspack_rolling_coverage_url_post_id` (the post IDs embed URLs on this site resolve to), and `newspack-rolling-coverage-breakouts` (each coverage's latest published breakout post, for the ended notice's link).

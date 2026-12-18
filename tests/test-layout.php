@@ -290,6 +290,24 @@ class Test_Layout extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * A page cached before the option prefix changed keeps loading its
+	 * config, which moves to the current prefix when first read.
+	 */
+	public function test_config_stored_under_the_legacy_prefix_still_loads() {
+		$coverage_id = self::create_coverage();
+		$load        = new ReflectionMethod( Rolling_Coverage_Block::class, 'load_block_config' );
+		$load->setAccessible( true );
+
+		$template   = parse_blocks( '<!-- wp:paragraph --><p>Cached before the update</p><!-- /wp:paragraph -->' );
+		$legacy_key = Rolling_Coverage_Block::LEGACY_TEMPLATE_OPTION_PREFIX . $coverage_id . '_abc123def456';
+		update_option( $legacy_key, [ 'template' => $template ], false );
+
+		$this->assertSame( $template, $load->invoke( null, $coverage_id, 'abc123def456' )['template'] );
+		$this->assertFalse( get_option( $legacy_key ) );
+		$this->assertIsArray( get_option( Rolling_Coverage_Block::TEMPLATE_OPTION_PREFIX . $coverage_id . '_abc123def456' ) );
+	}
+
+	/**
 	 * Re-rendering the config that is next to be dropped makes it the most
 	 * recent instead of storing it twice, so it outlives the next new config.
 	 */

@@ -15,59 +15,47 @@ use Throwable;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Manages a temporary log file that captures Slack integration events
- * in real time. The log endpoint's polling acts as a keep-alive
- * signal; the log file is created on the first poll and automatically
- * deleted once polling stops, so logging only happens while someone
- * is actively watching.
+ * Keeps a short log of Slack integration events while someone watches the
+ * Monitor tab. The tab's polling is the keep-alive signal: logging starts
+ * with the first poll and stops, with the log cleared, once polls stop.
  *
- * Uses the WordPress Filesystem API for create/delete/read operations.
- * The append-write path uses native PHP fopen+flock+fwrite because
- * WP_Filesystem does not support FILE_APPEND or advisory locking,
- * which are required for safe concurrent appends from parallel webhooks.
+ * The log lives in one option that is not autoloaded, so nothing is written
+ * to the filesystem. Each entry carries a sequence number, and a poll asks
+ * for the entries after the last one it saw. Two webhooks logging at the
+ * same moment can each save over the other's entry; the monitor is a live
+ * troubleshooting view, so it accepts that rather than locking.
  */
 class Slack_Monitor {
 
-	const LOG_DIR_NAME  = 'newspack-rolling-coverage';
-	const MAX_LOG_BYTES = 5242880; // 5 MB cap.
-
 	/**
-	 * PHP guard written as the first line of the log file. If the
-	 * unguessable filename ever leaks, the .php extension means every
-	 * server hands direct requests to the PHP interpreter, which
-	 * executes this guard and exits — the log contents are never
-	 * served (defense in depth on top of the random name).
+	 * Most entries the log keeps; older ones drop first.
 	 */
-	const PHP_GUARD = "<?php exit; ?>\n";
+	const MAX_ENTRIES = 500;
 
 	/**
 	 * Option key storing the timestamp of the last logs poll. Acts as
-	 * the monitor keep-alive signal: the log file is created on the
-	 * first poll and cleaned up once the stamp is stale or missing.
+	 * the monitor keep-alive signal: logging starts on the first poll and
+	 * the log is cleared once the stamp is stale or missing.
 	 */
 	const LAST_SEEN_OPTION = 'rolling_coverage_slack_monitor_last_seen';
 
 	/**
-	 * Option key storing the random log filename. The name is
-	 * unguessable (wp_generate_password, 32 chars alphanumeric), so
-	 * even a server that serves every file in uploads/ cannot serve a
-	 * log nobody can name — security that does not depend on nginx
-	 * rules or .htaccess being honored.
+	 * Option key storing the log: the next sequence number and the entries.
 	 */
-	const LOG_FILENAME_OPTION = 'rolling_coverage_slack_monitor_filename';
+	const LOG_OPTION = 'newspack_rolling_coverage_slack_monitor_log';
 
 	/**
-	 * How long (seconds) after the last poll before the log file is
-	 * considered abandoned and deleted by a subsequent log() call.
+	 * Option key versions up to 0.3.0 kept the log file's random name
+	 * under, in uploads/newspack-rolling-coverage/. cleanup_legacy_file()
+	 * deletes that file.
+	 */
+	const LEGACY_FILENAME_OPTION = 'rolling_coverage_slack_monitor_filename';
+
+	/**
+	 * How long (seconds) after the last poll before the log is considered
+	 * abandoned and cleared by a subsequent log() call.
 	 */
 	const KEEP_ALIVE_TIMEOUT = 120; // 2 minutes.
-
-	/**
-	 * Cached log file path (resolved once from wp_upload_dir).
-	 *
-	 * @var string|null
-	 */
-	private static $log_path = null;
 
 	/**
 	 * Initialize hooks.
@@ -80,18 +68,12 @@ class Slack_Monitor {
 	}
 
 	/**
-	 * Clean up the log file and keep-alive options during plugin deactivation.
+	 * Clear the log and keep-alive options during plugin deactivation.
 	 */
 	public static function cleanup(): void {
-		$path = self::get_log_path();
-		$fs   = self::get_filesystem();
-
-		if ( null !== $path && $fs && $fs->exists( $path ) ) {
-			$fs->delete( $path );
-		}
-
+		self::cleanup_legacy_file();
+		delete_option( self::LOG_OPTION );
 		delete_option( self::LAST_SEEN_OPTION );
-		delete_option( self::LOG_FILENAME_OPTION );
 	}
 
 	/**
@@ -126,148 +108,57 @@ class Slack_Monitor {
 	}
 
 	/**
-	 * Get the WP_Filesystem instance (initializes once).
-	 * Forces the 'direct' method since the uploads directory is
-	 * always directly writable by PHP.
+	 * Whether someone polled the monitor within the keep-alive window.
 	 *
-	 * @return \WP_Filesystem_Base|null
+	 * @return bool
 	 */
-	private static function get_filesystem(): ?\WP_Filesystem_Base {
-		global $wp_filesystem;
-
-		if ( $wp_filesystem instanceof \WP_Filesystem_Base ) {
-			return $wp_filesystem;
-		}
-
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-
-		// Force 'direct' method — the uploads dir is PHP-writable.
-		WP_Filesystem( [ 'method' => 'direct' ] );
-
-		return $wp_filesystem instanceof \WP_Filesystem_Base ? $wp_filesystem : null;
-	}
-
-	/**
-	 * Get the full path to the log file (cached).
-	 *
-	 * @return string|null File path, or null if uploads dir is not writable.
-	 */
-	private static function get_log_path(): ?string {
-		if ( null !== self::$log_path ) {
-			return self::$log_path;
-		}
-
-		$uploads = wp_upload_dir();
-
-		if ( ! empty( $uploads['error'] ) ) {
-			return null;
-		}
-
-		$dir = trailingslashit( $uploads['basedir'] ) . self::LOG_DIR_NAME;
-
-		if ( ! wp_mkdir_p( $dir ) && ! is_dir( $dir ) ) {
-			return null;
-		}
-
-		$filename = self::get_session_filename();
-
-		if ( null === $filename ) {
-			return null;
-		}
-
-		self::$log_path = trailingslashit( $dir ) . $filename;
-
-		return self::$log_path;
-	}
-
-	/**
-	 * Resolve the random log filename, generating and persisting a
-	 * fresh one on first use so log() and the polls always agree on
-	 * the name.
-	 *
-	 * @return string|null Random filename with .php extension, or null.
-	 */
-	private static function get_session_filename(): ?string {
-		$filename = (string) get_option( self::LOG_FILENAME_OPTION, '' );
-
-		if ( '' !== $filename ) {
-			return $filename;
-		}
-
-		// Generate a fresh unguessable name.
-		$filename = wp_generate_password( 32, false, false ) . '.php';
-
-		if ( ! update_option( self::LOG_FILENAME_OPTION, $filename, false ) ) {
-			return null;
-		}
-
-		return $filename;
-	}
-
-	/**
-	 * Ensure the log directory denies web access.
-	 *
-	 * @param string $dir Absolute log directory path.
-	 * @return void
-	 */
-	private static function protect_log_dir( string $dir ): void {
-		$fs = self::get_filesystem();
-
-		if ( ! $fs ) {
-			return;
-		}
-
-		$htaccess = trailingslashit( $dir ) . '.htaccess';
-
-		if ( ! $fs->exists( $htaccess ) ) {
-			$fs->put_contents(
-				$htaccess,
-				"Require all denied\n<IfModule !mod_authz_core.c>\n\tOrder allow,deny\n\tDeny from all\n</IfModule>\n"
-			);
-		}
-
-		$index = trailingslashit( $dir ) . 'index.php';
-
-		if ( ! $fs->exists( $index ) ) {
-			$fs->put_contents( $index, "<?php\n// Silence is golden.\n" );
-		}
-	}
-
-	/**
-	 * Clean up the log file if monitoring has gone stale.
-	 *
-	 * @return void
-	 */
-	private static function cleanup_if_stale(): void {
-		$path = self::get_log_path();
-
-		if ( null === $path || ! file_exists( $path ) ) {
-			return;
-		}
-
+	private static function is_watched(): bool {
 		$last_seen = (int) get_option( self::LAST_SEEN_OPTION, 0 );
 
-		// Only clean up once the keep-alive window has lapsed — the stamp is refreshed on every logs poll, so a live viewer keeps it fresh.
-		if ( $last_seen > 0 && ( time() - $last_seen ) < self::KEEP_ALIVE_TIMEOUT ) {
-			return;
-		}
-
-		// Zero stamp with a file present means a previous session's stale file (option expired or was cleaned): remove it too.
-		$fs = self::get_filesystem();
-
-		if ( $fs ) {
-			$fs->delete( $path );
-		}
-
-		delete_option( self::LAST_SEEN_OPTION );
+		return $last_seen > 0 && ( time() - $last_seen ) < self::KEEP_ALIVE_TIMEOUT;
 	}
 
 	/**
-	 * Write a log entry. No-ops if the monitor file does not exist.
+	 * The stored log.
 	 *
-	 * Uses native PHP fopen + flock(LOCK_EX) + fwrite for atomic
-	 * concurrent appends. This is the only operation WP_Filesystem
-	 * cannot perform (no FILE_APPEND or advisory lock support).
+	 * @return array{next: int, entries: array<int, array{seq: int, entry: array}>}
+	 */
+	private static function get_log(): array {
+		$log = get_option( self::LOG_OPTION );
+
+		if ( ! is_array( $log ) || ! isset( $log['next'], $log['entries'] ) || ! is_array( $log['entries'] ) ) {
+			return [
+				'next'    => 1,
+				'entries' => [],
+			];
+		}
+
+		return $log;
+	}
+
+	/**
+	 * Delete the log file versions up to 0.3.0 kept in uploads, and the
+	 * option that named it.
+	 */
+	private static function cleanup_legacy_file(): void {
+		$filename = (string) get_option( self::LEGACY_FILENAME_OPTION, '' );
+
+		if ( '' === $filename ) {
+			return;
+		}
+
+		$uploads = wp_upload_dir( null, false );
+
+		if ( empty( $uploads['error'] ) ) {
+			wp_delete_file( trailingslashit( $uploads['basedir'] ) . 'newspack-rolling-coverage/' . sanitize_file_name( $filename ) );
+		}
+
+		delete_option( self::LEGACY_FILENAME_OPTION );
+	}
+
+	/**
+	 * Add an entry to the log. No-ops unless someone is watching the
+	 * monitor, and clears a log left from a session nobody watches anymore.
 	 *
 	 * Wrapped in try/catch so monitor failures never break webhooks.
 	 *
@@ -277,51 +168,33 @@ class Slack_Monitor {
 	 */
 	public static function log( string $level, string $message, array $context = [] ): void {
 		try {
-			$path = self::get_log_path();
-
-			if ( null === $path || ! file_exists( $path ) ) {
-				return;
-			}
-
-			self::cleanup_if_stale();
-
-			if ( ! file_exists( $path ) ) {
-				return;
-			}
-
-			$entry = wp_json_encode(
-				[
-					'timestamp' => gmdate( 'Y-m-d\TH:i:s\Z' ),
-					'level'     => $level,
-					'message'   => $message,
-					'context'   => $context,
-				]
-			);
-
-			if ( false === $entry ) {
-				return;
-			}
-
-			// Atomic append with exclusive lock - safe for concurrent webhooks - WP_Filesystem does not support FILE_APPEND or advisory locking.
-			$handle = fopen( $path, 'a' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
-
-			if ( ! $handle ) {
-				return;
-			}
-
-			if ( flock( $handle, LOCK_EX ) ) { // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_flock
-				// Enforce size cap by truncating if the file is too large.
-				if ( fstat( $handle )['size'] > self::MAX_LOG_BYTES ) {
-					ftruncate( $handle, 0 ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_ftruncate
-					fwrite( $handle, self::PHP_GUARD ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_fwrite, WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+			if ( ! self::is_watched() ) {
+				if ( false !== get_option( self::LOG_OPTION ) ) {
+					delete_option( self::LOG_OPTION );
 				}
 
-				fwrite( $handle, $entry . "\n" ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_fwrite, WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
-				fflush( $handle );
-				flock( $handle, LOCK_UN ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_flock
+				return;
 			}
 
-			fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+			$log   = self::get_log();
+			$entry = [
+				'timestamp' => gmdate( 'Y-m-d\TH:i:s\Z' ),
+				'level'     => $level,
+				'message'   => $message,
+				'context'   => $context,
+			];
+
+			$log['entries'][] = [
+				'seq'   => $log['next'],
+				'entry' => $entry,
+			];
+			++$log['next'];
+
+			if ( count( $log['entries'] ) > self::MAX_ENTRIES ) {
+				$log['entries'] = array_slice( $log['entries'], -self::MAX_ENTRIES );
+			}
+
+			update_option( self::LOG_OPTION, $log, false );
 		} catch ( Throwable $e ) {
 			error_log( 'Slack_Monitor::log failed: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			return;
@@ -329,21 +202,27 @@ class Slack_Monitor {
 	}
 
 	/**
-	 * REST: get log entries since a byte offset. Each poll doubles as
-	 * the monitor keep-alive signal — it creates the log file on first
-	 * call and refreshes the last-seen stamp so log() keeps writing.
+	 * REST: get the log entries after the last one the caller saw. Each
+	 * poll doubles as the monitor keep-alive signal: the first poll of a
+	 * session starts a fresh log, and every poll refreshes the last-seen
+	 * stamp so log() keeps writing.
 	 *
-	 * Uses native PHP fseek + stream_get_contents to read only the
-	 * new bytes since the last poll, not the entire file.
-	 *
-	 * @param WP_REST_Request $request Request object.
+	 * @param WP_REST_Request $request Request object. Its `offset` is the
+	 *                                 `offset` the previous poll returned.
 	 * @return WP_REST_Response
 	 */
 	public static function handle_get_logs( WP_REST_Request $request ): WP_REST_Response {
-		$path   = self::get_log_path();
 		$offset = (int) $request->get_param( 'offset' );
 
-		if ( null === $path ) {
+		self::cleanup_legacy_file();
+
+		// First poll of a session (or after a stale cleanup): start a fresh log.
+		if ( ! self::is_watched() ) {
+			delete_option( self::LOG_OPTION );
+			update_option( self::LAST_SEEN_OPTION, time(), false );
+			self::log( 'info', 'Monitor started.' );
+
+			// The next poll reads the log from its start, "Monitor started." first.
 			return new WP_REST_Response(
 				[
 					'lines'  => [],
@@ -355,82 +234,25 @@ class Slack_Monitor {
 		// Refresh keep-alive: this poll is proof someone is watching.
 		update_option( self::LAST_SEEN_OPTION, time(), false );
 
-		// First poll of a session (or after a stale cleanup): create a fresh file with the PHP guard as its first line.
-		if ( ! file_exists( $path ) ) {
-			self::protect_log_dir( dirname( $path ) );
+		$log = self::get_log();
 
-			$fs = self::get_filesystem();
-
-			if ( $fs ) {
-				$fs->put_contents( $path, self::PHP_GUARD, FS_CHMOD_FILE );
-				self::log( 'info', 'Monitor started.' );
-			}
-
-			return new WP_REST_Response(
-				[
-					'lines'  => [],
-					'offset' => strlen( self::PHP_GUARD ),
-				]
-			);
+		// A log that restarted since the caller's last poll starts over.
+		if ( $offset >= $log['next'] ) {
+			$offset = 0;
 		}
-
-		// Read only new content since the offset using seek.
-		$handle = fopen( $path, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_fopen
-
-		if ( ! $handle ) {
-			return new WP_REST_Response(
-				[
-					'lines'  => [],
-					'offset' => 0,
-				]
-			);
-		}
-
-		// Shared lock for consistent reads against the exclusive-write lock.
-		flock( $handle, LOCK_SH ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_flock
-
-		$size = fstat( $handle )['size'] ?? 0;
-		$size = (int) $size;
-
-		// Byte length of the PHP guard line.
-		$guard_length = strlen( self::PHP_GUARD );
-
-		if ( $offset < $guard_length ) {
-			$offset = $guard_length;
-		}
-
-		// If the file was truncated (size cap hit), reset offset.
-		if ( $offset > $size ) {
-			$offset = $guard_length;
-		}
-
-		fseek( $handle, $offset );
-
-		$buffer = stream_get_contents( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_fread
-
-		flock( $handle, LOCK_UN ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_flock
-		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_fclose
-
-		$new_offset = $offset + strlen( $buffer );
 
 		$lines = [];
 
-		foreach ( explode( "\n", trim( $buffer ) ) as $line ) {
-			if ( '' === $line ) {
-				continue;
-			}
-
-			$decoded = json_decode( $line, true );
-
-			if ( is_array( $decoded ) ) {
-				$lines[] = $decoded;
+		foreach ( $log['entries'] as $item ) {
+			if ( (int) $item['seq'] > $offset ) {
+				$lines[] = $item['entry'];
 			}
 		}
 
 		return new WP_REST_Response(
 			[
 				'lines'  => $lines,
-				'offset' => $new_offset,
+				'offset' => $log['next'] - 1,
 			]
 		);
 	}

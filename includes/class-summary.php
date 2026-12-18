@@ -382,7 +382,7 @@ class Summary {
 		global $wpdb;
 
 		/** This filter is documented in wp-includes/taxonomy.php */
-		$statuses     = (array) apply_filters( 'update_post_term_count_statuses', [ 'publish' ], $taxonomy );
+		$statuses     = (array) apply_filters( 'update_post_term_count_statuses', [ 'publish' ], $taxonomy ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core's own filter.
 		$placeholders = implode( ', ', array_fill( 0, count( $statuses ), '%s' ) );
 
 		foreach ( (array) $tt_ids as $tt_id ) {
@@ -396,10 +396,10 @@ class Summary {
 			);
 
 			/** This action is documented in wp-includes/taxonomy.php */
-			do_action( 'edit_term_taxonomy', $tt_id, $taxonomy->name );
+			do_action( 'edit_term_taxonomy', $tt_id, $taxonomy->name ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core's own action.
 			$wpdb->update( $wpdb->term_taxonomy, [ 'count' => $count ], [ 'term_taxonomy_id' => $tt_id ] ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			/** This action is documented in wp-includes/taxonomy.php */
-			do_action( 'edited_term_taxonomy', $tt_id, $taxonomy->name );
+			do_action( 'edited_term_taxonomy', $tt_id, $taxonomy->name ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core's own action.
 		}
 	}
 }

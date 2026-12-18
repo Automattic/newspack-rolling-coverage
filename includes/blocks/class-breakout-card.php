@@ -232,7 +232,7 @@ class Breakout_Card {
 	 * @return int
 	 */
 	private static function excerpt_length(): int {
-		return max( 1, (int) apply_filters( 'excerpt_length', (int) _x( '55', 'excerpt_length' ) ) ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core's own filter and default, translated with core.
+		return max( 1, (int) apply_filters( 'excerpt_length', 55 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core's own filter and default.
 	}
 
 	/**

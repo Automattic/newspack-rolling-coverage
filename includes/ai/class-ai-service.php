@@ -617,6 +617,10 @@ class AI_Service {
 	/**
 	 * Query published entries for a coverage with overridable args.
 	 *
+	 * Password-protected entries are left out: their text is for readers who
+	 * know the password, and the takeaways the prompt produces are published
+	 * to everyone, by anyone who can edit posts.
+	 *
 	 * @param int   $coverage_id Coverage term ID.
 	 * @param array $overrides   WP_Query args to merge on top of defaults.
 	 * @return WP_Post[]
@@ -627,6 +631,7 @@ class AI_Service {
 				[
 					'post_type'           => Post_Type::CPT_SLUG,
 					'post_status'         => 'publish',
+					'has_password'        => false,
 					'no_found_rows'       => true,
 					'ignore_sticky_posts' => true,
 					'tax_query'           => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query

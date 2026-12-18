@@ -109,20 +109,17 @@ class Page_Patterns {
 	}
 
 	/**
-	 * The opening of a wide row of two columns whose first column is the
-	 * narrow side column, so it stacks first on phones. With Newspack Blocks
-	 * active, the row takes its "Move first column to second" style, which
-	 * shows the side column on the right from tablet width up.
+	 * Whether a pattern's wide row of two columns takes Newspack Blocks' "Move
+	 * first column to second" style. The narrow side column is the first
+	 * column, so it stacks first on phones; with the style, which needs
+	 * Newspack Blocks, it shows on the right from tablet width up. The
+	 * patterns write the row's opening out for each case, so it is printed
+	 * as written rather than echoed.
 	 *
-	 * @param bool|null $reorder Whether to use the style; null uses it when Newspack Blocks is active.
-	 * @return string Block markup up to the first column.
+	 * @return bool
 	 */
-	public static function side_columns_open( ?bool $reorder = null ): string {
-		$reorder    = $reorder ?? class_exists( 'Newspack_Blocks' );
-		$attributes = [ 'align' => 'wide' ] + ( $reorder ? [ 'className' => self::FIRST_COLUMN_TO_SECOND ] : [] );
-
-		return '<!-- wp:columns ' . serialize_block_attributes( $attributes ) . ' -->' . "\n"
-			. '<div class="wp-block-columns alignwide' . ( $reorder ? ' ' . self::FIRST_COLUMN_TO_SECOND : '' ) . '">';
+	public static function reorders_side_columns(): bool {
+		return class_exists( 'Newspack_Blocks' );
 	}
 
 	/**

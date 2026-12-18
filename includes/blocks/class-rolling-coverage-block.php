@@ -145,8 +145,13 @@ class Rolling_Coverage_Block {
 	 */
 	private static $newspack_byline_update = [ '\\Newspack\\Blocks', 'enqueue_frontend_style' ];
 
-	// Option name prefix for persisted entry templates: rc_tpl_{coverage_id}_{hash}.
-	const TEMPLATE_OPTION_PREFIX = 'rc_tpl_';
+	// Option name prefix for persisted entry templates: newspack_rolling_coverage_tpl_{coverage_id}_{hash}.
+	const TEMPLATE_OPTION_PREFIX = 'newspack_rolling_coverage_tpl_';
+
+	// The prefix versions up to 0.3.0 stored templates under. Pages cached
+	// before an update still poll with those keys, so load_block_config()
+	// moves each one to the current prefix the first time it is read.
+	const LEGACY_TEMPLATE_OPTION_PREFIX = 'rc_tpl_';
 
 	/**
 	 * How many stored block configs to keep per coverage: far more than one
@@ -308,6 +313,22 @@ class Rolling_Coverage_Block {
 	private static $host_post_id = 0;
 
 	/**
+	 * The host post whose ad settings apply to the entries get_entries()
+	 * answers with; 0 when the feed isn't on that post's own page.
+	 *
+	 * @var int
+	 */
+	private static $ads_host_post_id = 0;
+
+	/**
+	 * Whether the request get_entries() is answering comes from the host
+	 * post's own page, so its ads may send that post's details.
+	 *
+	 * @var bool
+	 */
+	private static $has_host_key = false;
+
+	/**
 	 * Whether the feed rendering right now is capped. It shows only a few
 	 * entries, so Social_Sharing::get_entry_share_url() sends readers to the
 	 * coverage's page rather than back to the page holding the feed.
@@ -421,46 +442,75 @@ class Rolling_Coverage_Block {
 	 */
 	public static function render_as_entry( callable $render ): string {
 		++self::$entry_render_depth;
-		$restore_related_posts = self::hold_back_related_posts();
+		$restore_additions = self::hold_back_page_additions();
 
 		try {
 			return (string) $render();
 		} finally {
-			$restore_related_posts();
+			$restore_additions();
 			--self::$entry_render_depth;
 		}
 	}
 
 	/**
-	 * Keeps Jetpack's Related Posts out of the entry about to render, and
-	 * returns what puts it back.
+	 * Keeps what other plugins add once per page out of the entry about to
+	 * render, and returns what puts it back.
 	 *
-	 * On a classic theme, Jetpack adds its Related Posts placeholder to every
-	 * `the_content` on a single post's page, whichever post the content is
-	 * for, and its script fills the first placeholder on the page. Entries run
-	 * through `the_content` inside the host post's content, so without this
-	 * the feed's first entry, usually the pinned one, shows the host post's
-	 * related posts, and the post's own placeholder stays empty.
+	 * These plugins work on `the_content` of a post or page's own page. Entries
+	 * run through `the_content` on the same page, so without this an entry
+	 * takes what's meant for the host post:
 	 *
-	 * The callback is found on the hook rather than through
-	 * Jetpack_RelatedPosts::init(), so the feed only reads what Jetpack
-	 * hooked and never constructs the module itself.
+	 * - On a classic theme, Jetpack adds its Related Posts placeholder to
+	 *   every `the_content`, whichever post the content is for, and its script
+	 *   fills the first placeholder on the page. The feed's first entry,
+	 *   usually the pinned one, would show the host post's related posts, and
+	 *   the post's own placeholder would stay empty.
+	 * - Broadstreet adds its ads above, below and between the paragraphs on a
+	 *   single post, and the sponsor's ad on a sponsored post or page, so each
+	 *   entry would get a post's worth, whatever the feed's ad settings say.
+	 *   The same callback fills in the macros of ad code pasted into an entry,
+	 *   so the plugin's callback that does only that takes its place.
+	 * - Newspack Campaigns adds the page's inline prompts to one
+	 *   `the_content`, and then stops. Where the feed renders before the
+	 *   post's content, as in a block theme's template, the first entry would
+	 *   use up that turn, and the post would get no inline prompts.
+	 * - Newspack's Collections adds the notice that a post is part of a
+	 *   collection the same way, so the first entry would show the post's.
+	 *
+	 * The callbacks are found on the hook, so the feed only reads what the
+	 * plugins hooked and never constructs them itself. They go back in the
+	 * order they were in, which Campaigns needs: it skips content that
+	 * Collections has already changed.
 	 *
 	 * @return callable Puts the held-back callbacks back.
 	 */
-	private static function hold_back_related_posts(): callable {
+	private static function hold_back_page_additions(): callable {
 		global $wp_filter;
 
 		$held_back = [];
+		$stand_ins = [];
 
-		if ( isset( $wp_filter['the_content'] ) && class_exists( 'Jetpack_RelatedPosts', false ) ) {
-			foreach ( $wp_filter['the_content']->callbacks as $priority => $callbacks ) {
-				foreach ( $callbacks as $callback ) {
-					$function = $callback['function'];
+		foreach ( $wp_filter['the_content']->callbacks ?? [] as $priority => $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				$function = $callback['function'];
 
-					if ( is_array( $function ) && $function[0] instanceof \Jetpack_RelatedPosts && 'filter_add_target_to_dom' === $function[1] ) {
-						$held_back[] = [ $function, $priority, $callback['accepted_args'] ];
-					}
+				if ( ! is_array( $function ) ) {
+					continue;
+				}
+
+				$is_broadstreet = $function[0] instanceof \Broadstreet_Core && 'addAdsContent' === $function[1] && is_singular();
+
+				if (
+					$is_broadstreet
+					|| ( $function[0] instanceof \Jetpack_RelatedPosts && 'filter_add_target_to_dom' === $function[1] )
+					|| ( $function[0] instanceof \Newspack_Popups_Inserter && 'insert_popups_in_content' === $function[1] )
+					|| [ 'Newspack\Collections\Content_Inserter', 'maybe_insert_collection_indicators' ] === $function
+				) {
+					$held_back[] = [ $function, $priority, $callback['accepted_args'] ];
+				}
+
+				if ( $is_broadstreet && is_callable( [ $function[0], 'addRSSMacros' ] ) ) {
+					$stand_ins[] = [ [ $function[0], 'addRSSMacros' ], $priority ];
 				}
 			}
 		}
@@ -469,7 +519,15 @@ class Rolling_Coverage_Block {
 			remove_filter( 'the_content', $function, $priority );
 		}
 
-		return static function () use ( $held_back ) {
+		foreach ( $stand_ins as [ $function, $priority ] ) {
+			add_filter( 'the_content', $function, $priority );
+		}
+
+		return static function () use ( $held_back, $stand_ins ) {
+			foreach ( $stand_ins as [ $function, $priority ] ) {
+				remove_filter( 'the_content', $function, $priority );
+			}
+
 			foreach ( $held_back as [ $function, $priority, $accepted_args ] ) {
 				add_filter( 'the_content', $function, $priority, $accepted_args );
 			}
@@ -542,7 +600,7 @@ class Rolling_Coverage_Block {
 			return false;
 		}
 
-		$request_uri  = wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$request_uri  = esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ) );
 		$request_path = untrailingslashit( rawurldecode( (string) wp_parse_url( $request_uri, PHP_URL_PATH ) ) );
 		$target_path  = untrailingslashit( rawurldecode( (string) ( $target['path'] ?? '' ) ) );
 
@@ -1483,7 +1541,8 @@ class Rolling_Coverage_Block {
 					'aiAvailable'                 => AI_Service::is_available(),
 					'aiSettingsUrl'               => AI_Settings::can_manage_settings() ? esc_url_raw( Admin::get_settings_url( 'ai' ) ) : '',
 					'newspackAdsAvailable'        => Ads::is_available(),
-					'newspackAdsPlacementEnabled' => Ads::is_placement_enabled(),
+					'newspackAdsPlacementIsReady' => Ads::is_placement_ready(),
+					'newspackAdsPlacementsUrl'    => esc_url_raw( Ads::get_placements_url() ),
 					'canonicalUrlMetaKey'         => Taxonomy::CANONICAL_URL_META_KEY,
 					'onesignalConfigured'         => Push_Notifications::is_onesignal_configured(),
 					'minPollInterval'             => self::get_min_poll_interval(),
@@ -1497,6 +1556,7 @@ class Rolling_Coverage_Block {
 					'isBlockTheme'                => wp_is_block_theme(),
 					'newspackAuthorBlocks'        => self::uses_newspack_author_blocks(),
 					'canEditThemeOptions'         => current_user_can( 'edit_theme_options' ),
+					'canManageCoverages'          => current_user_can( 'manage_categories' ),
 					'layoutCategoryId'            => Layout::get_pattern_category_id(),
 					'entryPostType'               => Post_Type::CPT_SLUG,
 					'entryPlural'                 => Entry_Name::word( 2 ),
@@ -1555,20 +1615,25 @@ class Rolling_Coverage_Block {
 			return;
 		}
 
+		// Reader events reach analytics only once the site opts in, and
+		// never for the site's own staff. The flag is named apart from the
+		// `readerTrackingEnabled` that versions up to 0.3.0 printed, which
+		// pages cached before the update still carry and the view script no
+		// longer reads, so those pages send nothing.
 		$can_edit_posts             = current_user_can( 'edit_posts' );
-		$should_track_reader_events = ! $can_edit_posts;
+		$should_track_reader_events = ! $can_edit_posts && Reader_Analytics::is_enabled();
 
 		foreach ( $block_type->view_script_handles as $handle ) {
 			wp_localize_script(
 				$handle,
 				'newspackRollingCoverageFrontend',
 				[
-					'readerTrackingEnabled' => $should_track_reader_events,
-					'siteKitGa4Enabled'     => $should_track_reader_events && self::is_site_kit_ga4_tracking_ready(),
+					'readerAnalyticsEnabled' => $should_track_reader_events,
+					'siteKitGa4Enabled'      => $should_track_reader_events && self::is_site_kit_ga4_tracking_ready(),
 					// The view script requests entries past the caches for these users.
-					'canEditPosts'          => $can_edit_posts,
+					'canEditPosts'           => $can_edit_posts,
 					// For the site's current day, which shows or hides entries' earlier-day dates.
-					'timezone'              => [
+					'timezone'               => [
 						'string' => (string) get_option( 'timezone_string' ),
 						'offset' => (float) get_option( 'gmt_offset' ),
 					],
@@ -1952,6 +2017,11 @@ class Rolling_Coverage_Block {
 			}
 		}
 
+		if ( self::is_on_host_page() ) {
+			$wrapper_data['data-on-host-page'] = '1';
+			$wrapper_data['data-host-key']     = self::host_key( self::$host_post_id );
+		}
+
 		if ( $is_capped ) {
 			$wrapper_data['data-latest'] = $latest_count;
 		}
@@ -1981,7 +2051,7 @@ class Rolling_Coverage_Block {
 			// feeds share links, which lite entries don't carry, and a lite
 			// request's global post isn't the host.
 			$wrapper_data['data-lite'] = '1';
-			unset( $wrapper_data['data-host-post-id'] );
+			unset( $wrapper_data['data-host-post-id'], $wrapper_data['data-on-host-page'], $wrapper_data['data-host-key'] );
 		}
 
 		// Polls carry the minimum too; the page has it so a first poll that fails still waits.
@@ -2459,7 +2529,7 @@ class Rolling_Coverage_Block {
 			return '/' . ltrim( (string) wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ), '/' );
 		}
 
-		if ( $host_url && is_singular() && get_queried_object_id() === self::$host_post_id ) {
+		if ( $host_url && self::is_on_host_page() ) {
 			return $host_url;
 		}
 
@@ -5074,6 +5144,7 @@ class Rolling_Coverage_Block {
 
 		if ( false === get_option( $option_key ) ) {
 			update_option( $option_key, $config, false );
+			delete_option( self::LEGACY_TEMPLATE_OPTION_PREFIX . $coverage_id . '_' . $hash );
 		}
 
 		// Pages still in the page cache poll with an older config's key, and
@@ -5097,6 +5168,7 @@ class Rolling_Coverage_Block {
 
 		foreach ( array_splice( $hashes, 0, max( 0, count( $hashes ) - self::CONFIGS_KEPT ) ) as $old_hash ) {
 			delete_option( self::TEMPLATE_OPTION_PREFIX . $coverage_id . '_' . $old_hash );
+			delete_option( self::LEGACY_TEMPLATE_OPTION_PREFIX . $coverage_id . '_' . $old_hash );
 		}
 
 		update_term_meta( $coverage_id, $meta_key, $hashes );
@@ -5128,6 +5200,17 @@ class Rolling_Coverage_Block {
 
 		$option_key = self::TEMPLATE_OPTION_PREFIX . $coverage_id . '_' . $template_key;
 		$config     = get_option( $option_key );
+
+		if ( false === $config ) {
+			$legacy_key = self::LEGACY_TEMPLATE_OPTION_PREFIX . $coverage_id . '_' . $template_key;
+			$config     = get_option( $legacy_key );
+
+			if ( is_array( $config ) && isset( $config['template'] ) ) {
+				if ( update_option( $option_key, $config, false ) ) {
+					delete_option( $legacy_key );
+				}
+			}
+		}
 
 		if ( ! is_array( $config ) || ! isset( $config['template'] ) ) {
 			return null;
@@ -5169,8 +5252,9 @@ class Rolling_Coverage_Block {
 
 		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->prepare(
-				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
-				$wpdb->esc_like( self::TEMPLATE_OPTION_PREFIX . $term_id . '_' ) . '%'
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+				$wpdb->esc_like( self::TEMPLATE_OPTION_PREFIX . $term_id . '_' ) . '%',
+				$wpdb->esc_like( self::LEGACY_TEMPLATE_OPTION_PREFIX . $term_id . '_' ) . '%'
 			)
 		);
 	}
@@ -5539,6 +5623,28 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
+	 * Whether the feed is on its host post's own page. Elsewhere, such as in
+	 * a homepage widget, the host post is one the page lists.
+	 *
+	 * @return bool
+	 */
+	private static function is_on_host_page(): bool {
+		return self::$host_post_id && is_singular() && get_queried_object_id() === self::$host_post_id;
+	}
+
+	/**
+	 * The key a host post's own page carries, and sends with requests for
+	 * later entries, to show that its reader could open that page. It's the
+	 * same for every reader, so they still share poll URLs.
+	 *
+	 * @param int $host_post_id The host post.
+	 * @return string
+	 */
+	private static function host_key( int $host_post_id ): string {
+		return wp_hash( 'newspack_rolling_coverage_host_page|' . $host_post_id );
+	}
+
+	/**
 	 * Whether the feed rendering right now is capped.
 	 *
 	 * @return bool
@@ -5711,6 +5817,15 @@ class Rolling_Coverage_Block {
 					],
 					'host_post_id' => [
 						'type' => 'integer',
+					],
+					'on_host_page' => [
+						'description' => __( 'Whether the feed is on the page of the post in host_post_id, so that post\'s ad settings apply.', 'newspack-rolling-coverage' ),
+						'type'        => 'boolean',
+						'default'     => false,
+					],
+					'host_key'     => [
+						'description' => __( 'The key the page of the post in host_post_id carries, so ads can send that post\'s targeting.', 'newspack-rolling-coverage' ),
+						'type'        => 'string',
 					],
 					'entry_offset' => [
 						'type'    => 'integer',
@@ -6006,6 +6121,10 @@ class Rolling_Coverage_Block {
 			self::$host_post_id = 0;
 		}
 
+		self::$ads_host_post_id = rest_sanitize_boolean( $params['on_host_page'] ?? false ) ? self::$host_post_id : 0;
+
+		self::$has_host_key = self::$ads_host_post_id && hash_equals( self::host_key( self::$ads_host_post_id ), (string) ( $params['host_key'] ?? '' ) );
+
 		if ( ! term_exists( $term_id, Taxonomy::TAXONOMY_SLUG ) ) {
 			return new WP_Error(
 				'rolling_coverage_coverage_not_found',
@@ -6157,7 +6276,7 @@ class Rolling_Coverage_Block {
 				$ad_html      = null;
 
 				if ( $ads_enabled && isset( $ad_entry_ids[ $entry->ID ] ) ) {
-					$placement = Ads::render_placement();
+					$placement = Ads::render_placement( self::$ads_host_post_id, self::$has_host_key );
 					if ( $placement['html'] ) {
 						$ad_html = self::place_beside_entries( $placement['html'], $template, $feed_layout );
 						$ad_slot = $placement['slots'][0] ?? null;
@@ -6255,7 +6374,7 @@ class Rolling_Coverage_Block {
 
 			$position = $entry_offset + $entry_index;
 			if ( $ads_enabled && Ads::is_capped_ad_position( $position, $ads_interval ) ) {
-				$placement = Ads::render_placement();
+				$placement = Ads::render_placement( self::$ads_host_post_id, self::$has_host_key );
 				$html     .= self::place_beside_entries( $placement['html'], $template, $feed_layout );
 				$ad_slots  = array_merge( $ad_slots, $placement['slots'] );
 			}
@@ -6541,7 +6660,7 @@ class Rolling_Coverage_Block {
 			// page applies the reply only from a position at or after `since`,
 			// so an entry first published before it is an edit to every page.
 			if ( $ads_enabled && $item['published'] >= $since ) {
-				$placement      = Ads::render_placement();
+				$placement      = Ads::render_placement( self::$ads_host_post_id, self::$has_host_key );
 				$item['adHtml'] = $placement['html'] ? self::place_beside_entries( $placement['html'], $template, $feed_layout ) : null;
 				$item['adSlot'] = $placement['html'] ? ( $placement['slots'][0] ?? null ) : null;
 			}

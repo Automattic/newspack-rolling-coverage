@@ -42,7 +42,7 @@ In the editor, select the Rolling Coverage block and open the **Ads** panel. It 
 
 ### Turn advertising on
 
-**Advertising** is **Enabled** by default. If it was turned off, set it back to **Enabled**. This isn't available when **Show** is set to **Latest**.
+**Advertising** is **Enabled** by default. If it was turned off, set it back to **Enabled**. This isn't available when **Show** is set to **Latest**, or when ads are off for the liveblog or the post.
 
 </Step>
 <Step>
@@ -56,7 +56,7 @@ Set **Ads interval**. The default is 4, which shows an ad after every fourth ent
 </Step>
 </Steps>
 
-The panel shows a warning when the placement isn't enabled, or when ads are off for the liveblog.
+The panel shows a warning when the placement, the liveblog, or the post stops ads, and where to change it.
 
 ## How many ads show
 
@@ -64,7 +64,15 @@ Up to three ads appear in the feed: across the entries that load with the page a
 
 New entries that arrive while the page is open keep that spacing, with an ad after every fourth entry and no limit.
 
+If you sell ads in Google Ad Manager by category, tag, or author, they can also show in new entries and in older entries readers load.
+
+With Google Ad Manager, when there is no ad to show in new entries or in older entries readers load, the space closes.
+
 Feeds that show only the latest entries have no ads.
+
+Super Cool Ad Inserter adds no ads inside entries. It still adds them to the rest of the post, around the feed.
+
+Broadstreet's own plugin adds no ads inside the feed. To show Broadstreet ads there, use the Rolling Coverage: Entry placement in Newspack Ads. The plugin still adds its ads to the rest of the post. When the feed itself shows a Broadstreet ad, though, the plugin adds none between the post's own paragraphs, only above and below.
 
 ## Turn ads off for one liveblog
 
@@ -82,12 +90,26 @@ In **Rolling Coverage > All Liveblogs**, open the liveblog's row actions and sel
 
 ### Disable advertising
 
-Set **Advertising** to **Disabled**, then select **Save**. Feeds for this liveblog show no ads.
+Set **Advertising** to **Disabled**, then select **Save**. Feeds for this liveblog show no ads. Ads elsewhere on the page, such as those Super Cool Ad Inserter adds around the feed, stay on.
 
 <Screenshot label="The Edit Liveblog panel, with Advertising set to Disabled" src="/screenshots/guides/ads-3.webp" width={3024} height={1964} />
 
 </Step>
 </Steps>
+
+Ads turned off for a post in Newspack Ads are off in a feed on it too, including in new entries and in older entries readers load.
+
+## If ads don't show
+
+Check these settings in order. The **Ads** panel warns you about the first three.
+
+1. **The placement.** In **Advertising > Display Ads > Placements**, **Rolling Coverage: Entry** is enabled and has an ad unit.
+2. **The liveblog.** **Advertising** is set to **Enabled** when you edit the liveblog.
+3. **The post or page.** In the editor's post settings, open **Newspack Ads Settings**. **Don't show ads on this content** is off, and so is **Rolling Coverage: Entry** under the placements to suppress.
+4. **The block.** **Advertising** is set to **Enabled** in the **Ads** panel, and the feed has at least as many entries as the **Ads interval**.
+5. **The whole site.** In **Advertising > Display Ads > Settings**, the suppression settings don't include the post's type, categories or tags.
+
+If all of these are right, check that your ad provider is still connected in **Advertising > Display Ads > Providers**. Your ad server may also have no ad to show, so check the ad unit there.
 
 ## Next
 

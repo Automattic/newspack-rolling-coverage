@@ -65,6 +65,7 @@ import { Stack, Text } from '@wordpress/ui';
  * Internal dependencies
  */
 import { liveStreaming } from '../../shared/icons/live-streaming';
+import { AdsNotices, isPostWithoutAds } from './ads-notices';
 import {
 	searchCoverages,
 	getCoverage,
@@ -119,7 +120,6 @@ import {
 	AI_AVAILABLE,
 	AI_SETTINGS_URL,
 	NEWSPACK_ADS_AVAILABLE,
-	NEWSPACK_ADS_PLACEMENT_ENABLED,
 	ONESIGNAL_CONFIGURED,
 	MIN_POLL_INTERVAL,
 	STATUS_LABELS,
@@ -893,23 +893,27 @@ export default function Edit( {
 		Edit,
 		'newspack-rolling-coverage-preview'
 	) as string;
-	const { currentPostType, currentPostId, patternCategories } = useSelect(
-		( select ) => {
-			const editor = select( editorStore ) as unknown as {
-				getCurrentPostType: () => string;
-				getCurrentPostId: () => number | string;
-				getEditedPostAttribute: ( attribute: string ) => unknown;
-			};
-			return {
-				currentPostType: editor.getCurrentPostType(),
-				currentPostId: Number( editor.getCurrentPostId() ),
-				patternCategories: editor.getEditedPostAttribute(
-					'wp_pattern_category'
-				) as number[] | undefined,
-			};
-		},
-		[]
-	);
+	const {
+		currentPostType,
+		currentPostId,
+		currentPostMeta,
+		patternCategories,
+	} = useSelect( ( select ) => {
+		const editor = select( editorStore ) as unknown as {
+			getCurrentPostType: () => string;
+			getCurrentPostId: () => number | string;
+			getEditedPostAttribute: ( attribute: string ) => unknown;
+		};
+		return {
+			currentPostType: editor.getCurrentPostType(),
+			currentPostId: Number( editor.getCurrentPostId() ),
+			currentPostMeta: editor.getEditedPostAttribute( 'meta' ) as
+				Record< string, unknown > | undefined,
+			patternCategories: editor.getEditedPostAttribute(
+				'wp_pattern_category'
+			) as number[] | undefined,
+		};
+	}, [] );
 	const { isNested, isPreviewMode } = useSelect(
 		( select ) => {
 			const blockEditor = select( blockEditorStore ) as unknown as {
@@ -2258,6 +2262,38 @@ export default function Edit( {
 	}, [ coverageId ] );
 
 	const coverageAdsDisabled = currentCoverage?.adsDisabled ?? false;
+
+	// The notice about disabled ads opens the liveblog in a new tab, so check
+	// again when the editor's tab is back in view. The window's focus event
+	// won't do: it also fires on each move from the canvas to the sidebar.
+	useEffect( () => {
+		if ( ! coverageAdsDisabled ) {
+			return;
+		}
+		let cancelled = false;
+		const checkAgain = () => {
+			if ( document.visibilityState !== 'visible' ) {
+				return;
+			}
+			getCoverage( coverageId ).then( ( coverage ) => {
+				if ( ! cancelled && coverage ) {
+					setCurrentCoverage( coverage );
+				}
+			} );
+		};
+		document.addEventListener( 'visibilitychange', checkAgain );
+		return () => {
+			cancelled = true;
+			document.removeEventListener( 'visibilitychange', checkAgain );
+		};
+	}, [ coverageAdsDisabled, coverageId ] );
+
+	// Goes on each option too, since the components in WordPress 7.1 ignore it
+	// on the control.
+	const isAdvertisingLocked =
+		coverageAdsDisabled ||
+		latestOnly ||
+		isPostWithoutAds( currentPostMeta );
 	const isAllUpdatesLinkMissing =
 		!! currentCoverage &&
 		coverageLoadedFor === coverageId &&
@@ -3212,26 +3248,11 @@ export default function Edit( {
 			{ NEWSPACK_ADS_AVAILABLE && (
 				<PanelBody title={ __( 'Ads', 'newspack-rolling-coverage' ) }>
 					<Stack direction="column" gap="lg">
-						{ coverageAdsDisabled ? (
-							<Notice status="warning" isDismissible={ false }>
-								{ __(
-									'Ads are disabled for this liveblog. Enable them in the liveblog settings to configure ad settings here.',
-									'newspack-rolling-coverage'
-								) }
-							</Notice>
-						) : (
-							! NEWSPACK_ADS_PLACEMENT_ENABLED && (
-								<Notice
-									status="warning"
-									isDismissible={ false }
-								>
-									{ __(
-										'Enable and configure the Rolling Coverage: Entry placement in Newspack Ads to show ads.',
-										'newspack-rolling-coverage'
-									) }
-								</Notice>
-							)
-						) }
+						<AdsNotices
+							coverageId={ coverageId }
+							isCoverageWithoutAds={ coverageAdsDisabled }
+							isWithoutAds={ isPostWithoutAds( currentPostMeta ) }
+						/>
 						<div>
 							<ToggleGroupControl
 								__next40pxDefaultSize
@@ -3251,8 +3272,12 @@ export default function Edit( {
 												'newspack-rolling-coverage'
 											)
 								}
-								value={ enableAds ? 'enabled' : 'disabled' }
-								disabled={ coverageAdsDisabled || latestOnly }
+								value={
+									enableAds && ! isAdvertisingLocked
+										? 'enabled'
+										: 'disabled'
+								}
+								disabled={ isAdvertisingLocked }
 								onChange={ ( value ) =>
 									setAttributes( {
 										enableAds: value === 'enabled',
@@ -3261,6 +3286,7 @@ export default function Edit( {
 							>
 								<ToggleGroupControlOption
 									value="enabled"
+									disabled={ isAdvertisingLocked }
 									label={ _x(
 										'Enabled',
 										'advertising',
@@ -3276,6 +3302,7 @@ export default function Edit( {
 								/>
 								<ToggleGroupControlOption
 									value="disabled"
+									disabled={ isAdvertisingLocked }
 									label={ _x(
 										'Disabled',
 										'advertising',
@@ -3291,41 +3318,38 @@ export default function Edit( {
 								/>
 							</ToggleGroupControl>
 						</div>
-						{ enableAds &&
-							! coverageAdsDisabled &&
-							! latestOnly && (
-								<TextControl
-									__next40pxDefaultSize
-									type="number"
-									label={ __(
-										'Ads interval',
+						{ enableAds && ! isAdvertisingLocked && (
+							<TextControl
+								__next40pxDefaultSize
+								type="number"
+								label={ __(
+									'Ads interval',
+									'newspack-rolling-coverage'
+								) }
+								help={ sprintf(
+									/* translators: 1: the entry the first ad follows, 2: the entry the second ad follows, 3: the entry the third ad follows. */
+									__(
+										'Up to 3 ads, after entries %1$d, %2$d and %3$d. New entries that arrive while the page is open get one at this interval, with no limit.',
 										'newspack-rolling-coverage'
-									) }
-									help={ sprintf(
-										/* translators: 1: the entry the first ad follows, 2: the entry the second ad follows, 3: the entry the third ad follows. */
-										__(
-											'Up to 3 ads, after entries %1$d, %2$d and %3$d. New entries that arrive while the page is open get one at this interval, with no limit.',
-											'newspack-rolling-coverage'
-										),
-										adsInterval,
-										adsInterval * 2,
-										adsInterval * 3
-									) }
-									value={ String( adsInterval ) }
-									min={ 1 }
-									onChange={ ( value: string ) =>
-										setAttributes( {
-											adsInterval: value
-												? Math.max(
-														1,
-														parseInt( value, 10 ) ||
-															1
-													)
-												: 4,
-										} )
-									}
-								/>
-							) }
+									),
+									adsInterval,
+									adsInterval * 2,
+									adsInterval * 3
+								) }
+								value={ String( adsInterval ) }
+								min={ 1 }
+								onChange={ ( value: string ) =>
+									setAttributes( {
+										adsInterval: value
+											? Math.max(
+													1,
+													parseInt( value, 10 ) || 1
+												)
+											: 4,
+									} )
+								}
+							/>
+						) }
 					</Stack>
 				</PanelBody>
 			) }

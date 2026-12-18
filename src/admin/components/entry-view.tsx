@@ -58,6 +58,7 @@ import type {
 	ContextExports,
 	Coverage,
 	Entry,
+	EntryAuthor,
 	EntryPageResponse,
 	SyncNotice,
 } from '../types';
@@ -212,7 +213,7 @@ function EntryView() {
 					] = val;
 					break;
 				case 'author':
-					if ( f.operator === 'contains' ) {
+					if ( f.operator === 'is' ) {
 						params.author = val;
 					}
 					break;
@@ -278,6 +279,7 @@ function EntryView() {
 		totalPages,
 		syncNotices,
 		summaryId,
+		authors,
 	} = useEntries( {
 		coverageId: isValidCoverageId ? numericCoverageId : null,
 		page: view.page ?? 1,
@@ -410,7 +412,39 @@ function EntryView() {
 		setIsAddingSummary( false );
 	}, [] );
 
-	const entryFields = useMemo( () => getEntryFields( config ), [ config ] );
+	// Clicking a name in the Author column shows that person's entries, as
+	// the author link on the Posts screen does.
+	const filterByAuthor = useCallback( ( author: EntryAuthor ) => {
+		setView( ( current ) => ( {
+			...current,
+			page: 1,
+			filters: [
+				...( current.filters ?? [] ).filter(
+					( filter ) => filter.field !== 'author'
+				),
+				{ field: 'author', operator: 'is', value: author.slug },
+			],
+		} ) );
+	}, [] );
+
+	// The coverage's authors, plus anyone on the rows it doesn't list yet,
+	// such as the author of an entry that just arrived.
+	const authorOptions = useMemo( () => {
+		const options = new Map( authors.map( ( a ) => [ a.slug, a.name ] ) );
+		for ( const row of rows ?? [] ) {
+			for ( const author of row.authors ?? [] ) {
+				if ( ! options.has( author.slug ) ) {
+					options.set( author.slug, author.name );
+				}
+			}
+		}
+		return Array.from( options, ( [ slug, name ] ) => ( { slug, name } ) );
+	}, [ authors, rows ] );
+
+	const entryFields = useMemo(
+		() => getEntryFields( config, authorOptions, filterByAuthor ),
+		[ config, authorOptions, filterByAuthor ]
+	);
 
 	const { data: mappedData, paginationInfo } = useMemo( () => {
 		const mapped = ( rows ?? [] ).map( toEntry );

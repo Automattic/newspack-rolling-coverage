@@ -1246,8 +1246,8 @@ class Slack_Webhook_Controller {
 	 * Publishing through wp_publish_post() doesn't save the content again. A
 	 * save through wp_update_post() would run it through kses, since the
 	 * webhook has no user, and strip markup an editor added to the draft. The entry
-	 * keeps the date the draft was created, as when it is published from
-	 * the editor.
+	 * is dated at that moment, as when it is published from the editor
+	 * (Post_Type::date_entry_at_first_publish()).
 	 *
 	 * @param int    $entry_id   Entry post ID.
 	 * @param string $channel_id Slack channel ID.

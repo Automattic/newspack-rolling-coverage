@@ -1,3 +1,40 @@
+# [0.4.0](https://github.com/Automattic/newspack-rolling-coverage/compare/v0.3.0...v0.4.0) (2026-12-15)
+
+
+### Bug Fixes
+
+* address WordPress.org plugin review feedback ([#359](https://github.com/Automattic/newspack-rolling-coverage/issues/359)) ([9e850a9](https://github.com/Automattic/newspack-rolling-coverage/commit/9e850a9342b579828ef4e27f6649966cb78015d8))
+* **admin:** load the DataViews 22 styles in admin lists (DSGNEWS-279) ([#317](https://github.com/Automattic/newspack-rolling-coverage/issues/317)) ([ae5e945](https://github.com/Automattic/newspack-rolling-coverage/commit/ae5e945214bd8afd9f174e4e0b9bf991ac3ceb37))
+* **admin:** match Quick Edit summary rows to WordPress 7.2 (NEWS-3767) ([#361](https://github.com/Automattic/newspack-rolling-coverage/issues/361)) ([f2a562e](https://github.com/Automattic/newspack-rolling-coverage/commit/f2a562ed48bb67be7782919f80244453d01fa6a6))
+* **admin:** show list dates in the site's date format (DSGNEWS-281) ([#313](https://github.com/Automattic/newspack-rolling-coverage/issues/313)) ([5eac1a7](https://github.com/Automattic/newspack-rolling-coverage/commit/5eac1a78143568ad1c85b3c145a8d3dd5ba0d462))
+* **admin:** show seconds in the Slack monitor times (DSGNEWS-281) ([#314](https://github.com/Automattic/newspack-rolling-coverage/issues/314)) ([087777b](https://github.com/Automattic/newspack-rolling-coverage/commit/087777bf82adbb1bb977d095b9a7b7fbd8c5f6c0))
+* date a draft entry when it is first published ([#370](https://github.com/Automattic/newspack-rolling-coverage/issues/370)) ([a05ae94](https://github.com/Automattic/newspack-rolling-coverage/commit/a05ae949183ead4ff47a5e6e5c50770d24ee2b92))
+* **layouts:** keep absolute entry times when relative dates are on (NEWS-3594) ([#363](https://github.com/Automattic/newspack-rolling-coverage/issues/363)) ([84622f4](https://github.com/Automattic/newspack-rolling-coverage/commit/84622f4d3e3871ff1842373aa71f3b7d972418b7))
+* list an entry's co-authors in the Author column ([#366](https://github.com/Automattic/newspack-rolling-coverage/issues/366)) ([1d17022](https://github.com/Automattic/newspack-rolling-coverage/commit/1d170221cab68692fb10bf7a17b027d26a3c7ba9))
+* save a liveblog's main page automatically ([#312](https://github.com/Automattic/newspack-rolling-coverage/issues/312)) ([3402bd0](https://github.com/Automattic/newspack-rolling-coverage/commit/3402bd06da2cdceedb050aa0339b7c848a359156))
+* **site:** show GitHub as a plain link in the mobile menu ([#321](https://github.com/Automattic/newspack-rolling-coverage/issues/321)) ([55e768f](https://github.com/Automattic/newspack-rolling-coverage/commit/55e768f014a968e612ea0210d9d31a841750d6f2))
+* **site:** show search results in a card over the overlay ([#323](https://github.com/Automattic/newspack-rolling-coverage/issues/323)) ([d9742c9](https://github.com/Automattic/newspack-rolling-coverage/commit/d9742c97f2c1f18b730592c864565c8c15816a24))
+* use the WordPress empty state on admin screens (DSGNEWS-284) ([#328](https://github.com/Automattic/newspack-rolling-coverage/issues/328)) ([0a1519a](https://github.com/Automattic/newspack-rolling-coverage/commit/0a1519a13c52d7a7569890c2f27bb2286ac6edea))
+* use yourgroovydomain.com as the placeholder domain ([#339](https://github.com/Automattic/newspack-rolling-coverage/issues/339)) ([f7cec2e](https://github.com/Automattic/newspack-rolling-coverage/commit/f7cec2e0da8a2788d5fab6be61d7956cc729fac5))
+
+
+### Features
+
+* add a liveblog Score and a Scoreboard block ([#337](https://github.com/Automattic/newspack-rolling-coverage/issues/337)) ([247409c](https://github.com/Automattic/newspack-rolling-coverage/commit/247409cad85cfafaee8f53fc38058a6008495311))
+* add a Summary that sits at the top of a liveblog ([#336](https://github.com/Automattic/newspack-rolling-coverage/issues/336)) ([299c494](https://github.com/Automattic/newspack-rolling-coverage/commit/299c49428c89903c0be7dbeebc79069240afc412))
+* add ready-made liveblog page patterns ([#338](https://github.com/Automattic/newspack-rolling-coverage/issues/338)) ([bf65222](https://github.com/Automattic/newspack-rolling-coverage/commit/bf65222392ea2a16a1ead5f76737dcfe4a2e64e1))
+* **admin:** add header descriptions to the liveblog and Slack screens ([#327](https://github.com/Automattic/newspack-rolling-coverage/issues/327)) ([fe7a6c6](https://github.com/Automattic/newspack-rolling-coverage/commit/fe7a6c6cfc9b2b0279ff74378344286b19acb377))
+* **admin:** bring the editor sidebar to Quick Edit (NEWS-3646) ([#347](https://github.com/Automattic/newspack-rolling-coverage/issues/347)) ([d8a357c](https://github.com/Automattic/newspack-rolling-coverage/commit/d8a357cf0ca0f92dcb062a17014815d483878f15))
+* **admin:** inline filter chips and tidier admin lists ([#309](https://github.com/Automattic/newspack-rolling-coverage/issues/309)) ([afcd3c3](https://github.com/Automattic/newspack-rolling-coverage/commit/afcd3c390bec9280d70479f6b6a980c98c57e2f0))
+* **blocks:** link the whole Alert box to the liveblog (NEWS-3481) ([#305](https://github.com/Automattic/newspack-rolling-coverage/issues/305)) ([fb19ec3](https://github.com/Automattic/newspack-rolling-coverage/commit/fb19ec3250b39524eaf0b65fcd0f7a83f28cb1a9))
+* **blocks:** show Gazette bylines and photos in the layout samples ([#329](https://github.com/Automattic/newspack-rolling-coverage/issues/329)) ([6fd53a9](https://github.com/Automattic/newspack-rolling-coverage/commit/6fd53a96d0c1930f9b60e9455d653ae0d81ae405))
+* **blocks:** show the date on entries from earlier days ([#352](https://github.com/Automattic/newspack-rolling-coverage/issues/352)) ([05ec466](https://github.com/Automattic/newspack-rolling-coverage/commit/05ec466d44f274d2466b5497ae7afa94b82ba26b))
+* **follow:** read Get alerts and keep the button's width steady ([#348](https://github.com/Automattic/newspack-rolling-coverage/issues/348)) ([19530f4](https://github.com/Automattic/newspack-rolling-coverage/commit/19530f46e3fe686aa3c0070a4f8e8c9ec4d35e5d))
+* merge the settings screens into one Settings page ([#324](https://github.com/Automattic/newspack-rolling-coverage/issues/324)) ([2bad85c](https://github.com/Automattic/newspack-rolling-coverage/commit/2bad85c87a9393dcfe0ed1b88726245f4a62f64e))
+* **scoreboard:** show the status line as a badge ([#346](https://github.com/Automattic/newspack-rolling-coverage/issues/346)) ([0450daa](https://github.com/Automattic/newspack-rolling-coverage/commit/0450daa9d02dbb81d3006a084b9b6acb30f42dee))
+* **site:** open the mobile menu as a drawer with search inside ([#320](https://github.com/Automattic/newspack-rolling-coverage/issues/320)) ([b013154](https://github.com/Automattic/newspack-rolling-coverage/commit/b01315425c7bd07baebba4d8772de57e5cc12e30))
+* **site:** restyle the docs site with the newspack-ui theme ([#319](https://github.com/Automattic/newspack-rolling-coverage/issues/319)) ([176c46b](https://github.com/Automattic/newspack-rolling-coverage/commit/176c46b4dff6e0e11965c176c88fd1300082e320))
+
 # [0.3.0](https://github.com/Automattic/newspack-rolling-coverage/compare/v0.2.1...v0.3.0) (2026-11-12)
 
 

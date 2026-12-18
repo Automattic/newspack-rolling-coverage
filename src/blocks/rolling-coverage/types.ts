@@ -75,13 +75,15 @@ interface BlockConfig {
 	aiAvailable: boolean;
 	aiSettingsUrl: string;
 	newspackAdsAvailable: boolean;
-	newspackAdsPlacementEnabled: boolean;
+	newspackAdsPlacementIsReady: boolean;
+	newspackAdsPlacementsUrl: string;
 	layoutIds: Record< BuiltInLayoutSlug, number >;
 	layoutsRestBase: string;
 	adminUrl: string;
 	isBlockTheme: boolean;
 	newspackAuthorBlocks?: boolean;
 	canEditThemeOptions: boolean;
+	canManageCoverages: boolean;
 	layoutCategoryId: number;
 	entryPostType: string;
 	entryPlural: string;
@@ -95,7 +97,7 @@ interface BlockConfig {
  * Rolling_Coverage_Block::localize_frontend_config().
  */
 interface FrontendConfig {
-	readerTrackingEnabled: string;
+	readerAnalyticsEnabled: string;
 	siteKitGa4Enabled: string;
 	canEditPosts: string;
 	timezone?: SiteTimezone;

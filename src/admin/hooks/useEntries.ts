@@ -11,6 +11,7 @@ const DEBOUNCE_MS = 500;
  * Internal dependencies
  */
 import type {
+	CoverageAuthor,
 	EntryPageResponse,
 	EntryViewRow,
 	SyncNotice,
@@ -75,6 +76,7 @@ function useEntries( options: UseEntriesOptions ): UseEntriesResult {
 	const [ totalPages, setTotalPages ] = useState( 0 );
 	const [ syncNotices, setSyncNotices ] = useState< SyncNotice[] >( [] );
 	const [ summaryId, setSummaryId ] = useState< number | null >( null );
+	const [ authors, setAuthors ] = useState< CoverageAuthor[] >( [] );
 	const [ error, setError ] = useState< string | null >( null );
 
 	const cursorRef = useRef< string | null >( null );
@@ -175,6 +177,7 @@ function useEntries( options: UseEntriesOptions ): UseEntriesResult {
 					setTotalPages( response.totalPages );
 					cursorRef.current = response.cursor;
 					setSummaryId( response.summaryId ?? 0 );
+					setAuthors( response.authors ?? [] );
 					totalsViewRef.current = { url: urlFor( 1, 1 ), perPage };
 					setHasResolved( true );
 					setError( null );
@@ -288,6 +291,7 @@ function useEntries( options: UseEntriesOptions ): UseEntriesResult {
 		syncNotices,
 		error,
 		summaryId,
+		authors,
 	};
 }
 

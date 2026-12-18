@@ -54,6 +54,7 @@ class Initializer {
 		AI_Settings::init();
 		Status_Labels::init();
 		Latest_Label::init();
+		Reader_Analytics::init();
 		Breakout_Label::init();
 		Readable_Accent::init();
 		Entry_Name::init();
