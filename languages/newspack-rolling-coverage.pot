@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-18T10:44:31+00:00\n"
+"POT-Creation-Date: 2026-12-23T18:05:08+00:00\n"
 "Project-Id-Version: Newspack Rolling Coverage 0.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/newspack-rolling-coverage\n"
 "X-Domain: newspack-rolling-coverage\n"
@@ -41,7 +41,7 @@ msgstr ""
 #: includes/class-taxonomy.php:114
 #: includes/class-taxonomy.php:115
 #: includes/slack/class-slack-author-resolver.php:177
-#: dist/admin.js:4
+#: dist/admin.js:2
 #: dist/breakout-editor.js:2
 msgid "Rolling Coverage"
 msgstr ""
@@ -51,7 +51,7 @@ msgid "Abilities for managing and generating content from liveblog entries."
 msgstr ""
 
 #: includes/ai/class-abilities.php:75
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/blocks/rolling-coverage/index.js:33
 msgid "Generate Key Takeaways"
 msgstr ""
 
@@ -87,8 +87,8 @@ msgstr ""
 
 #: includes/ai/class-ai-service.php:488
 #: includes/blocks/class-rolling-coverage-block.php:5913
-#: includes/blocks/class-rolling-coverage-block.php:6131
-#: includes/blocks/class-rolling-coverage-block.php:6142
+#: includes/blocks/class-rolling-coverage-block.php:6134
+#: includes/blocks/class-rolling-coverage-block.php:6145
 #: includes/class-post-type.php:1679
 #: includes/class-score.php:208
 #: includes/class-taxonomy.php:352
@@ -116,12 +116,12 @@ msgid "Generates key takeaways from the published entries of a liveblog."
 msgstr ""
 
 #: includes/blocks/class-block-icons.php:43
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Pin"
 msgstr ""
 
 #: includes/blocks/class-block-icons.php:51
-#: dist/blocks/rolling-coverage/index.js:28
+#: dist/blocks/rolling-coverage/index.js:31
 msgid "Link"
 msgstr ""
 
@@ -153,7 +153,7 @@ msgstr ""
 #: includes/blocks/class-rolling-coverage-block.php:3755
 #: dist/blocks/breakout-post-link/index.js:1
 #: dist/blocks/rolling-coverage/index.js:5
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/blocks/rolling-coverage/index.js:33
 msgid "Read more"
 msgstr ""
 
@@ -299,7 +299,7 @@ msgid "entries"
 msgstr ""
 
 #: includes/blocks/class-entry-name.php:227
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Set both the singular and the plural, or leave both empty."
 msgstr ""
 
@@ -325,9 +325,9 @@ msgid "Arrow"
 msgstr ""
 
 #: includes/blocks/class-layout-templates.php:151
-#: dist/admin.js:190
-#: dist/admin.js:194
-#: dist/admin.js:206
+#: dist/admin.js:188
+#: dist/admin.js:192
+#: dist/admin.js:204
 #: dist/blocks/rolling-coverage/index.js:4
 msgid "Author"
 msgstr ""
@@ -374,7 +374,7 @@ msgstr ""
 
 #: includes/blocks/class-layout-templates.php:160
 #: includes/class-post-type.php:305
-#: dist/admin.js:190
+#: dist/admin.js:188
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Entry"
 msgstr ""
@@ -443,7 +443,7 @@ msgstr ""
 #: includes/blocks/class-rolling-coverage-block.php:2611
 #: dist/blocks/load-more/index.js:3
 #: dist/blocks/rolling-coverage/index.js:4
-#: dist/blocks/rolling-coverage/index.js:8
+#: dist/blocks/rolling-coverage/index.js:11
 msgid "Load more"
 msgstr ""
 
@@ -491,7 +491,7 @@ msgid "Side"
 msgstr ""
 
 #: includes/blocks/class-layout-templates.php:184
-#: dist/admin.js:206
+#: dist/admin.js:204
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Summary"
 msgstr ""
@@ -502,7 +502,7 @@ msgid "Text"
 msgstr ""
 
 #: includes/blocks/class-layout-templates.php:186
-#: dist/admin.js:218
+#: dist/admin.js:217
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Time"
 msgstr ""
@@ -526,79 +526,79 @@ msgid "This layout is being created. Try again in a moment."
 msgstr ""
 
 #: includes/blocks/class-layout.php:552
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgctxt "layout name"
 msgid "Bulletin"
 msgstr ""
 
 #: includes/blocks/class-layout.php:553
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgctxt "layout name"
 msgid "Stream"
 msgstr ""
 
 #: includes/blocks/class-layout.php:554
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgctxt "layout name"
 msgid "Rail"
 msgstr ""
 
 #: includes/blocks/class-layout.php:555
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgctxt "layout name"
 msgid "Clock"
 msgstr ""
 
 #: includes/blocks/class-layout.php:556
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgctxt "layout name"
 msgid "Margin"
 msgstr ""
 
 #: includes/blocks/class-layout.php:557
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgctxt "layout name"
 msgid "Minute"
 msgstr ""
 
 #: includes/blocks/class-layout.php:558
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgctxt "layout name"
 msgid "Byline"
 msgstr ""
 
 #: includes/blocks/class-layout.php:559
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgctxt "layout name"
 msgid "Ticker"
 msgstr ""
 
 #: includes/blocks/class-layout.php:560
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgctxt "layout name"
 msgid "Split"
 msgstr ""
 
 #: includes/blocks/class-layout.php:561
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgctxt "layout name"
 msgid "Wire"
 msgstr ""
 
 #: includes/blocks/class-layout.php:562
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgctxt "layout name"
 msgid "Digest"
 msgstr ""
 
 #: includes/blocks/class-layout.php:563
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgctxt "layout name"
 msgid "Flash"
 msgstr ""
 
 #: includes/blocks/class-layout.php:564
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgctxt "layout name"
 msgid "Alert"
 msgstr ""
@@ -615,7 +615,7 @@ msgid "New"
 msgstr ""
 
 #: includes/blocks/class-rolling-coverage-block.php:1748
-#: dist/blocks/rolling-coverage/index.js:33
+#: dist/blocks/rolling-coverage/index.js:36
 msgid "Select a liveblog to display its entries."
 msgstr ""
 
@@ -670,13 +670,13 @@ msgid "No entries yet."
 msgstr ""
 
 #: includes/blocks/class-rolling-coverage-block.php:3770
-#: dist/blocks/rolling-coverage/index.js:28
+#: dist/blocks/rolling-coverage/index.js:31
 msgid "Coverage of this news event has concluded and this feed is now archived."
 msgstr ""
 
 #. translators: %s: Liveblog name.
 #: includes/blocks/class-rolling-coverage-block.php:3774
-#: dist/blocks/rolling-coverage/index.js:28
+#: dist/blocks/rolling-coverage/index.js:31
 #, js-format,php-format
 msgid "Coverage of “%s” has concluded and this feed is now archived."
 msgstr ""
@@ -711,7 +711,7 @@ msgstr ""
 msgid "Whether a page asks for the coverage's recent changes rather than those after its own cursor, so every reader of the page asks the same URL."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:6150
+#: includes/blocks/class-rolling-coverage-block.php:6153
 msgid "One of cursor, before or recent must be provided."
 msgstr ""
 
@@ -747,35 +747,35 @@ msgstr ""
 
 #: includes/class-admin.php:96
 #: includes/class-admin.php:97
-#: dist/admin.js:4
-#: dist/admin.js:185
+#: dist/admin.js:2
+#: dist/admin.js:183
 msgid "All Liveblogs"
 msgstr ""
 
 #: includes/class-admin.php:105
 #: includes/class-admin.php:106
-#: dist/admin.js:4
-#: dist/admin.js:179
-#: dist/admin.js:186
+#: dist/admin.js:2
+#: dist/admin.js:177
+#: dist/admin.js:184
 msgid "Slack Connection"
 msgstr ""
 
 #: includes/class-admin.php:114
 #: includes/class-admin.php:115
-#: dist/admin.js:4
-#: dist/admin.js:188
+#: dist/admin.js:2
+#: dist/admin.js:186
 #: dist/blocks/coverage-follow/index.js:4
 #: dist/blocks/coverage-status/index.js:5
 #: dist/blocks/new-label/index.js:1
 #: dist/blocks/scoreboard/index.js:6
-#: dist/blocks/update-timer/index.js:4
+#: dist/blocks/update-timer/index.js:5
 msgid "Settings"
 msgstr ""
 
 #: includes/class-admin.php:722
-#: dist/admin.js:4
-#: dist/admin.js:184
-#: dist/admin.js:207
+#: dist/admin.js:2
+#: dist/admin.js:182
+#: dist/admin.js:205
 msgid "Slack"
 msgstr ""
 
@@ -790,7 +790,7 @@ msgstr ""
 #. translators: %s: The status that ends a liveblog, e.g. "Ended".
 #: includes/class-archive-mode.php:154
 #, php-format
-msgid "This entry’s liveblog is set to “%s”; change its status first."
+msgid "This entry’s liveblog is set to “%s”. Reopen the liveblog first."
 msgstr ""
 
 #. translators: %s: The status that ends a liveblog, e.g. "Ended".
@@ -889,7 +889,7 @@ msgid "Second Team Row"
 msgstr ""
 
 #: includes/class-page-patterns.php:389
-#: dist/admin.js:202
+#: dist/admin.js:200
 #: dist/blocks/scoreboard/index.js:6
 msgid "Score"
 msgstr ""
@@ -992,14 +992,14 @@ msgstr ""
 
 #. translators: %s: the drawer's title.
 #: includes/class-placements.php:462
-#: dist/admin.js:175
-#: dist/admin.js:206
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/admin.js:173
+#: dist/admin.js:204
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "(no title)"
 msgstr ""
 
 #: includes/class-placements.php:506
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Coverage Status"
 msgstr ""
 
@@ -1040,16 +1040,16 @@ msgid "Untitled layout"
 msgstr ""
 
 #: includes/class-post-type.php:304
-#: dist/admin.js:183
-#: dist/admin.js:186
-#: dist/blocks/rolling-coverage/index.js:10
+#: dist/admin.js:181
+#: dist/admin.js:184
+#: dist/blocks/rolling-coverage/index.js:13
 msgid "Entries"
 msgstr ""
 
 #: includes/class-post-type.php:306
-#: dist/admin.js:190
+#: dist/admin.js:188
+#: dist/admin.js:209
 #: dist/admin.js:211
-#: dist/admin.js:212
 msgid "Add Entry"
 msgstr ""
 
@@ -1082,7 +1082,7 @@ msgid "All Entries"
 msgstr ""
 
 #: includes/class-post-type.php:314
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Entry published."
 msgstr ""
 
@@ -1103,8 +1103,8 @@ msgid "Entry updated."
 msgstr ""
 
 #: includes/class-post-type.php:319
-#: dist/admin.js:177
-#: dist/admin.js:205
+#: dist/admin.js:175
+#: dist/admin.js:203
 msgid "Entry trashed."
 msgstr ""
 
@@ -1201,7 +1201,7 @@ msgstr ""
 #. translators: %s: The status that ends a liveblog, e.g. "Ended".
 #: includes/class-post-type.php:4164
 #, php-format
-msgid "This entry’s liveblog is in the trash and was set to “%s”. Restore the liveblog and change its status first."
+msgid "This entry’s liveblog is in the trash and was set to “%s”. Restore and reopen the liveblog first."
 msgstr ""
 
 #: includes/class-post-type.php:4174
@@ -1512,18 +1512,18 @@ msgid "Connect Channel"
 msgstr ""
 
 #: includes/slack/class-slack-webhook-controller.php:1442
-#: dist/admin.js:179
-#: dist/admin.js:185
+#: dist/admin.js:177
+#: dist/admin.js:183
 msgid "Connect"
 msgstr ""
 
 #: includes/slack/class-slack-webhook-controller.php:1446
+#: dist/admin.js:175
 #: dist/admin.js:177
-#: dist/admin.js:179
-#: dist/admin.js:188
-#: dist/admin.js:196
-#: dist/admin.js:199
-#: dist/admin.js:202
+#: dist/admin.js:186
+#: dist/admin.js:194
+#: dist/admin.js:197
+#: dist/admin.js:200
 msgid "Cancel"
 msgstr ""
 
@@ -1547,7 +1547,7 @@ msgid "Channel unlinked successfully."
 msgstr ""
 
 #: includes/slack/class-slack-webhook-controller.php:1503
-#: dist/admin.js:217
+#: dist/admin.js:216
 msgid "(unknown)"
 msgstr ""
 
@@ -1570,20 +1570,20 @@ msgid "%1$s (%2$s)"
 msgstr ""
 
 #: includes/slack/class-slack-webhook-controller.php:1812
-#: dist/admin.js:179
+#: dist/admin.js:177
 msgid "Auto-publish"
 msgstr ""
 
 #: includes/slack/class-slack-webhook-controller.php:1814
-#: dist/admin.js:179
+#: dist/admin.js:177
 msgid "Emoji trigger"
 msgstr ""
 
 #: includes/slack/class-slack-webhook-controller.php:1816
-#: dist/admin.js:178
-#: dist/admin.js:179
-#: dist/admin.js:189
-#: dist/admin.js:206
+#: dist/admin.js:176
+#: dist/admin.js:177
+#: dist/admin.js:187
+#: dist/admin.js:204
 msgid "Draft"
 msgstr ""
 
@@ -1623,836 +1623,888 @@ msgstr ""
 msgid "🔌 This channel is no longer connected to a liveblog."
 msgstr ""
 
-#. translators: accessibility text appended to link text
 #. translators: %s: number of items in the current view.
-#: dist/admin.js:4
+#: dist/admin.js:2
 msgid "General"
 msgstr ""
 
-#: dist/admin.js:4
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/admin.js:2
+#: dist/blocks/rolling-coverage/index.js:33
 msgid "AI"
 msgstr ""
 
-#: dist/admin.js:4
+#: dist/admin.js:2
 msgid "Channel Mappings"
 msgstr ""
 
-#: dist/admin.js:4
+#: dist/admin.js:2
 msgid "Monitor"
 msgstr ""
 
-#: dist/admin.js:4
-#: dist/admin.js:217
+#: dist/admin.js:2
+#: dist/admin.js:216
 #: dist/blocks/coverage-follow/index.js:1
 #: dist/blocks/coverage-follow/index.js:4
 #: dist/blocks/coverage-status/index.js:3
 #: dist/blocks/coverage-status/index.js:5
-#: dist/blocks/rolling-coverage/index.js:10
+#: dist/blocks/rolling-coverage/index.js:13
 #: dist/blocks/scoreboard/index.js:3
 #: dist/blocks/scoreboard/index.js:6
 #: dist/blocks/update-timer/index.js:1
-#: dist/blocks/update-timer/index.js:4
+#: dist/blocks/update-timer/index.js:5
 msgid "Liveblog"
 msgstr ""
 
 #. translators: %s: entry title.
-#: dist/admin.js:176
+#: dist/admin.js:174
 #, js-format
 msgid "New entry: %s"
 msgstr ""
 
 #. translators: %s: entry title.
-#: dist/admin.js:177
+#: dist/admin.js:175
 #, js-format
 msgid "Updated: %s"
 msgstr ""
 
-#: dist/admin.js:177
+#: dist/admin.js:175
 msgid "1 entry removed"
 msgstr ""
 
-#: dist/admin.js:177
-#: dist/admin.js:183
+#: dist/admin.js:175
+#: dist/admin.js:181
 msgid "Name"
 msgstr ""
 
-#: dist/admin.js:177
+#: dist/admin.js:175
 msgid "Used as the headline in LiveBlogPosting structured data when this liveblog is shown on a page or post. Choose a reader-facing title rather than an internal label."
 msgstr ""
 
-#: dist/admin.js:177
+#: dist/admin.js:175
 msgid "Learn more"
 msgstr ""
 
-#: dist/admin.js:177
+#: dist/admin.js:175
 msgid "Description"
 msgstr ""
 
-#: dist/admin.js:177
+#: dist/admin.js:175
 msgid "An internal note about this liveblog. Readers never see it."
 msgstr ""
 
+#: dist/admin.js:175
 #: dist/admin.js:177
-#: dist/admin.js:179
-#: dist/admin.js:184
-#: dist/admin.js:189
-#: dist/admin.js:190
-#: dist/admin.js:202
-#: dist/admin.js:207
-#: dist/admin.js:217
-#: dist/admin.js:218
-msgid "Status"
-msgstr ""
-
-#: dist/admin.js:177
-#: dist/admin.js:179
-#: dist/admin.js:184
+#: dist/admin.js:182
 msgid "Main page"
 msgstr ""
 
-#: dist/admin.js:177
+#: dist/admin.js:175
 msgid "https://yourgroovydomain.com/live-coverage"
 msgstr ""
 
-#: dist/admin.js:177
-msgid "Where links to this liveblog's entries go."
+#: dist/admin.js:175
+msgid "The page on this site where entry links and push notifications take readers. Leave it empty to use the next post or page you publish or update that shows every entry."
 msgstr ""
 
-#: dist/admin.js:177
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/admin.js:175
+#: dist/blocks/rolling-coverage/index.js:33
 msgid "Advertising"
 msgstr ""
 
-#: dist/admin.js:177
+#: dist/admin.js:175
 msgid "Disable ads for this liveblog, useful for emergency or other sensitive news coverage."
 msgstr ""
 
-#: dist/admin.js:177
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/admin.js:175
+#: dist/blocks/rolling-coverage/index.js:33
 msgctxt "advertising"
 msgid "Enabled"
 msgstr ""
 
-#: dist/admin.js:177
-#: dist/blocks/rolling-coverage/index.js:31
+#: dist/admin.js:175
+#: dist/blocks/rolling-coverage/index.js:34
 msgctxt "advertising"
 msgid "Disabled"
 msgstr ""
 
-#: dist/admin.js:177
-msgid "Edit Liveblog"
+#: dist/admin.js:175
+msgid "Configure Liveblog"
 msgstr ""
 
-#: dist/admin.js:177
+#: dist/admin.js:175
+#: dist/admin.js:184
 #: dist/admin.js:186
-#: dist/admin.js:188
 msgid "Add Liveblog"
 msgstr ""
 
-#: dist/admin.js:177
-#: dist/admin.js:197
-#: dist/admin.js:202
+#: dist/admin.js:175
+#: dist/admin.js:195
+#: dist/admin.js:200
 msgid "Changes saved."
 msgstr ""
 
-#: dist/admin.js:177
+#: dist/admin.js:175
 msgid "Liveblog added."
 msgstr ""
 
-#: dist/admin.js:177
+#: dist/admin.js:175
 msgid "Failed to save liveblog"
 msgstr ""
 
-#: dist/admin.js:177
-#: dist/admin.js:188
-#: dist/admin.js:199
-#: dist/admin.js:202
+#: dist/admin.js:175
+#: dist/admin.js:186
+#: dist/admin.js:197
+#: dist/admin.js:200
+#: dist/admin.js:214
 #: dist/admin.js:215
-#: dist/admin.js:216
 msgid "Save"
 msgstr ""
 
-#: dist/admin.js:177
+#: dist/admin.js:175
 msgid "Add"
 msgstr ""
 
 #. translators: 1: Date in the site's date format, 2: Time in the site's time format.
-#: dist/admin.js:178
+#: dist/admin.js:176
 #, js-format
 msgid "%1$s %2$s"
 msgstr ""
 
-#: dist/admin.js:178
-#: dist/admin.js:189
-#: dist/admin.js:206
+#: dist/admin.js:176
+#: dist/admin.js:187
+#: dist/admin.js:204
 msgid "Published"
 msgstr ""
 
-#: dist/admin.js:178
-#: dist/admin.js:189
-#: dist/admin.js:206
+#: dist/admin.js:176
+#: dist/admin.js:187
+#: dist/admin.js:204
 msgid "Pending"
 msgstr ""
 
-#: dist/admin.js:178
-#: dist/admin.js:189
-#: dist/admin.js:206
+#: dist/admin.js:176
+#: dist/admin.js:187
+#: dist/admin.js:204
 msgid "Scheduled"
 msgstr ""
 
-#: dist/admin.js:178
-#: dist/admin.js:189
-#: dist/admin.js:206
+#: dist/admin.js:176
+#: dist/admin.js:187
+#: dist/admin.js:204
 msgid "Private"
 msgstr ""
 
-#: dist/admin.js:178
-#: dist/admin.js:206
+#: dist/admin.js:176
+#: dist/admin.js:204
 msgid "Trashed"
 msgstr ""
 
 #. translators: 1: the first two term names, 2: how many more terms there are.
-#: dist/admin.js:179
+#: dist/admin.js:177
 #, js-format
 msgid "%1$s +%2$d"
 msgstr ""
 
-#: dist/admin.js:179
-#: dist/admin.js:207
-#: dist/admin.js:210
+#: dist/admin.js:177
+#: dist/admin.js:205
+#: dist/admin.js:208
 msgid "Archived"
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
 msgid "Not archived"
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
 msgid "Publishes each message as soon as it's posted in Slack."
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
 msgid "Adds a message only when someone reacts to it. The publish emoji publishes it, and the draft emoji saves a draft. Change both emoji on the Slack tab of Rolling Coverage > Settings."
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
 msgid "Saves each message as a draft for an editor or administrator to publish."
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
 msgid "Each message publishes as soon as it's posted."
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
 msgid "Nothing's added until someone reacts with an emoji."
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
 msgid "Messages arrive as drafts for an editor to review."
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
+#: dist/admin.js:182
+#: dist/admin.js:187
+#: dist/admin.js:188
+#: dist/admin.js:200
+#: dist/admin.js:205
+#: dist/admin.js:216
 #: dist/admin.js:217
+msgid "Status"
+msgstr ""
+
+#: dist/admin.js:177
+#: dist/admin.js:216
 msgid "Connected"
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
+#: dist/admin.js:216
 #: dist/admin.js:217
-#: dist/admin.js:218
 msgid "Channel"
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
 msgid "(unknown name)"
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
 msgid "Messages posted in this channel become entries in this liveblog, as the publish mode below sets."
 msgstr ""
 
-#: dist/admin.js:179
-#: dist/admin.js:217
+#: dist/admin.js:177
+#: dist/admin.js:216
 msgid "Channel ID"
 msgstr ""
 
-#: dist/admin.js:179
-#: dist/admin.js:217
+#: dist/admin.js:177
+#: dist/admin.js:216
 msgid "Last Sync"
 msgstr ""
 
-#: dist/admin.js:179
-#: dist/admin.js:217
+#: dist/admin.js:177
+#: dist/admin.js:216
 msgid "Never"
 msgstr ""
 
-#: dist/admin.js:179
-#: dist/admin.js:217
+#: dist/admin.js:177
+#: dist/admin.js:216
 msgid "Publish Mode"
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
 msgid "Enter a channel name (e.g., #general) or channel ID (e.g., <code>C12345678</code>). The bot must be invited to the channel first."
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
 msgid "#general or C12345678"
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
 msgid "Failed to load the publish mode."
 msgstr ""
 
-#: dist/admin.js:179
-#: dist/admin.js:214
+#: dist/admin.js:177
+#: dist/admin.js:213
 msgid "Failed to update the publish mode."
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
 msgid "Could not connect to Slack."
 msgstr ""
 
-#: dist/admin.js:179
-#: dist/admin.js:214
+#: dist/admin.js:177
+#: dist/admin.js:213
 msgid "Failed to disconnect."
 msgstr ""
 
-#: dist/admin.js:179
-#: dist/admin.js:188
+#: dist/admin.js:177
+#: dist/admin.js:186
 msgid "Close"
 msgstr ""
 
-#: dist/admin.js:179
+#: dist/admin.js:177
+#: dist/admin.js:216
 #: dist/admin.js:217
-#: dist/admin.js:218
-#: dist/admin.js:220
+#: dist/admin.js:219
 msgid "Disconnect"
 msgstr ""
 
 #. translators: %s: what the place is, such as Page
-#: dist/admin.js:180
+#: dist/admin.js:178
 #, js-format
 msgctxt "visible label of the main page"
 msgid "%s · Main"
 msgstr ""
 
 #. translators: %s: what the place is, such as Template part
-#: dist/admin.js:181
+#: dist/admin.js:179
 #, js-format
 msgctxt "visible label of a place shown on breakout posts"
 msgid "%s · Breakout posts"
 msgstr ""
 
 #. translators: %s: what the place is, such as Page
-#: dist/admin.js:182
+#: dist/admin.js:180
 #, js-format
 msgid "%s, Main page"
 msgstr ""
 
 #. translators: %s: what the place is, such as Template part
-#: dist/admin.js:183
+#: dist/admin.js:181
 #, js-format
 msgid "%s, on this liveblog’s breakout posts"
 msgstr ""
 
-#: dist/admin.js:183
+#: dist/admin.js:181
 msgid "(opens in the editor)"
 msgstr ""
 
-#: dist/admin.js:183
+#: dist/admin.js:181
 msgid "Open in the editor"
 msgstr ""
 
-#: dist/admin.js:183
+#: dist/admin.js:181
 msgid "View"
 msgstr ""
 
-#: dist/admin.js:183
+#: dist/admin.js:181
 msgid "Blocks"
 msgstr ""
 
-#: dist/admin.js:183
-#: dist/admin.js:186
-#: dist/admin.js:212
+#: dist/admin.js:181
+#: dist/admin.js:184
+#: dist/admin.js:211
 msgid "Placements"
 msgstr ""
 
-#: dist/admin.js:183
+#: dist/admin.js:181
 msgid "This liveblog isn’t on any page yet. Add a Rolling Coverage block for it to a post or page, and it will be listed here."
 msgstr ""
 
-#: dist/admin.js:183
-#: dist/admin.js:186
-#: dist/admin.js:187
-#: dist/admin.js:204
-#: dist/admin.js:205
+#: dist/admin.js:181
+#: dist/admin.js:184
+#: dist/admin.js:185
+#: dist/admin.js:202
+#: dist/admin.js:203
 msgid "Trash"
 msgstr ""
 
-#: dist/admin.js:183
+#: dist/admin.js:181
 msgid "Term ID"
 msgstr ""
 
-#: dist/admin.js:183
+#: dist/admin.js:181
 msgid "Entry count"
 msgstr ""
 
 #. translators: %d: number of entries in the liveblog.
-#: dist/admin.js:184
+#: dist/admin.js:182
 #, js-format
 msgid "%d entry"
 msgid_plural "%d entries"
 msgstr[0] ""
 msgstr[1] ""
 
-#: dist/admin.js:184
+#: dist/admin.js:182
 msgid "No page yet"
 msgstr ""
 
 #. translators: %s: liveblog name.
-#: dist/admin.js:185
+#: dist/admin.js:183
 #, js-format
 msgid "Connect %s to a Slack channel"
 msgstr ""
 
-#: dist/admin.js:185
-#: dist/admin.js:206
+#: dist/admin.js:183
+#: dist/admin.js:204
 msgid "Created"
 msgstr ""
 
-#: dist/admin.js:185
-#: dist/admin.js:206
+#: dist/admin.js:183
+#: dist/admin.js:204
 msgid "Modified"
 msgstr ""
 
-#: dist/admin.js:185
+#: dist/admin.js:183
 msgid "Failed to load liveblogs."
 msgstr ""
 
 #. translators: %d: number of trashed liveblogs.
-#: dist/admin.js:186
+#: dist/admin.js:184
 #, js-format
 msgid "Trash (%d)"
 msgstr ""
 
-#: dist/admin.js:186
+#: dist/admin.js:184
 msgid "Create liveblogs and set whether each one is live, paused, or ended."
 msgstr ""
 
-#: dist/admin.js:186
+#: dist/admin.js:184
 msgid "See every liveblog and whether it's live, paused, or ended."
 msgstr ""
 
-#: dist/admin.js:186
+#: dist/admin.js:184
 msgid "Liveblog restored."
 msgstr ""
 
-#: dist/admin.js:186
+#: dist/admin.js:184
 msgid "Liveblogs restored."
 msgstr ""
 
-#: dist/admin.js:186
+#: dist/admin.js:184
 msgid "Failed to restore liveblog."
 msgstr ""
 
-#: dist/admin.js:186
-#: dist/admin.js:203
-#: dist/admin.js:210
-msgid "Edit"
+#: dist/admin.js:184
+msgid "Failed to change the liveblog’s status."
 msgstr ""
 
-#: dist/admin.js:186
+#: dist/admin.js:184
+msgid "Configure"
+msgstr ""
+
+#: dist/admin.js:184
+msgid "Pause"
+msgstr ""
+
+#: dist/admin.js:184
+msgid "Liveblog paused. Slack messages still become entries."
+msgstr ""
+
+#: dist/admin.js:184
+msgid "Liveblog paused."
+msgstr ""
+
+#: dist/admin.js:184
+msgid "Resume"
+msgstr ""
+
+#: dist/admin.js:184
+msgid "Liveblog resumed."
+msgstr ""
+
+#: dist/admin.js:184
+msgid "End"
+msgstr ""
+
+#: dist/admin.js:184
+msgid "End this liveblog?"
+msgstr ""
+
+#: dist/admin.js:184
+msgid "Readers stop getting updates. You can still edit entries, but you can’t add, pin, or trash them until you reopen the liveblog."
+msgstr ""
+
+#: dist/admin.js:184
+msgid "Messages posted in its linked Slack channel won’t become entries."
+msgstr ""
+
+#: dist/admin.js:184
+msgid "End Liveblog"
+msgstr ""
+
+#: dist/admin.js:184
+msgid "Liveblog ended."
+msgstr ""
+
+#: dist/admin.js:184
+msgid "Reopen"
+msgstr ""
+
+#: dist/admin.js:184
+msgid "Liveblog reopened."
+msgstr ""
+
+#: dist/admin.js:184
 msgid "Trash this liveblog?"
 msgstr ""
 
 #. translators: %d: number of liveblogs.
-#: dist/admin.js:187
+#: dist/admin.js:185
 #, js-format
 msgid "Trash %d liveblog?"
 msgid_plural "Trash %d liveblogs?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: dist/admin.js:187
+#: dist/admin.js:185
 msgid "Its entries will be hidden from the frontend until the liveblog is restored."
 msgstr ""
 
-#: dist/admin.js:187
+#: dist/admin.js:185
 msgid "Their entries will be hidden from the frontend until the liveblogs are restored."
 msgstr ""
 
-#: dist/admin.js:187
+#: dist/admin.js:185
 msgid "Messages posted in its linked Slack channel while it’s in the trash won’t become entries, and restoring it won’t bring them in."
 msgstr ""
 
-#: dist/admin.js:187
+#: dist/admin.js:185
 msgid "Messages posted in their linked Slack channels while they’re in the trash won’t become entries, and restoring them won’t bring them in."
 msgstr ""
 
-#: dist/admin.js:187
+#: dist/admin.js:185
 msgid "Failed to trash liveblog."
 msgstr ""
 
-#: dist/admin.js:187
+#: dist/admin.js:185
 msgid "Liveblog trashed."
 msgstr ""
 
-#: dist/admin.js:187
+#: dist/admin.js:185
 msgid "Liveblogs trashed."
 msgstr ""
 
-#: dist/admin.js:187
-#: dist/admin.js:188
+#: dist/admin.js:185
+#: dist/admin.js:186
 msgid "Undo"
 msgstr ""
 
-#: dist/admin.js:187
-#: dist/admin.js:205
+#: dist/admin.js:185
+#: dist/admin.js:203
 msgid "Restore"
 msgstr ""
 
-#: dist/admin.js:187
-#: dist/admin.js:188
-#: dist/admin.js:205
-#: dist/admin.js:206
+#: dist/admin.js:185
+#: dist/admin.js:186
+#: dist/admin.js:203
+#: dist/admin.js:204
 msgid "Delete Permanently"
 msgstr ""
 
-#: dist/admin.js:187
+#: dist/admin.js:185
 msgid "Permanently delete this liveblog?"
 msgstr ""
 
 #. translators: %d: number of liveblogs.
-#: dist/admin.js:188
+#: dist/admin.js:186
 #, js-format
 msgid "Permanently delete %d liveblog?"
 msgid_plural "Permanently delete %d liveblogs?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "This cannot be undone. Its entries are deleted too, apart from any already in the trash."
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "This cannot be undone. Their entries are deleted too, apart from any already in the trash."
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Failed to delete liveblog."
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Liveblog permanently deleted."
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Liveblogs permanently deleted."
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Fetching liveblogs…"
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Get started with liveblogs"
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Follow a developing story with a live stream of short, timestamped updates."
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Failed to save entry."
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Save Draft"
 msgstr ""
 
+#: dist/admin.js:186
 #: dist/admin.js:188
-#: dist/admin.js:190
-#: dist/admin.js:203
-#: dist/admin.js:204
+#: dist/admin.js:201
+#: dist/admin.js:202
 msgid "Publish"
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Submit for Review"
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Show block tools"
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Hide block tools"
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Redo"
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Document tools"
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Block Inserter"
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Document Overview"
 msgstr ""
 
+#: dist/admin.js:186
 #: dist/admin.js:188
-#: dist/admin.js:190
 msgid "Block"
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Actions"
 msgstr ""
 
-#: dist/admin.js:188
+#: dist/admin.js:186
 msgid "Save your changes first."
 msgstr ""
 
 #. translators: %s: The name of the field, such as Status.
-#: dist/admin.js:189
+#: dist/admin.js:187
 #, js-format
 msgid "Edit %s"
 msgstr ""
 
-#: dist/admin.js:189
+#: dist/admin.js:187
 msgid "Not ready to publish."
 msgstr ""
 
-#: dist/admin.js:189
+#: dist/admin.js:187
 msgid "Waiting for review before publishing."
 msgstr ""
 
-#: dist/admin.js:189
+#: dist/admin.js:187
 msgid "Hidden from readers. Only visible in the admin."
 msgstr ""
 
-#: dist/admin.js:189
+#: dist/admin.js:187
 msgid "Publish automatically on a chosen date."
 msgstr ""
 
-#: dist/admin.js:189
+#: dist/admin.js:187
 msgid "Visible to everyone."
 msgstr ""
 
 #. translators: %s: The entry's current status.
-#: dist/admin.js:190
+#: dist/admin.js:188
 #, js-format
 msgid "Change status: %s"
 msgstr ""
 
+#: dist/admin.js:188
 #: dist/admin.js:190
-#: dist/admin.js:192
-#: dist/admin.js:193
+#: dist/admin.js:191
 msgid "Date"
 msgstr ""
 
-#: dist/admin.js:190
+#: dist/admin.js:188
 msgid "(no author)"
 msgstr ""
 
-#: dist/admin.js:190
+#: dist/admin.js:188
 msgid "No title"
 msgstr ""
 
-#: dist/admin.js:190
+#: dist/admin.js:188
 #: dist/entry-editor.js:1
-msgid "No main page yet, so no notification will be sent. Publish a block set to Show All, or edit the liveblog and set a main page."
+msgid "No main page yet, so no notification will be sent. Publish a block set to Show All, or configure the liveblog and set a main page."
 msgstr ""
 
-#: dist/admin.js:190
+#: dist/admin.js:188
 #: dist/entry-editor.js:1
 msgid "Notify subscribers when this entry publishes"
 msgstr ""
 
-#: dist/admin.js:190
+#: dist/admin.js:188
 #: dist/entry-editor.js:1
 msgid "Push Notifications"
 msgstr ""
 
-#: dist/admin.js:190
+#: dist/admin.js:188
 msgid "Entry settings"
 msgstr ""
 
-#: dist/admin.js:190
+#: dist/admin.js:188
 msgid "Failed to create summary"
 msgstr ""
 
-#: dist/admin.js:190
+#: dist/admin.js:188
 msgid "Failed to create entry"
 msgstr ""
 
-#: dist/admin.js:190
+#: dist/admin.js:188
 msgid "Save your changes."
 msgstr ""
 
-#: dist/admin.js:190
+#: dist/admin.js:188
 msgid "You have unsaved changes that will be lost. Discard changes?"
 msgstr ""
 
-#: dist/admin.js:190
+#: dist/admin.js:188
 msgid "Discard Changes"
 msgstr ""
 
-#: dist/admin.js:190
+#: dist/admin.js:188
 msgid "Unsaved changes"
 msgstr ""
 
-#: dist/admin.js:190
-#: dist/admin.js:203
+#: dist/admin.js:188
+#: dist/admin.js:201
 msgid "Quick Edit"
 msgstr ""
 
-#: dist/admin.js:190
-#: dist/admin.js:212
+#: dist/admin.js:188
+#: dist/admin.js:211
 msgid "Add Summary"
 msgstr ""
 
-#: dist/admin.js:190
+#: dist/admin.js:188
 msgid "Fetching entry…"
 msgstr ""
 
-#: dist/admin.js:190
+#: dist/admin.js:188
 msgid "Preparing summary…"
 msgstr ""
 
-#: dist/admin.js:190
+#: dist/admin.js:188
 msgid "Preparing entry…"
 msgstr ""
 
 #. translators: 1: category name, 2: its parent category's name, or the path of its ancestors.
-#: dist/admin.js:191
+#: dist/admin.js:189
 #, js-format
 msgctxt "term with parent"
 msgid "%1$s (%2$s)"
 msgstr ""
 
 #. translators: 1: a category's ancestors, 2: the next category down the path.
-#: dist/admin.js:192
+#: dist/admin.js:190
 #, js-format
 msgctxt "category path"
 msgid "%1$s › %2$s"
 msgstr ""
 
-#: dist/admin.js:192
+#: dist/admin.js:190
 msgid "When the entry was published, which sets its place in the liveblog. A published entry can’t be dated in the future."
 msgstr ""
 
 #. translators: %s: the entry's date and time.
-#: dist/admin.js:193
+#: dist/admin.js:191
 #, js-format
 msgid "Change date: %s"
 msgstr ""
 
 #. translators: %d: number of entries.
-#: dist/admin.js:194
+#: dist/admin.js:192
 #, js-format
 msgid "The person you choose replaces the current author of %d entry."
 msgid_plural "The person you choose replaces the current author of all %d entries."
 msgstr[0] ""
 msgstr[1] ""
 
-#: dist/admin.js:194
+#: dist/admin.js:192
 msgid "The person you choose replaces this entry’s current author."
 msgstr ""
 
-#: dist/admin.js:194
-#: dist/admin.js:204
+#: dist/admin.js:192
+#: dist/admin.js:202
 msgid "Reassign"
 msgstr ""
 
-#: dist/admin.js:194
+#: dist/admin.js:192
 msgid "You can’t change the author, categories or tags of these entries."
 msgstr ""
 
-#: dist/admin.js:194
-#: dist/admin.js:210
+#: dist/admin.js:192
+#: dist/admin.js:208
 msgid "Categories"
 msgstr ""
 
 #. translators: %d: number of entries.
-#: dist/admin.js:195
+#: dist/admin.js:193
 #, js-format
 msgid "The categories you choose are added to %d entry. Its current categories stay."
 msgid_plural "The categories you choose are added to all %d entries. Their current categories stay."
 msgstr[0] ""
 msgstr[1] ""
 
-#: dist/admin.js:195
+#: dist/admin.js:193
 msgid "Category added."
 msgstr ""
 
-#: dist/admin.js:195
+#: dist/admin.js:193
 msgid "Category removed."
 msgstr ""
 
-#: dist/admin.js:195
+#: dist/admin.js:193
 msgid "Remove category"
 msgstr ""
 
-#: dist/admin.js:195
+#: dist/admin.js:193
 msgid "Choose an existing category."
 msgstr ""
 
-#: dist/admin.js:195
-#: dist/admin.js:210
+#: dist/admin.js:193
+#: dist/admin.js:208
 msgid "Tags"
 msgstr ""
 
 #. translators: %d: number of entries.
-#: dist/admin.js:196
+#: dist/admin.js:194
 #, js-format
 msgid "The tags you choose are added to %d entry. Its current tags stay."
 msgid_plural "The tags you choose are added to all %d entries. Their current tags stay."
 msgstr[0] ""
 msgstr[1] ""
 
-#: dist/admin.js:196
+#: dist/admin.js:194
 msgid "Tag added."
 msgstr ""
 
-#: dist/admin.js:196
+#: dist/admin.js:194
 msgid "Tag removed."
 msgstr ""
 
-#: dist/admin.js:196
+#: dist/admin.js:194
 msgid "Remove tag"
 msgstr ""
 
-#: dist/admin.js:196
+#: dist/admin.js:194
 msgid "Choose an existing tag."
 msgstr ""
 
-#: dist/admin.js:196
+#: dist/admin.js:194
 msgid "Slug"
 msgstr ""
 
-#: dist/admin.js:196
+#: dist/admin.js:194
 msgid "The last part of the entry’s address."
 msgstr ""
 
+#: dist/admin.js:194
 #: dist/admin.js:196
-#: dist/admin.js:198
 msgid "Failed to save the changes."
 msgstr ""
 
 #. translators: %s: the entry's slug.
-#: dist/admin.js:197
+#: dist/admin.js:195
 #, js-format
 msgid "Changes saved. The slug is now “%s”."
 msgstr ""
 
 #. translators: %d: number of entries.
-#: dist/admin.js:198
+#: dist/admin.js:196
 #, js-format
 msgid "Changes saved for %d entry."
 msgid_plural "Changes saved for %d entries."
@@ -2460,1023 +2512,1034 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of entries.
-#: dist/admin.js:199
+#: dist/admin.js:197
 #, js-format
 msgid "Couldn’t save the changes to %d entry."
 msgid_plural "Couldn’t save the changes to %d entries."
 msgstr[0] ""
 msgstr[1] ""
 
-#: dist/admin.js:199
+#: dist/admin.js:197
 #: dist/blocks/scoreboard/index.js:6
 msgid "First team"
 msgstr ""
 
-#: dist/admin.js:199
+#: dist/admin.js:197
 msgid "Shown on the left."
 msgstr ""
 
-#: dist/admin.js:199
+#: dist/admin.js:197
 #: dist/blocks/scoreboard/index.js:6
 msgid "Second team"
 msgstr ""
 
-#: dist/admin.js:199
+#: dist/admin.js:197
 msgid "Shown on the right."
 msgstr ""
 
 #. translators: 1: The first team's name. 2: Its score. 3: The second team's name. 4: Its score. 5: The status line, such as "Second half".
-#: dist/admin.js:200
+#: dist/admin.js:198
 #, js-format
 msgid "Score: %1$s %2$d, %3$s %4$d (%5$s)"
 msgstr ""
 
 #. translators: 1: The first team's name. 2: Its score. 3: The second team's name. 4: Its score.
-#: dist/admin.js:201
+#: dist/admin.js:199
 #, js-format
 msgid "Score: %1$s %2$d, %3$s %4$d"
 msgstr ""
 
 #. translators: %s: Why the score couldn't be saved.
-#: dist/admin.js:202
+#: dist/admin.js:200
 #, js-format
 msgid "The score couldn’t be saved: %s"
 msgstr ""
 
-#: dist/admin.js:202
+#: dist/admin.js:200
 msgid "For example, Second half"
 msgstr ""
 
-#: dist/admin.js:202
+#: dist/admin.js:200
 msgid "Badge"
 msgstr ""
 
-#: dist/admin.js:202
+#: dist/admin.js:200
 msgid "Score actions"
 msgstr ""
 
-#: dist/admin.js:202
+#: dist/admin.js:200
 msgid "Edit Teams"
 msgstr ""
 
-#: dist/admin.js:202
+#: dist/admin.js:200
 msgid "Remove Score"
 msgstr ""
 
-#: dist/admin.js:202
+#: dist/admin.js:200
 msgid "Remove the score?"
 msgstr ""
 
-#: dist/admin.js:202
+#: dist/admin.js:200
 msgid "Scoreboard blocks for this liveblog stop showing on the site. Open pages hide theirs at their next check."
 msgstr ""
 
-#: dist/admin.js:202
+#: dist/admin.js:200
 msgid "Score removed."
 msgstr ""
 
-#: dist/admin.js:202
-#: dist/admin.js:212
+#: dist/admin.js:200
+#: dist/admin.js:211
 msgid "Add Score"
 msgstr ""
 
-#: dist/admin.js:202
+#: dist/admin.js:200
 msgid "Score added."
 msgstr ""
 
-#: dist/admin.js:202
+#: dist/admin.js:200
 msgid "Confirm"
 msgstr ""
 
-#: dist/admin.js:202
+#: dist/admin.js:200
 msgid "This entry is archived, are you sure you want to edit it?"
 msgstr ""
 
 #. translators: %s: The liveblog's status, e.g. "Paused" or "Ended".
-#: dist/admin.js:203
+#: dist/admin.js:201
 #, js-format
 msgid "This entry’s liveblog is set to “%s”. Edit it anyway?"
 msgstr ""
 
-#: dist/admin.js:203
+#: dist/admin.js:201
 msgid "Are you sure you want to edit this entry?"
 msgstr ""
 
-#: dist/admin.js:203
+#: dist/admin.js:201
+#: dist/admin.js:208
+msgid "Edit"
+msgstr ""
+
+#: dist/admin.js:201
 msgid "Publish this entry?"
 msgstr ""
 
 #. translators: %d: number of entries.
-#: dist/admin.js:204
+#: dist/admin.js:202
 #, js-format
 msgid "Publish %d entry?"
 msgid_plural "Publish %d entries?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Readers with the liveblog open see published entries the next time their page checks for new entries. Entries set to notify followers also send a push notification."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Readers with the liveblog open see published entries the next time their page checks for new entries."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Failed to publish entry."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Entries published."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Move to Draft"
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Failed to move entry to draft."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Entry moved to draft."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Entries moved to draft."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Create Breakout Post"
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Breakout post created."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Failed to create breakout post."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Restore Breakout Post"
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Breakout post restored."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Failed to restore breakout post."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Permanently Delete Breakout Post"
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Breakout post permanently deleted."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Failed to permanently delete breakout post."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Archive"
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Entry archived."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Entries archived."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Failed to archive entry."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Unarchive"
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Entry unarchived."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Entries unarchived."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Failed to unarchive entry."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Entry pinned."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Failed to pin entry."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Unpin"
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Entry unpinned."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Failed to unpin entry."
 msgstr ""
 
-#: dist/admin.js:204
+#: dist/admin.js:202
 msgid "Trash this entry?"
 msgstr ""
 
 #. translators: %d: number of entries.
-#: dist/admin.js:205
+#: dist/admin.js:203
 #, js-format
 msgid "Trash %d entry?"
 msgid_plural "Trash %d entries?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: dist/admin.js:205
+#: dist/admin.js:203
 msgid "Failed to trash entry."
 msgstr ""
 
-#: dist/admin.js:205
+#: dist/admin.js:203
 msgid "Entries trashed."
 msgstr ""
 
-#: dist/admin.js:205
+#: dist/admin.js:203
 msgid "Entry restored. A recovery liveblog was created."
 msgstr ""
 
-#: dist/admin.js:205
+#: dist/admin.js:203
 msgid "Entries restored. Recovery liveblogs were created where needed."
 msgstr ""
 
-#: dist/admin.js:205
+#: dist/admin.js:203
 msgid "Entry restored."
 msgstr ""
 
-#: dist/admin.js:205
+#: dist/admin.js:203
 msgid "Entries restored."
 msgstr ""
 
-#: dist/admin.js:205
+#: dist/admin.js:203
 msgid "Failed to restore some entries."
 msgstr ""
 
-#: dist/admin.js:205
+#: dist/admin.js:203
 msgid "Failed to restore entries."
 msgstr ""
 
-#: dist/admin.js:205
+#: dist/admin.js:203
 msgid "Permanently delete this entry?"
 msgstr ""
 
 #. translators: %d: number of entries.
-#: dist/admin.js:206
+#: dist/admin.js:204
 #, js-format
 msgid "Permanently delete %d entry?"
 msgid_plural "Permanently delete %d entries?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: dist/admin.js:206
+#: dist/admin.js:204
 msgid "This cannot be undone."
 msgstr ""
 
-#: dist/admin.js:206
+#: dist/admin.js:204
 msgid "Failed to delete entry."
 msgstr ""
 
-#: dist/admin.js:206
+#: dist/admin.js:204
 msgid "Entry permanently deleted."
 msgstr ""
 
-#: dist/admin.js:206
+#: dist/admin.js:204
 msgid "Entries permanently deleted."
 msgstr ""
 
-#: dist/admin.js:206
+#: dist/admin.js:204
 msgid "None"
 msgstr ""
 
-#: dist/admin.js:206
+#: dist/admin.js:204
 msgid "Post ID"
 msgstr ""
 
-#: dist/admin.js:206
+#: dist/admin.js:204
 msgid "Title"
 msgstr ""
 
-#: dist/admin.js:206
+#: dist/admin.js:204
 msgid "Summary, from Slack"
 msgstr ""
 
-#: dist/admin.js:206
+#: dist/admin.js:204
 msgid "Summary, from WordPress"
 msgstr ""
 
-#: dist/admin.js:206
+#: dist/admin.js:204
 msgid "Pinned, from Slack"
 msgstr ""
 
-#: dist/admin.js:206
+#: dist/admin.js:204
 msgid "Pinned, from WordPress"
 msgstr ""
 
-#: dist/admin.js:206
+#: dist/admin.js:204
 msgid "From Slack"
 msgstr ""
 
-#: dist/admin.js:206
+#: dist/admin.js:204
 msgid "From WordPress"
 msgstr ""
 
 #. translators: %s: author name.
-#: dist/admin.js:207
+#: dist/admin.js:205
 #, js-format
 msgid "Show entries by %s"
 msgstr ""
 
-#: dist/admin.js:207
+#: dist/admin.js:205
 msgid "Source"
 msgstr ""
 
-#: dist/admin.js:207
+#: dist/admin.js:205
 msgid "WordPress"
 msgstr ""
 
 #. translators: %s: date the entry was archived.
-#: dist/admin.js:210
+#: dist/admin.js:208
 #, js-format
 msgid "Archived on %s. This entry can't be pinned, trashed, or given a new breakout post. Unarchive it to allow those actions."
 msgstr ""
 
-#: dist/admin.js:210
+#: dist/admin.js:208
 msgid "Breakout"
 msgstr ""
 
 #. translators: Read by screen readers before the linked Slack channel's name.
-#: dist/admin.js:211
+#: dist/admin.js:209
 msgid "Slack channel:"
 msgstr ""
 
-#: dist/admin.js:211
+#: dist/admin.js:209
 msgid "Connect Slack"
 msgstr ""
 
-#. translators: 1: The liveblog's status, e.g. "Ended". 2: The status that allows new entries, e.g. "Live".
-#: dist/admin.js:212
+#. translators: %s: The liveblog's status, e.g. "Ended".
+#: dist/admin.js:210
 #, js-format
-msgid "This liveblog is set to “%1$s”. Set it to “%2$s” to add entries."
+msgid "This liveblog is set to “%s”. Reopen it from All Liveblogs to add entries."
 msgstr ""
 
-#: dist/admin.js:212
-#: dist/admin.js:216
+#. translators: %s: The liveblog's status, e.g. "Ended".
+#: dist/admin.js:211
+#, js-format
+msgid "This liveblog is set to “%s”. An editor or administrator can reopen it."
+msgstr ""
+
+#: dist/admin.js:211
+#: dist/admin.js:215
 msgid "More actions"
 msgstr ""
 
-#: dist/admin.js:212
+#: dist/admin.js:211
 msgid "Add, edit, and pin the updates readers see in this liveblog."
 msgstr ""
 
-#: dist/admin.js:212
+#: dist/admin.js:211
 msgid "Add and edit the updates readers see in this liveblog."
 msgstr ""
 
 #. translators: %d: number of updates.
-#: dist/admin.js:213
+#: dist/admin.js:212
 #, js-format
 msgid "%d updates in the last 10s"
 msgstr ""
 
-#: dist/admin.js:213
-#: dist/blocks/rolling-coverage/index.js:33
+#: dist/admin.js:212
+#: dist/blocks/rolling-coverage/index.js:36
 msgid "Fetching entries…"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "No entries yet"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Entries are the short updates readers follow in this liveblog, newest first."
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Turn on AI key takeaways"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Approve Rolling Coverage for AI"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Key takeaways can’t use your AI provider until Rolling Coverage is approved."
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Go to Connector Approvals"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Connect an AI provider, then turn on Key Takeaways in AI Settings."
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Go to AI Settings"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "The WordPress AI plugin is active but can’t run here yet. Ask your host or a developer to check its requirements."
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Install and activate the WordPress AI plugin."
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Go to Plugins"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Ask an administrator to install and activate the WordPress AI plugin."
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "User ID"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Username"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Display name"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Email"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Roles"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "No WordPress bot user found."
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Ingestion"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Choose which Slack messages become entries."
 msgstr ""
 
+#: dist/admin.js:212
 #: dist/admin.js:213
-#: dist/admin.js:214
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Ignore prefix"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "In Auto-publish and Draft channels, messages starting with this prefix are ignored during ingestion, and so are the replies in their threads. In Emoji trigger channels, a reaction adds the message anyway."
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Publish emoji"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "In channels set to Emoji trigger, reacting to a message with this emoji publishes it. Enter the emoji name, such as mega."
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Draft emoji"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "In channels set to Emoji trigger, reacting to a message with this emoji saves it as a draft. Enter the emoji name, such as memo."
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Formatting"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Choose how Slack messages are formatted in entries."
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgid "Highest heading"
 msgstr ""
 
-#: dist/admin.js:213
+#: dist/admin.js:212
 msgctxt "Highest heading option: no titles or headings"
 msgid "Off"
 msgstr ""
 
 #. translators: %d: heading level, from 2 to 6.
-#: dist/admin.js:214
+#: dist/admin.js:213
 #, js-format
 msgid "Heading %d"
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "When set, lines that start with #, ## or ### and a space become headings. A marked first line becomes the entry title instead when no other heading in the message is at its level or higher. A message's highest heading takes this level and the others follow it, one level lower per extra #, down to Heading 6. Most feed layouts show entry titles as Heading 4, so Heading 5 or 6 keeps headings below them. Entries already added keep their formatting."
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Bot User"
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "This WordPress user is created automatically. Entries ingested from Slack are credited to it, unless the person who posted them has added their Slack handle or member ID to their WordPress profile. Change the bot user's display name or avatar from its WordPress profile."
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Return to the Slack settings after editing the bot user."
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Back to Settings"
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Edit User"
 msgstr ""
 
+#: dist/admin.js:213
 #: dist/admin.js:214
-#: dist/admin.js:215
 msgid "Bot User OAuth Token"
 msgstr ""
 
+#: dist/admin.js:213
 #: dist/admin.js:214
-#: dist/admin.js:215
 msgid "Starts with xoxb-"
 msgstr ""
 
+#: dist/admin.js:213
 #: dist/admin.js:214
-#: dist/admin.js:215
 msgid "Signing Secret"
 msgstr ""
 
+#: dist/admin.js:213
 #: dist/admin.js:214
-#: dist/admin.js:215
 msgid "32-character hex string"
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Messages starting with this prefix are ignored during ingestion, and so are the replies in their threads."
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Failed to load channels."
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Failed to load Slack settings."
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Channel disconnected."
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Failed to disconnect the channel."
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Connection failed."
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Manifest copied to clipboard."
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Could not copy the manifest."
 msgstr ""
 
-#: dist/admin.js:214
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/admin.js:213
+#: dist/blocks/rolling-coverage/index.js:33
 #: dist/blocks/share/view.js:1
 msgid "Copied!"
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Copy Manifest"
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Connect to Slack"
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Turn messages in a Slack channel into liveblog entries."
 msgstr ""
 
-#: dist/admin.js:214
+#: dist/admin.js:213
 msgid "Create a Slack app"
 msgstr ""
 
 #. translators: <a> wraps the link to Slack's app creation page.
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Create a new app from a manifest at <a>api.slack.com/apps</a>"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Paste the app manifest"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Copy the manifest and paste it into Slack when it asks for one."
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Hide Manifest"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Show Manifest"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "App Manifest"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Install the app"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Install the new app to your Slack workspace."
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Add the app credentials"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Copy the Bot User OAuth Token from OAuth & Permissions and the Signing Secret from Basic Information, then paste them here."
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Verify & Connect"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "The settings couldn’t be loaded."
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "The settings couldn’t be saved."
 msgstr ""
 
+#: dist/admin.js:214
 #: dist/admin.js:215
-#: dist/admin.js:216
 msgid "Settings saved."
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Set the labels readers see in every liveblog, and what the site measures."
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 #: dist/blocks/coverage-status/index.js:5
 msgid "Live label"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 #: dist/blocks/coverage-status/index.js:5
 msgid "Paused label"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 #: dist/blocks/coverage-status/index.js:5
 msgid "Ended label"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Entry Name"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Set what readers see entries called, written as they read mid-sentence, for example “update” and “updates”. Leave both empty to use “entry” and “entries”."
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Singular"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Plural"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Jump to Latest"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Set the text of the button that takes readers back to the live feed. When it can, the button counts the new entries instead."
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Button label"
 msgstr ""
 
-#: dist/admin.js:215
+#: dist/admin.js:214
 msgid "Full Story"
 msgstr ""
 
 #. translators: %s: the default Full story label.
-#: dist/admin.js:216
+#: dist/admin.js:215
 #, js-format
 msgid "Set the label shown on an entry once its breakout post is published. Each breakout post can set its own in the post editor. Leave empty to use “%s”."
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 #: dist/breakout-editor.js:1
 msgid "Full story label"
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Set the text the status indicator shows for each liveblog status. A block can still set its own."
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Reader Analytics"
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Report which entries readers see, and when the feed can’t check for new entries, to Google Analytics through Site Kit and to any tag manager on the page. Signed-in users who can write posts are never counted."
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Send reader events to analytics"
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Fetching settings…"
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "The Slack settings could not be loaded. Reload the page to try again."
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Failed to save settings."
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Set how Slack messages become liveblog entries."
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Failed to load AI settings."
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Failed to save AI settings."
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Reset to defaults?"
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "The Key Takeaways prompt goes back to the default text and is saved straight away. The current prompt can’t be recovered."
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Reset"
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Failed to reset AI settings."
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Prompts reset to defaults."
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Reset to Defaults"
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Set how AI sums up a liveblog for readers."
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "The prompt exceeds the maximum length. Shorten the text to stay within the limit."
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Key Takeaways"
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "The instruction the AI follows when it sums up a liveblog in a short list of key takeaways for readers."
 msgstr ""
 
-#: dist/admin.js:216
+#: dist/admin.js:215
 msgid "Prompt"
 msgstr ""
 
 #. translators: 1: prompt placeholder token, 2: character count, 3: max character count
-#: dist/admin.js:217
+#: dist/admin.js:216
 #, js-format
 msgid "Use %1$s where the maximum number of takeaways should go. Keep it short: the AI already has the liveblog entries. (%2$d / %3$d characters)"
 msgstr ""
 
-#: dist/admin.js:217
+#: dist/admin.js:216
 msgid "No chat-source adapters are configured yet."
 msgstr ""
 
+#: dist/admin.js:216
 #: dist/admin.js:217
-#: dist/admin.js:218
 msgid "Connection Status"
 msgstr ""
 
+#: dist/admin.js:216
 #: dist/admin.js:217
-#: dist/admin.js:218
 msgid "Workspace"
 msgstr ""
 
-#: dist/admin.js:217
+#: dist/admin.js:216
 msgid "Workspace ID"
 msgstr ""
 
-#: dist/admin.js:217
+#: dist/admin.js:216
 msgid "Bot token"
 msgstr ""
 
-#: dist/admin.js:217
+#: dist/admin.js:216
 msgid "Slack bot user ID"
 msgstr ""
 
-#: dist/admin.js:217
+#: dist/admin.js:216
 msgid "(deleted)"
 msgstr ""
 
 #. translators: %s: Slack channel name, or its ID when the name is unknown.
-#: dist/admin.js:218
+#: dist/admin.js:217
 #, js-format
 msgid "Publish mode for %s"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "No channels linked yet"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Link a Slack channel to a liveblog from the All Liveblogs list."
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Disconnect channel"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Disconnect this channel from its liveblog? Its messages will stop becoming entries."
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Fetching channels…"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Error"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Warning"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Success"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Info"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Message timestamp"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Entry ID"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Liveblog ID"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Reason"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Error code"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Error message"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Sending workspace ID"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Connected workspace ID"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Request timestamp"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Seconds since the request was signed"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Signature prefix"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Request body length"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Data"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Level"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "The monitor could not be started. Reload the page to try again."
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Event"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Starting the monitor…"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "No events yet"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Events appear here while this page is open. Post in a linked Slack channel or run a slash command to see activity."
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "(connected)"
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "See which Slack channel posts to which liveblog, and set how each one publishes."
 msgstr ""
 
-#: dist/admin.js:218
+#: dist/admin.js:217
 msgid "Watch Slack messages and commands as they arrive, and whether they became entries."
 msgstr ""
 
 #. translators: <a> wraps the link to the site's Slack apps, <code> wraps the name of a Slack permission.
-#: dist/admin.js:219
+#: dist/admin.js:218
 msgid "Images posted in Slack are left out of entries, because the Slack app is not allowed to read files. At <a>api.slack.com/apps</a>, open the app, add the <code>files:read</code> scope under OAuth & Permissions, and reinstall the app to your workspace."
 msgstr ""
 
 #. translators: <a> wraps the link to the site's Slack apps.
-#: dist/admin.js:220
+#: dist/admin.js:219
 msgid "The bot can't react to messages, and channels set to Emoji trigger add no entries, because the Slack app is missing permissions. Open Connection Status and copy the manifest, then at <a>api.slack.com/apps</a> open the app, paste it under App Manifest, and reinstall the app to your workspace."
 msgstr ""
 
-#: dist/admin.js:220
+#: dist/admin.js:219
 msgid "Disconnect Slack"
 msgstr ""
 
-#: dist/admin.js:220
+#: dist/admin.js:219
 msgid "Are you sure you want to disconnect Slack? All channel mappings will be removed."
 msgstr ""
 
@@ -3490,7 +3553,7 @@ msgstr ""
 
 #: dist/blocks/coverage-follow/index.js:1
 #: dist/blocks/coverage-status/index.js:3
-#: dist/blocks/rolling-coverage/index.js:10
+#: dist/blocks/rolling-coverage/index.js:13
 #: dist/blocks/scoreboard/index.js:3
 #: dist/blocks/update-timer/index.js:1
 msgid "Loading liveblogs…"
@@ -3505,7 +3568,7 @@ msgstr ""
 
 #: dist/blocks/coverage-follow/index.js:1
 #: dist/blocks/coverage-status/index.js:3
-#: dist/blocks/rolling-coverage/index.js:10
+#: dist/blocks/rolling-coverage/index.js:13
 #: dist/blocks/scoreboard/index.js:3
 #: dist/blocks/update-timer/index.js:1
 msgid "Search for a liveblog…"
@@ -3693,31 +3756,31 @@ msgid "Hide last updated"
 msgstr ""
 
 #: dist/blocks/coverage-status/index.js:9
-#: dist/blocks/rolling-coverage/index.js:21
+#: dist/blocks/rolling-coverage/index.js:24
 msgid "When ended"
 msgstr ""
 
 #: dist/blocks/coverage-status/index.js:9
-#: dist/blocks/rolling-coverage/index.js:22
+#: dist/blocks/rolling-coverage/index.js:25
 msgctxt "when ended"
 msgid "Show"
 msgstr ""
 
 #. translators: Screen reader name for the “Show” option. Keep the word used to translate “Show”.
 #: dist/blocks/coverage-status/index.js:10
-#: dist/blocks/rolling-coverage/index.js:23
+#: dist/blocks/rolling-coverage/index.js:26
 msgid "Show when ended"
 msgstr ""
 
 #: dist/blocks/coverage-status/index.js:10
-#: dist/blocks/rolling-coverage/index.js:23
+#: dist/blocks/rolling-coverage/index.js:26
 msgctxt "when ended"
 msgid "Hide"
 msgstr ""
 
 #. translators: Screen reader name for the “Hide” option. Keep the word used to translate “Hide”.
 #: dist/blocks/coverage-status/index.js:11
-#: dist/blocks/rolling-coverage/index.js:24
+#: dist/blocks/rolling-coverage/index.js:27
 msgid "Hide when ended"
 msgstr ""
 
@@ -3746,524 +3809,550 @@ msgid "Ads show once an administrator enables the Rolling Coverage: Entry placem
 msgstr ""
 
 #: dist/blocks/rolling-coverage/index.js:1
-msgid "Ads are disabled for this liveblog everywhere it appears. To show ads, edit the liveblog and set Advertising to Enabled."
+msgid "Ads are disabled for this liveblog everywhere it appears. To show ads, configure the liveblog and set Advertising to Enabled."
 msgstr ""
 
 #: dist/blocks/rolling-coverage/index.js:1
-msgid "Edit liveblog"
+msgid "Configure liveblog"
 msgstr ""
 
 #: dist/blocks/rolling-coverage/index.js:1
-msgid "Ads are disabled for this liveblog everywhere it appears. An editor or administrator can change this by editing the liveblog."
+msgid "Ads are disabled for this liveblog everywhere it appears. An editor or administrator can change this by configuring the liveblog."
 msgstr ""
 
 #: dist/blocks/rolling-coverage/index.js:1
 msgid "Ads are turned off for this post or page. To show ads, change its Newspack Ads Settings."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#. translators: %d: number of hours between checks for new liveblog entries.
+#: dist/blocks/rolling-coverage/index.js:6
+#, js-format
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of minutes between checks for new liveblog entries.
+#: dist/blocks/rolling-coverage/index.js:7
+#, js-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of seconds between checks for new liveblog entries.
+#: dist/blocks/rolling-coverage/index.js:8
+#, js-format
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Full time: Riverbend 2, Fresno Verde 1"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Two goals from Bree Kowalski and a stoppage-time save from Petra Halvorsen. The champions' first meeting with Fresno Verde since the final ended the way the final did."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Match report"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Riverbend settle the rematch with two set pieces and a late save."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Riverbend 2, Fresno Verde 1: the rematch goes the same way"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Kowalski's double and Halvorsen's late save keep Riverbend top. Fresno Verde had the better of the first half and nothing to show for it."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Halvorsen at full stretch to push Renee Vargas's header over the bar, four minutes into stoppage time. The North Bank greets it like a third goal."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Kowalski again, straight off the training ground"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Sonia Aguilar drives a corner to the near post, Josie Vandermeer flicks it on, and Kowalski turns it in from inside the six-yard box. 2–0 in the 61st minute."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "How Riverbend turned a training-ground corner into the winner"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Riverbend rehearsed the near-post flick all week, and it took Fresno Verde apart twice. Bree Kowalski and Sonia Aguilar talk us through the routine that settled the rematch."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "14,213 at DS Stadium"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "The women's largest crowd of the season so far. Foundry Row was full two hours before kickoff."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Team news"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Bethany Osei rotates less than usual for the rematch. Vandermeer captains, Kowalski leads the line and Nia Fletcher plays behind her."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "The corner arc of a soccer field"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "An empty soccer stadium with a ball on the field"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Riverbend beat Fresno Verde 2–1 at DS Stadium."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Bree Kowalski scored both goals from set pieces."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Riverbend stay top of the table on goal difference."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "What we know"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Loading layouts…"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "Choose a layout"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:5
+#: dist/blocks/rolling-coverage/index.js:8
 msgid "More entries load as readers scroll down."
 msgstr ""
 
 #. translators: “Load more” is the label of the button readers press. Keep the words used to translate it.
-#: dist/blocks/rolling-coverage/index.js:6
+#: dist/blocks/rolling-coverage/index.js:9
 msgid "Readers load more entries with a “Load more” button."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:6
+#: dist/blocks/rolling-coverage/index.js:9
 msgid "Readers see only the first page of entries."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:6
+#: dist/blocks/rolling-coverage/index.js:9
 msgid "Rolling Coverage layout added."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:6
+#: dist/blocks/rolling-coverage/index.js:9
 msgid "Uses its own layout, detached from the shared one."
 msgstr ""
 
 #. translators: <name /> is the shared layout's name, such as "Rail".
-#: dist/blocks/rolling-coverage/index.js:7
+#: dist/blocks/rolling-coverage/index.js:10
 msgid "Uses the shared <name /> layout. Changes to it apply to every story that uses it."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:7
+#: dist/blocks/rolling-coverage/index.js:10
 msgid "Uses the shared layout. Changes to it apply to every story that uses it."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:8
+#: dist/blocks/rolling-coverage/index.js:11
 msgid "Failed to generate key takeaways."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:8
+#: dist/blocks/rolling-coverage/index.js:11
 msgid "Key takeaways copied. Paste them into the page."
 msgstr ""
 
 #. translators: "Copy Generated Output" is the label of the button below Generated Output; use the same translation.
-#: dist/blocks/rolling-coverage/index.js:9
+#: dist/blocks/rolling-coverage/index.js:12
 msgid "Key takeaways generated. Select Copy Generated Output to copy them."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:9
+#: dist/blocks/rolling-coverage/index.js:12
 msgid "Key takeaways copied."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:9
+#: dist/blocks/rolling-coverage/index.js:12
 msgid "The key takeaways could not be copied. Select the text in Generated Output and copy it."
 msgstr ""
 
 #. translators: %s: liveblog name.
-#: dist/blocks/rolling-coverage/index.js:10
+#: dist/blocks/rolling-coverage/index.js:13
 #, js-format
 msgid "This is now the main page for “%s”."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:10
+#: dist/blocks/rolling-coverage/index.js:13
 msgid "Shared Layout"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:10
+#: dist/blocks/rolling-coverage/index.js:13
 msgid "Changes to this layout apply to every story that uses it."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:10
+#: dist/blocks/rolling-coverage/index.js:13
 msgid "Changes to this layout apply to every story that uses it. The entries are samples."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:10
+#: dist/blocks/rolling-coverage/index.js:13
 msgid "Layout"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:10
+#: dist/blocks/rolling-coverage/index.js:13
 msgid "Change Layout"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:10
+#: dist/blocks/rolling-coverage/index.js:13
 msgctxt "which entries the feed shows"
 msgid "Show"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:10
+#: dist/blocks/rolling-coverage/index.js:13
 msgid "Only the most recent entries. Pinned entries aren’t kept at the top."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:10
+#: dist/blocks/rolling-coverage/index.js:13
 msgid "Every entry. Pinned entries stay at the top."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:10
+#: dist/blocks/rolling-coverage/index.js:13
 msgctxt "which entries the feed shows"
 msgid "All"
 msgstr ""
 
 #. translators: Screen reader name for the “All” option. Keep the word used to translate “All”.
-#: dist/blocks/rolling-coverage/index.js:11
+#: dist/blocks/rolling-coverage/index.js:14
 msgid "All entries"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:11
+#: dist/blocks/rolling-coverage/index.js:14
 msgctxt "which entries the feed shows"
 msgid "Latest"
 msgstr ""
 
 #. translators: Screen reader name for the “Latest” option. Keep the word used to translate “Latest”.
-#: dist/blocks/rolling-coverage/index.js:12
+#: dist/blocks/rolling-coverage/index.js:15
 msgid "Latest entries"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:12
+#: dist/blocks/rolling-coverage/index.js:15
 msgid "Number of entries"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:12
+#: dist/blocks/rolling-coverage/index.js:15
 msgid "Link to all updates"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:12
+#: dist/blocks/rolling-coverage/index.js:15
 msgid "Links to the liveblog page. Hidden on that page."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:12
+#: dist/blocks/rolling-coverage/index.js:15
 msgctxt "link to all updates"
 msgid "Show"
 msgstr ""
 
 #. translators: Screen reader name for the “Show” option. Keep the word used to translate “Show”.
-#: dist/blocks/rolling-coverage/index.js:13
+#: dist/blocks/rolling-coverage/index.js:16
 msgid "Show link to all updates"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:13
+#: dist/blocks/rolling-coverage/index.js:16
 msgctxt "link to all updates"
 msgid "Hide"
 msgstr ""
 
 #. translators: Screen reader name for the “Hide” option. Keep the word used to translate “Hide”.
-#: dist/blocks/rolling-coverage/index.js:14
+#: dist/blocks/rolling-coverage/index.js:17
 msgid "Hide link to all updates"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:14
-msgid "No main page yet, so this link won’t show. Publish a block set to Show All, or edit the liveblog and set a main page."
+#: dist/blocks/rolling-coverage/index.js:17
+msgid "No main page yet, so this link won’t show. Publish a block set to Show All, or configure the liveblog and set a main page."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:14
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/blocks/rolling-coverage/index.js:17
+#: dist/blocks/rolling-coverage/index.js:33
 msgid "Link text"
 msgstr ""
 
 #. translators: %s: the link text the shared layout sets, e.g. "See all entries".
-#: dist/blocks/rolling-coverage/index.js:15
+#: dist/blocks/rolling-coverage/index.js:18
 #, js-format
 msgid "Leave empty to use the layout’s text, “%s”."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:15
+#: dist/blocks/rolling-coverage/index.js:18
 msgid "Leave empty to use the layout’s text."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:15
+#: dist/blocks/rolling-coverage/index.js:18
 msgid "Older entries"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:15
+#: dist/blocks/rolling-coverage/index.js:18
 msgid "Load on scroll"
 msgstr ""
 
 #. translators: “Load more” is the label of the button readers press. Keep the words used to translate it.
-#: dist/blocks/rolling-coverage/index.js:16
+#: dist/blocks/rolling-coverage/index.js:19
 msgid "“Load more” button"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:16
+#: dist/blocks/rolling-coverage/index.js:19
 msgid "Don’t load"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:16
+#: dist/blocks/rolling-coverage/index.js:19
 msgid "Entries per page"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:16
+#: dist/blocks/rolling-coverage/index.js:19
 msgid "How many entries the feed shows."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:16
+#: dist/blocks/rolling-coverage/index.js:19
 msgid "How many entries show first, and how many each load of older entries adds."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:16
+#: dist/blocks/rolling-coverage/index.js:19
 msgctxt "whether entries show their author’s name"
 msgid "Author name"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:16
+#: dist/blocks/rolling-coverage/index.js:19
 msgid "The name each author chose under “Display name publicly as” in their profile."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:16
+#: dist/blocks/rolling-coverage/index.js:19
 msgctxt "entry author name"
 msgid "Show"
 msgstr ""
 
 #. translators: Screen reader name for the “Show” option. Keep the word used to translate “Show”.
-#: dist/blocks/rolling-coverage/index.js:17
+#: dist/blocks/rolling-coverage/index.js:20
 msgid "Show author name"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:17
+#: dist/blocks/rolling-coverage/index.js:20
 msgctxt "entry author name"
 msgid "Hide"
 msgstr ""
 
 #. translators: Screen reader name for the “Hide” option. Keep the word used to translate “Hide”.
-#: dist/blocks/rolling-coverage/index.js:18
+#: dist/blocks/rolling-coverage/index.js:21
 msgid "Hide author name"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:18
+#: dist/blocks/rolling-coverage/index.js:21
 msgctxt "whether entries show their author’s photo"
 msgid "Author avatar"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:18
+#: dist/blocks/rolling-coverage/index.js:21
 msgid "Each author’s profile picture, from their profile or Gravatar."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:18
+#: dist/blocks/rolling-coverage/index.js:21
 msgctxt "entry author avatar"
 msgid "Show"
 msgstr ""
 
 #. translators: Screen reader name for the “Show” option. Keep the word used to translate “Show”.
-#: dist/blocks/rolling-coverage/index.js:19
+#: dist/blocks/rolling-coverage/index.js:22
 msgid "Show author avatar"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:19
+#: dist/blocks/rolling-coverage/index.js:22
 msgctxt "entry author avatar"
 msgid "Hide"
 msgstr ""
 
 #. translators: Screen reader name for the “Hide” option. Keep the word used to translate “Hide”.
-#: dist/blocks/rolling-coverage/index.js:20
+#: dist/blocks/rolling-coverage/index.js:23
 msgid "Hide author avatar"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:20
-msgid "Poll interval (seconds)"
+#: dist/blocks/rolling-coverage/index.js:23
+msgid "Poll interval"
 msgstr ""
 
-#. translators: %d: The fewest seconds this site waits between checks for new entries. "this": the Poll interval setting above.
-#: dist/blocks/rolling-coverage/index.js:21
+#. translators: %s: the shortest time this site waits between checks for new entries, e.g. "2 minutes". "this": the Poll interval setting above.
+#: dist/blocks/rolling-coverage/index.js:24
 #, js-format
-msgid "This site waits at least %d second between checks, even when this is set lower."
-msgid_plural "This site waits at least %d seconds between checks, even when this is set lower."
-msgstr[0] ""
-msgstr[1] ""
+msgid "How often the page checks for new entries. This site waits at least %s, even when this is set shorter."
+msgstr ""
+
+#: dist/blocks/rolling-coverage/index.js:24
+msgid "How often the page checks for new entries."
+msgstr ""
 
 #. translators: %s: The status that ends a liveblog, e.g. "Ended". “Hide” is the option above; keep the word used to translate it.
-#: dist/blocks/rolling-coverage/index.js:22
+#: dist/blocks/rolling-coverage/index.js:25
 #, js-format
 msgid "Hide removes the whole block once the liveblog’s status is set to “%s” in All Liveblogs."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:24
+#: dist/blocks/rolling-coverage/index.js:27
 msgid "Notice"
 msgstr ""
 
 #. translators: %s: The status that ends a liveblog, e.g. "Ended".
-#: dist/blocks/rolling-coverage/index.js:25
+#: dist/blocks/rolling-coverage/index.js:28
 #, js-format
 msgid "Tells readers the liveblog has ended. Shown at the top of the feed once its status is set to “%s” in All Liveblogs."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:25
+#: dist/blocks/rolling-coverage/index.js:28
 msgctxt "ended notice"
 msgid "Show"
 msgstr ""
 
 #. translators: Screen reader name for the “Show” option. Keep the word used to translate “Show”.
-#: dist/blocks/rolling-coverage/index.js:26
+#: dist/blocks/rolling-coverage/index.js:29
 msgid "Show notice"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:26
+#: dist/blocks/rolling-coverage/index.js:29
 msgctxt "ended notice"
 msgid "Hide"
 msgstr ""
 
 #. translators: Screen reader name for the “Hide” option. Keep the word used to translate “Hide”.
-#: dist/blocks/rolling-coverage/index.js:27
+#: dist/blocks/rolling-coverage/index.js:30
 msgid "Hide notice"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:27
+#: dist/blocks/rolling-coverage/index.js:30
 msgid "Notice text"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:28
+#: dist/blocks/rolling-coverage/index.js:31
 msgid "Points readers to where the story continues."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:28
+#: dist/blocks/rolling-coverage/index.js:31
 msgctxt "ended notice link"
 msgid "Show"
 msgstr ""
 
 #. translators: Screen reader name for the “Show” option. Keep the word used to translate “Show”.
-#: dist/blocks/rolling-coverage/index.js:29
+#: dist/blocks/rolling-coverage/index.js:32
 msgid "Show link"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:29
+#: dist/blocks/rolling-coverage/index.js:32
 msgctxt "ended notice link"
 msgid "Hide"
 msgstr ""
 
 #. translators: Screen reader name for the “Hide” option. Keep the word used to translate “Hide”.
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/blocks/rolling-coverage/index.js:33
 msgid "Hide link"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/blocks/rolling-coverage/index.js:33
 msgid "URL"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/blocks/rolling-coverage/index.js:33
 msgid "When empty, links to the liveblog's latest breakout post, if there is one."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/blocks/rolling-coverage/index.js:33
 msgid "Sums up the latest entries in this liveblog as key takeaways and copies them, ready to paste into the page. Generate again as new entries come in."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/blocks/rolling-coverage/index.js:33
 msgid "Edit the prompt"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/blocks/rolling-coverage/index.js:33
 msgid "Generated Output"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/blocks/rolling-coverage/index.js:33
 msgid "Copy Generated Output"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/blocks/rolling-coverage/index.js:33
 msgid "Ads"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/blocks/rolling-coverage/index.js:33
 msgid "Not shown while the feed shows only the latest entries."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:30
+#: dist/blocks/rolling-coverage/index.js:33
 msgid "Shows ads at a regular interval in the feed."
 msgstr ""
 
 #. translators: Screen reader name for the “Enabled” option. Keep the word used to translate “Enabled”.
-#: dist/blocks/rolling-coverage/index.js:31
+#: dist/blocks/rolling-coverage/index.js:34
 msgid "Advertising enabled"
 msgstr ""
 
 #. translators: Screen reader name for the “Disabled” option. Keep the word used to translate “Disabled”.
-#: dist/blocks/rolling-coverage/index.js:32
+#: dist/blocks/rolling-coverage/index.js:35
 msgid "Advertising disabled"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:32
+#: dist/blocks/rolling-coverage/index.js:35
 msgid "Ads interval"
 msgstr ""
 
 #. translators: 1: the entry the first ad follows, 2: the entry the second ad follows, 3: the entry the third ad follows.
-#: dist/blocks/rolling-coverage/index.js:33
+#: dist/blocks/rolling-coverage/index.js:36
 #, js-format
 msgid "Up to 3 ads, after entries %1$d, %2$d and %3$d. New entries that arrive while the page is open get one at this interval, with no limit."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:33
+#: dist/blocks/rolling-coverage/index.js:36
 msgid "Edit Layout"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:33
+#: dist/blocks/rolling-coverage/index.js:36
 msgid "Detach"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:33
+#: dist/blocks/rolling-coverage/index.js:36
 msgid "Choose a layout for the liveblog's entries."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:33
+#: dist/blocks/rolling-coverage/index.js:36
 msgid "Choose"
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:33
+#: dist/blocks/rolling-coverage/index.js:36
 msgid "This liveblog has been trashed and is no longer available. Select a different liveblog or restore it from the Rolling Coverage admin."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:33
+#: dist/blocks/rolling-coverage/index.js:36
 msgid "This feed is hidden on the site because the liveblog has ended."
 msgstr ""
 
-#: dist/blocks/rolling-coverage/index.js:33
+#: dist/blocks/rolling-coverage/index.js:36
 msgid "No published entries yet — showing the template only. Add entries to this liveblog to preview real content here."
 msgstr ""
 
 #. translators: 1: number of new liveblog entries, waiting to be shown or just found by a check. 2: the site's own name for entries, singular or plural to match the number, as it reads mid-sentence.
 #: dist/blocks/rolling-coverage/view.js:2
-#: dist/blocks/update-timer/view.js:3
+#: dist/blocks/update-timer/view.js:4
 #, js-format
 msgid "%1$d new %2$s"
 msgid_plural "%1$d new %2$s"
@@ -4272,7 +4361,7 @@ msgstr[1] ""
 
 #. translators: %d: number of new liveblog entries, waiting to be shown or just found by a check.
 #: dist/blocks/rolling-coverage/view.js:3
-#: dist/blocks/update-timer/view.js:4
+#: dist/blocks/update-timer/view.js:5
 #, js-format
 msgid "%d new entry"
 msgid_plural "%d new entries"
@@ -4337,7 +4426,7 @@ msgstr ""
 
 #. translators: Shown briefly on the Check for Updates button when a check fails.
 #: dist/blocks/rolling-coverage/view.js:16
-#: dist/blocks/update-timer/view.js:2
+#: dist/blocks/update-timer/view.js:3
 msgid "Couldn’t check"
 msgstr ""
 
@@ -4433,74 +4522,81 @@ msgstr ""
 msgid "This liveblog no longer exists, so this timer won’t appear on the site."
 msgstr ""
 
-#. translators: %d: seconds until the page next checks for new liveblog entries; the trailing "s" abbreviates seconds.
+#. translators: %d: minutes until the page next checks for new liveblog entries; the trailing "m" abbreviates minutes.
 #: dist/blocks/update-timer/index.js:4
 #: dist/blocks/update-timer/view.js:2
+#, js-format
+msgid "Next check in %dm"
+msgstr ""
+
+#. translators: %d: seconds until the page next checks for new liveblog entries; the trailing "s" abbreviates seconds.
+#: dist/blocks/update-timer/index.js:5
+#: dist/blocks/update-timer/view.js:3
 #, js-format
 msgid "Next check in %ds"
 msgstr ""
 
-#: dist/blocks/update-timer/index.js:4
+#: dist/blocks/update-timer/index.js:5
 msgid "Counts down to the next check of the liveblog on this page."
 msgstr ""
 
-#: dist/blocks/update-timer/index.js:4
+#: dist/blocks/update-timer/index.js:5
 msgid "Always counts down for this liveblog."
 msgstr ""
 
-#: dist/blocks/update-timer/index.js:4
+#: dist/blocks/update-timer/index.js:5
 msgid "Ring"
 msgstr ""
 
-#: dist/blocks/update-timer/index.js:4
+#: dist/blocks/update-timer/index.js:5
 msgid "Fills beside the countdown until the next check, then spins while the check runs. It doesn’t spin for readers who ask their device for reduced motion."
 msgstr ""
 
-#: dist/blocks/update-timer/index.js:4
+#: dist/blocks/update-timer/index.js:5
 msgctxt "ring"
 msgid "Show"
 msgstr ""
 
 #. translators: Screen reader name for the “Show” option. Keep the word used to translate “Show”.
-#: dist/blocks/update-timer/index.js:5
+#: dist/blocks/update-timer/index.js:6
 msgid "Show ring"
 msgstr ""
 
-#: dist/blocks/update-timer/index.js:5
+#: dist/blocks/update-timer/index.js:6
 msgctxt "ring"
 msgid "Hide"
 msgstr ""
 
 #. translators: Screen reader name for the “Hide” option. Keep the word used to translate “Hide”.
-#: dist/blocks/update-timer/index.js:6
+#: dist/blocks/update-timer/index.js:7
 msgid "Hide ring"
 msgstr ""
 
-#: dist/blocks/update-timer/index.js:6
+#: dist/blocks/update-timer/index.js:7
 msgid "Ring position"
 msgstr ""
 
-#: dist/blocks/update-timer/index.js:6
+#: dist/blocks/update-timer/index.js:7
 msgid "After keeps the ring in place when the timer sits at the end of a row, as the countdown changes length."
 msgstr ""
 
-#: dist/blocks/update-timer/index.js:6
+#: dist/blocks/update-timer/index.js:7
 msgctxt "ring position"
 msgid "Before"
 msgstr ""
 
 #. translators: Screen reader name for the “Before” option. Keep the word used to translate “Before”.
-#: dist/blocks/update-timer/index.js:7
+#: dist/blocks/update-timer/index.js:8
 msgid "Ring before the countdown"
 msgstr ""
 
-#: dist/blocks/update-timer/index.js:7
+#: dist/blocks/update-timer/index.js:8
 msgctxt "ring position"
 msgid "After"
 msgstr ""
 
 #. translators: Screen reader name for the “After” option. Keep the word used to translate “After”.
-#: dist/blocks/update-timer/index.js:8
+#: dist/blocks/update-timer/index.js:9
 msgid "Ring after the countdown"
 msgstr ""
 
