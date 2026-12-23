@@ -509,7 +509,7 @@ class Test_Coverage_Status_Block extends Rolling_Coverage_TestCase {
 		$accent = Coverage_Status_Block::THEME_COLORS['accent']['background'];
 		$base   = Coverage_Status_Block::THEME_COLORS['base']['background'];
 
-		$text   = 'var(--wp--preset--color--accent-contrast, #000000)';
+		$text = 'var(--wp--preset--color--accent-contrast, #000000)';
 
 		$this->assertStringContainsString( 'style="background:' . $accent . ';color:' . $text . ';--newspack-ui-badge-dot-color:color-mix(in srgb, ' . $text . ' 60%, ' . $accent . ')">Live</span>', $html );
 		$this->assertStringContainsString( 'data-style-archived="background:' . $base . ';color:var(--wp--preset--color--contrast, #ffffff);', $html );
