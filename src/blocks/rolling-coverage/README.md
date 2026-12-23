@@ -80,7 +80,7 @@ The main page isn't set here. It's the page readers land on when they open a lin
 | Entries per page | With Show set to All: how many entries show first, and how many each load of older entries adds. From 1 to 100. Default 20. |
 | Author name | In layouts that show the author's name: Show or Hide each entry's author's name, the one they chose under "Display name publicly as" in their profile. Default Show. |
 | Author avatar | In layouts that show the author's profile picture: Show or Hide the picture, whatever Author name or Avatar Display under Settings > Discussion is set to. Picking Rail, Clock, Margin, or Split sets it to Hide, and switching from one of them to a built-in layout not in that list sets it back to Show. |
-| Poll interval (seconds) | Hidden when Show is set to All and the layout holds a [Check for Updates](../check-updates/README.md) block. How often the page checks for new entries. Default 30. The site can set a longer minimum, which wins over a shorter value here; the setting then says how long the site waits. |
+| Poll interval | 30 seconds, 60 seconds, 90 seconds, 2 minutes, 5 minutes, 10 minutes, 30 minutes, 1 hour. Hidden when Show is set to All and the layout holds a [Check for Updates](../check-updates/README.md) block. How often the page checks for new entries. 30 seconds is the default. The site can set a longer minimum, which wins over a shorter value here; the setting then says how long the site waits. |
 
 ### Ended
 

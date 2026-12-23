@@ -1,6 +1,6 @@
 # Update Timer
 
-Shows readers when a liveblog next checks for new entries, and what each check found. "Next check in 7s" counts down to the check, with a small ring beside it that fills as the check nears. While the check runs, it reads "Checking…" and the ring spins. When the check brings new entries, it reads "2 new entries" for a few seconds, or "Couldn’t check" if it fails. Otherwise the countdown starts again straight away.
+Shows readers when a liveblog next checks for new entries, and what each check found. "Next check in 7s" counts down to the check, with a small ring beside it that fills as the check nears. With more than two minutes left, it counts in minutes: "Next check in 5m". While the check runs, it reads "Checking…" and the ring spins. When the check brings new entries, it reads "2 new entries" for a few seconds, or "Couldn’t check" if it fails. Otherwise the countdown starts again straight away.
 
 ## Where to put it
 

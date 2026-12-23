@@ -5897,8 +5897,8 @@ class Rolling_Coverage_Block {
 	 * editor's per-entry template preview. `per_page` goes one past the
 	 * largest page, so the editor can ask for a page and one more entry to
 	 * tell whether more would load. Unless `latest_only` is set, the
-	 * coverage's published Summary leads the list as `{ id, type, summary:
-	 * true }`, outside `per_page`, for the summary card's preview.
+	 * coverage's published Summary leads the list as `{ id, type, author,
+	 * summary: true }`, outside `per_page`, for the summary card's preview.
 	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response|WP_Error
@@ -5955,6 +5955,7 @@ class Rolling_Coverage_Block {
 				[
 					'id'      => $summary->ID,
 					'type'    => Post_Type::CPT_SLUG,
+					'author'  => (int) $summary->post_author,
 					'summary' => true,
 				]
 			);
@@ -5999,15 +6000,16 @@ class Rolling_Coverage_Block {
 
 	/**
 	 * Reduces a post ID to the bare `{ id, type, pinned, hasBreakout, hasTitle,
-	 * isBotAuthored, hasAlternativeByline, fallbackTitle, breakout }` shape the editor preview needs,
-	 * for get_entries_preview(). `fallbackTitle` holds the opening words an
+	 * isBotAuthored, hasAlternativeByline, fallbackTitle, author, breakout }` shape the editor preview needs,
+	 * for get_entries_preview(). `author` lets the editor load the authors
+	 * together with the entries. `fallbackTitle` holds the opening words an
 	 * untitled entry shows as a title carrying Entry_Bindings::ENTRY_LINK_CLASS,
 	 * and is empty for a titled one. `breakout` describes the entry's
 	 * published breakout post (see breakout_preview()).
 	 *
 	 * @param int  $id          Entry post ID.
 	 * @param bool $ignore_pins Whether to report the entry as unpinned, as a capped feed does.
-	 * @return array{id: int, type: string, pinned: bool, hasBreakout: bool, hasTitle: bool, isBotAuthored: bool, hasAlternativeByline: bool, fallbackTitle: string, breakout: array|null}
+	 * @return array{id: int, type: string, pinned: bool, hasBreakout: bool, hasTitle: bool, isBotAuthored: bool, hasAlternativeByline: bool, fallbackTitle: string, author: int, breakout: array|null}
 	 */
 	private static function map_entry_preview( int $id, bool $ignore_pins = false ): array {
 		$entry     = get_post( $id );
@@ -6023,6 +6025,7 @@ class Rolling_Coverage_Block {
 			'isBotAuthored'        => $is_bot,
 			'hasAlternativeByline' => $is_bot && self::has_alternative_byline( $id ),
 			'fallbackTitle'        => $has_title ? '' : Entry_Bindings::get_fallback_title( $entry ),
+			'author'               => (int) $entry->post_author,
 			'breakout'             => self::breakout_preview( $id ),
 		];
 	}
