@@ -2,6 +2,7 @@
  * WordPress dependencies
  */
 import { store as coreStore } from '@wordpress/core-data';
+import { escapeHTML } from '@wordpress/escape-html';
 
 /**
  * The most IDs one request asks for: the REST API's own limit for a page.
@@ -28,7 +29,6 @@ interface CoreResolvers {
 
 interface CoreSelectors {
 	hasFinishedResolution: ( selector: string, args: unknown[] ) => boolean;
-	getCurrentUser: () => { id?: number } | undefined;
 }
 
 interface CoreActions {
@@ -38,7 +38,6 @@ interface CoreActions {
 		name: string,
 		records: EntityRecord[]
 	) => void;
-	receiveUserPermission: ( key: string, isAllowed: boolean ) => void;
 }
 
 interface Registry {
@@ -48,15 +47,32 @@ interface Registry {
 }
 
 /**
- * A record read in the view context, with the raw values the store expects
- * of a title, content or excerpt. The public text stands in for them, since
- * nothing saves a record the user can't edit.
+ * Whether WordPress says the user can't edit a record. A record it says
+ * nothing about counts as editable, so it is asked for on its own instead.
+ *
+ * @param {Object} record The record, with the links REST sends.
+ * @return {boolean} Whether editing is refused.
+ */
+function isReadOnly( record: EntityRecord ): boolean {
+	const links = record._links as
+		{ self?: { targetHints?: { allow?: string[] } }[] } | undefined;
+	const allow = links?.self?.[ 0 ]?.targetHints?.allow;
+
+	return Boolean(
+		allow && ! allow.some( ( method ) => /^(PUT|PATCH)$/.test( method ) )
+	);
+}
+
+/**
+ * A record read in the view context, shaped as the blocks expect of one they
+ * read for editing: with raw values, which the public text stands in for, and
+ * for an entry the excerpt that only the edit context generates.
  *
  * @param {Object} record The record.
- * @return {Object} The record, with raw values.
+ * @return {Object} The record for the store.
  */
-function withRawFields( record: EntityRecord ): EntityRecord {
-	return Object.fromEntries(
+function asStored( record: EntityRecord ): EntityRecord {
+	const stored = Object.fromEntries(
 		Object.entries( record ).map( ( [ key, value ] ) => {
 			const rendered = ( value as { rendered?: string } | null )
 				?.rendered;
@@ -65,6 +81,29 @@ function withRawFields( record: EntityRecord ): EntityRecord {
 				: [ key, value ];
 		} )
 	) as EntityRecord;
+	const content = record.content as { rendered?: string } | undefined;
+
+	if ( content?.rendered && ! stored.excerpt ) {
+		// Closing tags become spaces, so one block's last word and the next
+		// one's first don't run together.
+		const spaced = content.rendered.replace(
+			/<\/(p|li|h[1-6]|div|figcaption)>/g,
+			'$& '
+		);
+		const words = (
+			new window.DOMParser().parseFromString( spaced, 'text/html' ).body
+				.textContent ?? ''
+		)
+			.replace( /\s+/g, ' ' )
+			.trim();
+		stored.excerpt = {
+			raw: words,
+			rendered: `<p>${ escapeHTML( words ) }</p>`,
+			protected: false,
+		};
+	}
+
+	return stored;
 }
 
 /**
@@ -91,7 +130,7 @@ async function loadRecords(
 		coreStore
 	) as CoreResolvers;
 	const args = query ? [ query ] : [];
-	const { hasFinishedResolution, getCurrentUser } = registry.select(
+	const { hasFinishedResolution } = registry.select(
 		coreStore
 	) as CoreSelectors;
 	const unique = [ ...new Set( ids ) ];
@@ -104,8 +143,9 @@ async function loadRecords(
 				...args,
 			] )
 	);
-	const { finishResolution, receiveEntityRecords, receiveUserPermission } =
-		registry.dispatch( coreStore ) as CoreActions;
+	const { finishResolution, receiveEntityRecords } = registry.dispatch(
+		coreStore
+	) as CoreActions;
 
 	const fetchAll = async (
 		include: number[],
@@ -136,30 +176,23 @@ async function loadRecords(
 	let missing = without( wanted, editable );
 
 	if ( ! query && missing.length ) {
-		// The user's own record is left to its own request, which isn't
-		// refused, so a public copy never stands in for it.
-		const ownId = kind === 'root' ? getCurrentUser()?.id : undefined;
-		const viewable = await fetchAll(
-			missing.filter( ( id ) => id !== ownId ),
-			{ context: 'view' }
-		);
+		// A record can be missing because the request failed, so only those
+		// WordPress says are read-only take their public copy.
+		const viewable = (
+			await fetchAll( missing, { context: 'view' } )
+		).filter( isReadOnly );
 
 		if ( viewable.length ) {
-			receiveEntityRecords( kind, name, viewable.map( withRawFields ) );
-			viewable.forEach( ( { id } ) => {
+			receiveEntityRecords( kind, name, viewable.map( asStored ) );
+			viewable.forEach( ( { id } ) =>
 				[
 					'getEntityRecord',
 					'getEditedEntityRecord',
 					'getRawEntityRecord',
 				].forEach( ( selector ) =>
 					finishResolution( selector, [ kind, name, id ] )
-				);
-				receiveUserPermission(
-					`update/${ kind }/${ name }/${ id }`,
-					false
-				);
-				finishResolution( 'canUser', [ 'update', { kind, name, id } ] );
-			} );
+				)
+			);
 			missing = without( missing, viewable );
 		}
 	}

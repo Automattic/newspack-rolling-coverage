@@ -24,13 +24,11 @@ const setUp = ( {
 		select: () => ( {
 			hasFinishedResolution: ( _selector: string, args: unknown[] ) =>
 				loaded.includes( args[ 2 ] as number ),
-			getCurrentUser: () => ( { id: 9 } ),
 		} ),
 		resolveSelect: () => ( { getEntityRecord, getEntityRecords } ),
 		dispatch: () => ( {
 			finishResolution,
 			receiveEntityRecords,
-			receiveUserPermission: jest.fn(),
 		} ),
 	};
 
@@ -74,37 +72,73 @@ test( 'a record the batch leaves out is asked for on its own', async () => {
 	] );
 } );
 
+const viewed = ( id: number, allow: string[], fields = {} ) => ( {
+	id,
+	_links: { self: [ { targetHints: { allow } } ] },
+	...fields,
+} );
+
 test( 'an entry the user cannot edit is stored as anyone can view it', async () => {
 	const { registry, getEntityRecord, receiveEntityRecords } = setUp( {
 		batch: async ( { include, context } ) =>
 			context === 'view'
-				? include.map( ( id ) => ( {
-						id,
-						title: { rendered: 'Bridge closed' },
-					} ) )
+				? include.map( ( id ) =>
+						viewed( id, [ 'GET' ], {
+							title: { rendered: 'Bridge closed' },
+							content: {
+								rendered:
+									'<p>Closed &amp; quiet.</p><p>Detour.</p>',
+							},
+						} )
+					)
 				: [ { id: 1 } ],
 	} );
 
 	await loadRecords( registry, 'postType', 'entry', [ 1, 2 ] );
 
-	expect( receiveEntityRecords ).toHaveBeenCalledWith( 'postType', 'entry', [
-		{ id: 2, title: { raw: 'Bridge closed', rendered: 'Bridge closed' } },
-	] );
+	const [ , , [ stored ] ] = receiveEntityRecords.mock.calls[ 0 ];
+	expect( stored.id ).toBe( 2 );
+	expect( stored.title.raw ).toBe( 'Bridge closed' );
+	expect( stored.excerpt ).toEqual( {
+		raw: 'Closed & quiet. Detour.',
+		rendered: '<p>Closed &amp; quiet. Detour.</p>',
+		protected: false,
+	} );
 	expect( getEntityRecord ).not.toHaveBeenCalled();
 } );
 
-test( "a public copy never replaces the user's own record", async () => {
-	const { registry, getEntityRecord, receiveEntityRecords } = setUp( {
+test( 'a password-protected entry gets no excerpt', async () => {
+	const { registry, receiveEntityRecords } = setUp( {
 		batch: async ( { include, context } ) =>
-			context === 'view' ? include.map( ( id ) => ( { id } ) ) : null,
+			context === 'view'
+				? include.map( ( id ) =>
+						viewed( id, [ 'GET' ], {
+							content: { rendered: '', protected: true },
+						} )
+					)
+				: [],
 	} );
 
-	await loadRecords( registry, 'root', 'user', [ 1, 9 ] );
+	await loadRecords( registry, 'postType', 'entry', [ 2 ] );
 
-	expect( receiveEntityRecords ).toHaveBeenCalledWith( 'root', 'user', [
-		{ id: 1 },
+	const [ , , [ stored ] ] = receiveEntityRecords.mock.calls[ 0 ];
+	expect( stored.excerpt ).toBeUndefined();
+} );
+
+test( 'a failed request never swaps an editable entry for its public copy', async () => {
+	const { registry, getEntityRecord, receiveEntityRecords } = setUp( {
+		batch: async ( { include, context } ) =>
+			context === 'view'
+				? include.map( ( id ) => viewed( id, [ 'GET', 'PUT' ] ) )
+				: null,
+	} );
+
+	await loadRecords( registry, 'postType', 'entry', [ 2 ] );
+
+	expect( receiveEntityRecords ).not.toHaveBeenCalled();
+	expect( getEntityRecord.mock.calls ).toEqual( [
+		[ 'postType', 'entry', 2 ],
 	] );
-	expect( getEntityRecord.mock.calls ).toEqual( [ [ 'root', 'user', 9 ] ] );
 } );
 
 test( 'a refused batch falls back to one request per record', async () => {
