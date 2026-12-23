@@ -89,7 +89,10 @@ function badgeStyleObject(
 		const preset = normalizeColor( presets[ color ?? '' ] ?? '' );
 
 		if ( preset && ! presets[ theme.pair ] ) {
-			text = textColor( preset );
+			// The block theme sets the pair outside its palette, and changes it in dark mode.
+			text = `var(--wp--preset--color--${ theme.pair }, ${ textColor(
+				preset
+			) })`;
 		}
 	}
 

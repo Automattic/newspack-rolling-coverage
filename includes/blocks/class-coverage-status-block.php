@@ -231,7 +231,8 @@ class Coverage_Status_Block {
 			$preset     = Apca::normalize( self::palette_color( $color ) );
 
 			if ( '' !== $preset && '' === self::palette_color( self::THEME_COLORS[ $color ]['pair'] ) ) {
-				$text = Apca::text_color( $preset );
+				// The block theme sets the pair outside its palette, and changes it in dark mode.
+				$text = sprintf( 'var(--wp--preset--color--%1$s, %2$s)', self::THEME_COLORS[ $color ]['pair'], Apca::text_color( $preset ) );
 			}
 		} else {
 			$background = Apca::normalize( $color );
