@@ -3182,16 +3182,10 @@ class Post_Type {
 
 		$iso = gmdate( 'Y-m-d H:i:s', $ts );
 
-		// The user picks a calendar date in site timezone; extract Y/m/d in
-		// site time so day-boundary operators match what they see.
-		$site_y = (int) wp_date( 'Y', $ts );
-		$site_m = (int) wp_date( 'n', $ts );
-		$site_d = (int) wp_date( 'j', $ts );
-
-		// Site-local midnight boundaries, shifted to GMT for the _gmt column.
-		$offset    = (float) get_option( 'gmt_offset' ) * HOUR_IN_SECONDS;
-		$day_start = gmdate( 'Y-m-d H:i:s', gmmktime( 0, 0, 0, $site_m, $site_d, $site_y ) - $offset );
-		$day_end   = gmdate( 'Y-m-d H:i:s', gmmktime( 23, 59, 59, $site_m, $site_d, $site_y ) - $offset );
+		// Convert each boundary separately because the UTC offset can change during the selected day.
+		$site_date = wp_date( 'Y-m-d', $ts );
+		$day_start = get_gmt_from_date( $site_date . ' 00:00:00' );
+		$day_end   = get_gmt_from_date( $site_date . ' 23:59:59' );
 
 		switch ( $op ) {
 			case 'on':
