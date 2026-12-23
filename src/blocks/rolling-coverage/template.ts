@@ -454,7 +454,7 @@ const MUTED_BUTTON_BACKGROUND =
 /**
  * A light tint of the readable accent, defined in style.scss.
  */
-const ACCENT_TINT = 'var(--newspack-rolling-coverage-accent-tint)';
+const ACCENT_TINT = 'var(--newspack-rolling-coverage-accent-tint, transparent)';
 
 /**
  * The corner radius of the Stream layout's pinned card.

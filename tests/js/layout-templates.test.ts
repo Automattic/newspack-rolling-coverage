@@ -485,6 +485,10 @@ test( 'Bulletin, Minute and Rail pinned entries use the gray background', () => 
 	}
 } );
 
+test( 'the accent tint falls back to transparent, so the block theme lets the card follow a dark page', () => {
+	expect( ACCENT_TINT ).toMatch( /, transparent\)$/ );
+} );
+
 test( 'Bulletin and Minute Full story cards use the accent tint and border', () => {
 	for ( const slug of [ 'default', 'minute' ] ) {
 		const boxes = findNodes( layoutNodes( slug ), ( node ) =>

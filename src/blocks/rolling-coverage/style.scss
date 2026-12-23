@@ -27,6 +27,9 @@ $accent: var(--newspack-rolling-coverage-accent, var(--wp--preset--color--accent
 
 :where(:root) {
 	--wp--preset--shadow--elevation-2: 0 2px 20px rgba(0, 0, 0, 0.15);
+}
+
+:where(:root, .newspack-keep-light) {
 	--newspack-rolling-coverage-accent-tint: color-mix(in srgb, #{$accent} 5%, transparent);
 }
 

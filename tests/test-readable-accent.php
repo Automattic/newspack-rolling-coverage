@@ -5,6 +5,7 @@
  * @package Newspack_Rolling_Coverage
  */
 
+use Newspack_Block_Theme\Dark_Mode;
 use Newspack_Rolling_Coverage\Readable_Accent;
 
 /**
@@ -15,6 +16,19 @@ class Test_Readable_Accent extends WP_UnitTestCase {
 
 	const PRIMARY   = 'var(--wp--preset--color--accent)';
 	const SECONDARY = 'var(--wp--preset--color--accent-2)';
+
+	/**
+	 * Forget the dark palette, the styles and the theme colors a test set.
+	 */
+	public function tear_down() {
+		if ( class_exists( Dark_Mode::class, false ) ) {
+			Dark_Mode::$palette = [];
+		}
+
+		unset( $GLOBALS['wp_styles'] );
+		parent::tear_down();
+		wp_clean_theme_json_cache();
+	}
 
 	/**
 	 * A readable primary color wins, even when the secondary contrasts more.
@@ -87,5 +101,66 @@ class Test_Readable_Accent extends WP_UnitTestCase {
 	public function test_unmeasurable_color_keeps_fallback() {
 		$this->assertSame( '', Readable_Accent::pick( [ self::PRIMARY => 'rgb(0, 61, 165)' ], '#ffffff' ) );
 		$this->assertSame( '', Readable_Accent::pick( [ self::PRIMARY => '#003da5' ], 'var(--base)' ) );
+	}
+
+	/**
+	 * On a site with a dark version of its pages, the choice is made again on
+	 * the dark palette, and blocks kept light on the dark page keep the light
+	 * page's choice.
+	 */
+	public function test_dark_page_gets_its_own_choice() {
+		require_once __DIR__ . '/mocks/class-dark-mode.php';
+
+		$handle = generate_block_asset_handle( 'newspack-rolling-coverage/rolling-coverage', 'style' );
+
+		switch_theme( 'block-theme' );
+		add_filter(
+			'wp_theme_json_data_theme',
+			static function ( $data ) {
+				return $data->update_with(
+					[
+						'version'  => WP_Theme_JSON::LATEST_SCHEMA,
+						'settings' => [
+							'color' => [
+								'palette' => [
+									[
+										'slug'  => 'accent',
+										'color' => '#ffcc00',
+									],
+									[
+										'slug'  => 'accent-2',
+										'color' => '#2055b0',
+									],
+									[
+										'slug'  => 'base',
+										'color' => '#ffffff',
+									],
+								],
+							],
+						],
+					]
+				);
+			}
+		);
+		wp_clean_theme_json_cache();
+
+		Dark_Mode::$palette = [
+			'accent'   => '#ffcc00',
+			'accent-2' => '#89a8dc',
+			'base'     => '#1e1e1e',
+		];
+
+		$GLOBALS['wp_styles'] = new WP_Styles();
+		wp_register_style( $handle, false, [], '1' );
+
+		Readable_Accent::add_inline_style();
+		Readable_Accent::add_inline_style();
+
+		$printed = implode( '', array_filter( (array) wp_styles()->get_data( $handle, 'after' ) ) );
+
+		$this->assertSame(
+			':root,.newspack-keep-light{' . Readable_Accent::PROPERTY . ':' . self::SECONDARY . '}@dark{' . Readable_Accent::PROPERTY . ':' . self::PRIMARY . ';}',
+			$printed
+		);
 	}
 }

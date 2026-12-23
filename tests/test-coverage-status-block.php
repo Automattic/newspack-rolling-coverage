@@ -476,8 +476,9 @@ class Test_Coverage_Status_Block extends Rolling_Coverage_TestCase {
 
 	/**
 	 * When the palette has a hex for a theme color, the text is black or
-	 * white by APCA against it, so a light accent gets dark text. The
-	 * background stays the theme's variables.
+	 * white by APCA against it, so a light accent gets dark text. It's the
+	 * fallback of the paired variable, which a theme can set outside its
+	 * palette. The background stays the theme's variables.
 	 */
 	public function test_theme_color_text_follows_the_palette() {
 		$page_id = self::page( self::feed( self::create_coverage() ) );
@@ -508,8 +509,10 @@ class Test_Coverage_Status_Block extends Rolling_Coverage_TestCase {
 		$accent = Coverage_Status_Block::THEME_COLORS['accent']['background'];
 		$base   = Coverage_Status_Block::THEME_COLORS['base']['background'];
 
-		$this->assertStringContainsString( 'style="background:' . $accent . ';color:#000000;--newspack-ui-badge-dot-color:color-mix(in srgb, #000000 60%, ' . $accent . ')">Live</span>', $html );
-		$this->assertStringContainsString( 'data-style-archived="background:' . $base . ';color:#ffffff;', $html );
+		$text = 'var(--wp--preset--color--accent-contrast, #000000)';
+
+		$this->assertStringContainsString( 'style="background:' . $accent . ';color:' . $text . ';--newspack-ui-badge-dot-color:color-mix(in srgb, ' . $text . ' 60%, ' . $accent . ')">Live</span>', $html );
+		$this->assertStringContainsString( 'data-style-archived="background:' . $base . ';color:var(--wp--preset--color--contrast, #ffffff);', $html );
 	}
 
 	/**
@@ -561,7 +564,7 @@ class Test_Coverage_Status_Block extends Rolling_Coverage_TestCase {
 
 		$html = $this->render( [ 'backgroundColors' => [ 'active' => 'accent' ] ], $page_id );
 
-		$this->assertStringContainsString( ';color:#ffffff;', $html );
+		$this->assertStringContainsString( ';color:var(--wp--preset--color--accent-contrast, #ffffff);', $html );
 	}
 
 	/**
