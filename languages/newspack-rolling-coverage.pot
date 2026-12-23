@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T18:05:08+00:00\n"
+"POT-Creation-Date: 2026-12-23T18:50:08+00:00\n"
 "Project-Id-Version: Newspack Rolling Coverage 0.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/newspack-rolling-coverage\n"
 "X-Domain: newspack-rolling-coverage\n"
@@ -87,8 +87,8 @@ msgstr ""
 
 #: includes/ai/class-ai-service.php:488
 #: includes/blocks/class-rolling-coverage-block.php:5913
-#: includes/blocks/class-rolling-coverage-block.php:6134
-#: includes/blocks/class-rolling-coverage-block.php:6145
+#: includes/blocks/class-rolling-coverage-block.php:6151
+#: includes/blocks/class-rolling-coverage-block.php:6162
 #: includes/class-post-type.php:1679
 #: includes/class-score.php:208
 #: includes/class-taxonomy.php:352
@@ -711,7 +711,7 @@ msgstr ""
 msgid "Whether a page asks for the coverage's recent changes rather than those after its own cursor, so every reader of the page asks the same URL."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:6153
+#: includes/blocks/class-rolling-coverage-block.php:6170
 msgid "One of cursor, before or recent must be provided."
 msgstr ""
 
