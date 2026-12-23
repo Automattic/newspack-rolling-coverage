@@ -82,6 +82,23 @@ test( 'records already in the store are not requested again', async () => {
 	expect( requestedIds( getEntityRecords ) ).toEqual( [ [ 2, 3 ] ] );
 } );
 
+test( 'every user counts as loaded for the author blocks, already loaded or not', async () => {
+	const { registry, finishResolution } = setUp( { loaded: [ 1 ] } );
+
+	await loadRecords( registry, 'root', 'user', [ 1, 2, 3 ], {
+		context: 'view',
+	} );
+
+	const markedForGetUser = finishResolution.mock.calls
+		.filter( ( [ selector ] ) => selector === 'getUser' )
+		.map( ( [ , args ] ) => args );
+	expect( markedForGetUser ).toEqual( [
+		[ 1, { context: 'view' } ],
+		[ 2, { context: 'view' } ],
+		[ 3, { context: 'view' } ],
+	] );
+} );
+
 test( 'more than 100 records split into requests the REST API accepts', async () => {
 	const { registry, getEntityRecords } = setUp();
 

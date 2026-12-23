@@ -60,7 +60,8 @@ async function loadRecords(
 	const { hasFinishedResolution } = registry.select(
 		coreStore
 	) as CoreSelectors;
-	const wanted = [ ...new Set( ids ) ].filter(
+	const unique = [ ...new Set( ids ) ];
+	const wanted = unique.filter(
 		( id ) =>
 			! hasFinishedResolution( 'getEntityRecord', [
 				kind,
@@ -114,9 +115,9 @@ async function loadRecords(
 	);
 
 	// Core's author blocks read users through getUser(), which keeps its own
-	// record of what has loaded.
+	// record of what has loaded, whoever loaded the user first.
 	if ( kind === 'root' && name === 'user' ) {
-		wanted.forEach( ( id ) =>
+		unique.forEach( ( id ) =>
 			finishResolution( 'getUser', [ id, ...args ] )
 		);
 	}

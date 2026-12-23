@@ -64,4 +64,4 @@ function pollIntervalOptions(
 		} ) );
 }
 
-export { pollIntervalOptions };
+export { intervalLabel, pollIntervalOptions };

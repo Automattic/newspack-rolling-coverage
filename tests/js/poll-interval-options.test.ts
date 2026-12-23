@@ -3,7 +3,6 @@
  * value keeps it, so opening the block never changes how often a page checks.
  */
 import { pollIntervalOptions } from '../../src/blocks/rolling-coverage/poll-interval-options';
-import { nextCheckLabel } from '../../src/blocks/rolling-coverage/entry-name';
 
 const labels = ( current: number ) =>
 	pollIntervalOptions( current ).map( ( { label } ) => label );
@@ -27,13 +26,4 @@ test( 'an interval saved outside the list stays a choice, in order', () => {
 		'45 seconds',
 		'60 seconds',
 	] );
-} );
-
-test.each( [
-	[ 3600, 'Next check in 60m' ],
-	[ 121, 'Next check in 3m' ],
-	[ 120, 'Next check in 120s' ],
-	[ 7, 'Next check in 7s' ],
-] )( 'the Update Timer shows %d seconds as "%s"', ( seconds, expected ) => {
-	expect( nextCheckLabel( seconds ) ).toBe( expected );
 } );

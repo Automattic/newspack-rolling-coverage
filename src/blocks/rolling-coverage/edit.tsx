@@ -58,7 +58,7 @@ import { store as coreStore } from '@wordpress/core-data';
 import { store as editorStore } from '@wordpress/editor';
 import { store as noticesStore } from '@wordpress/notices';
 import { decodeEntities } from '@wordpress/html-entities';
-import { __, _n, _x, sprintf } from '@wordpress/i18n';
+import { __, _x, sprintf } from '@wordpress/i18n';
 import { Stack, Text } from '@wordpress/ui';
 
 /**
@@ -126,7 +126,7 @@ import {
 	ENTRY_POST_TYPE,
 } from './config';
 import { loadRecords } from './entry-records';
-import { pollIntervalOptions } from './poll-interval-options';
+import { intervalLabel, pollIntervalOptions } from './poll-interval-options';
 import { COVERAGE_ID_CONTEXT } from '../shared/entry-bindings';
 import { useSampleEntries, useSampleSummary } from './samples';
 import EntryBlockPreview from './components/entry-block-preview';
@@ -2893,16 +2893,17 @@ export default function Edit( {
 						help={
 							MIN_POLL_INTERVAL > 0
 								? sprintf(
-										/* translators: %d: The fewest seconds this site waits between checks for new entries. "this": the Poll interval setting above. */
-										_n(
-											'This site waits at least %d second between checks, even when this is set lower.',
-											'This site waits at least %d seconds between checks, even when this is set lower.',
-											MIN_POLL_INTERVAL,
+										/* translators: %s: the shortest time this site waits between checks for new entries, e.g. "2 minutes". "this": the Poll interval setting above. */
+										__(
+											'How often the page checks for new entries. This site waits at least %s, even when this is set shorter.',
 											'newspack-rolling-coverage'
 										),
-										MIN_POLL_INTERVAL
+										intervalLabel( MIN_POLL_INTERVAL )
 									)
-								: undefined
+								: __(
+										'How often the page checks for new entries.',
+										'newspack-rolling-coverage'
+									)
 						}
 						onChange={ ( value: string ) =>
 							setAttributes( { pollInterval: Number( value ) } )
