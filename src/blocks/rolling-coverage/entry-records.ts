@@ -84,10 +84,10 @@ function asStored( record: EntityRecord ): EntityRecord {
 	const content = record.content as { rendered?: string } | undefined;
 
 	if ( content?.rendered && ! stored.excerpt ) {
-		// Closing tags become spaces, so one block's last word and the next
-		// one's first don't run together.
+		// Breaks and closing tags become spaces, so the words on either side
+		// don't run together.
 		const spaced = content.rendered.replace(
-			/<\/(p|li|h[1-6]|div|figcaption)>/g,
+			/<br\b[^>]*>|<\/(p|li|h[1-6]|div|figcaption|blockquote|pre|td|th)>/gi,
 			'$& '
 		);
 		const words = (

@@ -87,7 +87,7 @@ test( 'an entry the user cannot edit is stored as anyone can view it', async () 
 							title: { rendered: 'Bridge closed' },
 							content: {
 								rendered:
-									'<p>Closed &amp; quiet.</p><p>Detour.</p>',
+									'<p>Closed &amp;<br>quiet.</p><p>Detour.</p>',
 							},
 						} )
 					)
