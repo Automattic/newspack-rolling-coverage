@@ -217,9 +217,11 @@ class Coverage_Status_Block {
 	/**
 	 * Inline badge style for a custom background: the color, its text color,
 	 * and a dot color that stays visible on it. A THEME_COLORS name keeps the
-	 * theme's paired text when the palette has it; otherwise APCA picks the
+	 * theme's paired text when the palette has it. Otherwise APCA picks the
 	 * text against the palette's hex, so a light accent with no pair still
-	 * gets dark text. With neither, the paired variable's fallbacks apply.
+	 * gets dark text. That pick is the fallback of the pair's variable, which
+	 * the Newspack Block Theme sets outside its palette and changes in dark
+	 * mode. With neither, the paired variable's own fallbacks apply.
 	 *
 	 * @param string $color Background color: a THEME_COLORS name, or any form Apca::normalize() accepts.
 	 * @return string The style, or '' when the color is unset or invalid.
@@ -231,7 +233,6 @@ class Coverage_Status_Block {
 			$preset     = Apca::normalize( self::palette_color( $color ) );
 
 			if ( '' !== $preset && '' === self::palette_color( self::THEME_COLORS[ $color ]['pair'] ) ) {
-				// The block theme sets the pair outside its palette, and changes it in dark mode.
 				$text = sprintf( 'var(--wp--preset--color--%1$s, %2$s)', self::THEME_COLORS[ $color ]['pair'], Apca::text_color( $preset ) );
 			}
 		} else {

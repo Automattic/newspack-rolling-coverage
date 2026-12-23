@@ -45,24 +45,18 @@ class Readable_Accent {
 	 * editor fires the hook twice into one stylesheet, so it's added once.
 	 */
 	public static function add_inline_style(): void {
-		static $added = false;
-
-		if ( $added ) {
-			return;
-		}
-
-		$value = self::value();
+		$handle = generate_block_asset_handle( 'newspack-rolling-coverage/rolling-coverage', 'style' );
+		$value  = self::value();
 
 		if ( '' === $value ) {
 			return;
 		}
 
-		$added = true;
+		$css = self::css( $value, is_admin() ? '' : self::dark_value() );
 
-		wp_add_inline_style(
-			generate_block_asset_handle( 'newspack-rolling-coverage/rolling-coverage', 'style' ),
-			self::css( $value, is_admin() ? '' : self::dark_value() )
-		);
+		if ( ! in_array( $css, (array) wp_styles()->get_data( $handle, 'after' ), true ) ) {
+			wp_add_inline_style( $handle, $css );
+		}
 	}
 
 	/**
@@ -219,7 +213,12 @@ class Readable_Accent {
 	 * @return string
 	 */
 	private static function block_theme_background( array $palette ): string {
-		$background = (string) wp_get_global_styles( [ 'color', 'background' ] );
+		$background = wp_get_global_styles( [ 'color', 'background' ] );
+
+		// Core returns all the styles when the theme sets no page background.
+		if ( ! is_string( $background ) ) {
+			return $palette['base'];
+		}
 
 		if ( preg_match( '/^var(?::preset\|color\||\(--wp--preset--color--)([a-z0-9-]+)\)?$/', $background, $matches ) ) {
 			return $palette[ $matches[1] ] ?? $palette['base'];
