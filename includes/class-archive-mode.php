@@ -151,7 +151,7 @@ class Archive_Mode {
 			$code,
 			sprintf(
 				/* translators: %s: The status that ends a liveblog, e.g. "Ended". */
-				__( 'This entry’s liveblog is set to “%s”; change its status first.', 'newspack-rolling-coverage' ),
+				__( 'This entry’s liveblog is set to “%s”. Reopen the liveblog first.', 'newspack-rolling-coverage' ),
 				Status_Labels::get_all()[ Taxonomy::STATUS_ARCHIVED ]
 			),
 			[ 'status' => 403 ]

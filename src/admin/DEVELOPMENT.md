@@ -70,7 +70,7 @@ Row actions live in `src/admin/actions/coverage-actions.ts`:
 | Entries | Always | Opens the coverage's entries. |
 | Placements | Always | See [Placements](#placements). |
 | Slack Connection | `canManageOptions`, once Slack is configured | Opens `SlackConnectionDrawer`. |
-| Pause | `canManageTerms`, coverage live | Sets the status to `paused` through the core terms route (`updateCoverageStatus()`), as the next three do with theirs. A snackbar confirms each change. |
+| Pause | `canManageTerms`, coverage live | Sets the status to `paused` through the core terms route (`updateCoverageStatus()`), as the next three do with theirs. A snackbar confirms each change; with a Slack channel linked, this one adds that its messages still become entries, since only an ended or trashed coverage stops them. |
 | Resume | `canManageTerms`, coverage paused | Sets the status to `active`. |
 | End | `canManageTerms`, coverage live or paused | Confirms, noting when a Slack channel is linked that its messages won't become entries, then sets the status to `archived`. |
 | Reopen | `canManageTerms`, coverage ended | Sets the status to `active`. |

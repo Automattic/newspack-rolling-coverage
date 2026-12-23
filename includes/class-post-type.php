@@ -4161,7 +4161,7 @@ class Post_Type {
 				'rolling_coverage_entry_locked',
 				sprintf(
 					/* translators: %s: The status that ends a liveblog, e.g. "Ended". */
-					__( 'This entry’s liveblog is in the trash and was set to “%s”. Restore the liveblog and change its status first.', 'newspack-rolling-coverage' ),
+					__( 'This entry’s liveblog is in the trash and was set to “%s”. Restore and reopen the liveblog first.', 'newspack-rolling-coverage' ),
 					Status_Labels::get_all()[ Taxonomy::STATUS_ARCHIVED ]
 				),
 				[ 'status' => 403 ]

@@ -64,7 +64,10 @@ const run = async ( id: string, status: string ) => {
 };
 
 const savedStatuses = () =>
-	mockApiFetch.mock.calls.map( ( [ request ] ) => request.data.meta.status );
+	mockApiFetch.mock.calls.map( ( [ request ] ) => [
+		request.url,
+		request.data.meta.status,
+	] );
 
 beforeEach( () => {
 	mockApiFetch.mockClear();
@@ -94,7 +97,7 @@ test.each( [
 	[ 'reopen-coverage', 'archived', 'active' ],
 ] )( '%s saves its status', async ( id, from, saved ) => {
 	await run( id, from );
-	expect( savedStatuses() ).toEqual( [ saved ] );
+	expect( savedStatuses() ).toEqual( [ [ '/coverages/7', saved ] ] );
 } );
 
 test( 'End saves nothing until it is confirmed', async () => {
@@ -103,5 +106,5 @@ test( 'End saves nothing until it is confirmed', async () => {
 
 	const request: ConfirmRequest = requestConfirm.mock.calls[ 0 ][ 0 ];
 	await request.onConfirm();
-	expect( savedStatuses() ).toEqual( [ 'archived' ] );
+	expect( savedStatuses() ).toEqual( [ [ '/coverages/7', 'archived' ] ] );
 } );

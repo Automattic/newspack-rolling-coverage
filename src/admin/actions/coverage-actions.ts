@@ -163,7 +163,12 @@ function getCoverageActions(
 				changeStatus(
 					items[ 0 ],
 					'paused',
-					__( 'Liveblog paused.', 'newspack-rolling-coverage' )
+					items[ 0 ].meta?.rolling_coverage_slack_channel_id
+						? __(
+								'Liveblog paused. Slack messages still become entries.',
+								'newspack-rolling-coverage'
+							)
+						: __( 'Liveblog paused.', 'newspack-rolling-coverage' )
 				),
 		},
 		{
@@ -192,7 +197,7 @@ function getCoverageActions(
 					),
 					description: [
 						__(
-							'Readers stop getting updates. You can still edit entries, but you can’t add, publish, pin, or trash them until you reopen the liveblog.',
+							'Readers stop getting updates. You can still edit entries, but you can’t add, pin, or trash them until you reopen the liveblog.',
 							'newspack-rolling-coverage'
 						),
 						items[ 0 ].meta?.rolling_coverage_slack_channel_id

@@ -65,7 +65,7 @@ function getCoverageFormFields() {
 				'newspack-rolling-coverage'
 			),
 			description: __(
-				'The page readers land on from entry links and push notifications. Leave it empty to use the first page you publish that shows every entry.',
+				'The page on this site where entry links and push notifications take readers. Leave it empty to use the next post or page you publish or update that shows every entry.',
 				'newspack-rolling-coverage'
 			),
 		},
