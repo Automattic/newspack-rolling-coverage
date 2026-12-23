@@ -2157,7 +2157,16 @@ export default function Edit( {
 						registry,
 						'postType',
 						ENTRY_POST_TYPE,
-						shown.map( ( { postId } ) => postId )
+						shown.map( ( { postId } ) => postId ),
+						undefined,
+						( id ) => {
+							const authorInfo = shown.find(
+								( { postId } ) => postId === id
+							)?.authorInfo;
+							return authorInfo
+								? { newspack_author_info: authorInfo }
+								: {};
+						}
 					),
 					// Post Author reads the view context; Post Author Name
 					// and Avatar read the default one.

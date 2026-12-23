@@ -171,6 +171,7 @@ async function fetchEntryPreviewContexts(
 				hasAlternativeByline?: boolean;
 				fallbackTitle?: string;
 				author?: number;
+				authorInfo?: object[];
 				breakout?: BreakoutPreview | null;
 				summary?: boolean;
 			} >
@@ -191,6 +192,7 @@ async function fetchEntryPreviewContexts(
 			hasAlternativeByline: Boolean( entry.hasAlternativeByline ),
 			fallbackTitle: entry.fallbackTitle ?? '',
 			authorId: Number( entry.author ) || 0,
+			authorInfo: entry.authorInfo,
 			breakout: entry.breakout ?? null,
 			...( entry.summary ? { summary: true } : {} ),
 		} ) );
