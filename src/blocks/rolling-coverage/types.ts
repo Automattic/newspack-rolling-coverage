@@ -143,6 +143,7 @@ interface EntryContext {
 	isBotAuthored?: boolean;
 	hasAlternativeByline?: boolean;
 	fallbackTitle?: string;
+	authorId?: number;
 	breakout?: BreakoutPreview | null;
 	summary?: boolean;
 }

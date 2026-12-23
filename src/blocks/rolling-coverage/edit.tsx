@@ -123,9 +123,11 @@ import {
 	ONESIGNAL_CONFIGURED,
 	MIN_POLL_INTERVAL,
 	STATUS_LABELS,
+	ENTRY_POST_TYPE,
 } from './config';
+import { loadRecords } from './entry-records';
+import { pollIntervalOptions } from './poll-interval-options';
 import { COVERAGE_ID_CONTEXT } from '../shared/entry-bindings';
-import metadata from './block.json';
 import { useSampleEntries, useSampleSummary } from './samples';
 import EntryBlockPreview from './components/entry-block-preview';
 import LoadingState from './components/loading-state';
@@ -2118,20 +2120,6 @@ export default function Edit( {
 			setEntriesLoadedFor( 0 );
 			return;
 		}
-		const { getEntityRecord, getUser } = registry.resolveSelect(
-			coreStore
-		) as unknown as {
-			getEntityRecord: (
-				kind: string,
-				name: string,
-				id: number,
-				query?: Record< string, string >
-			) => Promise< unknown >;
-			getUser: (
-				id: number,
-				query?: Record< string, string >
-			) => Promise< unknown >;
-		};
 		const perPage = isCapped ? cappedCount : pageSize;
 		// One entry past the page tells whether more would load.
 		fetchEntryPreviewContexts(
@@ -2153,56 +2141,38 @@ export default function Edit( {
 				// Entries, their authors and their breakout posts' images
 				// are read before the preview shows, so it doesn't fill in
 				// piece by piece.
-				const images = Promise.all(
-					contexts.map( ( { breakout } ) =>
-						breakout?.imageId
-							? getEntityRecord(
-									'postType',
-									'attachment',
-									breakout.imageId,
-									{ context: 'view' }
-								).catch( () => undefined )
-							: undefined
-					)
-				);
+				const shown = [
+					...contexts,
+					...( summary ? [ summary ] : [] ),
+				];
+				const authorIds = shown
+					.map( ( { authorId } ) => authorId ?? 0 )
+					.filter( Boolean );
+				const imageIds = contexts
+					.map( ( { breakout } ) => breakout?.imageId ?? 0 )
+					.filter( Boolean );
 
-				return Promise.all(
-					[ ...contexts, ...( summary ? [ summary ] : [] ) ].map(
-						( context ) =>
-							getEntityRecord(
-								'postType',
-								context.postType,
-								context.postId
-							).catch( () => undefined )
-					)
-				)
-					.then( ( records ) => {
-						const authorIds = new Set< number >();
-						records.forEach( ( record ) => {
-							const author = ( record as { author?: number } )
-								?.author;
-							if ( author ) {
-								authorIds.add( author );
-							}
-						} );
-
-						// Post Author reads the view context; Post Author
-						// Name and Avatar read the default one.
-						return Promise.all(
-							[ ...authorIds ].flatMap( ( authorId ) => [
-								getUser( authorId ).catch( () => undefined ),
-								getUser( authorId, {
-									context: 'view',
-								} ).catch( () => undefined ),
-							] )
-						);
-					} )
-					.then( () => images )
-					.then( () => ( {
-						contexts,
-						summary,
-						hasMore: fetched.length > perPage,
-					} ) );
+				return Promise.all( [
+					loadRecords(
+						registry,
+						'postType',
+						ENTRY_POST_TYPE,
+						shown.map( ( { postId } ) => postId )
+					),
+					// Post Author reads the view context; Post Author Name
+					// and Avatar read the default one.
+					loadRecords( registry, 'root', 'user', authorIds ),
+					loadRecords( registry, 'root', 'user', authorIds, {
+						context: 'view',
+					} ),
+					loadRecords( registry, 'postType', 'attachment', imageIds, {
+						context: 'view',
+					} ),
+				] ).then( () => ( {
+					contexts,
+					summary,
+					hasMore: fetched.length > perPage,
+				} ) );
 			} )
 			.then( ( { contexts, summary, hasMore } ) => {
 				if ( ! cancelled ) {
@@ -2912,15 +2882,14 @@ export default function Edit( {
 					</ToggleGroupControl>
 				) }
 				{ ( latestOnly || ! checksOnRequest ) && (
-					<TextControl
+					<SelectControl
 						__next40pxDefaultSize
-						type="number"
 						label={ __(
-							'Poll interval (seconds)',
+							'Poll interval',
 							'newspack-rolling-coverage'
 						) }
 						value={ String( pollInterval ) }
-						min={ Math.max( 1, MIN_POLL_INTERVAL ) }
+						options={ pollIntervalOptions( pollInterval ) }
 						help={
 							MIN_POLL_INTERVAL > 0
 								? sprintf(
@@ -2936,11 +2905,7 @@ export default function Edit( {
 								: undefined
 						}
 						onChange={ ( value: string ) =>
-							setAttributes( {
-								pollInterval: value
-									? parseInt( value, 10 )
-									: metadata.attributes.pollInterval.default,
-							} )
+							setAttributes( { pollInterval: Number( value ) } )
 						}
 					/>
 				) }

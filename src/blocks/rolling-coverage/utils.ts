@@ -170,6 +170,7 @@ async function fetchEntryPreviewContexts(
 				isBotAuthored?: boolean;
 				hasAlternativeByline?: boolean;
 				fallbackTitle?: string;
+				author?: number;
 				breakout?: BreakoutPreview | null;
 				summary?: boolean;
 			} >
@@ -189,6 +190,7 @@ async function fetchEntryPreviewContexts(
 			isBotAuthored: Boolean( entry.isBotAuthored ),
 			hasAlternativeByline: Boolean( entry.hasAlternativeByline ),
 			fallbackTitle: entry.fallbackTitle ?? '',
+			authorId: Number( entry.author ) || 0,
 			breakout: entry.breakout ?? null,
 			...( entry.summary ? { summary: true } : {} ),
 		} ) );
