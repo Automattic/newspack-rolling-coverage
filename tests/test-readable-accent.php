@@ -18,6 +18,19 @@ class Test_Readable_Accent extends WP_UnitTestCase {
 	const SECONDARY = 'var(--wp--preset--color--accent-2)';
 
 	/**
+	 * Forget the dark palette, the styles and the theme colors a test set.
+	 */
+	public function tear_down() {
+		if ( class_exists( Dark_Mode::class, false ) ) {
+			Dark_Mode::$palette = [];
+		}
+
+		unset( $GLOBALS['wp_styles'] );
+		parent::tear_down();
+		wp_clean_theme_json_cache();
+	}
+
+	/**
 	 * A readable primary color wins, even when the secondary contrasts more.
 	 */
 	public function test_readable_primary_wins() {
@@ -98,11 +111,8 @@ class Test_Readable_Accent extends WP_UnitTestCase {
 	public function test_dark_page_gets_its_own_choice() {
 		require_once __DIR__ . '/mocks/class-dark-mode.php';
 
-		$theme_directories = $GLOBALS['wp_theme_directories'];
-		$styles            = $GLOBALS['wp_styles'] ?? null;
-		$handle            = generate_block_asset_handle( 'newspack-rolling-coverage/rolling-coverage', 'style' );
+		$handle = generate_block_asset_handle( 'newspack-rolling-coverage/rolling-coverage', 'style' );
 
-		register_theme_directory( DIR_TESTDATA . '/themedir1' );
 		switch_theme( 'block-theme' );
 		add_filter(
 			'wp_theme_json_data_theme',
@@ -147,10 +157,6 @@ class Test_Readable_Accent extends WP_UnitTestCase {
 		Readable_Accent::add_inline_style();
 
 		$printed = implode( '', array_filter( (array) wp_styles()->get_data( $handle, 'after' ) ) );
-
-		Dark_Mode::$palette              = [];
-		$GLOBALS['wp_styles']            = $styles;
-		$GLOBALS['wp_theme_directories'] = $theme_directories;
 
 		$this->assertSame(
 			':root,.newspack-keep-light{' . Readable_Accent::PROPERTY . ':' . self::SECONDARY . '}@dark{' . Readable_Accent::PROPERTY . ':' . self::PRIMARY . ';}',
