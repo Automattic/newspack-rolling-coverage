@@ -87,7 +87,7 @@
 		"@wordpress/preferences": "^4.55.0",
 		"@wordpress/ui": "^0.26.0",
 		"newspack-scripts": "^5.13.0",
-		"react-router": "^7.18.0"
+		"react-router": "^7.18.5"
 	},
 	"dependencies": {
 		"classnames": "^2.5.1",
