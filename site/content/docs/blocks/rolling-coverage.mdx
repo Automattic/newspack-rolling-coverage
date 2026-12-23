@@ -65,7 +65,7 @@ The block toolbar also shows **Edit Layout** and **Detach** when the block uses 
 | --- | --- |
 | **Liveblog** | The liveblog the block shows. |
 
-The main page isn't set here. It's filled in when the first post or page showing all of the liveblog's entries is published. To change it, edit the liveblog in **All Liveblogs**. See [Placements](/docs/guides/placements/).
+The main page isn't set here. It's filled in when the first post or page showing all of the liveblog's entries is published. To change it, configure the liveblog in **All Liveblogs**. See [Placements](/docs/guides/placements/).
 
 <Screenshot label="The block settings, Liveblog panel" src="/screenshots/blocks/rolling-coverage-5.webp" width={3024} height={1964} />
 
@@ -81,7 +81,7 @@ The main page isn't set here. It's filled in when the first post or page showing
 | **Entries per page** | With **Show** set to **All**, how many entries show first and how many each load of older entries adds. From 1 to 100. The default is 20. |
 | **Author name** | In layouts that show the author, **Show** or **Hide** the author's name. |
 | **Author avatar** | In layouts that show the author, **Show** or **Hide** the profile picture, whatever **Avatar Display** under **Settings > Discussion** is set to. |
-| **Poll interval (seconds)** | How often the page checks for new entries. The default is 30. The site can set a longer minimum, which wins over a shorter value here. Hidden when **Show** is set to **All** and the layout has a [Check for Updates](/docs/blocks/check-for-updates/) block. |
+| **Poll interval** | How often the page checks for new entries, from 30 seconds (the default) to 1 hour. The site can set a longer minimum, which wins over a shorter value here. Hidden when **Show** is set to **All** and the layout has a [Check for Updates](/docs/blocks/check-for-updates/) block. |
 
 <Screenshot label="The block settings, Entries panel, with Show and Older entries picked out" src="/screenshots/blocks/rolling-coverage-6.webp" width={3024} height={1964} />
 
@@ -115,7 +115,7 @@ The panel appears when Newspack Ads is active.
 | **Advertising** | Enabled or Disabled. Enabled by default. Shows ads between entries. Not available when **Show** is set to **Latest**, or when ads are off for the liveblog or the post. |
 | **Ads interval** | Shows an ad after every set number of entries, up to three ads in all, across the entries that load with the page and the older entries readers load after them. The default is 4. See [Ads](/docs/guides/ads/). |
 
-Ads also need the **Rolling Coverage: Entry** placement enabled in Newspack Ads with an ad unit, **Advertising** set to **Enabled** when you edit the liveblog, and ads left on for the post. The panel tells you which of these is stopping ads. See [If ads don't show](/docs/guides/ads/#if-ads-dont-show).
+Ads also need the **Rolling Coverage: Entry** placement enabled in Newspack Ads with an ad unit, **Advertising** set to **Enabled** when you configure the liveblog, and ads left on for the post. The panel tells you which of these is stopping ads. See [If ads don't show](/docs/guides/ads/#if-ads-dont-show).
 
 <Callout>
 Alignment, the HTML anchor, and the other usual block settings work as they do for any block. Colors, type, and spacing of the feed come from the layout.

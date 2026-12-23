@@ -492,6 +492,21 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * The editor loads authors together with their entries, so the preview
+	 * says who wrote each one. Without it, authors would load one by one.
+	 */
+	public function test_the_editor_preview_names_each_entrys_author() {
+		$coverage_id = self::create_coverage();
+		$author_id   = self::factory()->user->create();
+		$entry_id    = self::create_entry( $coverage_id, [ 'post_author' => $author_id ] );
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+
+		$response = rest_do_request( new WP_REST_Request( 'GET', '/' . NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . '/coverages/' . $coverage_id . '/entries-preview' ) );
+
+		$this->assertSame( [ $entry_id => $author_id ], wp_list_pluck( $response->get_data(), 'author', 'id' ) );
+	}
+
+	/**
 	 * A single guest co-author is an alternative attribution to the Slack bot.
 	 */
 	public function test_the_editor_preview_preserves_a_single_guest_byline() {

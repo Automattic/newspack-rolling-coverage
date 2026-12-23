@@ -9,6 +9,7 @@ import { backup, trash } from '@wordpress/icons';
  */
 import type { Coverage, Action, AdminConfig, RequestConfirm } from '../types';
 import {
+	updateCoverageStatus,
 	trashCoverage,
 	restoreCoverage,
 	deleteCoverage,
@@ -75,10 +76,40 @@ function getCoverageActions(
 		}
 	};
 
+	const getStatus = ( coverage: Coverage ) =>
+		String( coverage.meta?.[ config.taxMeta.statusKey ] ?? '' ) || 'active';
+
+	const setStatus = ( coverage: Coverage, status: string ) =>
+		updateCoverageStatus(
+			config.restBaseUrls.coverages,
+			config.taxMeta.statusKey,
+			coverage.id,
+			status
+		);
+
+	const statusError = __(
+		'Failed to change the liveblog’s status.',
+		'newspack-rolling-coverage'
+	);
+
+	const changeStatus = async (
+		coverage: Coverage,
+		status: string,
+		message: string
+	) => {
+		const result = await setStatus( coverage, status );
+		if ( result.success ) {
+			notifySuccess( message );
+			onActionPerformed();
+		} else {
+			notifyError( result.error || statusError );
+		}
+	};
+
 	return [
 		{
-			id: 'edit-coverage',
-			label: __( 'Edit', 'newspack-rolling-coverage' ),
+			id: 'configure-coverage',
+			label: __( 'Configure', 'newspack-rolling-coverage' ),
 			isEligible: ( coverage: Coverage ) =>
 				canManage &&
 				coverage.meta?.[ config.taxMeta.statusKey ] !== 'trash',
@@ -123,6 +154,92 @@ function getCoverageActions(
 					},
 				]
 			: [] ),
+		{
+			id: 'pause-coverage',
+			label: __( 'Pause', 'newspack-rolling-coverage' ),
+			isEligible: ( coverage: Coverage ) =>
+				canManage && getStatus( coverage ) === 'active',
+			callback: ( items: Coverage[] ) =>
+				changeStatus(
+					items[ 0 ],
+					'paused',
+					items[ 0 ].meta?.rolling_coverage_slack_channel_id
+						? __(
+								'Liveblog paused. Slack messages still become entries.',
+								'newspack-rolling-coverage'
+							)
+						: __( 'Liveblog paused.', 'newspack-rolling-coverage' )
+				),
+		},
+		{
+			id: 'resume-coverage',
+			label: __( 'Resume', 'newspack-rolling-coverage' ),
+			isEligible: ( coverage: Coverage ) =>
+				canManage && getStatus( coverage ) === 'paused',
+			callback: ( items: Coverage[] ) =>
+				changeStatus(
+					items[ 0 ],
+					'active',
+					__( 'Liveblog resumed.', 'newspack-rolling-coverage' )
+				),
+		},
+		{
+			id: 'end-coverage',
+			label: __( 'End', 'newspack-rolling-coverage' ),
+			isEligible: ( coverage: Coverage ) =>
+				canManage &&
+				[ 'active', 'paused' ].includes( getStatus( coverage ) ),
+			callback: ( items: Coverage[] ) =>
+				requestConfirm( {
+					title: __(
+						'End this liveblog?',
+						'newspack-rolling-coverage'
+					),
+					description: [
+						__(
+							'Readers stop getting updates. You can still edit entries, but you can’t add, pin, or trash them until you reopen the liveblog.',
+							'newspack-rolling-coverage'
+						),
+						items[ 0 ].meta?.rolling_coverage_slack_channel_id
+							? __(
+									'Messages posted in its linked Slack channel won’t become entries.',
+									'newspack-rolling-coverage'
+								)
+							: '',
+					]
+						.filter( Boolean )
+						.join( ' ' ),
+					confirmLabel: __(
+						'End Liveblog',
+						'newspack-rolling-coverage'
+					),
+					onConfirm: async () => {
+						const result = await setStatus(
+							items[ 0 ],
+							'archived'
+						);
+						if ( ! result.success ) {
+							return { error: result.error || statusError };
+						}
+						notifySuccess(
+							__( 'Liveblog ended.', 'newspack-rolling-coverage' )
+						);
+						onActionPerformed();
+					},
+				} ),
+		},
+		{
+			id: 'reopen-coverage',
+			label: __( 'Reopen', 'newspack-rolling-coverage' ),
+			isEligible: ( coverage: Coverage ) =>
+				canManage && getStatus( coverage ) === 'archived',
+			callback: ( items: Coverage[] ) =>
+				changeStatus(
+					items[ 0 ],
+					'active',
+					__( 'Liveblog reopened.', 'newspack-rolling-coverage' )
+				),
+		},
 		{
 			id: 'trash-coverage',
 			label: __( 'Trash', 'newspack-rolling-coverage' ),

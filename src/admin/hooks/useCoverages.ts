@@ -83,13 +83,22 @@ function useCoverages( options: UseCoveragesOptions = {} ) {
 		hasLoadedOnce.current = true;
 	}
 
+	// A refresh or search starts with no records. Keeping the loaded ones until
+	// the new ones arrive keeps the rows in place, and with them the focus.
+	const loadedRecords = useRef< Coverage[] | null >( null );
+	if ( records ) {
+		loadedRecords.current = records as Coverage[];
+	}
+
 	const error =
 		hasResolved && ! records
 			? __( 'Failed to load liveblogs.', 'newspack-rolling-coverage' )
 			: null;
 
 	return {
-		records: records as Coverage[] | null,
+		records: hasResolved
+			? ( records as Coverage[] | null )
+			: loadedRecords.current,
 		isResolving,
 		hasResolved,
 		hasLoadedOnce: hasLoadedOnce.current,

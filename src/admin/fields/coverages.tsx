@@ -1,6 +1,7 @@
 /**
  * External dependencies.
  */
+import { Link } from '@wordpress/ui';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { decodeEntities } from '@wordpress/html-entities';
 import { Button } from '@wordpress/components';
@@ -127,6 +128,7 @@ function getCoverageFields(
 				return (
 					<StatusIndicator
 						status={ COVERAGE_STATUS_INDICATORS[ status ] }
+						tone={ status === 'archived' ? 'neutral' : undefined }
 					>
 						{ statusElements.find(
 							( element ) => element.value === status
@@ -147,7 +149,7 @@ function getCoverageFields(
 			render: ( { item } ) => {
 				const mainPage = getMainPage( item );
 				return mainPage ? (
-					<a href={ mainPage.viewUrl }>{ mainPage.title }</a>
+					<Link href={ mainPage.viewUrl }>{ mainPage.title }</Link>
 				) : (
 					<span>
 						{ __( 'No page yet', 'newspack-rolling-coverage' ) }

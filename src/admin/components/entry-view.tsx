@@ -757,15 +757,25 @@ function EntryView() {
 					showTooltip
 					tooltipPosition="bottom"
 					label={ __( 'Add Entry', 'newspack-rolling-coverage' ) }
-					describedBy={ sprintf(
-						/* translators: 1: The liveblog's status, e.g. "Ended". 2: The status that allows new entries, e.g. "Live". */
-						__(
-							'This liveblog is set to “%1$s”. Set it to “%2$s” to add entries.',
-							'newspack-rolling-coverage'
-						),
-						statusLabels.archived,
-						statusLabels.active
-					) }
+					describedBy={
+						config.capabilities.canManageTerms
+							? sprintf(
+									/* translators: %s: The liveblog's status, e.g. "Ended". */
+									__(
+										'This liveblog is set to “%s”. Reopen it from All Liveblogs to add entries.',
+										'newspack-rolling-coverage'
+									),
+									statusLabels.archived
+								)
+							: sprintf(
+									/* translators: %s: The liveblog's status, e.g. "Ended". */
+									__(
+										'This liveblog is set to “%s”. An editor or administrator can reopen it.',
+										'newspack-rolling-coverage'
+									),
+									statusLabels.archived
+								)
+					}
 				>
 					{ __( 'Add Entry', 'newspack-rolling-coverage' ) }
 				</Button>
@@ -778,7 +788,12 @@ function EntryView() {
 					{ __( 'Add Entry', 'newspack-rolling-coverage' ) }
 				</Button>
 			),
-		[ isArchived, handleNewEntry, statusLabels ]
+		[
+			isArchived,
+			handleNewEntry,
+			statusLabels,
+			config.capabilities.canManageTerms,
+		]
 	);
 
 	const addSummaryButton = useMemo(

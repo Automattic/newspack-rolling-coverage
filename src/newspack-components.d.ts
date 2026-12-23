@@ -19,6 +19,7 @@ declare module 'newspack-components/dist/esm/status-indicator' {
 
 	const StatusIndicator: ComponentType< {
 		status?: StatusName;
+		tone?: 'success' | 'info' | 'warning' | 'error' | 'neutral';
 		icon?: JSX.Element;
 		className?: string;
 		children?: ReactNode;
@@ -112,32 +113,25 @@ declare module 'newspack-components/dist/esm/divider' {
 	export default Divider;
 }
 
-declare module 'newspack-components/dist/esm/grid' {
-	import type { ComponentType, HTMLAttributes } from 'react';
+declare module 'newspack-components/dist/esm/split-section' {
+	import type { ComponentType, HTMLAttributes, ReactNode } from 'react';
 
-	const Grid: ComponentType<
-		HTMLAttributes< HTMLDivElement > & {
-			columns?: 1 | 2 | 3 | 4 | 6 | 12;
-			gutter?: 0 | 8 | 16 | 24 | 32 | 48;
-			rowGap?: 0 | 8 | 16 | 24 | 32;
-			borders?: boolean;
-			noMargin?: boolean;
-		}
-	>;
-	export default Grid;
-}
+	type DivProps = Omit< HTMLAttributes< HTMLDivElement >, 'title' >;
 
-declare module 'newspack-components/dist/esm/section-header' {
-	import type { ComponentType, ReactNode } from 'react';
-
-	const SectionHeader: ComponentType< {
-		title: ReactNode;
-		description?: ReactNode;
-		heading?: 1 | 2 | 3 | 4 | 5 | 6;
-		noMargin?: boolean;
-		className?: string;
-	} >;
-	export default SectionHeader;
+	const SplitSection: {
+		Root: ComponentType< DivProps >;
+		Header: ComponentType<
+			DivProps & {
+				title: string;
+				description?: ReactNode;
+				heading?: 2 | 3 | 4 | 5 | 6;
+				backNav?: string;
+			}
+		>;
+		Content: ComponentType< DivProps >;
+	};
+	export { SplitSection };
+	export default SplitSection;
 }
 
 declare module 'newspack-components/dist/esm/hooks/use-unsaved-changes-dialog' {

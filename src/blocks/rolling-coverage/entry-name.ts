@@ -308,12 +308,21 @@ export function loadMoreFailedLabel( name: EntryName | null ): string {
 }
 
 /**
- * The Update Timer's text while it counts down to the next check.
+ * The Update Timer's text while it counts down to the next check: in minutes
+ * while more than two are left, then in seconds.
  *
  * @param {number} seconds Whole seconds until the check.
  * @return {string} The text.
  */
 export function nextCheckLabel( seconds: number ): string {
+	if ( seconds > 120 ) {
+		return sprintf(
+			/* translators: %d: minutes until the page next checks for new liveblog entries; the trailing "m" abbreviates minutes. */
+			__( 'Next check in %dm', 'newspack-rolling-coverage' ),
+			Math.ceil( seconds / 60 )
+		);
+	}
+
 	return sprintf(
 		/* translators: %d: seconds until the page next checks for new liveblog entries; the trailing "s" abbreviates seconds. */
 		__( 'Next check in %ds', 'newspack-rolling-coverage' ),

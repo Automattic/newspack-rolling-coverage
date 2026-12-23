@@ -144,7 +144,7 @@ function stopTick( state: TimerState ): void {
 
 /**
  * Draws a timer from its feed's state: hidden while the feed isn't counting
- * down, "Checking…" while it checks, and otherwise the seconds to the next
+ * down, "Checking…" while it checks, and otherwise the time to the next
  * check, or the last result for a moment. The ring fills toward the next
  * check and spins while it runs.
  *

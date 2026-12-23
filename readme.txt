@@ -39,7 +39,7 @@ Yes. Connect a Slack channel to a liveblog under Rolling Coverage > Slack Connec
 
 = What happens when a liveblog ends? =
 
-Setting a liveblog's status to Ended stops the feed from checking for new entries and locks its entries: they can't be trashed, pinned, reassigned, or turned into breakout posts, and no new entries can be added. Their text can still be edited. By default, a notice tells readers the liveblog has ended, and the follow button is hidden. You can set the status back to Live at any time.
+Setting a liveblog's status to Ended stops the feed from checking for new entries and locks its entries: they can't be trashed, pinned, reassigned, or turned into breakout posts, and no new entries can be added. Their text can still be edited. By default, a notice tells readers the liveblog has ended, and the follow button is hidden. You can reopen the liveblog at any time.
 
 = Do readers need to reload the page to see new entries? =
 
@@ -84,7 +84,7 @@ When the OneSignal plugin is installed and configured, and an entry is published
 3. Writing a new entry in the "Add Entry" editor.
 4. The "Slack Connection" panel for a liveblog, with the Channel field and the Publish Mode setting.
 5. The AI panel in the block settings, with key takeaways generated from the latest entries under "Generated Output".
-6. The "Edit Liveblog" panel with Status set to "Ended".
+6. Ending a liveblog from its row actions in All Liveblogs.
 
 == Credits ==
 

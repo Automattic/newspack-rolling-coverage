@@ -287,12 +287,11 @@ $quick-edit-footer-clearance: 72px;
 	margin: 0;
 }
 
-// newspack-components' Modal styles hide every popover's content while
-// `body.modal-open` is set and show it again only inside a `.newspack-drawer`
-// frame. This modal is not a drawer, so its popovers need the same release.
-// The frame class keeps this more specific than the blanket rule, which
-// newspack-blocks' editor stylesheet prints too, so print order cannot flip
-// it.
+// Older newspack-components Modal styles, which other plugins can still print
+// on this screen, hide every popover's content while `body.modal-open` is set
+// and show it again only inside a `.newspack-drawer` frame. This modal is not a
+// drawer, so its popovers need the same release. The frame class keeps this
+// more specific than the blanket rule, so print order cannot flip it.
 .components-modal__frame.newspack-rolling-coverage-quick-edit .components-popover__content {
 	opacity: 1;
 }

@@ -19,8 +19,7 @@ import {
 import { moreVertical } from '@wordpress/icons';
 import { __, sprintf } from '@wordpress/i18n';
 import { EmptyState, Stack } from '@wordpress/ui';
-import Grid from 'newspack-components/dist/esm/grid';
-import SectionHeader from 'newspack-components/dist/esm/section-header';
+import { SplitSection } from 'newspack-components/dist/esm/split-section';
 import { ai } from 'newspack-icons';
 
 /**
@@ -351,10 +350,8 @@ function AISettings( {
 						) }
 					</Notice>
 				) }
-				<Grid columns={ 2 } gutter={ 32 } noMargin>
-					<SectionHeader
-						heading={ 2 }
-						noMargin
+				<SplitSection.Root>
+					<SplitSection.Header
 						title={ __(
 							'Key Takeaways',
 							'newspack-rolling-coverage'
@@ -364,7 +361,7 @@ function AISettings( {
 							'newspack-rolling-coverage'
 						) }
 					/>
-					<Stack direction="column" gap="xl">
+					<SplitSection.Content>
 						<TextareaControl
 							__nextHasNoMarginBottom
 							label={
@@ -407,8 +404,8 @@ function AISettings( {
 									: undefined
 							}
 						/>
-					</Stack>
-				</Grid>
+					</SplitSection.Content>
+				</SplitSection.Root>
 			</Stack>
 			{ confirmDialog }
 		</>

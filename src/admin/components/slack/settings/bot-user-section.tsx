@@ -1,7 +1,6 @@
 /**
  * External dependencies
  */
-import { Stack } from '@wordpress/ui';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -24,7 +23,7 @@ function BotUserSection( {
 	return (
 		<>
 			{ botUser ? (
-				<Stack direction="column" gap="xl">
+				<>
 					<DetailRow
 						label={ __( 'User ID', 'newspack-rolling-coverage' ) }
 					>
@@ -53,7 +52,7 @@ function BotUserSection( {
 					>
 						<span>{ botUser.roles.join( ', ' ) || '—' }</span>
 					</DetailRow>
-				</Stack>
+				</>
 			) : (
 				<p>
 					{ __(
