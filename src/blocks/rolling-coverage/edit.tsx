@@ -2697,7 +2697,7 @@ export default function Edit( {
 								isDismissible={ false }
 							>
 								{ __(
-									'No main page yet, so this link won’t show. Publish a block set to Show All, or edit the liveblog and set a main page.',
+									'No main page yet, so this link won’t show. Publish a block set to Show All, or configure the liveblog and set a main page.',
 									'newspack-rolling-coverage'
 								) }
 							</Notice>

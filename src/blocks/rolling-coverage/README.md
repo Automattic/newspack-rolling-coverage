@@ -66,7 +66,7 @@ Says whether the block uses a shared layout, naming it (such as "Uses the shared
 | --- | --- |
 | Liveblog | The liveblog the block shows. |
 
-The main page isn't set here. It's the page readers land on when they open a link to one of the liveblog's entries, and it's filled in when the first post or page showing all of the liveblog's entries is published. After that, it changes only when you change it, or when that page's address changes: it then follows the page. To change it, edit the liveblog in All Liveblogs. If you clear it there, the next post or page showing all entries that you save fills it in again.
+The main page isn't set here. It's the page readers land on when they open a link to one of the liveblog's entries, and it's filled in when the first post or page showing all of the liveblog's entries is published. After that, it changes only when you change it, or when that page's address changes: it then follows the page. To change it, configure the liveblog in All Liveblogs. If you clear it there, the next post or page showing all entries that you save fills it in again.
 
 ### Entries
 
@@ -112,7 +112,7 @@ Appears when Newspack Ads is active.
 | Advertising | Enabled or Disabled. Shows ads between entries. Not available when Show is set to Latest, or when ads are off for the liveblog or the post. |
 | Ads interval | Shows an ad after every N entries (4 by default), counting from the top of the feed with pinned entries included. Up to 3 ads appear among the entries that load with the page and the older ones readers load after them: with an interval of 4, after entries 4, 8 and 12, and none further down. New entries that arrive while the page is open keep that spacing, with an ad after every N entries and no limit, however many arrive at once. With Google Ad Manager, the space closes when there is no ad to show. |
 
-Ads need three settings outside the block: the Rolling Coverage: Entry placement enabled in Newspack Ads with an ad unit, Advertising set to Enabled when you edit the liveblog, and ads left on in the post's Newspack Ads Settings. The panel tells you which of these is stopping ads and where to change it. While ads are off for the liveblog or the post, Advertising shows as Disabled and the block keeps its own setting for later.
+Ads need three settings outside the block: the Rolling Coverage: Entry placement enabled in Newspack Ads with an ad unit, Advertising set to Enabled when you configure the liveblog, and ads left on in the post's Newspack Ads Settings. The panel tells you which of these is stopping ads and where to change it. While ads are off for the liveblog or the post, Advertising shows as Disabled and the block keeps its own setting for later.
 
 Ads turned off for a post in Newspack Ads are off in a feed on it too, including in entries that arrive while the page is open and older entries readers load. Google Ad Manager ads in those entries use the post's targeting, such as its categories, tags and author.
 

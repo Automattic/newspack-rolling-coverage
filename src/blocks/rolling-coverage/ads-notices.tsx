@@ -83,21 +83,21 @@ export function AdsNotices( {
 					{ CAN_MANAGE_COVERAGES ? (
 						<>
 							{ __(
-								'Ads are disabled for this liveblog everywhere it appears. To show ads, edit the liveblog and set Advertising to Enabled.',
+								'Ads are disabled for this liveblog everywhere it appears. To show ads, configure the liveblog and set Advertising to Enabled.',
 								'newspack-rolling-coverage'
 							) }{ ' ' }
 							<ExternalLink
 								href={ `${ ADMIN_URL }admin.php?page=rolling-coverage#/coverages?edit=${ coverageId }` }
 							>
 								{ __(
-									'Edit liveblog',
+									'Configure liveblog',
 									'newspack-rolling-coverage'
 								) }
 							</ExternalLink>
 						</>
 					) : (
 						__(
-							'Ads are disabled for this liveblog everywhere it appears. An editor or administrator can change this by editing the liveblog.',
+							'Ads are disabled for this liveblog everywhere it appears. An editor or administrator can change this by configuring the liveblog.',
 							'newspack-rolling-coverage'
 						)
 					) }

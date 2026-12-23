@@ -192,7 +192,7 @@ function getCoverageActions(
 					),
 					description: [
 						__(
-							'Readers stop getting updates, and you can’t add or change entries until you reopen it.',
+							'Readers stop getting updates. You can still edit entries, but you can’t add, publish, pin, or trash them until you reopen the liveblog.',
 							'newspack-rolling-coverage'
 						),
 						items[ 0 ].meta?.rolling_coverage_slack_channel_id
