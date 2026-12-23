@@ -213,7 +213,7 @@ function CoverageView() {
 			if ( cancelled ) {
 				return;
 			}
-			// The same coverages the row's Edit action opens.
+			// The same coverages the row's Configure action opens.
 			if (
 				coverage &&
 				config.capabilities.canManageTerms &&

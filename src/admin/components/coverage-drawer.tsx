@@ -21,22 +21,14 @@ import { ErrorNotice } from '../shared/error-notice';
 import { saveCoverage } from '../utils/coverage-api';
 import { notifySuccess } from '../utils/notices';
 import { useAdminContext } from '../hooks/useAdminContext';
-import { useStatusLabels } from '../utils/status-labels';
-import type {
-	CoverageDrawerProps,
-	Coverage,
-	CoverageFormData,
-	StatusLabels,
-} from '../types';
+import type { CoverageDrawerProps, Coverage, CoverageFormData } from '../types';
 
 /**
- * The drawer's fields, with the statuses named after the site's status
- * indicator labels.
+ * The drawer's fields.
  *
- * @param {StatusLabels} labels The site's status labels.
  * @return {Object[]} DataForm fields.
  */
-function getCoverageFormFields( labels: StatusLabels ) {
+function getCoverageFormFields() {
 	return [
 		{
 			id: 'name',
@@ -63,17 +55,6 @@ function getCoverageFormFields( labels: StatusLabels ) {
 				'An internal note about this liveblog. Readers never see it.',
 				'newspack-rolling-coverage'
 			),
-		},
-		{
-			id: 'status',
-			type: 'text' as const,
-			label: __( 'Status', 'newspack-rolling-coverage' ),
-			Edit: 'radio' as const,
-			elements: [
-				{ value: 'active', label: labels.active },
-				{ value: 'paused', label: labels.paused },
-				{ value: 'archived', label: labels.archived },
-			],
 		},
 		{
 			id: 'canonicalUrl',
@@ -130,7 +111,6 @@ const coverageForm = {
 		{ id: 'name' },
 		{ id: 'description' },
 		{ id: 'canonicalUrl' },
-		{ id: 'status' },
 		{ id: 'adsDisabled' },
 	],
 };
@@ -179,11 +159,7 @@ function CoverageDrawer( {
 	onSaved,
 }: CoverageDrawerProps ) {
 	const { restBaseUrls, taxMeta } = useAdminContext();
-	const statusLabels = useStatusLabels();
-	const coverageFields = useMemo(
-		() => getCoverageFormFields( statusLabels ),
-		[ statusLabels ]
-	);
+	const coverageFields = useMemo( () => getCoverageFormFields(), [] );
 	const isEditing = coverage !== null;
 	const initialData = useMemo(
 		() => getFormData( coverage, taxMeta ),
@@ -243,7 +219,7 @@ function CoverageDrawer( {
 	};
 
 	const title = isEditing
-		? __( 'Edit Liveblog', 'newspack-rolling-coverage' )
+		? __( 'Configure Liveblog', 'newspack-rolling-coverage' )
 		: __( 'Add Liveblog', 'newspack-rolling-coverage' );
 
 	return (

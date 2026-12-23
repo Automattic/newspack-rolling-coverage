@@ -84,7 +84,7 @@ When the OneSignal plugin is installed and configured, and an entry is published
 3. Writing a new entry in the "Add Entry" editor.
 4. The "Slack Connection" panel for a liveblog, with the Channel field and the Publish Mode setting.
 5. The AI panel in the block settings, with key takeaways generated from the latest entries under "Generated Output".
-6. The "Edit Liveblog" panel with Status set to "Ended".
+6. Ending a liveblog from its row actions in All Liveblogs.
 
 == Credits ==
 
