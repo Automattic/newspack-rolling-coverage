@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T18:50:08+00:00\n"
+"POT-Creation-Date: 2026-12-23T20:05:42+00:00\n"
 "Project-Id-Version: Newspack Rolling Coverage 0.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/newspack-rolling-coverage\n"
 "X-Domain: newspack-rolling-coverage\n"
@@ -162,7 +162,7 @@ msgid "When the newest published entry went out, as ISO 8601."
 msgstr ""
 
 #. translators: %s: Time difference, e.g. "2 minutes".
-#: includes/blocks/class-coverage-status-block.php:336
+#: includes/blocks/class-coverage-status-block.php:338
 #: includes/blocks/class-entry-bindings.php:222
 #, php-format
 msgid "%s ago"
@@ -170,7 +170,7 @@ msgstr ""
 
 #. translators: %s: How long ago the newest entry was published, e.g. "2 minutes ago".
 #. translators: %s: How long ago the liveblog's summary was last edited, e.g. "2 minutes ago".
-#: includes/blocks/class-coverage-status-block.php:346
+#: includes/blocks/class-coverage-status-block.php:348
 #: includes/blocks/class-entry-bindings.php:215
 #: dist/blocks/coverage-follow/index.js:4
 #: dist/blocks/coverage-status/index.js:12
