@@ -65,7 +65,7 @@ function getCoverageFormFields() {
 				'newspack-rolling-coverage'
 			),
 			description: __(
-				"Where links to this liveblog's entries go.",
+				'The page readers land on from entry links and push notifications. Leave it empty to use the first page you publish that shows every entry.',
 				'newspack-rolling-coverage'
 			),
 		},
