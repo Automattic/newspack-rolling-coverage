@@ -977,6 +977,27 @@ class Test_Byline extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * The preview names every co-author of an entry the user can't edit,
+	 * since REST gives the entry's own author data only to its editors.
+	 */
+	public function test_the_editor_preview_names_the_coauthors_of_an_entry_the_user_cannot_edit() {
+		require_once __DIR__ . '/mocks/class-author-rest-fields.php';
+		$ada         = get_userdata( self::factory()->user->create( [ 'display_name' => 'Ada' ] ) );
+		$grace       = get_userdata( self::factory()->user->create( [ 'display_name' => 'Grace' ] ) );
+		$coverage_id = self::create_coverage();
+		$this->set_coauthors( self::create_entry( $coverage_id, [ 'post_author' => $ada->ID ] ), [ $ada, $grace ] );
+		$request = new WP_REST_Request( 'GET', '/' . NEWSPACK_ROLLING_COVERAGE_REST_NAMESPACE . '/coverages/' . $coverage_id . '/entries-preview' );
+
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'author' ] ) );
+		$for_author = rest_do_request( $request )->get_data()[0];
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+		$for_editor = rest_do_request( $request )->get_data()[0];
+
+		$this->assertSame( [ 'Ada', 'Grace' ], wp_list_pluck( $for_author['authorInfo'], 'display_name' ) );
+		$this->assertArrayNotHasKey( 'authorInfo', $for_editor, 'An editor gets it with the entry itself.' );
+	}
+
+	/**
 	 * Entries join newspack-plugin's custom byline post types once, and a
 	 * filter value that is not a list passes through.
 	 */

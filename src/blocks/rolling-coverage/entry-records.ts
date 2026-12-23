@@ -117,6 +117,7 @@ function asStored( record: EntityRecord ): EntityRecord {
  * @param {string}   name     Entity name.
  * @param {number[]} ids      Record IDs.
  * @param {Object}   query    Query the blocks read the records with, if any.
+ * @param {Function} extra    Fields to add to a public copy, by record ID, that REST only gives editors.
  * @return {Promise<void>} Resolves once every record has loaded or failed.
  */
 async function loadRecords(
@@ -124,7 +125,8 @@ async function loadRecords(
 	kind: string,
 	name: string,
 	ids: number[],
-	query?: Query
+	query?: Query,
+	extra: ( id: number ) => object = () => ( {} )
 ): Promise< void > {
 	const { getEntityRecord, getEntityRecords } = registry.resolveSelect(
 		coreStore
@@ -183,7 +185,14 @@ async function loadRecords(
 		).filter( isReadOnly );
 
 		if ( viewable.length ) {
-			receiveEntityRecords( kind, name, viewable.map( asStored ) );
+			receiveEntityRecords(
+				kind,
+				name,
+				viewable.map( ( record ) => ( {
+					...asStored( record ),
+					...extra( record.id ),
+				} ) )
+			);
 			viewable.forEach( ( { id } ) =>
 				[
 					'getEntityRecord',

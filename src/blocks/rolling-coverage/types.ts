@@ -144,6 +144,7 @@ interface EntryContext {
 	hasAlternativeByline?: boolean;
 	fallbackTitle?: string;
 	authorId?: number;
+	authorInfo?: object[];
 	breakout?: BreakoutPreview | null;
 	summary?: boolean;
 }

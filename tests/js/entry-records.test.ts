@@ -107,6 +107,30 @@ test( 'an entry the user cannot edit is stored as anyone can view it', async () 
 	expect( getEntityRecord ).not.toHaveBeenCalled();
 } );
 
+test( 'a public copy carries the co-authors REST leaves out of it', async () => {
+	const { registry, receiveEntityRecords } = setUp( {
+		batch: async ( { include, context } ) =>
+			context === 'view'
+				? include.map( ( id ) => viewed( id, [ 'GET' ] ) )
+				: [],
+	} );
+	const authors = [ { display_name: 'Ada' }, { display_name: 'Grace' } ];
+
+	await loadRecords(
+		registry,
+		'postType',
+		'entry',
+		[ 2 ],
+		undefined,
+		() => ( {
+			newspack_author_info: authors,
+		} )
+	);
+
+	const [ , , [ stored ] ] = receiveEntityRecords.mock.calls[ 0 ];
+	expect( stored.newspack_author_info ).toEqual( authors );
+} );
+
 test( 'a password-protected entry gets no excerpt', async () => {
 	const { registry, receiveEntityRecords } = setUp( {
 		batch: async ( { include, context } ) =>

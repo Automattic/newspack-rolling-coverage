@@ -5957,7 +5957,7 @@ class Rolling_Coverage_Block {
 					'type'    => Post_Type::CPT_SLUG,
 					'author'  => (int) $summary->post_author,
 					'summary' => true,
-				]
+				] + self::read_only_authors( $summary->ID )
 			);
 		}
 
@@ -6002,14 +6002,15 @@ class Rolling_Coverage_Block {
 	 * Reduces a post ID to the bare `{ id, type, pinned, hasBreakout, hasTitle,
 	 * isBotAuthored, hasAlternativeByline, fallbackTitle, author, breakout }` shape the editor preview needs,
 	 * for get_entries_preview(). `author` lets the editor load the authors
-	 * together with the entries. `fallbackTitle` holds the opening words an
+	 * together with the entries, and an entry the user can't edit also carries
+	 * `authorInfo` (see read_only_authors()). `fallbackTitle` holds the opening words an
 	 * untitled entry shows as a title carrying Entry_Bindings::ENTRY_LINK_CLASS,
 	 * and is empty for a titled one. `breakout` describes the entry's
 	 * published breakout post (see breakout_preview()).
 	 *
 	 * @param int  $id          Entry post ID.
 	 * @param bool $ignore_pins Whether to report the entry as unpinned, as a capped feed does.
-	 * @return array{id: int, type: string, pinned: bool, hasBreakout: bool, hasTitle: bool, isBotAuthored: bool, hasAlternativeByline: bool, fallbackTitle: string, author: int, breakout: array|null}
+	 * @return array{id: int, type: string, pinned: bool, hasBreakout: bool, hasTitle: bool, isBotAuthored: bool, hasAlternativeByline: bool, fallbackTitle: string, author: int, breakout: array|null, authorInfo?: array}
 	 */
 	private static function map_entry_preview( int $id, bool $ignore_pins = false ): array {
 		$entry     = get_post( $id );
@@ -6027,7 +6028,23 @@ class Rolling_Coverage_Block {
 			'fallbackTitle'        => $has_title ? '' : Entry_Bindings::get_fallback_title( $entry ),
 			'author'               => (int) $entry->post_author,
 			'breakout'             => self::breakout_preview( $id ),
-		];
+		] + self::read_only_authors( $id );
+	}
+
+	/**
+	 * Who an entry credits, co-authors included, for the editor to preview an
+	 * entry the current user can't edit. The entry's own REST response gives
+	 * the Newspack author blocks this only when the user can edit it.
+	 *
+	 * @param int $id Entry post ID.
+	 * @return array{authorInfo?: array} Empty when the user can edit the entry or Newspack isn't there.
+	 */
+	private static function read_only_authors( int $id ): array {
+		if ( current_user_can( 'edit_post', $id ) || ! is_callable( [ '\\Newspack\\Author_Rest_Fields', 'get_author_info' ] ) ) {
+			return [];
+		}
+
+		return [ 'authorInfo' => Post_Type::get_newspack_author_info( [ 'id' => $id ] ) ];
 	}
 
 	/**
