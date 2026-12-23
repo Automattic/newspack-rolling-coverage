@@ -149,7 +149,9 @@ function getCoverageFields(
 			render: ( { item } ) => {
 				const mainPage = getMainPage( item );
 				return mainPage ? (
-					<Link href={ mainPage.viewUrl }>{ mainPage.title }</Link>
+					<Link href={ mainPage.viewUrl } openInNewTab>
+						{ mainPage.title }
+					</Link>
 				) : (
 					<span>
 						{ __( 'No page yet', 'newspack-rolling-coverage' ) }
