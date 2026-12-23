@@ -127,6 +127,7 @@ function getCoverageFields(
 				return (
 					<StatusIndicator
 						status={ COVERAGE_STATUS_INDICATORS[ status ] }
+						tone={ status === 'archived' ? 'neutral' : undefined }
 					>
 						{ statusElements.find(
 							( element ) => element.value === status

@@ -7,9 +7,8 @@ import { __, _x, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { useEffect, useRef } from '@wordpress/element';
 import type { MouseEvent } from 'react';
-import Grid from 'newspack-components/dist/esm/grid';
 import Divider from 'newspack-components/dist/esm/divider';
-import SectionHeader from 'newspack-components/dist/esm/section-header';
+import { SplitSection } from 'newspack-components/dist/esm/split-section';
 
 /**
  * Internal dependencies
@@ -117,17 +116,15 @@ function IngestionSettingsTab( {
 
 	return (
 		<>
-			<Grid columns={ 2 } gutter={ 32 } noMargin>
-				<SectionHeader
-					noMargin
-					heading={ 2 }
+			<SplitSection.Root>
+				<SplitSection.Header
 					title={ __( 'Ingestion', 'newspack-rolling-coverage' ) }
 					description={ __(
 						'Choose which Slack messages become entries.',
 						'newspack-rolling-coverage'
 					) }
 				/>
-				<Stack direction="column" gap="xl">
+				<SplitSection.Content>
 					<TextControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
@@ -170,20 +167,18 @@ function IngestionSettingsTab( {
 							'newspack-rolling-coverage'
 						) }
 					/>
-				</Stack>
-			</Grid>
+				</SplitSection.Content>
+			</SplitSection.Root>
 			<Divider alignment="full-width" variant="tertiary" />
-			<Grid columns={ 2 } gutter={ 32 } noMargin>
-				<SectionHeader
-					noMargin
-					heading={ 2 }
+			<SplitSection.Root>
+				<SplitSection.Header
 					title={ __( 'Formatting', 'newspack-rolling-coverage' ) }
 					description={ __(
 						'Choose how Slack messages are formatted in entries.',
 						'newspack-rolling-coverage'
 					) }
 				/>
-				<Stack direction="column" gap="xl">
+				<SplitSection.Content>
 					<SelectControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
@@ -218,32 +213,36 @@ function IngestionSettingsTab( {
 							'newspack-rolling-coverage'
 						) }
 					/>
-				</Stack>
-			</Grid>
+				</SplitSection.Content>
+			</SplitSection.Root>
 			<Divider alignment="full-width" variant="tertiary" />
-			<Grid columns={ 2 } gutter={ 32 } noMargin>
-				<Stack direction="column" gap="xl" align="flex-start">
-					<SectionHeader
-						noMargin
-						heading={ 2 }
-						title={ __( 'Bot User', 'newspack-rolling-coverage' ) }
-						description={ __(
-							"This WordPress user is created automatically. Entries ingested from Slack are credited to it, unless the person who posted them has added their Slack handle or member ID to their WordPress profile. Change the bot user's display name or avatar from its WordPress profile.",
-							'newspack-rolling-coverage'
-						) }
-					/>
-					{ workspaceInfo?.bot_user && (
-						<Button
-							variant="secondary"
-							href={ `${ editUserUrl }?user_id=${ workspaceInfo.bot_user.id }` }
-							onClick={ handleEditUser }
-						>
-							{ __( 'Edit User', 'newspack-rolling-coverage' ) }
-						</Button>
+			<SplitSection.Root>
+				<SplitSection.Header
+					title={ __( 'Bot User', 'newspack-rolling-coverage' ) }
+					description={ __(
+						"This WordPress user is created automatically. Entries ingested from Slack are credited to it, unless the person who posted them has added their Slack handle or member ID to their WordPress profile. Change the bot user's display name or avatar from its WordPress profile.",
+						'newspack-rolling-coverage'
 					) }
-				</Stack>
-				<BotUserSection botUser={ workspaceInfo?.bot_user } />
-			</Grid>
+				>
+					{ workspaceInfo?.bot_user && (
+						<Stack direction="row">
+							<Button
+								variant="secondary"
+								href={ `${ editUserUrl }?user_id=${ workspaceInfo.bot_user.id }` }
+								onClick={ handleEditUser }
+							>
+								{ __(
+									'Edit User',
+									'newspack-rolling-coverage'
+								) }
+							</Button>
+						</Stack>
+					) }
+				</SplitSection.Header>
+				<SplitSection.Content>
+					<BotUserSection botUser={ workspaceInfo?.bot_user } />
+				</SplitSection.Content>
+			</SplitSection.Root>
 		</>
 	);
 }

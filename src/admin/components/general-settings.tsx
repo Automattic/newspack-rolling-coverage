@@ -17,8 +17,7 @@ import {
 import { Stack } from '@wordpress/ui';
 import { __, sprintf } from '@wordpress/i18n';
 import Divider from 'newspack-components/dist/esm/divider';
-import Grid from 'newspack-components/dist/esm/grid';
-import SectionHeader from 'newspack-components/dist/esm/section-header';
+import { SplitSection } from 'newspack-components/dist/esm/split-section';
 
 /**
  * Internal dependencies
@@ -498,17 +497,15 @@ function GeneralSettings( {
 									variant="tertiary"
 								/>
 							) }
-							<Grid columns={ 2 } gutter={ 32 } noMargin>
-								<SectionHeader
-									heading={ 2 }
-									noMargin
+							<SplitSection.Root>
+								<SplitSection.Header
 									title={ section.title }
 									description={ section.description }
 								/>
-								<Stack direction="column" gap="xl">
+								<SplitSection.Content>
 									{ section.fields }
-								</Stack>
-							</Grid>
+								</SplitSection.Content>
+							</SplitSection.Root>
 						</Fragment>
 					) ) }
 				</div>

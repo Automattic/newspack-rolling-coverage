@@ -327,6 +327,11 @@ function getEntryFields(
 									? 'ended'
 									: POST_STATUS_INDICATORS[ item.status ]
 							}
+							tone={
+								item.status === 'publish'
+									? 'neutral'
+									: undefined
+							}
 						>
 							{ label }
 						</StatusIndicator>
