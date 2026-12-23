@@ -7,26 +7,40 @@ import { loadRecords } from '../../src/blocks/rolling-coverage/entry-records';
 
 jest.mock( '@wordpress/core-data', () => ( { store: 'core' } ) );
 
+type Query = { include: number[]; context?: string };
+
 const setUp = ( {
-	batch = async ( ids: number[] ) => ids.map( ( id ) => ( { id } ) ),
+	batch = async ( { include }: Query ): Promise< object[] | null > =>
+		include.map( ( id ) => ( { id } ) ),
 	loaded = [] as number[],
 } = {} ) => {
 	const getEntityRecords = jest.fn(
-		( _kind: string, _name: string, query: { include: number[] } ) =>
-			batch( query.include )
+		( _kind: string, _name: string, query: Query ) => batch( query )
 	);
 	const getEntityRecord = jest.fn( () => Promise.resolve( {} ) );
 	const finishResolution = jest.fn();
+	const receiveEntityRecords = jest.fn();
 	const registry = {
 		select: () => ( {
 			hasFinishedResolution: ( _selector: string, args: unknown[] ) =>
 				loaded.includes( args[ 2 ] as number ),
+			getCurrentUser: () => ( { id: 9 } ),
 		} ),
 		resolveSelect: () => ( { getEntityRecord, getEntityRecords } ),
-		dispatch: () => ( { finishResolution } ),
+		dispatch: () => ( {
+			finishResolution,
+			receiveEntityRecords,
+			receiveUserPermission: jest.fn(),
+		} ),
 	};
 
-	return { registry, getEntityRecords, getEntityRecord, finishResolution };
+	return {
+		registry,
+		getEntityRecords,
+		getEntityRecord,
+		finishResolution,
+		receiveEntityRecords,
+	};
 };
 
 const requestedIds = ( mock: jest.Mock ) =>
@@ -49,7 +63,8 @@ test( 'records load in one request and count as loaded', async () => {
 
 test( 'a record the batch leaves out is asked for on its own', async () => {
 	const { registry, getEntityRecord } = setUp( {
-		batch: async () => [ { id: 1 } ],
+		batch: async ( { context } ) =>
+			context === 'view' ? [] : [ { id: 1 } ],
 	} );
 
 	await loadRecords( registry, 'postType', 'entry', [ 1, 2 ] );
@@ -57,6 +72,39 @@ test( 'a record the batch leaves out is asked for on its own', async () => {
 	expect( getEntityRecord.mock.calls ).toEqual( [
 		[ 'postType', 'entry', 2 ],
 	] );
+} );
+
+test( 'an entry the user cannot edit is stored as anyone can view it', async () => {
+	const { registry, getEntityRecord, receiveEntityRecords } = setUp( {
+		batch: async ( { include, context } ) =>
+			context === 'view'
+				? include.map( ( id ) => ( {
+						id,
+						title: { rendered: 'Bridge closed' },
+					} ) )
+				: [ { id: 1 } ],
+	} );
+
+	await loadRecords( registry, 'postType', 'entry', [ 1, 2 ] );
+
+	expect( receiveEntityRecords ).toHaveBeenCalledWith( 'postType', 'entry', [
+		{ id: 2, title: { raw: 'Bridge closed', rendered: 'Bridge closed' } },
+	] );
+	expect( getEntityRecord ).not.toHaveBeenCalled();
+} );
+
+test( "a public copy never replaces the user's own record", async () => {
+	const { registry, getEntityRecord, receiveEntityRecords } = setUp( {
+		batch: async ( { include, context } ) =>
+			context === 'view' ? include.map( ( id ) => ( { id } ) ) : null,
+	} );
+
+	await loadRecords( registry, 'root', 'user', [ 1, 9 ] );
+
+	expect( receiveEntityRecords ).toHaveBeenCalledWith( 'root', 'user', [
+		{ id: 1 },
+	] );
+	expect( getEntityRecord.mock.calls ).toEqual( [ [ 'root', 'user', 9 ] ] );
 } );
 
 test( 'a refused batch falls back to one request per record', async () => {
