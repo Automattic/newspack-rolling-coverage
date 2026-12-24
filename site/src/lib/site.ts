@@ -22,6 +22,7 @@ export const NAV_LINKS: NavLink[] = [
 	{ href: '/', text: 'Home', section: '/' },
 	{ href: '/docs/', text: 'Docs', section: '/docs/', drawer: 'tree' },
 	{ href: '/about/', text: 'About', section: '/about/' },
+	{ href: 'https://wordpress.org/plugins/newspack-rolling-coverage/', text: 'WordPress.org', external: true },
 	{ href: 'https://github.com/Automattic/newspack-rolling-coverage', text: 'GitHub', external: true },
 ];
 
