@@ -33,8 +33,8 @@ export function bannerHtml( config, { cropDataUri, cropDrawHeight } ) {
 html, body { margin: 0; background: ${ colors.ground }; }
 .banner { width: 772px; height: 250px; position: relative; overflow: hidden; background: ${ colors.ground }; font-family: "Inter", sans-serif; color: ${ colors.ink }; -webkit-font-smoothing: antialiased; }
 .left { position: absolute; left: 32px; top: 0; bottom: 0; width: ${ config.leftWidth }px; display: flex; flex-direction: column; justify-content: center; z-index: 2; }
-.wordmark { display: flex; align-items: center; gap: 4px; font-weight: 650; font-size: 15px; letter-spacing: -0.01em; margin-bottom: 16px; }
-.mark { width: 28px; height: 28px; margin-left: -3px; fill: ${ colors.mark }; flex: none; }
+.wordmark { display: flex; align-items: center; gap: 4px; font-weight: 650; font-size: 20px; letter-spacing: -0.015em; margin-bottom: 8px; }
+.mark { width: 48px; height: 48px; margin-left: -6px; fill: ${ colors.mark }; flex: none; }
 .headline { font-size: ${ config.headlineSize }px; line-height: 1.08; font-weight: 750; letter-spacing: -0.035em; margin: 0 0 12px; text-wrap: balance; }
 .headline em { font-style: normal; color: ${ colors.accent }; }
 .line { margin: 0; font-size: 14px; line-height: 1.45; font-weight: 400; color: ${ colors.muted }; max-width: 32ch; }
