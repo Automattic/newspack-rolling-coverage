@@ -26,7 +26,7 @@ export function About( props: SitePageProps ) {
 	return (
 		<SiteLayout { ...props }>
 			<article className="site-container pt-[calc(var(--section-space)/2)]">
-				<div className="max-w-(--newspack-ui-width-content)">
+				<div className="max-w-[45rem]">
 					<p className="type-small font-(weight:--newspack-ui-font-weight-medium) text-muted-foreground">About</p>
 					<h1 className="mt-(--newspack-ui-spacer-2) type-headline text-foreground">Why we built Rolling Coverage</h1>
 					<p className="mt-(--newspack-ui-spacer-3) type-lead text-muted-foreground">

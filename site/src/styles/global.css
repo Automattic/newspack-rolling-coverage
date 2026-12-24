@@ -729,7 +729,7 @@
 }
 
 @utility text-link {
-	color: var(--newspack-ui-color-text);
+	color: var(--newspack-ui-color-link);
 	font-weight: var(--newspack-ui-font-weight-medium);
 	text-decoration: underline;
 	text-decoration-color: color-mix(in oklab, currentcolor 50%, transparent);
