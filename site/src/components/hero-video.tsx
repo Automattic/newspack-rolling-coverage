@@ -3,7 +3,7 @@ import { Icon, pause, play, rotateLeft } from '@wordpress/icons';
 import { Button } from '@/components/ui/button';
 
 const DESCRIPTION =
-	'A liveblog of a river flood on a news site, below the site’s masthead: a pinned entry from the county’s emergency management director at the top, then timestamped entries along a rail, including a Full story card with a photo. A new entry, “Tetanus shots at the fairgrounds shelter”, arrives below the pinned one with a New label, which fades after a few seconds.';
+	'The Riverbend Gazette’s website, with its masthead and menu above a liveblog headed “Kettle River rises above flood stage”. The latest entry is a Full story card, “Mill Race Footbridge closes as the Kettle rises”, with older entries below it. A new entry from Nora Doyle, about free tetanus shots at a shelter, arrives above the card with a New label, which fades after a few seconds.';
 
 type Status = 'idle' | 'playing' | 'paused' | 'ended';
 
@@ -69,15 +69,15 @@ export function HeroVideo() {
 				playsInline
 				preload="metadata"
 				poster="/images/home/live-feed.webp"
-				width={ 3024 }
-				height={ 1964 }
+				width={ 2528 }
+				height={ 1640 }
 				aria-label={ DESCRIPTION }
 				className="h-auto w-full rounded-(--newspack-ui-radius-surface) border border-border"
 				onPlay={ () => setStatus( 'playing' ) }
 				onPause={ () => setStatus( ref.current?.ended ? 'ended' : 'paused' ) }
 				onEnded={ () => setStatus( 'ended' ) }
 			>
-				<source media="(max-width: 781px)" src="/images/home/live-feed-1512.mp4" type="video/mp4" />
+				<source media="(max-width: 781px)" src="/images/home/live-feed-1264.mp4" type="video/mp4" />
 				<source src="/images/home/live-feed.mp4" type="video/mp4" />
 			</video>
 			<Button

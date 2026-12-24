@@ -132,6 +132,8 @@ Video (an MP4 instead of a WebP; needs ffmpeg):
   --record               Start recording here instead of before the first
                          step. Recording stops after the last step
   --poster <file>        Also save the video's first frame as a WebP
+  --crop <x,y,w,h>       Keep only this part of the window, in even CSS
+                         pixels, in the video and its poster
 
 Sign in as James Smith: from WP_USER and WP_PASSWORD, or a prompt.`;
 
@@ -166,6 +168,7 @@ function parse() {
 				video: { type: 'boolean', default: false },
 				record: { type: 'boolean', multiple: true, default: [] },
 				poster: { type: 'string' },
+				crop: { type: 'string' },
 				run: { type: 'string', multiple: true, default: [] },
 				'before-check': { type: 'string', multiple: true, default: [] },
 				'wait-for': { type: 'string', multiple: true, default: [] },
@@ -259,9 +262,29 @@ function parse() {
 		}
 		mouse = { x: Number( match[ 1 ] ), y: Number( match[ 2 ] ) };
 	}
+	let crop = null;
+	if ( values.crop ) {
+		const match = /^(\d+),(\d+),(\d+),(\d+)$/.exec( values.crop.trim() );
+		const [ x, y, width, height ] = match
+			? match.slice( 1 ).map( Number )
+			: [];
+		if (
+			! match ||
+			! width ||
+			! height ||
+			[ x, y, width, height ].some( ( value ) => value % 2 ) ||
+			x + width > VIEWPORT.width ||
+			y + height > VIEWPORT.height
+		) {
+			fail(
+				`give --crop as x,y,width,height in even numbers, inside the ${ VIEWPORT.width }×${ VIEWPORT.height } window, such as 124,0,1264,820.\n\n${ USAGE }`
+			);
+		}
+		crop = { x, y, width, height };
+	}
 	if ( ! values.video ) {
-		if ( values.record.length || values.poster ) {
-			fail( `--record and --poster need --video.\n\n${ USAGE }` );
+		if ( values.record.length || values.poster || crop ) {
+			fail( `--record, --poster and --crop need --video.\n\n${ USAGE }` );
 		}
 	} else if ( values.boxes.length ) {
 		fail( `a video can't record --boxes.\n\n${ USAGE }` );
@@ -291,6 +314,7 @@ function parse() {
 		steps,
 		video: values.video,
 		poster: values.poster ? fromCwd( values.poster ) : null,
+		crop,
 		interactive:
 			! values.now &&
 			! values.video &&
@@ -1086,7 +1110,7 @@ function ffmpeg( args ) {
 	}
 }
 
-async function saveVideo( { frames, start, end }, out, poster ) {
+async function saveVideo( { frames, start, end }, out, poster, crop ) {
 	if ( ! frames.length ) {
 		fail( 'the recording has no frames.' );
 	}
@@ -1134,7 +1158,13 @@ async function saveVideo( { frames, start, end }, out, poster ) {
 			'-i',
 			join( dir, 'frame-%05d.png' ),
 			'-vf',
-			'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+			[
+				crop &&
+					`crop=${ crop.width * SCALE }:${ crop.height * SCALE }:${ crop.x * SCALE }:${ crop.y * SCALE }`,
+				'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+			]
+				.filter( Boolean )
+				.join( ',' ),
 			...VIDEO_ENCODE,
 			out,
 		] );
@@ -1151,7 +1181,16 @@ async function saveVideo( { frames, start, end }, out, poster ) {
 	}
 	if ( poster ) {
 		mkdirSync( dirname( poster ), { recursive: true } );
-		await sharp( first ).webp( { quality: 85 } ).toFile( poster );
+		const image = sharp( first );
+		if ( crop ) {
+			image.extract( {
+				left: crop.x * SCALE,
+				top: crop.y * SCALE,
+				width: crop.width * SCALE,
+				height: crop.height * SCALE,
+			} );
+		}
+		await image.webp( { quality: 85 } ).toFile( poster );
 		console.log( `Saved ${ poster }` );
 	}
 }
@@ -1318,7 +1357,8 @@ async function main() {
 			await saveVideo(
 				await video.recording.stop(),
 				options.out,
-				options.poster
+				options.poster,
+				options.crop
 			);
 			return;
 		}

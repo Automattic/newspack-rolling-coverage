@@ -8,9 +8,9 @@ import { PARTNERS } from './partner-logos';
 import { SiteLayout, type SitePageProps } from './site-layout';
 
 const HERO_TEXT =
-	'Post short, timestamped entries from WordPress or Slack. Readers see each one appear on the page as it is published, without reloading.';
+	'Post short updates from WordPress or Slack. Readers see each one appear on the page, without reloading.';
 
-export const SITE_DESCRIPTION = `Live updates for developing stories. ${ HERO_TEXT }`;
+export const SITE_DESCRIPTION = `Live coverage for developing stories. ${ HERO_TEXT }`;
 
 const LAYOUTS = [
 	'Bulletin',
@@ -181,7 +181,7 @@ export function Home( props: SitePageProps ) {
 				<figure className="site-container relative">
 					<HeroVideo />
 					<figcaption className="mt-(--newspack-ui-spacer-3) max-w-[70ch] type-small text-muted-foreground">
-						A storm, an election night, a council meeting, or a big game. Here, a liveblog of a river flood on a demo site, in the Rail layout: a new entry arrives below the pinned one, marked New until the reader has seen it.
+						A storm, an election night, a council meeting, or a big game. Here, a liveblog of a river flood on a demo site, in the Stream layout: a new entry arrives at the top, marked New until the reader has seen it.
 					</figcaption>
 				</figure>
 				<section
