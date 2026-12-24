@@ -194,6 +194,7 @@ With `--video`, the command records the steps as an MP4 instead of taking a scre
 | `--video` | Records a video. `--out` sets the file, which defaults to `site/public/screenshots/<section>/<name>-<n>.mp4`. A video can't have a spotlight or `--mouse`. |
 | `--record` | Starts the recording at this point in the steps, so the steps before it, such as waiting for the next check, stay out of the video. Give it once. |
 | `--poster <file>` | Also saves the video's first frame as a WebP at the house settings, for a page to show before the video plays and in its place for readers who prefer reduced motion. |
+| `--crop <x,y,width,height>` | Keeps only this part of the window in the video and its poster, in even CSS pixels, such as `124,0,1264,820` to cut blank margins. The file is twice that size. |
 
 The homepage video, a new entry arriving in the Kettle River flood liveblog, is the example: its command and the steps around it are in [`SHOTS.md`](SHOTS.md). Watch the video before you commit it, and check its first and last frames, since the page stops on the last one.
 
@@ -223,7 +224,7 @@ Every screenshot uses these, and the script applies them for you:
 - The reader sign-up prompt is closed on front-end pages.
 - The editor isn't in fullscreen mode and shows no block breadcrumbs, welcome guides or pattern chooser. Top toolbar is on, so a selected block's toolbar sits in the editor's header instead of over the page. These apply in the post, page, pattern and Site Editor alike, and the script saves them for the account you sign in with each time it runs.
 - At most one spotlighted box, around one element or around all the `--spotlight` matches: everything outside it and an 8px margin is dimmed with 45% black.
-- Videos use the same page setup as screenshots, with no spotlight, and nothing is drawn over them: no pointer, captions or frame. They are saved as 3024×1964 MP4s: H.264 (High profile, level 5.1, which browsers and phones decode in hardware) at 30 frames a second, quality (CRF) 18, 4:2:0 color tagged as BT.709, no sound, and the index at the start of the file so they start playing while they load. The `--poster` image is the first frame, saved like a screenshot.
+- Videos use the same page setup as screenshots, with no spotlight, and nothing is drawn over them: no pointer, captions or frame. They are saved as 3024×1964 MP4s, or smaller with `--crop`: H.264 (High profile, level 5.1, which browsers and phones decode in hardware) at 30 frames a second, quality (CRF) 18, 4:2:0 color tagged as BT.709, no sound, and the index at the start of the file so they start playing while they load. The `--poster` image is the first frame, saved like a screenshot.
 
 Before you commit an image, look at it.
 
