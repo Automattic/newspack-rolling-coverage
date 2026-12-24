@@ -12,6 +12,9 @@ on:
     paths-ignore:
       - 'site/**'
       - 'AGENTS.md'
+  # Retries a release that didn't run. The path filter also skips empty commits,
+  # so one of those can't start it.
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

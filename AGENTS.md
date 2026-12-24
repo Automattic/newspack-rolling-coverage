@@ -86,7 +86,14 @@ npm run wporg -- --capture <png>   # Renders the WordPress.org banner and icon
   - House settings, for checking a pull request's images: 3024×1964 WebP (a 1512×982 viewport at 2x), light mode, viewport only, the Newspack Block Theme with the seeded demo content, signed in as the seeded "James Smith" administrator, and at most one spotlight. `npm test` checks that every screenshot the docs pages use is a WebP of that size.
   - The seed runs only against a local or development single site set aside for screenshots, unless run with `force`, and puts back what it changed when run with `remove`. The capture command keeps its sign-in outside the checkout, in `~/.cache/newspack-rc-shot/`.
 - **Hosting:** Spacefast, in the Automattic team, at `https://rolling-coverage.space.fast/`. Spacefast builds the site from this repository (root directory `site`) whenever the deploy branch changes. The deploy branch is `release`, so the live site describes the version publishers have. Docs merge into `trunk` with the change they describe, and go live when `trunk` is promoted to `release`.
-- **Updating the live site between releases:** for a change that is true of the released version, such as a typo or the site's design, merge it into `trunk` first. Then cherry-pick it onto a branch from `release` and open a pull request into `release`. A push there that changes only `site/` and `AGENTS.md` doesn't run the plugin release. Never copy docs for a feature that isn't released yet. Each build shows on the Space's Builds page in Spacefast and as the `Spacefast Builds` check on GitHub.
+- **Builds:** each one shows on the Space's Builds page in Spacefast and as the `Spacefast Builds` check on GitHub.
+- **Updating the live site between releases:** only for a change that is true of the released version, such as a typo or the site's design, and that touches nothing outside `site/` and `AGENTS.md`. Docs for an unreleased feature wait for the release.
+  1. Merge the change into `trunk`.
+  2. Cherry-pick it onto a new branch from `release`, and open a pull request into `release` with a `docs:` title. A `feat`, `fix` or `perf` title would count towards the next plugin version.
+  3. Check that no Release run is in progress, since a merge during one can stop that release from publishing. Then merge. The push doesn't start a release.
+
+  If the next promotion of `trunk` conflicts in `site/`, keep `trunk`'s version.
+- **Retrying a plugin release:** run the Release workflow by hand from the Actions tab, on `release`. An empty commit doesn't start it.
 - **When a build doesn't start** (it can sit queued), sign in to Spacefast as a member of the Automattic team and sync the repository, then retry the latest build:
 
   ```bash
