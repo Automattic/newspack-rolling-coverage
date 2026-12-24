@@ -5,7 +5,7 @@ const INNER_ARCS =
 const DOT = 'M12 10.5A1.5 1.5 0 1 1 12 13.5A1.5 1.5 0 1 1 12 10.5Z';
 
 /**
- * Rolling Coverage listing config. The mark is the broadcast glyph from
+ * Rolling Coverage listing config. The mark is the live streaming icon from
  * site/src/components/live-icon.tsx. `crop` holds the selectors that frame the
  * screenshot, the ones the capture records with --boxes.
  */
