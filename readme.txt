@@ -22,7 +22,7 @@ The Newspack Rolling Coverage plugin is part of Newspack, a suite of tools to he
 
 == Installation ==
 
-1. Upload the Newspack Rolling Coverage plugin to your website, and activate it.
+1. In WP Admin, go to Plugins > Add Plugin, search for "Newspack Rolling Coverage", install it, and activate it.
 2. Visit the Rolling Coverage menu in WP Admin and create your first liveblog.
 3. Add the Rolling Coverage block to a post or page and select the liveblog to display.
 4. Start adding entries, and optionally connect a Slack channel under Rolling Coverage > Slack Connection.
