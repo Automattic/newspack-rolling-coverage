@@ -89,11 +89,11 @@ npm run wporg -- --capture <png>   # Renders the WordPress.org banner and icon
 - **Builds:** each one shows on the Space's Builds page in Spacefast and as the `Spacefast Builds` check on GitHub.
 - **Updating the live site between releases:** only for a change that is true of the released version, such as a typo or the site's design, and that touches nothing outside `site/` and `AGENTS.md`. Docs for an unreleased feature wait for the release.
   1. Merge the change into `trunk`.
-  2. Cherry-pick it onto a new branch from `release`, and open a pull request into `release` with a `docs:` title. A `feat`, `fix` or `perf` title would count towards the next plugin version.
+  2. Cherry-pick it onto a new branch from `release`, and open a pull request into `release`. Use `docs:` for both the commit and the squash title, whatever the commit on `trunk` used: a `feat`, `fix` or `perf` would count towards the next plugin version.
   3. Check that no Release run is in progress, since a merge during one can stop that release from publishing. Then merge. The push doesn't start a release.
 
-  If the next promotion of `trunk` conflicts in `site/`, keep `trunk`'s version.
-- **Retrying a plugin release:** run the Release workflow by hand from the Actions tab, on `release`. An empty commit doesn't start it.
+  If the next promotion of `trunk` conflicts in `site/` or `AGENTS.md`, keep `trunk`'s version.
+- **Retrying a plugin release:** if the version was never published, run the Release workflow by hand from the Actions tab, on `release`. An empty commit doesn't start it. If the version is out and only the WordPress.org upload failed, run "Deploy to WordPress.org" instead: rerunning Release at that point can reset `alpha`.
 - **When a build doesn't start** (it can sit queued), sign in to Spacefast as a member of the Newspack team and sync the repository, then retry the latest build:
 
   ```bash
