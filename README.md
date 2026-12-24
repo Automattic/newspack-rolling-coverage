@@ -28,7 +28,7 @@ For the technical reference (features, architecture, data model, REST API, and h
 
 ## Installation
 
-1. Build or download the plugin, place it in `wp-content/plugins/newspack-rolling-coverage`, and activate it.
+1. Install [Newspack Rolling Coverage](https://wordpress.org/plugins/newspack-rolling-coverage/) from **Plugins > Add Plugin** in WP Admin, and activate it.
 2. A **Rolling Coverage** menu appears in WP Admin.
 3. Create a liveblog, add or embed its block on a post, and optionally connect a Slack channel.
 
