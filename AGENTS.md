@@ -85,17 +85,24 @@ npm run wporg -- --capture <png>   # Renders the WordPress.org banner and icon
   - A change to a screen publishers see retakes the screenshots that show it, with the seed and capture command in `site/screenshots/`. [`site/screenshots/README.md`](site/screenshots/README.md) has the steps.
   - House settings, for checking a pull request's images: 3024×1964 WebP (a 1512×982 viewport at 2x), light mode, viewport only, the Newspack Block Theme with the seeded demo content, signed in as the seeded "James Smith" administrator, and at most one spotlight. `npm test` checks that every screenshot the docs pages use is a WebP of that size.
   - The seed runs only against a local or development single site set aside for screenshots, unless run with `force`, and puts back what it changed when run with `remove`. The capture command keeps its sign-in outside the checkout, in `~/.cache/newspack-rc-shot/`.
-- **Hosting:** Spacefast, in the Automattic team, at `https://rolling-coverage.space.fast/`. Spacefast builds the site from this repository (root directory `site`) whenever the deploy branch changes. The deploy branch is `trunk`.
-- **Updating the live site:** push to (or merge into) the deploy branch. Each build shows on the Space's Builds page in Spacefast and as the `Spacefast Builds` check on GitHub.
-- **When a build doesn't start** (it can sit queued), sign in to Spacefast as a member of the Automattic team and sync the repository, then retry the latest build:
+- **Hosting:** Spacefast, in the Newspack team, at `https://rolling-coverage.space.fast/`. Spacefast builds the site from this repository (root directory `site`) whenever the deploy branch changes. The deploy branch is `release`, so the live site describes the version publishers have. Docs merge into `trunk` with the change they describe, and go live when `trunk` is promoted to `release`.
+- **Builds:** each one shows on the Space's Builds page in Spacefast and as the `Spacefast Builds` check on GitHub.
+- **Updating the live site between releases:** only for a change that is true of the released version, such as a typo or the site's design, and that touches nothing outside `site/` and `AGENTS.md`. Docs for an unreleased feature wait for the release.
+  1. Merge the change into `trunk`.
+  2. Cherry-pick it onto a new branch from `release`, and open a pull request into `release`. Use `docs:` for both the commit and the squash title, whatever the commit on `trunk` used: a `feat`, `fix` or `perf` would count towards the next plugin version.
+  3. Check that no Release run is in progress, since a merge during one can stop that release from publishing. Then merge. The push doesn't start a release.
+
+  If the next promotion of `trunk` conflicts in `site/` or `AGENTS.md`, keep `trunk`'s version.
+- **Retrying a plugin release:** if the version was never published, run the Release workflow by hand from the Actions tab, on `release`. An empty commit doesn't start it. If the version is out and only the WordPress.org upload failed, run "Deploy to WordPress.org" instead: rerunning Release at that point can reset `alpha`.
+- **When a build doesn't start** (it can sit queued), sign in to Spacefast as a member of the Newspack team and sync the repository, then retry the latest build:
 
   ```bash
-  npx -y spacefast@latest git sync --space rolling-coverage --team automattic
-  npx -y spacefast@latest redeploy --space rolling-coverage --team automattic
+  npx -y spacefast@latest git sync --space rolling-coverage --team newspack
+  npx -y spacefast@latest redeploy --space rolling-coverage --team newspack
   ```
 
   Don't publish `site/dist` by hand with `spacefast publish`: it uploads only part of the build, and the live site loses most of its pages.
 
-- **Access:** members of the Automattic team on Spacefast, plus a password for invited publishers. The password is managed in the Space's Access settings and never goes in this repository.
+- **Access:** public, and set to stay out of search results. Both are managed in the Space's settings.
 - Spacefast's local `.spacefast/` folder is never committed (`site/.gitignore`).
 - The root `docs/` folder is gitignored and is not where the site goes.
