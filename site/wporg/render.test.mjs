@@ -44,8 +44,9 @@ async function fixture( ground = '#ffffff' ) {
 		headlineSize: 34,
 		description: 'A short description of the plugin.',
 		leftWidth: 300,
-		frame: { x: 360 },
-		crop: { left: 'L', right: 'R', anchor: 'A', anchorY: 112, drawWidth: 372, frameHeight: 250 },
+		colors: { ground: '#003da5', ink: '#fff', muted: '#dfe7f4', accent: '#9fb6dd', mark: '#fff' },
+		frame: { x: 360, y: 28 },
+		crop: { left: 'L', right: 'R', anchor: 'A', anchorY: 112, drawWidth: 372, frameHeight: 222 },
 	};
 	return { dir, capture, config };
 }
@@ -68,15 +69,18 @@ test( 'render writes the five listing assets at the right sizes', async () => {
 	assert.ok( files.some( ( f ) => f.endsWith( 'icon.svg' ) ) );
 } );
 
-test( 'the banner keeps a white gap right of the screenshot and the card ends at the crop edge', async () => {
+test( 'the banner fills with the ground color to its edges, around a card that runs off the bottom', async () => {
 	const { dir, capture, config } = await fixture();
 	const out = join( dir, 'out' );
 	await render( { config, capture, outDir: out } );
 	const banner = join( out, 'banner-772x250.png' );
-	for ( let x = 733; x <= 771; x++ ) {
-		assert.equal( await pixel( banner, x, 125 ), 'ffffff', `x=${ x }` );
+	for ( const [ x, y ] of [ [ 0, 0 ], [ 771, 0 ], [ 0, 249 ], [ 720, 1 ] ] ) {
+		const color = await pixel( banner, x, y );
+		const [ r, g, b ] = [ 0, 2, 4 ].map( ( i ) => parseInt( color.slice( i, i + 2 ), 16 ) );
+		assert.ok( b > 140 && r < 10 && g < 70, `${ x },${ y } is the ground color` );
 	}
-	assert.notEqual( await pixel( banner, 720, 125 ), 'ffffff' );
+	assert.equal( await pixel( banner, 720, 125 ), 'cccccc' );
+	assert.equal( await pixel( banner, 720, 249 ), 'cccccc' );
 } );
 
 test( 'the icon is a blue square with a white mark in the middle', async () => {
