@@ -79,7 +79,7 @@ When the OneSignal plugin is installed and configured, and an entry is published
 
 == Screenshots ==
 
-1. A liveblog on a page in the Rail layout, with the pinned entry first and a Full story card below it.
+1. A liveblog on a page in the Stream layout, with a new entry at the top and a Full story card below it.
 2. The "Choose a layout" window, with a preview of each layout.
 3. Writing a new entry in the "Add Entry" editor.
 4. The "Slack Connection" panel for a liveblog, with the Channel field and the Publish Mode setting.
