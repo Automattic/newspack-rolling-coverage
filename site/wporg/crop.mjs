@@ -1,5 +1,6 @@
 /**
- * Crop rectangle in image pixels, derived from recorded element boxes.
+ * Crop rectangle in image pixels, derived from recorded element boxes. `spec.padding`
+ * keeps that many CSS pixels of the page on each side of them.
  */
 export function cropRect( boxes, spec, scale = 2 ) {
 	const box = ( selector ) => {
@@ -9,8 +10,9 @@ export function cropRect( boxes, spec, scale = 2 ) {
 		}
 		return b;
 	};
-	const left = box( spec.left ).x * scale;
-	const right = ( box( spec.right ).x + box( spec.right ).width ) * scale;
+	const padding = ( spec.padding ?? 0 ) * scale;
+	const left = box( spec.left ).x * scale - padding;
+	const right = ( box( spec.right ).x + box( spec.right ).width ) * scale + padding;
 	const width = Math.round( right - left );
 	const factor = spec.drawWidth / width;
 	const height = Math.round( spec.frameHeight / factor );

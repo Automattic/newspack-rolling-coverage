@@ -5,7 +5,7 @@ The screenshots in `site/public/screenshots/` all show the same demo site, "The 
 - `seed.php` turns a local WordPress site into that demo site, and resets it when you run it again.
 - `shot.mjs` (run as `npm run shot`) takes one screenshot at the house settings, with an optional spotlight, and writes the WebP into `site/public/screenshots/`. With `--video`, it records a short video at the same settings instead, such as the homepage's.
 
-When you change a screen publishers see, retake only the screenshots that show it. [`SHOTS.md`](SHOTS.md) lists every screenshot, what it shows and the command that retakes it. The same file has the commands for the images in `.wordpress-org/`, under "WordPress.org assets". That includes the listing banner and icon, which are drawn by `npm run wporg` from a capture of the Rail layout.
+When you change a screen publishers see, retake only the screenshots that show it. [`SHOTS.md`](SHOTS.md) lists every screenshot, what it shows and the command that retakes it. The same file has the commands for the images in `.wordpress-org/`, under "WordPress.org assets". That includes the listing banner and icon, which are drawn by `npm run wporg` from a capture of the Stream layout.
 
 ## Set up a screenshot site
 

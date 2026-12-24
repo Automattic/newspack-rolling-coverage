@@ -1,11 +1,11 @@
 const OUTER_ARCS =
-	'M17.657 6.343A8 8 0 0 1 17.657 17.657L16.596 16.596A6.5 6.5 0 0 0 16.596 7.404ZM6.343 17.657A8 8 0 0 1 6.343 6.343L7.404 7.404A6.5 6.5 0 0 0 7.404 16.596Z';
+	'M18.364 5.636A9 9 0 0 1 18.364 18.364L17.3033 17.3033A7.5 7.5 0 0 0 17.3033 6.6967ZM5.636 18.364A9 9 0 0 1 5.636 5.636L6.6967 6.6967A7.5 7.5 0 0 0 6.6967 17.3033Z';
 const INNER_ARCS =
-	'M15.536 8.464A5 5 0 0 1 15.536 15.536L14.475 14.475A3.5 3.5 0 0 0 14.475 9.525ZM8.464 15.536A5 5 0 0 1 8.464 8.464L9.525 9.525A3.5 3.5 0 0 0 9.525 14.475Z';
-const DOT = 'M12 10A2 2 0 1 1 12 14A2 2 0 1 1 12 10ZM12 11.5A0.5 0.5 0 1 0 12 12.5A0.5 0.5 0 1 0 12 11.5Z';
+	'M15.7123 8.2877A5.25 5.25 0 0 1 15.7123 15.7123L14.6517 14.6517A3.75 3.75 0 0 0 14.6517 9.3483ZM8.2877 15.7123A5.25 5.25 0 0 1 8.2877 8.2877L9.3483 9.3483A3.75 3.75 0 0 0 9.3483 14.6517Z';
+const DOT = 'M12 10.5A1.5 1.5 0 1 1 12 13.5A1.5 1.5 0 1 1 12 10.5Z';
 
 /**
- * Rolling Coverage listing config. The mark is the broadcast glyph from
+ * Rolling Coverage listing config. The mark is the live streaming icon from
  * site/src/components/live-icon.tsx. `crop` holds the selectors that frame the
  * screenshot, the ones the capture records with --boxes.
  */
@@ -15,14 +15,16 @@ export default {
 	headline: { before: 'Cover it live, whatever the ', accent: 'story', after: '' },
 	headlineSize: 34,
 	description: 'Live updates for developing stories, posted from WordPress or Slack.',
-	leftWidth: 300,
-	frame: { x: 360 },
+	leftWidth: 310,
+	colors: { ground: '#003da5', ink: '#fff', muted: '#dfe7f4', accent: '#9fb6dd', mark: '#fff' },
+	frame: { x: 364, y: 28 },
 	crop: {
-		left: '.newspack-rolling-coverage-entries .wp-block-columns > .wp-block-column:first-child',
-		right: '.newspack-rolling-coverage-entries .newspack-rolling-coverage-timeline',
-		anchor: '.newspack-rolling-coverage-entry[data-new] .wp-block-post-title',
-		anchorY: 83,
-		drawWidth: 372,
-		frameHeight: 250,
+		left: '.newspack-rolling-coverage-entries',
+		right: '.newspack-rolling-coverage-entries',
+		anchor: 'h1',
+		anchorY: 29,
+		padding: 28,
+		drawWidth: 376,
+		frameHeight: 222,
 	},
 };
