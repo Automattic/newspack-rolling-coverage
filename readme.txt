@@ -14,7 +14,7 @@ Liveblog and rolling coverage of ongoing news events, with real-time updates, Sl
 
 Rolling Coverage publishes a continuous feed of short, timestamped entries for each developing story. Entries are authored from a few well-known tools and delivered to readers in real time without a page reload. Rolling Coverage Blocks can be placed in multiple spots across a site — a post, a sidebar, a homepage marquee — with each placement configurable to show readers a tailored view of the same liveblog. Ending a liveblog locks its entries once an event concludes, and optional AI-generated summaries help readers stay oriented as the story grows.
 
-For the full documentation, see the README in the GitHub repository: https://github.com/Automattic/newspack-rolling-coverage/blob/trunk/README.md
+For guides and screenshots, see the [Rolling Coverage documentation](https://rolling-coverage.space.fast/).
 
 = About Newspack =
 
@@ -59,7 +59,7 @@ Rolling Coverage works on its own. It connects to these services only when you s
 
 = Slack =
 
-When you connect Slack under Rolling Coverage > Slack Connection, the plugin uses the Slack Web API (https://slack.com/api/) to turn messages from your linked channels into entries. It sends your Slack bot token with every request, and it requests the channels, messages, user profiles and images it needs to build each entry. It also adds and removes emoji reactions and posts short replies in the channel to confirm what it did. Slack sends the plugin new messages, reactions and slash commands as they happen, and the plugin downloads images attached to those messages into your Media Library. Nothing is sent to Slack until you connect it, and disconnecting stops all requests.
+When you connect Slack under Rolling Coverage > Slack Connection, the plugin uses the [Slack Web API](https://docs.slack.dev/apis/web-api/), at slack.com, to turn messages from your linked channels into entries. It sends your Slack bot token with every request, and it requests the channels, messages, user profiles and images it needs to build each entry. It also adds and removes emoji reactions and posts short replies in the channel to confirm what it did. Slack sends the plugin new messages, reactions and slash commands as they happen, and the plugin downloads images attached to those messages into your Media Library. Nothing is sent to Slack until you connect it, and disconnecting stops all requests.
 
 Slack's [terms of service](https://slack.com/terms-of-service) and [privacy policy](https://slack.com/trust/privacy/privacy-policy) apply.
 
@@ -88,7 +88,7 @@ When the OneSignal plugin is installed and configured, and an entry is published
 
 == Credits ==
 
-The sample entries that preview each layout in the editor use these photos, both released under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/):
+The sample entries that preview each layout in the editor use these photos, both released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/):
 
 * `assets/sample-images/corner.webp`: soccer field corner, by Robert Katzki, https://stocksnap.io/photo/soccer-field-FS8QBX48GP
 * `assets/sample-images/stadium.webp`: soccer stadium, by Michal Jarmoluk, https://stocksnap.io/photo/soccer-ball-FN9W4V6TK5
@@ -97,4 +97,4 @@ The sample author avatars in `assets/sample-avatars/` were made for this plugin 
 
 == Changelog ==
 
-See https://github.com/Automattic/newspack-rolling-coverage/releases
+See the [release notes on GitHub](https://github.com/Automattic/newspack-rolling-coverage/releases).
