@@ -23,6 +23,12 @@ test( 'moves with the layout', () => {
 	assert.equal( r.width, 1530 );
 } );
 
+test( 'padding widens the crop on both sides', () => {
+	const r = cropRect( boxes, { ...spec, padding: 20 } );
+	assert.equal( r.left, 750 );
+	assert.equal( r.width, 1610 );
+} );
+
 test( 'top page gives top 0', () => {
 	const { anchor, anchorY, ...rest } = spec;
 	assert.equal( cropRect( boxes, { ...rest, top: 'page' } ).top, 0 );
