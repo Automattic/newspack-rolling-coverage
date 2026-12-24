@@ -6,9 +6,9 @@
  * Fakes the WordPress AI plugin and OneSignal when they aren't active, so
  * the AI and Push Notifications screens appear without keys, and answers Key
  * Takeaways with sample text. Blocks every request WordPress's HTTP API makes
- * to another host, and all email, turns away Slack's webhooks, and gives
- * every account a fixed avatar. Does nothing on a site the seed hasn't
- * seeded.
+ * to another host (except plugin searches and downloads from WordPress.org),
+ * and all email, turns away Slack's webhooks, and gives every account a fixed
+ * avatar. Does nothing on a site the seed hasn't seeded.
  *
  * @package Newspack_Rolling_Coverage
  */
