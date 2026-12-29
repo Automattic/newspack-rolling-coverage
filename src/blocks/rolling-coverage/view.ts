@@ -27,7 +27,12 @@ import {
 	readEntryName,
 	showingLatestLabel,
 } from './entry-name';
-import { isSharedReply, readSharedReply, startingAdCount } from './shared-poll';
+import {
+	isSharedReply,
+	parseCursor,
+	readSharedReply,
+	startingAdCount,
+} from './shared-poll';
 import { shareRequests } from './shared-requests';
 import { pollWait } from './poll-backoff';
 import {
@@ -3593,6 +3598,8 @@ function initBlock( root: HTMLElement, newSince?: NewSince ): void {
 								status: data.status,
 								newestEntry: data.newestEntry ?? null,
 								score: data.score,
+								marker: parseCursor( data.cursor || cursor )
+									.marker,
 							},
 						} )
 					);

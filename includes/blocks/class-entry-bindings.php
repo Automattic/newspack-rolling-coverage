@@ -1048,7 +1048,7 @@ class Entry_Bindings {
 	 * @param int $entry_id Entry post ID.
 	 * @return string The URL, or an empty string when the entry can't be linked.
 	 */
-	private static function entry_link_url( int $entry_id ): string {
+	public static function entry_link_url( int $entry_id ): string {
 		$entry = get_post( $entry_id );
 
 		if ( ! $entry || 'publish' !== $entry->post_status ) {

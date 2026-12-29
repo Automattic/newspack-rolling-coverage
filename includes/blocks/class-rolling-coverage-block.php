@@ -762,7 +762,7 @@ class Rolling_Coverage_Block {
 	 * @param mixed $gap The axis's value.
 	 * @return string
 	 */
-	private static function gap_css_value( $gap ): string {
+	public static function gap_css_value( $gap ): string {
 		$gap = is_string( $gap ) ? trim( explode( ';', $gap )[0] ) : '';
 
 		if ( '' === $gap ) {
@@ -2194,6 +2194,27 @@ class Rolling_Coverage_Block {
 			'ignore_sticky_posts'         => true,
 			Poll_Cursor::MARKER_QUERY_VAR => Poll_Cursor::get_marker( $coverage_id ),
 		];
+	}
+
+	/**
+	 * A coverage's latest published entries, newest first, pinned ones in
+	 * their place by date, as a capped feed lists them.
+	 *
+	 * @param int $coverage_id Coverage term ID.
+	 * @param int $count       How many entries to return.
+	 * @return WP_Post[]
+	 */
+	public static function latest_entries( int $coverage_id, int $count ): array {
+		return ( new WP_Query(
+			array_merge(
+				self::coverage_entries_args( $coverage_id ),
+				[
+					'orderby'                     => self::FEED_ORDER,
+					'posts_per_page'              => $count,
+					Post_Type::SKIP_PIN_ORDER_VAR => true,
+				]
+			)
+		) )->posts;
 	}
 
 	/**
