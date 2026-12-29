@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T20:05:42+00:00\n"
+"POT-Creation-Date: 2026-12-29T16:14:08+00:00\n"
 "Project-Id-Version: Newspack Rolling Coverage 0.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/newspack-rolling-coverage\n"
 "X-Domain: newspack-rolling-coverage\n"
@@ -37,7 +37,7 @@ msgstr ""
 #: includes/ai/class-abilities.php:60
 #: includes/class-admin.php:85
 #: includes/class-admin.php:86
-#: includes/class-placements.php:515
+#: includes/class-placements.php:528
 #: includes/class-taxonomy.php:114
 #: includes/class-taxonomy.php:115
 #: includes/slack/class-slack-author-resolver.php:177
@@ -86,9 +86,10 @@ msgid "Failed to decode AI response as JSON: %s"
 msgstr ""
 
 #: includes/ai/class-ai-service.php:488
-#: includes/blocks/class-rolling-coverage-block.php:5913
-#: includes/blocks/class-rolling-coverage-block.php:6151
-#: includes/blocks/class-rolling-coverage-block.php:6162
+#: includes/blocks/class-coverage-marquee-block.php:265
+#: includes/blocks/class-rolling-coverage-block.php:5934
+#: includes/blocks/class-rolling-coverage-block.php:6172
+#: includes/blocks/class-rolling-coverage-block.php:6183
 #: includes/class-post-type.php:1679
 #: includes/class-score.php:208
 #: includes/class-taxonomy.php:352
@@ -140,7 +141,7 @@ msgid "Site-wide label of the Full story link."
 msgstr ""
 
 #: includes/blocks/class-breakout-label.php:167
-#: includes/blocks/class-layout-templates.php:165
+#: includes/blocks/class-layout-templates.php:176
 #: dist/blocks/coverage-follow/index.js:3
 #: dist/blocks/rolling-coverage/index.js:1
 #: dist/blocks/rolling-coverage/index.js:5
@@ -149,12 +150,41 @@ msgid "Full story"
 msgstr ""
 
 #: includes/blocks/class-breakout-post-link-block.php:66
-#: includes/blocks/class-layout-templates.php:180
-#: includes/blocks/class-rolling-coverage-block.php:3755
+#: includes/blocks/class-layout-templates.php:191
+#: includes/blocks/class-rolling-coverage-block.php:3776
 #: dist/blocks/breakout-post-link/index.js:1
 #: dist/blocks/rolling-coverage/index.js:5
 #: dist/blocks/rolling-coverage/index.js:33
 msgid "Read more"
+msgstr ""
+
+#: includes/blocks/class-coverage-marquee-block.php:116
+msgid "How many entries to return."
+msgstr ""
+
+#: includes/blocks/class-coverage-marquee-block.php:123
+msgid "What to show of each entry."
+msgstr ""
+
+#: includes/blocks/class-coverage-marquee-block.php:129
+msgid "How many words an excerpt keeps."
+msgstr ""
+
+#: includes/blocks/class-coverage-marquee-block.php:136
+msgid "Whether each entry starts with its time."
+msgstr ""
+
+#: includes/blocks/class-coverage-marquee-block.php:240
+#: includes/patterns/follow-page.php:44
+msgid "Latest updates"
+msgstr ""
+
+#: includes/blocks/class-coverage-marquee-block.php:580
+msgid "Pause latest updates"
+msgstr ""
+
+#: includes/blocks/class-coverage-marquee-block.php:587
+msgid "Resume latest updates"
 msgstr ""
 
 #: includes/blocks/class-coverage-status-block.php:90
@@ -275,7 +305,7 @@ msgid "Stop alerts"
 msgstr ""
 
 #: includes/blocks/class-entry-bindings.php:1210
-#: includes/blocks/class-layout-templates.php:182
+#: includes/blocks/class-layout-templates.php:193
 #: includes/blocks/class-share-block.php:67
 #: dist/blocks/rolling-coverage/index.js:4
 #: dist/blocks/share/index.js:1
@@ -307,24 +337,25 @@ msgstr ""
 msgid "Jump to latest"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:132
+#: includes/blocks/class-layout-templates.php:115
+#: dist/blocks/coverage-marquee/index.js:3
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "See all entries"
 msgstr ""
 
 #. translators: %s: the site's name for several liveblog entries, as it reads mid-sentence, e.g. "updates".
-#: includes/blocks/class-layout-templates.php:134
+#: includes/blocks/class-layout-templates.php:117
 #: dist/blocks/rolling-coverage/index.js:5
 #, js-format,php-format
 msgid "See all %s"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:150
+#: includes/blocks/class-layout-templates.php:161
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Arrow"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:151
+#: includes/blocks/class-layout-templates.php:162
 #: dist/admin.js:188
 #: dist/admin.js:192
 #: dist/admin.js:204
@@ -332,104 +363,105 @@ msgstr ""
 msgid "Author"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:152
+#: includes/blocks/class-layout-templates.php:163
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Author + Date"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:153
+#: includes/blocks/class-layout-templates.php:164
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Avatar"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:154
+#: includes/blocks/class-layout-templates.php:165
+#: includes/patterns/marquee-bar.php:10
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Bar"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:155
+#: includes/blocks/class-layout-templates.php:166
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Body"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:156
+#: includes/blocks/class-layout-templates.php:167
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Byline"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:157
+#: includes/blocks/class-layout-templates.php:168
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Card"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:158
+#: includes/blocks/class-layout-templates.php:169
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Dates"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:159
+#: includes/blocks/class-layout-templates.php:170
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Details"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:160
+#: includes/blocks/class-layout-templates.php:171
 #: includes/class-post-type.php:305
 #: dist/admin.js:188
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Entry"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:161
+#: includes/blocks/class-layout-templates.php:172
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Feed"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:162
+#: includes/blocks/class-layout-templates.php:173
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Footer"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:163
+#: includes/blocks/class-layout-templates.php:174
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Full Story Entry"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:164
+#: includes/blocks/class-layout-templates.php:175
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Full Story Label"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:166
+#: includes/blocks/class-layout-templates.php:177
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Header"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:167
+#: includes/blocks/class-layout-templates.php:178
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Image"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:168
+#: includes/blocks/class-layout-templates.php:179
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Label Row"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:169
+#: includes/blocks/class-layout-templates.php:180
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Links"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:170
+#: includes/blocks/class-layout-templates.php:181
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Live coverage"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:171
+#: includes/blocks/class-layout-templates.php:182
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Liveblog Name"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:172
+#: includes/blocks/class-layout-templates.php:183
 #: dist/blocks/load-more/index.js:1
 #: dist/blocks/load-more/index.js:3
 #: dist/blocks/rolling-coverage/index.js:2
@@ -438,76 +470,79 @@ msgid "Load More"
 msgstr ""
 
 #. translators: Button that loads older entries at the end of a liveblog's feed.
-#: includes/blocks/class-layout-templates.php:173
+#: includes/blocks/class-layout-templates.php:184
 #: includes/blocks/class-load-more-block.php:84
-#: includes/blocks/class-rolling-coverage-block.php:2611
+#: includes/blocks/class-rolling-coverage-block.php:2632
 #: dist/blocks/load-more/index.js:3
 #: dist/blocks/rolling-coverage/index.js:4
 #: dist/blocks/rolling-coverage/index.js:11
 msgid "Load more"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:174
+#: includes/blocks/class-layout-templates.php:185
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Marks"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:175
+#: includes/blocks/class-layout-templates.php:186
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Meta"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:176
+#: includes/blocks/class-layout-templates.php:187
 #: includes/blocks/class-lite-feed.php:303
-#: includes/blocks/class-rolling-coverage-block.php:5531
+#: includes/blocks/class-rolling-coverage-block.php:5552
 #: dist/blocks/rolling-coverage/index.js:4
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Pinned"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:177
+#: includes/blocks/class-layout-templates.php:188
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Pinned Entry"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:178
+#: includes/blocks/class-layout-templates.php:189
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Pinned Full Story"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:179
+#: includes/blocks/class-layout-templates.php:190
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Read More"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:181
+#: includes/blocks/class-layout-templates.php:192
+#: includes/patterns/marquee-bar.php:11
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Row"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:183
+#: includes/blocks/class-layout-templates.php:194
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Side"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:184
+#: includes/blocks/class-layout-templates.php:195
 #: dist/admin.js:204
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Summary"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:185
+#: includes/blocks/class-layout-templates.php:196
+#: dist/blocks/coverage-marquee/index.js:3
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Text"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:186
+#: includes/blocks/class-layout-templates.php:197
 #: dist/admin.js:217
+#: dist/blocks/coverage-marquee/index.js:3
 #: dist/blocks/rolling-coverage/index.js:5
 msgid "Time"
 msgstr ""
 
-#: includes/blocks/class-layout-templates.php:187
+#: includes/blocks/class-layout-templates.php:198
 #: dist/blocks/coverage-follow/index.js:4
 #: dist/blocks/rolling-coverage/index.js:2
 #: dist/blocks/rolling-coverage/index.js:5
@@ -615,6 +650,7 @@ msgid "New"
 msgstr ""
 
 #: includes/blocks/class-rolling-coverage-block.php:1748
+#: dist/blocks/coverage-marquee/index.js:8
 #: dist/blocks/rolling-coverage/index.js:36
 msgid "Select a liveblog to display its entries."
 msgstr ""
@@ -624,7 +660,7 @@ msgid "This liveblog is no longer available."
 msgstr ""
 
 #. translators: 1: number of liveblog entries newer than the one shown, from 1 to 10. 2: the site's own name for entries, singular or plural to match the number, as it reads mid-sentence.
-#: includes/blocks/class-rolling-coverage-block.php:2463
+#: includes/blocks/class-rolling-coverage-block.php:2484
 #: dist/blocks/rolling-coverage/view.js:6
 #, js-format,php-format
 msgid "%1$d newer %2$s"
@@ -633,7 +669,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of liveblog entries newer than the one shown, from 1 to 10.
-#: includes/blocks/class-rolling-coverage-block.php:2467
+#: includes/blocks/class-rolling-coverage-block.php:2488
 #: dist/blocks/rolling-coverage/view.js:7
 #, js-format,php-format
 msgid "%d newer entry"
@@ -642,7 +678,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: a round number the count of newer liveblog entries has passed: 10, 50 or 100. 2: the site's own name for entries, plural, as it reads mid-sentence.
-#: includes/blocks/class-rolling-coverage-block.php:2482
+#: includes/blocks/class-rolling-coverage-block.php:2503
 #: dist/blocks/rolling-coverage/view.js:8
 #, js-format,php-format
 msgid "%1$d+ newer %2$s"
@@ -651,7 +687,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: a round number the count of newer liveblog entries has passed: 10, 50 or 100.
-#: includes/blocks/class-rolling-coverage-block.php:2486
+#: includes/blocks/class-rolling-coverage-block.php:2507
 #: dist/blocks/rolling-coverage/view.js:9
 #, js-format,php-format
 msgid "%d+ newer entry"
@@ -660,58 +696,59 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the site's own name for liveblog entries, plural, as it reads mid-sentence; its grammatical gender is unknown.
-#: includes/blocks/class-rolling-coverage-block.php:2500
+#: includes/blocks/class-rolling-coverage-block.php:2521
 #, php-format
 msgid "No %s yet."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:2503
+#: includes/blocks/class-rolling-coverage-block.php:2524
+#: dist/blocks/coverage-marquee/index.js:8
 msgid "No entries yet."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:3770
+#: includes/blocks/class-rolling-coverage-block.php:3791
 #: dist/blocks/rolling-coverage/index.js:31
 msgid "Coverage of this news event has concluded and this feed is now archived."
 msgstr ""
 
 #. translators: %s: Liveblog name.
-#: includes/blocks/class-rolling-coverage-block.php:3774
+#: includes/blocks/class-rolling-coverage-block.php:3795
 #: dist/blocks/rolling-coverage/index.js:31
 #, js-format,php-format
 msgid "Coverage of “%s” has concluded and this feed is now archived."
 msgstr ""
 
 #. translators: 1: the site's own name for one liveblog entry, as it reads mid-sentence; its grammatical gender is unknown. 2: the same name for several entries.
-#: includes/blocks/class-rolling-coverage-block.php:5565
+#: includes/blocks/class-rolling-coverage-block.php:5586
 #, php-format
 msgid "This %1$s is now out of date compared to newer %2$s, but is preserved as it originally appeared."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5571
+#: includes/blocks/class-rolling-coverage-block.php:5592
 msgid "This entry is now out of date compared to newer entries, but is preserved as it originally appeared."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5822
+#: includes/blocks/class-rolling-coverage-block.php:5843
 msgid "Whether the feed is on the page of the post in host_post_id, so that post's ad settings apply."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5827
+#: includes/blocks/class-rolling-coverage-block.php:5848
 msgid "The key the page of the post in host_post_id carries, so ads can send that post's targeting."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5843
+#: includes/blocks/class-rolling-coverage-block.php:5864
 msgid "How many entries a capped feed shows, so a Lite or empty-key request stays capped without a stored config."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5848
+#: includes/blocks/class-rolling-coverage-block.php:5869
 msgid "Whether a Lite Site page asks, so entries come as text, as that page renders them."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5853
+#: includes/blocks/class-rolling-coverage-block.php:5874
 msgid "Whether a page asks for the coverage's recent changes rather than those after its own cursor, so every reader of the page asks the same URL."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:6170
+#: includes/blocks/class-rolling-coverage-block.php:6191
 msgid "One of cursor, before or recent must be provided."
 msgstr ""
 
@@ -765,6 +802,7 @@ msgstr ""
 #: dist/admin.js:2
 #: dist/admin.js:186
 #: dist/blocks/coverage-follow/index.js:4
+#: dist/blocks/coverage-marquee/index.js:3
 #: dist/blocks/coverage-status/index.js:5
 #: dist/blocks/new-label/index.js:1
 #: dist/blocks/scoreboard/index.js:6
@@ -943,77 +981,90 @@ msgid "An article with the latest update in a bar above the text, which goes awa
 msgstr ""
 
 #: includes/class-page-patterns.php:580
-msgid "Follow page"
+msgid "Marquee bar"
 msgstr ""
 
 #: includes/class-page-patterns.php:581
-msgid "Asks readers to follow a liveblog, explains how alerts work, and shows its latest updates."
+msgid "A full-width bar in the accent color with the Live badge and the latest entries rolling past, which goes away when the liveblog ends."
 msgstr ""
 
 #: includes/class-page-patterns.php:586
-msgid "Follow band"
+msgid "Follow page"
 msgstr ""
 
 #: includes/class-page-patterns.php:587
-msgid "A full-width band with a Get alerts button, above the five latest updates."
+msgid "Asks readers to follow a liveblog, explains how alerts work, and shows its latest updates."
 msgstr ""
 
 #: includes/class-page-patterns.php:592
-msgid "Every live story"
+msgid "Follow band"
 msgstr ""
 
 #: includes/class-page-patterns.php:593
+msgid "A full-width band with a Get alerts button, above the five latest updates."
+msgstr ""
+
+#: includes/class-page-patterns.php:598
+msgid "Every live story"
+msgstr ""
+
+#: includes/class-page-patterns.php:599
 msgid "A list of liveblogs, each with its status and a Get alerts button."
 msgstr ""
 
-#: includes/class-placements.php:142
+#: includes/class-placements.php:151
 msgid "Published places that show the coverage, the main page first."
 msgstr ""
 
-#: includes/class-placements.php:153
+#: includes/class-placements.php:162
 msgid "Translated labels of the blocks that show the coverage there."
 msgstr ""
 
-#: includes/class-placements.php:421
+#: includes/class-placements.php:430
 msgid "Template"
 msgstr ""
 
-#: includes/class-placements.php:421
+#: includes/class-placements.php:430
 msgid "Template part"
 msgstr ""
 
-#: includes/class-placements.php:434
+#: includes/class-placements.php:443
 msgid "Pattern"
 msgstr ""
 
-#: includes/class-placements.php:442
+#: includes/class-placements.php:451
 msgid "Widget area"
 msgstr ""
 
 #. translators: %s: the drawer's title.
-#: includes/class-placements.php:462
+#: includes/class-placements.php:471
 #: dist/admin.js:173
 #: dist/admin.js:204
 #: dist/blocks/rolling-coverage/index.js:8
 msgid "(no title)"
 msgstr ""
 
-#: includes/class-placements.php:506
+#: includes/class-placements.php:515
 #: dist/admin.js:215
 msgid "Coverage Status"
 msgstr ""
 
-#: includes/class-placements.php:510
+#: includes/class-placements.php:519
 msgid "Follow Coverage"
 msgstr ""
 
-#: includes/class-placements.php:516
+#: includes/class-placements.php:523
+#: dist/blocks/coverage-marquee/index.js:8
+msgid "Coverage Marquee"
+msgstr ""
+
+#: includes/class-placements.php:529
 msgctxt "layout"
 msgid "Detached"
 msgstr ""
 
 #. translators: 1: block name, 2: layout name, 3: how many entries the block shows
-#: includes/class-placements.php:521
+#: includes/class-placements.php:534
 #, php-format
 msgid "%1$s (%2$s, latest %3$s)"
 msgid_plural "%1$s (%2$s, latest %3$s)"
@@ -1021,21 +1072,21 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: block name, 2: layout name
-#: includes/class-placements.php:526
+#: includes/class-placements.php:539
 #, php-format
 msgctxt "block and its layout"
 msgid "%1$s (%2$s)"
 msgstr ""
 
 #. translators: 1: block name, 2: how many entries the block shows
-#: includes/class-placements.php:531
+#: includes/class-placements.php:544
 #, php-format
 msgid "%1$s (latest %2$s)"
 msgid_plural "%1$s (latest %2$s)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-placements.php:565
+#: includes/class-placements.php:578
 msgid "Untitled layout"
 msgstr ""
 
@@ -1315,10 +1366,6 @@ msgstr ""
 
 #: includes/patterns/follow-page.php:39
 msgid "Select the button again to stop, or turn alerts off in your browser settings."
-msgstr ""
-
-#: includes/patterns/follow-page.php:44
-msgid "Latest updates"
 msgstr ""
 
 #: includes/patterns/live-page-side-column.php:20
@@ -1645,6 +1692,8 @@ msgstr ""
 #: dist/admin.js:216
 #: dist/blocks/coverage-follow/index.js:1
 #: dist/blocks/coverage-follow/index.js:4
+#: dist/blocks/coverage-marquee/index.js:1
+#: dist/blocks/coverage-marquee/index.js:3
 #: dist/blocks/coverage-status/index.js:3
 #: dist/blocks/coverage-status/index.js:5
 #: dist/blocks/rolling-coverage/index.js:13
@@ -2924,6 +2973,7 @@ msgid "%d updates in the last 10s"
 msgstr ""
 
 #: dist/admin.js:212
+#: dist/blocks/coverage-marquee/index.js:8
 #: dist/blocks/rolling-coverage/index.js:36
 msgid "Fetching entries…"
 msgstr ""
@@ -3552,6 +3602,7 @@ msgid "Check for updates"
 msgstr ""
 
 #: dist/blocks/coverage-follow/index.js:1
+#: dist/blocks/coverage-marquee/index.js:1
 #: dist/blocks/coverage-status/index.js:3
 #: dist/blocks/rolling-coverage/index.js:13
 #: dist/blocks/scoreboard/index.js:3
@@ -3560,6 +3611,7 @@ msgid "Loading liveblogs…"
 msgstr ""
 
 #: dist/blocks/coverage-follow/index.js:1
+#: dist/blocks/coverage-marquee/index.js:1
 #: dist/blocks/coverage-status/index.js:3
 #: dist/blocks/scoreboard/index.js:3
 #: dist/blocks/update-timer/index.js:1
@@ -3567,6 +3619,7 @@ msgid "Choose a liveblog"
 msgstr ""
 
 #: dist/blocks/coverage-follow/index.js:1
+#: dist/blocks/coverage-marquee/index.js:1
 #: dist/blocks/coverage-status/index.js:3
 #: dist/blocks/rolling-coverage/index.js:13
 #: dist/blocks/scoreboard/index.js:3
@@ -3575,6 +3628,7 @@ msgid "Search for a liveblog…"
 msgstr ""
 
 #: dist/blocks/coverage-follow/index.js:1
+#: dist/blocks/coverage-marquee/index.js:1
 #: dist/blocks/coverage-status/index.js:3
 #: dist/blocks/scoreboard/index.js:3
 #: dist/blocks/update-timer/index.js:1
@@ -3584,6 +3638,7 @@ msgstr ""
 
 #. translators: Screen reader name for the “Automatic” option. Keep the word used to translate “Automatic”.
 #: dist/blocks/coverage-follow/index.js:2
+#: dist/blocks/coverage-marquee/index.js:2
 #: dist/blocks/coverage-status/index.js:4
 #: dist/blocks/scoreboard/index.js:4
 #: dist/blocks/update-timer/index.js:2
@@ -3591,6 +3646,7 @@ msgid "Automatic liveblog"
 msgstr ""
 
 #: dist/blocks/coverage-follow/index.js:2
+#: dist/blocks/coverage-marquee/index.js:2
 #: dist/blocks/coverage-status/index.js:4
 #: dist/blocks/scoreboard/index.js:4
 #: dist/blocks/update-timer/index.js:2
@@ -3600,6 +3656,7 @@ msgstr ""
 
 #. translators: Screen reader name for the “Custom” option. Keep the word used to translate “Custom”.
 #: dist/blocks/coverage-follow/index.js:3
+#: dist/blocks/coverage-marquee/index.js:3
 #: dist/blocks/coverage-status/index.js:5
 #: dist/blocks/scoreboard/index.js:5
 #: dist/blocks/update-timer/index.js:3
@@ -3615,6 +3672,7 @@ msgid "Always follows this liveblog."
 msgstr ""
 
 #: dist/blocks/coverage-follow/index.js:4
+#: dist/blocks/coverage-marquee/index.js:3
 #: dist/blocks/coverage-status/index.js:5
 #: dist/blocks/scoreboard/index.js:6
 #: dist/blocks/update-timer/index.js:3
@@ -3631,6 +3689,226 @@ msgstr ""
 
 #: dist/blocks/coverage-follow/index.js:4
 msgid "This liveblog has ended, so this button won't appear on the site."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "Couldn’t load the latest entries. Trying again…"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+#: dist/blocks/rolling-coverage/index.js:8
+msgid "Full time: Riverbend 2, Fresno Verde 1"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "Two goals from Bree Kowalski and a stoppage-time save from Petra Halvorsen settle the rematch."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "Halvorsen saves a late penalty"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "She goes the right way and pushes it around the post with two minutes left."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "Both benches are on their feet as the board goes up for five added minutes."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "Kowalski puts Riverbend back in front"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "A corner, a flick at the near post, and a finish from six yards."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "Second half under way"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "No changes for either side at the break."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "This liveblog has ended, so the marquee won't show on the site."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "This liveblog has no entries to show, so the marquee won't show on the site."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "This liveblog no longer exists, so this marquee won’t appear on the site."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+#: dist/blocks/coverage-status/index.js:5
+#: dist/blocks/scoreboard/index.js:6
+msgid "Shows the liveblog on this page, or a breakout post’s liveblog."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+#: dist/blocks/coverage-status/index.js:5
+#: dist/blocks/scoreboard/index.js:6
+msgid "Always shows this liveblog."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+#: dist/blocks/rolling-coverage/index.js:15
+msgid "Number of entries"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "An entry without a title shows the start of its text."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "Title only"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "Excerpt"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "Title and excerpt"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "Excerpt length"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgid "In words."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:3
+msgctxt "entry time"
+msgid "Show"
+msgstr ""
+
+#. translators: Screen reader name for the “Show” option. Keep the word used to translate “Show”.
+#: dist/blocks/coverage-marquee/index.js:4
+msgid "Show time"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:4
+msgctxt "entry time"
+msgid "Hide"
+msgstr ""
+
+#. translators: Screen reader name for the “Hide” option. Keep the word used to translate “Hide”.
+#: dist/blocks/coverage-marquee/index.js:5
+msgid "Hide time"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:5
+msgid "Separator"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:5
+msgctxt "separator between entries"
+msgid "None"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:5
+msgctxt "separator between entries"
+msgid "Dot"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:5
+msgctxt "separator between entries"
+msgid "Slash"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:5
+msgctxt "separator between entries"
+msgid "Line"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:5
+#: dist/blocks/rolling-coverage/index.js:15
+msgid "Link to all updates"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:5
+#: dist/blocks/rolling-coverage/index.js:15
+msgid "Links to the liveblog page. Hidden on that page."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:5
+#: dist/blocks/rolling-coverage/index.js:15
+msgctxt "link to all updates"
+msgid "Show"
+msgstr ""
+
+#. translators: Screen reader name for the “Show” option. Keep the word used to translate “Show”.
+#: dist/blocks/coverage-marquee/index.js:6
+#: dist/blocks/rolling-coverage/index.js:16
+msgid "Show link to all updates"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:6
+#: dist/blocks/rolling-coverage/index.js:16
+msgctxt "link to all updates"
+msgid "Hide"
+msgstr ""
+
+#. translators: Screen reader name for the “Hide” option. Keep the word used to translate “Hide”.
+#: dist/blocks/coverage-marquee/index.js:7
+#: dist/blocks/rolling-coverage/index.js:17
+msgid "Hide link to all updates"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:7
+#: dist/blocks/rolling-coverage/index.js:17
+msgid "No main page yet, so this link won’t show. Publish a block set to Show All, or configure the liveblog and set a main page."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:7
+#: dist/blocks/coverage-marquee/index.js:8
+#: dist/blocks/rolling-coverage/index.js:17
+#: dist/blocks/rolling-coverage/index.js:33
+msgid "Link text"
+msgstr ""
+
+#. translators: %s: the link's default text, e.g. "See all entries".
+#: dist/blocks/coverage-marquee/index.js:8
+#, js-format
+msgid "Leave empty to use “%s”."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:8
+msgid "Motion"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:8
+msgid "Speed"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:8
+msgid "Direction"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:8
+msgctxt "marquee direction"
+msgid "Left"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:8
+msgctxt "marquee direction"
+msgid "Right"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:8
+msgid "Show pause button"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/index.js:8
+msgid "Some people find it hard to read while something moves. The button lets them stop the text. Without it, readers on touch screens can’t."
 msgstr ""
 
 #: dist/blocks/coverage-status/index.js:1
@@ -3695,16 +3973,6 @@ msgstr ""
 
 #: dist/blocks/coverage-status/index.js:5
 msgid "This liveblog no longer exists, so this badge won’t appear on the site."
-msgstr ""
-
-#: dist/blocks/coverage-status/index.js:5
-#: dist/blocks/scoreboard/index.js:6
-msgid "Shows the liveblog on this page, or a breakout post’s liveblog."
-msgstr ""
-
-#: dist/blocks/coverage-status/index.js:5
-#: dist/blocks/scoreboard/index.js:6
-msgid "Always shows this liveblog."
 msgstr ""
 
 #: dist/blocks/coverage-status/index.js:5
@@ -3847,10 +4115,6 @@ msgid "%d second"
 msgid_plural "%d seconds"
 msgstr[0] ""
 msgstr[1] ""
-
-#: dist/blocks/rolling-coverage/index.js:8
-msgid "Full time: Riverbend 2, Fresno Verde 1"
-msgstr ""
 
 #: dist/blocks/rolling-coverage/index.js:8
 msgid "Two goals from Bree Kowalski and a stoppage-time save from Petra Halvorsen. The champions' first meeting with Fresno Verde since the final ended the way the final did."
@@ -4048,47 +4312,6 @@ msgstr ""
 #. translators: Screen reader name for the “Latest” option. Keep the word used to translate “Latest”.
 #: dist/blocks/rolling-coverage/index.js:15
 msgid "Latest entries"
-msgstr ""
-
-#: dist/blocks/rolling-coverage/index.js:15
-msgid "Number of entries"
-msgstr ""
-
-#: dist/blocks/rolling-coverage/index.js:15
-msgid "Link to all updates"
-msgstr ""
-
-#: dist/blocks/rolling-coverage/index.js:15
-msgid "Links to the liveblog page. Hidden on that page."
-msgstr ""
-
-#: dist/blocks/rolling-coverage/index.js:15
-msgctxt "link to all updates"
-msgid "Show"
-msgstr ""
-
-#. translators: Screen reader name for the “Show” option. Keep the word used to translate “Show”.
-#: dist/blocks/rolling-coverage/index.js:16
-msgid "Show link to all updates"
-msgstr ""
-
-#: dist/blocks/rolling-coverage/index.js:16
-msgctxt "link to all updates"
-msgid "Hide"
-msgstr ""
-
-#. translators: Screen reader name for the “Hide” option. Keep the word used to translate “Hide”.
-#: dist/blocks/rolling-coverage/index.js:17
-msgid "Hide link to all updates"
-msgstr ""
-
-#: dist/blocks/rolling-coverage/index.js:17
-msgid "No main page yet, so this link won’t show. Publish a block set to Show All, or configure the liveblog and set a main page."
-msgstr ""
-
-#: dist/blocks/rolling-coverage/index.js:17
-#: dist/blocks/rolling-coverage/index.js:33
-msgid "Link text"
 msgstr ""
 
 #. translators: %s: the link text the shared layout sets, e.g. "See all entries".
@@ -4650,6 +4873,50 @@ msgctxt "block description"
 msgid "Lets readers follow a liveblog to get push notifications of new entries."
 msgstr ""
 
+#: dist/blocks/coverage-marquee/block.json
+#: src/blocks/coverage-marquee/block.json
+msgctxt "block title"
+msgid "Coverage Marquee"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/block.json
+#: src/blocks/coverage-marquee/block.json
+msgctxt "block description"
+msgid "Rolls the latest entries of a liveblog past in a strip, like a news channel does. Hides when the liveblog ends."
+msgstr ""
+
+#: dist/blocks/coverage-marquee/block.json
+#: dist/blocks/scoreboard/block.json
+#: src/blocks/coverage-marquee/block.json
+#: src/blocks/scoreboard/block.json
+msgctxt "block keyword"
+msgid "liveblog"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/block.json
+#: src/blocks/coverage-marquee/block.json
+msgctxt "block keyword"
+msgid "live"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/block.json
+#: src/blocks/coverage-marquee/block.json
+msgctxt "block keyword"
+msgid "ticker"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/block.json
+#: src/blocks/coverage-marquee/block.json
+msgctxt "block keyword"
+msgid "breaking"
+msgstr ""
+
+#: dist/blocks/coverage-marquee/block.json
+#: src/blocks/coverage-marquee/block.json
+msgctxt "block keyword"
+msgid "scroll"
+msgstr ""
+
 #: dist/blocks/coverage-status/block.json
 #: src/blocks/coverage-status/block.json
 msgctxt "block title"
@@ -4720,12 +4987,6 @@ msgstr ""
 #: src/blocks/scoreboard/block.json
 msgctxt "block keyword"
 msgid "match"
-msgstr ""
-
-#: dist/blocks/scoreboard/block.json
-#: src/blocks/scoreboard/block.json
-msgctxt "block keyword"
-msgid "liveblog"
 msgstr ""
 
 #: dist/blocks/share/block.json
