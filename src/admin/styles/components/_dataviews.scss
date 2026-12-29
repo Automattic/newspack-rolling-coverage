@@ -21,7 +21,14 @@ body.newspack-rolling-coverage-admin-screen .newspack-rolling-coverage-admin {
 	}
 
 	.newspack-rolling-coverage-slack-channel {
+		line-height: inherit;
 		white-space: nowrap;
+	}
+
+	.newspack-rolling-coverage-row-control {
+		display: flex;
+		align-items: center;
+		height: 1lh;
 	}
 
 	.newspack-rolling-coverage-status-archived {

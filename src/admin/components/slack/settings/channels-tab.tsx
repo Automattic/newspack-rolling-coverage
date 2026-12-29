@@ -9,7 +9,7 @@ import {
 	useState,
 } from '@wordpress/element';
 import { Modal } from '@wordpress/components';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { link } from '@wordpress/icons';
 import type { View } from '@wordpress/dataviews';
 import { filterSortAndPaginate } from '@wordpress/dataviews/wp';
@@ -30,13 +30,6 @@ import {
 import { ConfirmModal } from '../../confirm-modal';
 
 const FIT_COLUMNS = [ 'last_sync_ts', 'publish_mode', 'disconnect' ];
-
-const countChannels = ( count: number, formatted: string ) =>
-	sprintf(
-		/* translators: %s: number of Slack channels. */
-		_n( '%s channel', '%s channels', count, 'newspack-rolling-coverage' ),
-		formatted
-	);
 
 /**
  * Renders the Channel Mappings tab: a DataViews list of the Slack channels
@@ -184,7 +177,6 @@ function ChannelsTab( {
 					paginationInfo={ paginationInfo }
 					isLoading={ false }
 					fitColumns={ FIT_COLUMNS }
-					countLabel={ countChannels }
 				/>
 			) }
 			{ channelToDisconnect && (

@@ -326,7 +326,7 @@ interface DataViewsWrapperProps< T > {
 	/** Columns sized to their content rather than an even share. */
 	fitColumns?: string[];
 	/** Names the footer count, e.g. "9 liveblogs". */
-	countLabel: ( count: number, formattedCount: string ) => string;
+	countLabel?: ( count: number, formattedCount: string ) => string;
 }
 
 interface CoverageDrawerProps {

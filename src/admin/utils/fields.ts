@@ -102,16 +102,19 @@ function getRawAuthor( item: Entry ): string {
 }
 
 /**
- * Returns the decoded names of an entry's terms in one taxonomy.
+ * Returns an entry's terms in one taxonomy, with decoded names.
  *
  * @param {Entry}  item     Entry object.
  * @param {string} taxonomy Taxonomy slug.
- * @return {string[]} Term names.
+ * @return {Array<{ id: number; name: string }>} The terms.
  */
-function getTermNames( item: Entry, taxonomy: string ): string[] {
+function getTerms(
+	item: Entry,
+	taxonomy: string
+): Array< { id: number; name: string } > {
 	return getEmbeddedTerms( item )
 		.filter( ( t ) => t.taxonomy === taxonomy )
-		.map( ( t ) => decodeEntities( t.name ) );
+		.map( ( t ) => ( { id: t.id, name: decodeEntities( t.name ) } ) );
 }
 
 /**
@@ -121,7 +124,9 @@ function getTermNames( item: Entry, taxonomy: string ): string[] {
  * @return {string} CSV of category names.
  */
 function getCategoryNames( item: Entry ): string {
-	return getTermNames( item, 'category' ).join( ', ' );
+	return getTerms( item, 'category' )
+		.map( ( term ) => term.name )
+		.join( ', ' );
 }
 
 /**
@@ -131,7 +136,9 @@ function getCategoryNames( item: Entry ): string {
  * @return {string} CSV of tag names.
  */
 function getTagNames( item: Entry ): string {
-	return getTermNames( item, 'post_tag' ).join( ', ' );
+	return getTerms( item, 'post_tag' )
+		.map( ( term ) => term.name )
+		.join( ', ' );
 }
 
 /**
@@ -475,7 +482,7 @@ function getRelativeDate( value: number, unit: string ): Date {
 export {
 	toISODate,
 	safeFormatSlackTimestamp,
-	getTermNames,
+	getTerms,
 	getEntrySource,
 	formatSlackChannel,
 	getSlackChannelLabel,

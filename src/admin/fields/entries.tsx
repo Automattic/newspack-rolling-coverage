@@ -32,7 +32,7 @@ import {
 	getEntryAuthors,
 	getRawAuthor,
 	getCategoryNames,
-	getTermNames,
+	getTerms,
 	getTagNames,
 	getBreakoutStatus,
 	getArchivedStatus,
@@ -395,8 +395,8 @@ function getEntryFields(
 					cell={ `categories-${ item.id }` }
 					expanded={ expandedCells }
 				>
-					{ getTermNames( item, 'category' ).map( ( name ) => (
-						<span key={ name }>{ name }</span>
+					{ getTerms( item, 'category' ).map( ( term ) => (
+						<span key={ term.id }>{ term.name }</span>
 					) ) }
 				</EntryCellList>
 			),
@@ -416,8 +416,8 @@ function getEntryFields(
 					cell={ `tags-${ item.id }` }
 					expanded={ expandedCells }
 				>
-					{ getTermNames( item, 'post_tag' ).map( ( name ) => (
-						<span key={ name }>{ name }</span>
+					{ getTerms( item, 'post_tag' ).map( ( term ) => (
+						<span key={ term.id }>{ term.name }</span>
 					) ) }
 				</EntryCellList>
 			),

@@ -34,7 +34,6 @@ declare module 'newspack-components/dist/esm/dataviews' {
 declare module 'newspack-components/dist/esm/dataviews/format-date' {
 	type DateValue = string | number | Date | null | undefined;
 
-	export function formatSiteDate( value: DateValue ): string;
 	export function formatSiteDateTime( value: DateValue ): string;
 }
 
@@ -52,8 +51,10 @@ declare module 'newspack-components/dist/esm/cell-list' {
 
 declare module 'newspack-components/dist/esm/status-badge' {
 	import type { ComponentType, ReactNode } from 'react';
+	import type { StatusName } from './admin/types';
 
 	const StatusBadge: ComponentType< {
+		status: StatusName;
 		tone?: 'success' | 'info' | 'warning' | 'error' | 'neutral';
 		className?: string;
 		children?: ReactNode;

@@ -14,27 +14,28 @@ import type {
 	ViewState,
 	ChannelMapping,
 	SlackMonitorEvent,
+	StatusName,
 } from '../types';
 
 const MAX_MONITOR_EVENTS = 1000;
 
-const LEVELS: Record<
-	string,
-	{ label: string; tone: 'success' | 'warning' | 'error' | 'neutral' }
-> = {
+const LEVELS: Record< string, { label: string; status: StatusName } > = {
 	error: {
 		label: __( 'Error', 'newspack-rolling-coverage' ),
-		tone: 'error',
+		status: 'error',
 	},
 	warning: {
 		label: __( 'Warning', 'newspack-rolling-coverage' ),
-		tone: 'warning',
+		status: 'attention',
 	},
 	success: {
 		label: __( 'Success', 'newspack-rolling-coverage' ),
-		tone: 'success',
+		status: 'done',
 	},
-	info: { label: __( 'Info', 'newspack-rolling-coverage' ), tone: 'neutral' },
+	info: {
+		label: __( 'Info', 'newspack-rolling-coverage' ),
+		status: 'draft',
+	},
 };
 
 /**
@@ -111,7 +112,7 @@ function formatEventTime( event: SlackMonitorEvent ): string {
 function LevelBadge( { level }: { level: string } ) {
 	const known = LEVELS[ level ];
 	return (
-		<StatusBadge tone={ known?.tone ?? 'neutral' }>
+		<StatusBadge status={ known?.status ?? 'draft' }>
 			{ known?.label ?? level }
 		</StatusBadge>
 	);

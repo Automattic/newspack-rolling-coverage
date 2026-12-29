@@ -93,22 +93,24 @@ function getChannelFields(
 			filterBy: { operators: [ 'is' ] },
 			getValue: ( { item } ) => item.publish_mode,
 			render: ( { item } ) => (
-				<PublishModeSelect
-					isCompact
-					label={ sprintf(
-						/* translators: %s: Slack channel name, or its ID when the name is unknown. */
-						__(
-							'Publish mode for %s',
-							'newspack-rolling-coverage'
-						),
-						item.channel_name || item.channel_id
-					) }
-					value={ item.publish_mode }
-					disabled={ !! item.is_updating }
-					onChange={ ( next ) =>
-						onPublishModeChange( item.channel_id, next )
-					}
-				/>
+				<div className="newspack-rolling-coverage-row-control">
+					<PublishModeSelect
+						isCompact
+						label={ sprintf(
+							/* translators: %s: Slack channel name, or its ID when the name is unknown. */
+							__(
+								'Publish mode for %s',
+								'newspack-rolling-coverage'
+							),
+							item.channel_name || item.channel_id
+						) }
+						value={ item.publish_mode }
+						disabled={ !! item.is_updating }
+						onChange={ ( next ) =>
+							onPublishModeChange( item.channel_id, next )
+						}
+					/>
+				</div>
 			),
 		},
 		{
@@ -125,14 +127,16 @@ function getChannelFields(
 			filterBy: false,
 			getValue: () => '',
 			render: ( { item } ) => (
-				<Button
-					variant="tertiary"
-					size="compact"
-					isDestructive
-					onClick={ () => onDisconnect( item ) }
-				>
-					{ __( 'Disconnect', 'newspack-rolling-coverage' ) }
-				</Button>
+				<div className="newspack-rolling-coverage-row-control">
+					<Button
+						variant="tertiary"
+						size="compact"
+						isDestructive
+						onClick={ () => onDisconnect( item ) }
+					>
+						{ __( 'Disconnect', 'newspack-rolling-coverage' ) }
+					</Button>
+				</div>
 			),
 		},
 	];
