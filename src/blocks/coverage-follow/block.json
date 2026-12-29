@@ -116,16 +116,16 @@
 	"selectors": {
 		"root": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-button__link, .wp-block-button__link[data-rc-follow]",
 		"dimensions": {
-			"root": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-button",
-			"width": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-button"
+			"root": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-button, .wp-block-button:has(> [data-rc-follow])",
+			"width": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-button, .wp-block-button:has(> [data-rc-follow])"
 		},
 		"spacing": {
 			"root": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-button__link, .wp-block-button__link[data-rc-follow]",
-			"margin": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-buttons"
+			"margin": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-buttons, .wp-block-buttons:has(> .wp-block-button > [data-rc-follow])"
 		},
 		"typography": {
 			"root": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-button__link, .wp-block-button__link[data-rc-follow]",
-			"writingMode": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-button"
+			"writingMode": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-button, .wp-block-button:has(> [data-rc-follow])"
 		}
 	},
 	"editorScript": "file:./index.js",

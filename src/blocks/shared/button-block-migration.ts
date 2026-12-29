@@ -12,7 +12,13 @@ import { createElement } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { marginStyles, withoutMargin, type StyleAttribute } from './margin';
+import {
+	layoutStyles,
+	marginStyles,
+	mergeStyles,
+	ownStyles,
+	type StyleAttribute,
+} from './button-styles';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Attributes = Record< string, any >;
@@ -56,6 +62,14 @@ function omit( attributes: Attributes, names: string[] ): Attributes {
 	);
 }
 
+function pick( attributes: Attributes, names: string[] ): Attributes {
+	return Object.fromEntries(
+		Object.entries( attributes ).filter( ( [ name ] ) =>
+			names.includes( name )
+		)
+	);
+}
+
 function firstBlock( blocks: Block[], name: string ): Block | undefined {
 	for ( const block of blocks ) {
 		const found =
@@ -72,24 +86,35 @@ function firstBlock( blocks: Block[], name: string ): Block | undefined {
 /**
  * The block's metadata with what the blocks inside it held: where they were
  * hidden, their notes, a name someone gave them, and the bindings of the
- * button's text.
+ * button's text. A button with pattern overrides always keeps its name, which
+ * the pages using the pattern store their own text under.
  *
- * @param {Object}   own         The block's metadata.
- * @param {Object[]} inner       The inner blocks' metadata, the outermost first.
- * @param {string}   defaultName The name the plugin gave the inner blocks.
+ * @param {Object}  own         The block's metadata.
+ * @param {Object}  buttons     The Buttons block's metadata.
+ * @param {Object}  button      The Button's metadata.
+ * @param {string}  defaultName The name the plugin gave the inner blocks.
+ * @param {boolean} hasFallback Whether the site showed a plain button in
+ *                              place of a hidden one.
  * @return {Object} The metadata.
  */
 function mergeMetadata(
-	own: Attributes = {},
-	inner: Attributes[],
-	defaultName: string
+	own: Attributes,
+	buttons: Attributes,
+	button: Attributes,
+	defaultName: string,
+	hasFallback: boolean
 ): Attributes {
-	const names = inner
+	const inner = [ buttons, button ];
+	const { url, ...bindings } = button.bindings ?? {};
+	const givenName = inner
 		.map( ( { name } ) => name )
-		.filter( ( name ) => name && name !== defaultName );
-	const visibilities = [ own, ...inner ]
-		.map( ( { blockVisibility } ) => blockVisibility )
-		.filter( ( visibility ) => visibility !== undefined );
+		.find( ( name ) => name && name !== defaultName );
+	const visibilities = [ own, ...inner ].map(
+		( { blockVisibility } ) => blockVisibility
+	);
+	const isHidden =
+		own.blockVisibility === false ||
+		( ! hasFallback && visibilities.includes( false ) );
 	const viewport = Object.assign(
 		{},
 		...visibilities.map( ( visibility ) =>
@@ -100,20 +125,35 @@ function mergeMetadata(
 			)
 		)
 	);
-	const { url, ...bindings } = Object.assign(
-		{},
-		...inner.map( ( item ) => item.bindings ?? {} )
-	);
 
 	return withoutEmpty( {
-		...Object.assign( {}, ...[ ...inner ].reverse() ),
+		...button,
+		...buttons,
 		...own,
-		name: own.name ?? names[ 0 ],
+		name: bindings.__default ? button.name : ( own.name ?? givenName ),
 		bindings,
-		blockVisibility: visibilities.includes( false )
-			? false
-			: withoutEmpty( { viewport } ),
+		blockVisibility: isHidden ? false : withoutEmpty( { viewport } ),
 	} );
+}
+
+/**
+ * Styles the block's container had, on the block itself and on the Buttons
+ * block inside it, for the one container there is now.
+ *
+ * @param {Object} own     The block's `style` attribute.
+ * @param {Object} buttons The Buttons block's `style` attribute.
+ * @return {Object} Both, without the margins and layout kept elsewhere.
+ */
+function containerStyles(
+	own: StyleAttribute,
+	buttons: StyleAttribute
+): StyleAttribute {
+	const css = [ own.css, buttons.css ].filter( Boolean ).join( '\n' );
+
+	return {
+		...mergeStyles( ownStyles( own ), ownStyles( buttons ) ),
+		...( css ? { css } : {} ),
+	};
 }
 
 /**
@@ -125,15 +165,18 @@ function mergeMetadata(
  * The server renders the earlier content as it was saved, so a post nobody
  * saves again keeps its button (`Button_Block`).
  *
- * @param {string} blockName   The block's name.
- * @param {Object} attributes  The attributes the block had.
- * @param {string} defaultName The name the plugin gave the inner blocks.
+ * @param {string}  blockName   The block's name.
+ * @param {Object}  attributes  The attributes the block had.
+ * @param {string}  defaultName The name the plugin gave the inner blocks.
+ * @param {boolean} hasFallback Whether the site shows a plain button in place
+ *                              of a hidden one, so readers always have one.
  * @return {Object} The deprecation.
  */
 function buttonBlockMigration< T extends Attributes >(
 	blockName: string,
 	attributes: Record< string, unknown >,
-	defaultName: string
+	defaultName: string,
+	hasFallback = false
 ): BlockDeprecation< T > {
 	const migration: BlockDeprecation< Attributes, Attributes > = {
 		apiVersion: 3,
@@ -153,29 +196,29 @@ function buttonBlockMigration< T extends Attributes >(
 				getBlockType( blockName )?.attributes ?? {}
 			);
 			const styles = omit( button, FIXED_BUTTON_ATTRIBUTES );
-			const unknown = Object.keys( styles ).filter(
-				( name ) => ! known.includes( name )
-			);
+			const ownStyle = ( own.style ?? {} ) as StyleAttribute;
 			const buttonsStyle = ( buttons.style ?? {} ) as StyleAttribute;
-			const buttonStyle = withoutMargin(
-				( button.style ?? {} ) as StyleAttribute
-			);
-			const margins = marginStyles( buttonsStyle );
+			const buttonStyle = ( button.style ?? {} ) as StyleAttribute;
 
 			return [
 				withoutEmpty( {
 					...own,
-					...omit( styles, unknown ),
-					style: mergeStyles( buttonStyle, margins ),
+					...pick( styles, known ),
+					style: [
+						marginStyles( buttonsStyle ),
+						layoutStyles( ownStyle ),
+					].reduce( mergeStyles, ownStyles( buttonStyle ) ),
 					text:
 						button.text === undefined
 							? undefined
 							: String( button.text ),
 					layout: buttons.layout,
 					metadata: mergeMetadata(
-						own.metadata,
-						[ buttons.metadata ?? {}, button.metadata ?? {} ],
-						defaultName
+						own.metadata ?? {},
+						buttons.metadata ?? {},
+						button.metadata ?? {},
+						defaultName,
+						hasFallback
 					),
 					buttonsAttributes: withoutEmpty( {
 						...omit( buttons, [
@@ -184,14 +227,9 @@ function buttonBlockMigration< T extends Attributes >(
 							'metadata',
 							'style',
 						] ),
-						style: withoutMargin( buttonsStyle ),
+						style: containerStyles( ownStyle, buttonsStyle ),
 					} ),
-					buttonAttributes: omit(
-						styles,
-						Object.keys( styles ).filter( ( name ) =>
-							known.includes( name )
-						)
-					),
+					buttonAttributes: omit( styles, known ),
 				} ),
 				[],
 			];
@@ -199,25 +237,6 @@ function buttonBlockMigration< T extends Attributes >(
 	};
 
 	return migration as unknown as BlockDeprecation< T >;
-}
-
-function mergeStyles(
-	style: StyleAttribute,
-	margins: StyleAttribute
-): StyleAttribute {
-	const merged: StyleAttribute = { ...style };
-
-	for ( const [ key, value ] of Object.entries( margins ) ) {
-		merged[ key ] =
-			value && typeof value === 'object' && ! Array.isArray( value )
-				? mergeStyles(
-						( merged[ key ] ?? {} ) as StyleAttribute,
-						value as StyleAttribute
-					)
-				: value;
-	}
-
-	return merged;
 }
 
 export { buttonBlockMigration };

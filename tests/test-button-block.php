@@ -47,35 +47,45 @@ class Test_Button_Block extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * HTML with its classes and inline styles in one order, and without the
-	 * IDs core derives from a block's place in the page or its saved markup.
+	 * HTML as a list of its tags and texts, with each tag's attributes,
+	 * classes and inline styles in one order, and without the IDs core derives
+	 * from a block's place in the page or its saved markup.
 	 *
 	 * @param string $html Rendered HTML.
-	 * @return string
+	 * @return string[]
 	 */
-	private static function normalize( string $html ): string {
+	private static function normalize( string $html ): array {
 		$processor = new WP_HTML_Tag_Processor( $html );
+		$tokens    = [];
 
-		while ( $processor->next_tag() ) {
-			$classes = array_unique( preg_split( '/\s+/', trim( (string) $processor->get_attribute( 'class' ) ) ) );
-			$classes = preg_replace( [ '/^wp-custom-css-.*/', '/^(wp-container-.*|wp-elements|is-style-.*-)-[0-9a-f]+$/' ], [ 'wp-custom-css', '$1' ], $classes );
-			$styles  = array_filter( array_map( 'trim', explode( ';', (string) $processor->get_attribute( 'style' ) ) ) );
-			sort( $classes );
-			sort( $styles );
-
-			foreach ( [
-				'class' => implode( ' ', $classes ),
-				'style' => preg_replace( '/:\s+/', ':', implode( ';', $styles ) ),
-			] as $name => $value ) {
-				$processor->remove_attribute( $name );
-
-				if ( '' !== $value ) {
-					$processor->set_attribute( 'data-' . $name, $value );
-				}
+		while ( $processor->next_token() ) {
+			if ( '#tag' !== $processor->get_token_type() ) {
+				$tokens[] = $processor->get_modifiable_text();
+				continue;
 			}
+
+			$attributes = [];
+
+			foreach ( $processor->is_tag_closer() ? [] : $processor->get_attribute_names_with_prefix( '' ) as $name ) {
+				$value = $processor->get_attribute( $name );
+
+				if ( 'class' === $name ) {
+					$value = array_unique( preg_split( '/\s+/', trim( $value ) ) );
+					$value = preg_replace( [ '/^wp-custom-css-.*/', '/^(wp-container-.*|wp-elements|is-style-.*-)-[0-9a-f]+$/' ], [ 'wp-custom-css', '$1' ], $value );
+					sort( $value );
+				} elseif ( 'style' === $name ) {
+					$value = preg_replace( '/:\s+/', ':', array_filter( array_map( 'trim', explode( ';', $value ) ) ) );
+					sort( $value );
+				}
+
+				$attributes[ $name ] = $value;
+			}
+
+			ksort( $attributes );
+			$tokens[] = ( $processor->is_tag_closer() ? '/' : '' ) . $processor->get_tag() . ' ' . wp_json_encode( $attributes );
 		}
 
-		return trim( $processor->get_updated_html() );
+		return $tokens;
 	}
 
 	/**
@@ -193,14 +203,160 @@ class Test_Button_Block extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * Text from an attribute is as safe as text from saved markup.
+	 * The size and place a parent layout gives a block land on the element
+	 * that is the parent's child, not on the button inside it.
+	 *
+	 * @dataProvider data_parent_layouts
+	 *
+	 * @param string $parent_layout The parent's layout, as JSON.
+	 * @param string $child_layout  What the parent gives its child, as JSON.
+	 * @param string $css           A declaration it should print.
 	 */
-	public function test_text_is_sanitized() {
-		$html = self::render( '<!-- wp:newspack-rolling-coverage/load-more {"text":"\u003cimg src=x onerror=alert(1)\u003e\u003cscript\u003ealert(1)\u003c/script\u003eMore"} /-->', self::create_coverage() );
+	public function test_parent_layout_applies_to_the_parents_child( string $parent_layout, string $child_layout, string $css ) {
+		$coverage_id = self::create_coverage();
 
-		$this->assertStringContainsString( 'More</button>', $html );
-		$this->assertStringNotContainsString( 'onerror', $html );
-		$this->assertStringNotContainsString( '<script', $html );
+		foreach ( [ 'coverage-follow', 'check-updates', 'load-more' ] as $slug ) {
+			$html = self::render(
+				'<!-- wp:group {"layout":' . $parent_layout . '} --><div class="wp-block-group"><!-- wp:newspack-rolling-coverage/' . $slug . ' {"backgroundColor":"black","style":{"layout":' . $child_layout . '}} /--></div><!-- /wp:group -->',
+				$coverage_id
+			);
+
+			preg_match( '/<div class="wp-block-group[^>]*>\s*<div ([^>]*)>/', $html, $child );
+
+			$this->assertMatchesRegularExpression( '/\bwp-container-content-[0-9a-f]+/', $child[1] ?? '', $slug );
+			$this->assertSame( 1, preg_match_all( '/\bwp-container-content-/', $html ), $slug );
+			$this->assertStringContainsString( 'coverage-follow' === $slug ? 'wp-block-buttons' : 'newspack-rolling-coverage-' . $slug, $child[1], $slug );
+		}
+
+		$this->assertStringContainsString( $css, wp_style_engine_get_stylesheet_from_context( 'block-supports', [ 'prettify' => false ] ) );
+	}
+
+	/**
+	 * Parent layouts and what they give a child.
+	 *
+	 * @return array[]
+	 */
+	public function data_parent_layouts(): array {
+		return [
+			'Row'   => [ '{"type":"flex","flexWrap":"nowrap"}', '{"selfStretch":"fixed","flexSize":"213px"}', 'flex-basis:213px' ],
+			'Stack' => [ '{"type":"flex","orientation":"vertical"}', '{"selfStretch":"fill"}', 'flex-grow:1' ],
+			'Grid'  => [ '{"type":"grid","columnCount":3}', '{"columnStart":2,"columnSpan":2}', 'grid-column:2 / span 2' ],
+		];
+	}
+
+	/**
+	 * A page using a synced pattern keeps the text it set for the button,
+	 * before and after the pattern is saved with single blocks.
+	 *
+	 * @dataProvider data_overridden_patterns
+	 *
+	 * @param string $button The block in the pattern.
+	 */
+	public function test_pattern_overrides_reach_the_button( string $button ) {
+		$pattern_id = self::factory()->post->create(
+			[
+				'post_type'    => 'wp_block',
+				'post_content' => wp_slash( $button ),
+			]
+		);
+		$html       = self::render( '<!-- wp:block {"ref":' . $pattern_id . ',"content":{"Follow":{"text":"Follow the \u003cem\u003eflood\u003c/em\u003e"}}} /-->', self::create_coverage() );
+
+		$this->assertStringContainsString( 'data-rc-label="off">Follow the <em>flood</em></span>', $html );
+		$this->assertStringNotContainsString( 'Get alerts', $html );
+		$this->assertSame( 1, substr_count( $html, 'Follow the' ) );
+		$this->assertStringContainsString( 'data-tag="coverage_', $html );
+	}
+
+	/**
+	 * The overridden button, before and after migration.
+	 *
+	 * @return array[]
+	 */
+	public function data_overridden_patterns(): array {
+		$case = $this->data_cases()['text overridden per page'];
+
+		return [
+			'nested' => [ $case[0] ],
+			'single' => [ $case[1] ],
+		];
+	}
+
+	/**
+	 * Global Styles for a block reach its button on the site: the button's
+	 * width and margin have elements of their own, which carry no class for
+	 * the Follow Coverage block.
+	 */
+	public function test_global_styles_selectors_match_the_site() {
+		foreach ( [ 'coverage-follow', 'check-updates', 'load-more' ] as $slug ) {
+			$selectors = wp_json_file_decode( NEWSPACK_ROLLING_COVERAGE_PLUGIN_DIR . 'src/blocks/' . $slug . '/block.json', [ 'associative' => true ] )['selectors'];
+			$site      = 'coverage-follow' === $slug ? ':has(' : '.wp-block-newspack-rolling-coverage-' . $slug . ' ';
+
+			foreach ( [ $selectors['dimensions']['width'], $selectors['spacing']['margin'], $selectors['typography']['writingMode'] ] as $selector ) {
+				$this->assertStringContainsString( $site, $selector, $slug );
+			}
+		}
+	}
+
+	/**
+	 * Attributes of the wrong type, as a hand-edited post can hold, don't
+	 * break the page.
+	 */
+	public function test_malformed_attributes_still_render() {
+		$coverage_id = self::create_coverage();
+
+		foreach ( [
+			'{"metadata":"x"}',
+			'{"metadata":{"bindings":"x","name":["x"]}}',
+			'{"style":"x"}',
+			'{"style":{"spacing":"x","typography":"x","border":"x","color":"x","elements":"x","layout":"x","dimensions":"x","background":"x","shadow":["x"]}}',
+			'{"style":{"@mobile":"x"}}',
+			'{"style":{"@mobile":{"spacing":"x","typography":"x"}}}',
+			'{"className":["x"],"anchor":["x"],"fontSize":["x"],"backgroundColor":5,"text":["x"],"layout":"x","newspackDark":"x"}',
+			'{"buttonsAttributes":"x","buttonAttributes":"x"}',
+			'{"buttonsAttributes":{"style":"x","align":["x"],"className":5},"buttonAttributes":{"style":"x","title":["x"]}}',
+		] as $attributes ) {
+			foreach ( [ 'coverage-follow', 'check-updates', 'load-more' ] as $slug ) {
+				$this->assertStringContainsString( '</button>', self::render( '<!-- wp:newspack-rolling-coverage/' . $slug . ' ' . $attributes . ' /-->', $coverage_id ), $slug . ' ' . $attributes );
+			}
+		}
+	}
+
+	/**
+	 * Text from an attribute holds the markup of the editor's formats and
+	 * simple icons, and nothing that runs or loads something else.
+	 *
+	 * @dataProvider data_hostile_text
+	 *
+	 * @param string   $text      The text.
+	 * @param string[] $forbidden What must not reach the page.
+	 */
+	public function test_text_is_sanitized( string $text, array $forbidden ) {
+		$html = self::render( '<!-- wp:newspack-rolling-coverage/load-more ' . serialize_block_attributes( [ 'text' => $text . 'More' ] ) . ' /-->', self::create_coverage() );
+
+		$this->assertStringContainsString( 'ore</button>', $html );
+
+		foreach ( $forbidden as $string ) {
+			$this->assertStringNotContainsStringIgnoringCase( $string, $html );
+		}
+	}
+
+	/**
+	 * Hostile markup.
+	 *
+	 * @return array[]
+	 */
+	public function data_hostile_text(): array {
+		return [
+			'script and event handler'   => [ '<img src=x onerror=alert(1)><script>alert(1)</script>', [ 'onerror', '<script' ] ],
+			'script in an SVG'           => [ '<svg onload="alert(1)"><script>alert(1)</script><path d="M0 0" onclick="alert(1)"/></svg>', [ 'onload', 'onclick', '<script' ] ],
+			'external use'               => [ '<svg><use href="https://evil.example/a.svg#x" xlink:href="https://evil.example/a.svg#x"/></svg>', [ '<use', 'evil.example' ] ],
+			'foreignObject and image'    => [ '<svg><foreignObject><iframe src="https://evil.example"></iframe></foreignObject><image href="https://evil.example/a.png"/></svg>', [ 'foreignobject', '<iframe', '<image', 'evil.example' ] ],
+			'animation and link'         => [ '<svg><animate attributeName="href" values="javascript:alert(1)"/><set attributeName="onclick" to="alert(1)"/></svg>', [ '<animate', '<set', 'javascript' ] ],
+			'style element'              => [ '<svg><style>@import url(https://evil.example/a.css)</style></svg>', [ '<style', '<svg style' ] ],
+			'reference in paint'         => [ '<svg fill="url(https://evil.example/a.svg#x)"><path d="M0 0" stroke="url( https://evil.example/b.svg#x )" style="fill:url(https://evil.example/c.svg)"/></svg>', [ 'evil.example' ] ],
+			'encoded reference in paint' => [ '<svg><path d="M0 0" fill="u&#114;l(https://evil.example/a.svg)" stroke="\\75rl(//evil.example)"/></svg>', [ 'evil.example' ] ],
+			'reference beside a color'   => [ '<mark style="background-color:rgba(0, 0, 0, 0) url(https://evil.example);color:expression(alert(1))">x</mark>', [ 'evil.example', 'expression' ] ],
+		];
 	}
 
 	/**

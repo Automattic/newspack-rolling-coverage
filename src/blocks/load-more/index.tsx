@@ -29,7 +29,8 @@ registerBlockType(
 			buttonBlockMigration(
 				metadata.name,
 				{},
-				__( 'Load More', 'newspack-rolling-coverage' )
+				__( 'Load More', 'newspack-rolling-coverage' ),
+				true
 			),
 		],
 	}

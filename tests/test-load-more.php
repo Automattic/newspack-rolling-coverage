@@ -148,6 +148,22 @@ class Test_Load_More extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * A feed whose layout hid only the button inside the block showed a plain
+	 * one in its place, so readers always had one. The single block the
+	 * editor makes of it, which isn't hidden, gives them one too.
+	 */
+	public function test_hidden_inner_button_leaves_readers_a_button() {
+		$hidden = str_replace( '{"tagName":"button"}', '{"tagName":"button","metadata":{"blockVisibility":false}}', self::load_more_markup() );
+
+		foreach ( [ $hidden, '<!-- wp:newspack-rolling-coverage/load-more {"text":"Load more"} /-->' ] as $markup ) {
+			$html = self::render_layout( [ 'olderEntries' => 'button' ], self::feed_markup( '<!-- wp:post-title /-->', $markup ) );
+
+			$this->assertCount( 1, self::load_more_tags( $html ) );
+			$this->assertStringContainsString( '>Load more</button>', $html );
+		}
+	}
+
+	/**
 	 * Outside a Rolling Coverage block, no coverage reaches the block, so it
 	 * renders nothing.
 	 */

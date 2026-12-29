@@ -32,7 +32,7 @@ import { getCSSRules } from '@wordpress/style-engine';
 /**
  * Internal dependencies
  */
-import { marginStyles, withoutMargin, type StyleAttribute } from './margin';
+import { marginStyles, ownStyles, type StyleAttribute } from './button-styles';
 
 type Layout = {
 	type?: string;
@@ -270,7 +270,7 @@ export default function ButtonBlockEdit( {
 	const width = useWidthProps( attributes );
 	const button = useStyleProps( {
 		...attributes,
-		style: withoutMargin( style ),
+		style: ownStyles( style ),
 	} );
 	const { writingMode, ...buttonStyle } = button.style;
 	const blockStyle = useBlockStyleProps( attributes.className );

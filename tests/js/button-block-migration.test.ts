@@ -140,12 +140,60 @@ test( 'names, notes and hidden screen sizes move to the block', () => {
 	} );
 } );
 
-test( 'a button hidden everywhere stays hidden', () => {
+test( 'a button hidden everywhere stays hidden, except where the feed showed its own', () => {
+	const hidden = { metadata: { blockVisibility: false } };
+
+	for ( const slug of [ 'coverage-follow', 'check-updates' ] ) {
+		expect( attributesOf( saved( slug, {}, hidden ) ).metadata ).toEqual(
+			hidden.metadata
+		);
+	}
+
+	expect(
+		attributesOf( saved( 'load-more', {}, hidden ) ).metadata
+	).toBeUndefined();
+	expect(
+		attributesOf( saved( 'load-more', {}, {}, hidden ) ).metadata
+	).toEqual( hidden.metadata );
+} );
+
+test( 'a button with pattern overrides keeps the name pages store their text under', () => {
+	const bindings = { __default: { source: 'core/pattern-overrides' } };
+
 	expect(
 		attributesOf(
-			saved( 'load-more', {}, { metadata: { blockVisibility: false } } )
+			saved(
+				'load-more',
+				{ metadata: { name: 'Load More' } },
+				{ metadata: { name: 'Load More', bindings } },
+				{ metadata: { name: 'Mine' } }
+			)
 		).metadata
-	).toEqual( { blockVisibility: false } );
+	).toEqual( { name: 'Load More', bindings } );
+} );
+
+test( "the block keeps its place in a layout, and its container's own CSS", () => {
+	const layout = { columnSpan: 2 };
+
+	expect(
+		attributesOf(
+			saved(
+				'check-updates',
+				{ style: { css: 'gap: 1px;' } },
+				{ style: { css: 'color: red;' } },
+				{
+					style: {
+						layout,
+						css: 'margin: 2px;',
+						'@mobile': { layout },
+					},
+				}
+			)
+		)
+	).toMatchObject( {
+		style: { layout, css: 'color: red;', '@mobile': { layout } },
+		buttonsAttributes: { style: { css: 'margin: 2px;\ngap: 1px;' } },
+	} );
 } );
 
 test( 'a setting the block does not have is kept for the button', () => {
