@@ -203,6 +203,11 @@ $part: ".newspack-rolling-coverage-marquee";
 		}
 
 		&[data-focused] #{$part}__viewport {
+			mask-image: none;
+		}
+
+		&[data-focused][data-paused]:has(.is-focus-only) #{$part}__viewport {
+			mask-clip: no-clip;
 			mask-image: linear-gradient(var(--newspack-rolling-coverage-marquee-end, to right), #000 calc(100% - var(--newspack-rolling-coverage-marquee-covered, 0px)), transparent 0);
 		}
 
