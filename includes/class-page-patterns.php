@@ -539,6 +539,12 @@ class Page_Patterns {
 				'keywords'      => [ 'liveblog', 'breaking', 'article', 'flash', 'latest' ],
 				'viewportWidth' => 1200,
 			],
+			'marquee-bar'            => [
+				'title'         => __( 'Marquee bar', 'newspack-rolling-coverage' ),
+				'description'   => __( 'A full-width bar in the accent color with the Live badge and the latest entries rolling past, which goes away when the liveblog ends.', 'newspack-rolling-coverage' ),
+				'keywords'      => [ 'liveblog', 'breaking', 'marquee', 'ticker', 'header', 'latest' ],
+				'viewportWidth' => 1200,
+			],
 			'follow-page'            => [
 				'title'         => __( 'Follow page', 'newspack-rolling-coverage' ),
 				'description'   => __( 'Asks readers to follow a liveblog, explains how alerts work, and shows its latest updates.', 'newspack-rolling-coverage' ),

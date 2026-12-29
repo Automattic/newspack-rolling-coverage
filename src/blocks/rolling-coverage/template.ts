@@ -430,6 +430,12 @@ const UPDATE_TIMER_BLOCK_NAME = 'newspack-rolling-coverage/update-timer';
  */
 const SCOREBOARD_BLOCK_NAME = 'newspack-rolling-coverage/scoreboard';
 
+/**
+ * The Coverage Marquee block, which rolls the coverage's latest entries past
+ * once.
+ */
+const MARQUEE_BLOCK_NAME = 'newspack-rolling-coverage/coverage-marquee';
+
 const ACCENT =
 	'var(--wp--preset--color--accent, var(--newspack-theme-color-primary))';
 const READABLE_ACCENT =
@@ -3707,8 +3713,8 @@ function summaryCard(
 /**
  * Whether a block belongs to the coverage rather than to each entry, so it
  * renders once: the Follow Coverage block, the Coverage Status block, the
- * Update Timer block, the Scoreboard block, a heading bound to the
- * coverage's name, the all-updates paragraph, the summary card, or a block
+ * Update Timer block, the Scoreboard block, the Coverage Marquee block, a
+ * heading bound to the coverage's name, the all-updates paragraph, the summary card, or a block
  * holding one at any depth, mirroring Entry_Bindings::is_coverage_item(). The
  * Pinned group, the pinned card, the entry group and the Full Story Entry
  * group always belong to each entry, whatever they hold.
@@ -3746,6 +3752,7 @@ function isCoverageItem( block: {
 		block.name === STATUS_BLOCK_NAME ||
 		typed.name === UPDATE_TIMER_BLOCK_NAME ||
 		typed.name === SCOREBOARD_BLOCK_NAME ||
+		typed.name === MARQUEE_BLOCK_NAME ||
 		isCoverageNameHeading( typed ) ||
 		isAllUpdatesParagraph( typed ) ||
 		( Array.isArray( block.innerBlocks ) &&
@@ -5561,6 +5568,7 @@ export {
 	STATUS_BLOCK_NAME,
 	UPDATE_TIMER_BLOCK_NAME,
 	SCOREBOARD_BLOCK_NAME,
+	MARQUEE_BLOCK_NAME,
 	holdsBlockType,
 	blockIdsOfType,
 	withoutCheckUpdatesButtons,

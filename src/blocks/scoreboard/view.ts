@@ -2,7 +2,7 @@
  * Internal dependencies
  */
 import { POLL_EVENT, type PollEventDetail } from '../shared/poll-event';
-import { readCheck } from '../shared/check-event';
+import { isFeedPolling } from '../shared/feed-polling';
 import { isScore, type Score } from '../shared/score';
 import { pollWait } from '../rolling-coverage/poll-backoff';
 import { applyScore } from './apply-score';
@@ -10,7 +10,6 @@ import './style.scss';
 
 const SCOREBOARD_SELECTOR =
 	'.wp-block-newspack-rolling-coverage-scoreboard[data-coverage-id]';
-const FEED_SELECTOR = '.wp-block-newspack-rolling-coverage-rolling-coverage';
 
 interface ScoreReply {
 	score: Score | null;
@@ -48,24 +47,6 @@ function show( coverageId: number, score: Score | null, status: string ) {
 		block.dataset.status = status;
 		applyScore( block, score, index === 0 );
 	} );
-}
-
-/**
- * Whether a Rolling Coverage feed of the coverage on the page is checking
- * for new entries on a timer. Its polls carry the score, so the page needs
- * no request of its own meanwhile.
- *
- * @param {number} coverageId Coverage ID.
- * @return {boolean} Whether one is.
- */
-function isFeedPolling( coverageId: number ): boolean {
-	return Array.from(
-		document.querySelectorAll< HTMLElement >( FEED_SELECTOR )
-	).some(
-		( feed ) =>
-			Number( feed.dataset.coverageId ) === coverageId &&
-			readCheck( feed ).state !== 'idle'
-	);
 }
 
 /**

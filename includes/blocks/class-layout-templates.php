@@ -103,6 +103,21 @@ class Layout_Templates {
 	}
 
 	/**
+	 * The text a link to the coverage page starts with, in the site's own
+	 * plural for entries when it sets one.
+	 *
+	 * @return string
+	 */
+	public static function all_updates_text(): string {
+		$plural = Entry_Name::word( 2 );
+
+		return '' === $plural
+			? __( 'See all entries', 'newspack-rolling-coverage' )
+			/* translators: %s: the site's name for several liveblog entries, as it reads mid-sentence, e.g. "updates". */
+			: sprintf( __( 'See all %s', 'newspack-rolling-coverage' ), $plural );
+	}
+
+	/**
 	 * What the tokens stand for on this site, translations included.
 	 *
 	 * @return array{time_format: string, date_format: string, muted_color: ?string, font_sizes: string[], all_updates: string, strings: array<string, string>}
@@ -121,17 +136,13 @@ class Layout_Templates {
 		$font_sizes  = wp_get_global_settings( [ 'typography', 'fontSizes' ] );
 		$time_format = (string) get_option( 'time_format' );
 		$date_format = (string) get_option( 'date_format' );
-		$plural      = Entry_Name::word( 2 );
 
 		return [
 			'time_format' => '' !== $time_format ? $time_format : 'g:i a',
 			'date_format' => '' !== $date_format ? $date_format : 'F j, Y',
 			'muted_color' => $muted[0] ?? null,
 			'font_sizes'  => array_column( $font_sizes['theme'] ?? [], 'slug' ),
-			'all_updates' => '' === $plural
-				? __( 'See all entries', 'newspack-rolling-coverage' )
-				/* translators: %s: the site's name for several liveblog entries, as it reads mid-sentence, e.g. "updates". */
-				: sprintf( __( 'See all %s', 'newspack-rolling-coverage' ), $plural ),
+			'all_updates' => self::all_updates_text(),
 			'strings'     => self::strings(),
 		];
 	}

@@ -762,7 +762,7 @@ class Rolling_Coverage_Block {
 	 * @param mixed $gap The axis's value.
 	 * @return string
 	 */
-	private static function gap_css_value( $gap ): string {
+	public static function gap_css_value( $gap ): string {
 		$gap = is_string( $gap ) ? trim( explode( ';', $gap )[0] ) : '';
 
 		if ( '' === $gap ) {
@@ -1698,8 +1698,8 @@ class Rolling_Coverage_Block {
 		$previous_post_id   = self::$host_post_id;
 		self::$host_post_id = (int) get_the_ID();
 
-		// Preload so polled entries' blocks are styled and work even if none appeared on initial render. Those include the photos Slack messages add, and Follow, Status, Update Timer and Scoreboard blocks placed in an entry or in a feed nested in one.
-		foreach ( [ 'core/buttons', 'core/button', 'core/separator', 'core/icon', 'core/image', 'core/gallery', Coverage_Status_Block::BLOCK_NAME, Update_Timer_Block::BLOCK_NAME, Scoreboard_Block::BLOCK_NAME, Coverage_Follow_Block::BLOCK_NAME ] as $entry_block_name ) {
+		// Preload so polled entries' blocks are styled and work even if none appeared on initial render. Those include the photos Slack messages add, and Follow, Status, Marquee, Update Timer and Scoreboard blocks placed in an entry or in a feed nested in one.
+		foreach ( [ 'core/buttons', 'core/button', 'core/separator', 'core/icon', 'core/image', 'core/gallery', Coverage_Status_Block::BLOCK_NAME, Update_Timer_Block::BLOCK_NAME, Scoreboard_Block::BLOCK_NAME, Coverage_Follow_Block::BLOCK_NAME, Coverage_Marquee_Block::BLOCK_NAME ] as $entry_block_name ) {
 			$entry_block_type = WP_Block_Type_Registry::get_instance()->get_registered( $entry_block_name );
 
 			foreach ( $entry_block_type ? $entry_block_type->style_handles : [] as $style_handle ) {
@@ -2194,6 +2194,27 @@ class Rolling_Coverage_Block {
 			'ignore_sticky_posts'         => true,
 			Poll_Cursor::MARKER_QUERY_VAR => Poll_Cursor::get_marker( $coverage_id ),
 		];
+	}
+
+	/**
+	 * A coverage's latest published entries, newest first, pinned ones in
+	 * their place by date, as a capped feed lists them.
+	 *
+	 * @param int $coverage_id Coverage term ID.
+	 * @param int $count       How many entries to return.
+	 * @return WP_Post[]
+	 */
+	public static function latest_entries( int $coverage_id, int $count ): array {
+		return ( new WP_Query(
+			array_merge(
+				self::coverage_entries_args( $coverage_id ),
+				[
+					'orderby'                     => self::FEED_ORDER,
+					'posts_per_page'              => $count,
+					Post_Type::SKIP_PIN_ORDER_VAR => true,
+				]
+			)
+		) )->posts;
 	}
 
 	/**
@@ -5973,7 +5994,7 @@ class Rolling_Coverage_Block {
 	 *
 	 * @param WP_Post[] $entries Entries about to render.
 	 */
-	private static function prime_breakout_posts( array $entries ): void {
+	public static function prime_breakout_posts( array $entries ): void {
 		$ids = [];
 
 		foreach ( $entries as $entry ) {

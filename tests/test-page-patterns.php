@@ -23,6 +23,7 @@ class Test_Page_Patterns extends Rolling_Coverage_TestCase {
 		'match-side',
 		'match-centered',
 		'breaking-news',
+		'marquee-bar',
 		'follow-page',
 		'follow-band',
 		'every-live-story',
@@ -142,7 +143,8 @@ class Test_Page_Patterns extends Rolling_Coverage_TestCase {
 
 	/**
 	 * Every Rolling Coverage block in a pattern holds its layout and no
-	 * liveblog or shared layout. The list of liveblogs has no feed.
+	 * liveblog or shared layout. The list of liveblogs and the marquee bar
+	 * have no feed.
 	 *
 	 * @dataProvider slugs
 	 *
@@ -151,7 +153,7 @@ class Test_Page_Patterns extends Rolling_Coverage_TestCase {
 	public function test_feeds_hold_a_layout_and_no_coverage( string $slug ) {
 		$feeds = self::feeds( parse_blocks( self::pattern( $slug )['content'] ) );
 
-		if ( 'every-live-story' === $slug ) {
+		if ( in_array( $slug, [ 'every-live-story', 'marquee-bar' ], true ) ) {
 			$this->assertEmpty( $feeds );
 		} else {
 			$this->assertNotEmpty( $feeds );
@@ -250,6 +252,7 @@ class Test_Page_Patterns extends Rolling_Coverage_TestCase {
 			'newspack-rolling-coverage/coverage-follow',
 			'newspack-rolling-coverage/update-timer',
 			Scoreboard_Block::BLOCK_NAME,
+			'newspack-rolling-coverage/coverage-marquee',
 			Rolling_Coverage_Block::BLOCK_NAME,
 		];
 

@@ -1048,7 +1048,7 @@ class Entry_Bindings {
 	 * @param int $entry_id Entry post ID.
 	 * @return string The URL, or an empty string when the entry can't be linked.
 	 */
-	private static function entry_link_url( int $entry_id ): string {
+	public static function entry_link_url( int $entry_id ): string {
 		$entry = get_post( $entry_id );
 
 		if ( ! $entry || 'publish' !== $entry->post_status ) {
@@ -1670,9 +1670,9 @@ class Entry_Bindings {
 	 * Whether a parsed block belongs to the coverage rather than to each
 	 * entry, so it renders once: the Follow Coverage block, the Check for
 	 * Updates block, the Load More block, the Coverage Status block, the
-	 * Update Timer block, the Scoreboard block, a heading bound to the
-	 * coverage's name, the all-updates paragraph, the summary card, or a block
-	 * holding one at any depth. The pinned card, the entry group and the Full
+	 * Update Timer block, the Scoreboard block, the Coverage Marquee block, a
+	 * heading bound to the coverage's name, the all-updates paragraph, the
+	 * summary card, or a block holding one at any depth. The pinned card, the entry group and the Full
 	 * Story Entry group always belong to each entry, whatever they hold.
 	 *
 	 * @param array $parsed_block Parsed block.
@@ -1694,6 +1694,7 @@ class Entry_Bindings {
 			Coverage_Status_Block::BLOCK_NAME === ( $parsed_block['blockName'] ?? '' ) ||
 			Update_Timer_Block::BLOCK_NAME === ( $parsed_block['blockName'] ?? '' ) ||
 			Scoreboard_Block::BLOCK_NAME === ( $parsed_block['blockName'] ?? '' ) ||
+			Coverage_Marquee_Block::BLOCK_NAME === ( $parsed_block['blockName'] ?? '' ) ||
 			self::is_coverage_name_heading( $parsed_block ) ||
 			self::is_all_updates_paragraph( $parsed_block )
 		) {

@@ -14,6 +14,7 @@ import {
 	LOAD_MORE_BLOCK_NAME,
 	UPDATE_TIMER_BLOCK_NAME,
 	SCOREBOARD_BLOCK_NAME,
+	MARQUEE_BLOCK_NAME,
 } from './layout';
 import {
 	STATUS_BLOCK_NAME,
@@ -26,8 +27,8 @@ import {
 
 /**
  * Limits the Feed group to the layout's block types, and keeps the Follow
- * Coverage, Check for Updates, Update Timer and Scoreboard blocks, which
- * render once at the coverage level, in the Feed or in a coverage-level
+ * Coverage, Check for Updates, Update Timer, Scoreboard and Coverage Marquee
+ * blocks, which render once at the coverage level, in the Feed or in a coverage-level
  * group inside it, such as a layout's footer, where
  * Rolling_Coverage_Block::layout_items() reads it. Inside an entry or the pinned card, the site would render it in
  * every entry or leave it out. The groups wrapping the Feed take no coverage
@@ -85,6 +86,7 @@ function canInsertIntoFeed(
 			LOAD_MORE_BLOCK_NAME,
 			UPDATE_TIMER_BLOCK_NAME,
 			SCOREBOARD_BLOCK_NAME,
+			MARQUEE_BLOCK_NAME,
 		].includes( blockType.name ) ||
 		! rootClientId
 	) {
