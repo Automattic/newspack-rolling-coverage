@@ -93,6 +93,7 @@
 		"classnames": "^2.5.1",
 		"newspack-colors": "~1.2.1",
 		"newspack-components": "~4.14.2",
-		"newspack-icons": "~1.5.1"
+		"newspack-icons": "~1.5.1",
+		"newspack-motion": "~1.0.0"
 	}
 }

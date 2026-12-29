@@ -4,6 +4,11 @@
 import { __ } from '@wordpress/i18n';
 
 /**
+ * External dependencies
+ */
+import { DURATION_EXIT, EASE_OUT, prefersReducedMotion } from 'newspack-motion';
+
+/**
  * Internal dependencies
  */
 import './style.scss';
@@ -50,13 +55,10 @@ import {
 	newEntriesTarget,
 } from './new-entries-scroll';
 import {
-	EASE_OUT,
-	EXIT_MS,
 	FADE_CLEANUP_MS,
 	HOLD_MS,
 	isAnimating,
 	LEAVE_MS,
-	prefersReducedMotion,
 } from '../shared/motion';
 import type { PollEventDetail } from '../shared/poll-event';
 import type {
@@ -1582,7 +1584,7 @@ function initBlock( root: HTMLElement, newSince?: NewSince ): void {
 		newEntriesHideTimeoutId = setTimeout( () => {
 			cancelNewEntriesHide();
 			control.hidden = true;
-		}, EXIT_MS );
+		}, DURATION_EXIT );
 	}
 
 	/**
@@ -2632,9 +2634,7 @@ function initBlock( root: HTMLElement, newSince?: NewSince ): void {
 			return;
 		}
 
-		const reducesMotion = window.matchMedia(
-			'(prefers-reduced-motion: reduce)'
-		).matches;
+		const reducesMotion = prefersReducedMotion();
 		// Once cleanup() has run, a failure would leave a block that does
 		// nothing, so the live feed's own page takes over.
 		const show = ( behavior: ScrollBehavior ) => {
