@@ -38,6 +38,9 @@ class Coverage_Marquee_Block {
 	 */
 	const BAR_CLASS = 'newspack-rolling-coverage-marquee-bar';
 
+	// Error code of the route's reply for a coverage that is gone.
+	const NOT_FOUND = 'rolling_coverage_coverage_not_found';
+
 	// Class names of the marquee's parts start with this.
 	const PREFIX = 'newspack-rolling-coverage-marquee';
 
@@ -202,8 +205,9 @@ class Coverage_Marquee_Block {
 
 		// Read before the entries: a change landing in between then reaches
 		// the page with the next check rather than passing for seen.
-		$marker = Poll_Cursor::get_marker( $coverage_id );
-		$items  = self::render_items( $coverage_id, $settings );
+		$rendered = self::now();
+		$marker   = Poll_Cursor::get_marker( $coverage_id );
+		$items    = self::render_items( $coverage_id, $settings );
 
 		if ( '' === $items ) {
 			return '';
@@ -223,6 +227,7 @@ class Coverage_Marquee_Block {
 			'data-direction'   => $settings['direction'],
 			'data-marker'      => $marker,
 			'data-version'     => self::version( $items ),
+			'data-rendered'    => $rendered,
 		];
 
 		// Feed readers and Lite Site pages run no script, so there is nothing to pause.
@@ -246,16 +251,24 @@ class Coverage_Marquee_Block {
 	 * as a poll reply is.
 	 *
 	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response|WP_Error
+	 * @return WP_REST_Response
 	 */
-	public static function get_items( WP_REST_Request $request ) {
+	public static function get_items( WP_REST_Request $request ): WP_REST_Response {
 		$coverage_id = (int) $request['term_id'];
+		$rendered    = self::now();
 
 		if ( ! Page_Coverages::is_followable( $coverage_id ) ) {
-			return new WP_Error(
-				'rolling_coverage_coverage_not_found',
-				__( 'Liveblog not found.', 'newspack-rolling-coverage' ),
-				[ 'status' => 404 ]
+			return self::cached(
+				rest_convert_error_to_response(
+					new WP_Error(
+						self::NOT_FOUND,
+						__( 'Liveblog not found.', 'newspack-rolling-coverage' ),
+						[
+							'status'   => 404,
+							'rendered' => $rendered,
+						]
+					)
+				)
 			);
 		}
 
@@ -268,21 +281,47 @@ class Coverage_Marquee_Block {
 			]
 		);
 
-		$marker            = Poll_Cursor::get_marker( $coverage_id );
-		$html              = self::render_items( $coverage_id, $settings );
-		$min_poll_interval = Rolling_Coverage_Block::get_min_poll_interval();
-		$response          = new WP_REST_Response(
-			[
-				'html'            => $html,
-				'version'         => self::version( $html ),
-				'marker'          => $marker,
-				'status'          => Rolling_Coverage_Block::coverage_status( $coverage_id ),
-				'minPollInterval' => $min_poll_interval,
-			]
+		$marker = Poll_Cursor::get_marker( $coverage_id );
+		$html   = self::render_items( $coverage_id, $settings );
+
+		return self::cached(
+			new WP_REST_Response(
+				[
+					'html'            => $html,
+					'version'         => self::version( $html ),
+					'rendered'        => $rendered,
+					'marker'          => $marker,
+					'status'          => Rolling_Coverage_Block::coverage_status( $coverage_id ),
+					'minPollInterval' => Rolling_Coverage_Block::get_min_poll_interval(),
+				]
+			)
 		);
-		$response->header( 'Cache-Control', 'public, max-age=' . Rolling_Coverage_Block::poll_max_age( $min_poll_interval ) );
+	}
+
+	/**
+	 * A reply of the route, for caches to keep as long as a poll reply. One
+	 * that says the liveblog is gone too, so a restored one isn't kept out
+	 * for as long as caches keep other missing pages.
+	 *
+	 * @param WP_REST_Response $response Reply.
+	 * @return WP_REST_Response
+	 */
+	private static function cached( WP_REST_Response $response ): WP_REST_Response {
+		$response->header( 'Cache-Control', 'public, max-age=' . Rolling_Coverage_Block::poll_max_age( Rolling_Coverage_Block::get_min_poll_interval() ) );
 
 		return $response;
+	}
+
+	/**
+	 * The moment something renders, which the page and the route's replies
+	 * carry. Caches can hand a page a reply older than the page itself, and
+	 * this is what orders the two, whatever changed: entries, one deleted,
+	 * or the liveblog's status, which leaves no date of its own.
+	 *
+	 * @return int Milliseconds since the epoch.
+	 */
+	private static function now(): int {
+		return (int) ( microtime( true ) * 1000 );
 	}
 
 	/**
@@ -402,9 +441,12 @@ class Coverage_Marquee_Block {
 	 * @return string
 	 */
 	private static function render_items( int $coverage_id, array $settings ): string {
-		$items = [];
+		$items   = [];
+		$entries = Rolling_Coverage_Block::latest_entries( $coverage_id, $settings['latest'] + self::SPARE_ENTRIES );
 
-		foreach ( Rolling_Coverage_Block::latest_entries( $coverage_id, $settings['latest'] + self::SPARE_ENTRIES ) as $entry ) {
+		Rolling_Coverage_Block::prime_breakout_posts( $entries );
+
+		foreach ( $entries as $entry ) {
 			$item = self::render_item( $entry, $settings );
 
 			if ( '' !== $item ) {

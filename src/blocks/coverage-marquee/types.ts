@@ -29,6 +29,7 @@ export type CoverageMarqueeAttributes = {
 export interface MarqueeReply {
 	html: string;
 	version: string;
+	rendered: number;
 	marker: string;
 	status: string;
 	minPollInterval: number;

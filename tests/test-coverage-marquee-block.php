@@ -326,7 +326,8 @@ class Test_Coverage_Marquee_Block extends Rolling_Coverage_TestCase {
 		unset( $_COOKIE[ 'wp-postpass_' . COOKIEHASH ] ); // phpcs:ignore WordPressVIPMinimum.Variables.RestrictedVariables.cache_constraints___COOKIE
 
 		$this->assertSame( [ 'Protected: Members briefing' ], self::items( $signed_out ) );
-		$this->assertSame( $signed_out, $signed_in );
+		$timeless = static fn( $html ) => preg_replace( '/ data-rendered="\d+"/', '', $html );
+		$this->assertSame( $timeless( $signed_out ), $timeless( $signed_in ) );
 	}
 
 	/**
@@ -555,7 +556,11 @@ class Test_Coverage_Marquee_Block extends Rolling_Coverage_TestCase {
 		$this->assertSame( 400, self::dispatch( 'GET', $path, [ 'words' => 400 ] )->get_status() );
 
 		update_term_meta( $coverage_id, Taxonomy::STATUS_META_KEY, 'trash' );
-		$this->assertSame( 404, self::dispatch( 'GET', $path )->get_status() );
+		$gone = self::dispatch( 'GET', $path );
+		$this->assertSame( 404, $gone->get_status() );
+		$this->assertSame( 'rolling_coverage_coverage_not_found', $gone->get_data()['code'] );
+		$this->assertIsInt( $gone->get_data()['data']['rendered'] );
+		$this->assertSame( 'public, max-age=5', $gone->get_headers()['Cache-Control'] );
 	}
 
 	/**
@@ -603,6 +608,96 @@ class Test_Coverage_Marquee_Block extends Rolling_Coverage_TestCase {
 
 		$without = preg_replace( '#<!-- wp:newspack-rolling-coverage/coverage-marquee .*?/-->#', '<!-- wp:paragraph --><p>Text</p><!-- /wp:paragraph -->', $pattern );
 		$this->assertStringContainsString( Coverage_Marquee_Block::BAR_CLASS, do_blocks( $without ) );
+	}
+
+	/**
+	 * In a feed's layout the marquee renders once, above the entries, with
+	 * the feed's liveblog whatever its own setting, and the blocks after it
+	 * stay above the entries too.
+	 *
+	 * @dataProvider own_coverages
+	 *
+	 * @param bool $has_own Whether the marquee has a liveblog of its own.
+	 */
+	public function test_renders_once_in_a_feeds_layout( bool $has_own ) {
+		$this->register_feed_block();
+		$this->register_status_block();
+		$coverage_id = self::coverage_with( [ 'First', 'Second' ] );
+		$own         = $has_own ? '{"coverageId":' . self::coverage_with( [ 'Elsewhere' ] ) . '} ' : '';
+		$this->go_to( home_url( '/' ) );
+
+		$html = do_blocks(
+			'<!-- wp:newspack-rolling-coverage/rolling-coverage {"coverageId":' . $coverage_id . '} -->'
+			. '<!-- wp:group {"className":"newspack-rolling-coverage-feed","layout":{"type":"flex"}} --><div class="wp-block-group newspack-rolling-coverage-feed">'
+			. '<!-- wp:newspack-rolling-coverage/coverage-marquee ' . $own . '/-->'
+			. '<!-- wp:newspack-rolling-coverage/coverage-status /-->'
+			. '<!-- wp:group {"className":"newspack-rolling-coverage-regular-entry"} --><div class="wp-block-group newspack-rolling-coverage-regular-entry"><!-- wp:post-title /--></div><!-- /wp:group -->'
+			. '</div><!-- /wp:group -->'
+			. '<!-- /wp:newspack-rolling-coverage/rolling-coverage -->'
+		);
+
+		$this->assertSame( 1, substr_count( $html, '__viewport' ) );
+		$this->assertSame( [ 'First', 'Second' ], self::items( $html ) );
+		$this->assertSame( 1, substr_count( $html, 'class="newspack-ui__badge' ) );
+		$this->assertLessThan( strpos( $html, 'class="newspack-ui__badge' ), strpos( $html, '__viewport' ) );
+		$this->assertLessThan( strpos( $html, '<article' ), strpos( $html, 'class="newspack-ui__badge' ) );
+	}
+
+	/**
+	 * A marquee with and without a liveblog of its own.
+	 *
+	 * @return array[]
+	 */
+	public function own_coverages(): array {
+		return [
+			'automatic' => [ false ],
+			'custom'    => [ true ],
+		];
+	}
+
+	/**
+	 * The page and the route say when they rendered, so a page can tell a
+	 * reply a cache kept from before it, whatever changed since.
+	 */
+	public function test_replies_are_ordered() {
+		$coverage_id = self::coverage_with( [ 'Update' ] );
+		$path        = "/coverages/{$coverage_id}/marquee";
+		$before      = self::dispatch( 'GET', $path )->get_data()['rendered'];
+		usleep( 2000 );
+		$processor = new WP_HTML_Tag_Processor( self::render( $coverage_id ) );
+		$processor->next_tag( 'div' );
+		$page = (int) $processor->get_attribute( 'data-rendered' );
+		usleep( 2000 );
+		update_term_meta( $coverage_id, Taxonomy::STATUS_META_KEY, Taxonomy::STATUS_ARCHIVED );
+		$ended = self::dispatch( 'GET', $path )->get_data();
+
+		$this->assertGreaterThan( $before, $page );
+		$this->assertGreaterThan( $page, $ended['rendered'] );
+		$this->assertSame( 'archived', $ended['status'] );
+	}
+
+	/**
+	 * The breakout posts of the listed entries load in one go.
+	 */
+	public function test_breakout_posts_are_primed() {
+		$coverage_id = self::create_coverage();
+		$count       = function ( int $entries ) use ( $coverage_id ): int {
+			for ( $i = 0; $i < $entries; $i++ ) {
+				$entry_id    = self::entry( $coverage_id, [ 'post_title' => 'Entry' ] );
+				$breakout_id = self::factory()->post->create( [ 'post_title' => 'Story' ] );
+				update_post_meta( $breakout_id, Breakout::BREAKOUT_SOURCE_ENTRY_META, $entry_id );
+				update_post_meta( $entry_id, Breakout::ENTRY_BREAKOUT_POST_ID_META, $breakout_id );
+			}
+
+			self::render( $coverage_id );
+			wp_cache_flush();
+			$queries = get_num_queries();
+			self::render( $coverage_id );
+
+			return get_num_queries() - $queries;
+		};
+
+		$this->assertSame( $count( 1 ), $count( 4 ) );
 	}
 
 	/**

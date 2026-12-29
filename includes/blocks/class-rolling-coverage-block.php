@@ -5994,7 +5994,7 @@ class Rolling_Coverage_Block {
 	 *
 	 * @param WP_Post[] $entries Entries about to render.
 	 */
-	private static function prime_breakout_posts( array $entries ): void {
+	public static function prime_breakout_posts( array $entries ): void {
 		$ids = [];
 
 		foreach ( $entries as $entry ) {

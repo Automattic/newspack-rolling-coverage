@@ -62,7 +62,30 @@ export function isMarqueeReply( reply: unknown ): reply is MarqueeReply {
 		fields !== null &&
 		typeof fields.html === 'string' &&
 		typeof fields.version === 'string' &&
+		typeof fields.rendered === 'number' &&
 		typeof fields.marker === 'string' &&
 		typeof fields.status === 'string'
 	);
+}
+
+/**
+ * When the route said the coverage is gone, or null for any other failure.
+ * A missing route, as while the plugin updates, and a page some other server
+ * answers with are failures too, so the status alone doesn't tell.
+ *
+ * @param {number}  status The reply's HTTP status.
+ * @param {unknown} body   The reply's body, if it's JSON.
+ * @return {number|null} The moment the reply was made, in epoch milliseconds.
+ */
+export function goneAt( status: number, body: unknown ): number | null {
+	const error = body as {
+		code?: unknown;
+		data?: { rendered?: unknown };
+	} | null;
+
+	return status === 404 &&
+		error?.code === 'rolling_coverage_coverage_not_found' &&
+		typeof error.data?.rendered === 'number'
+		? error.data.rendered
+		: null;
 }
