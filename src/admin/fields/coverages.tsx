@@ -257,13 +257,7 @@ const defaultCoverageView: ViewState = {
 	sort: { field: 'name', direction: 'asc' },
 	search: '',
 	filters: [ { field: 'status', operator: 'isNot', value: 'trash' } ],
-	fields: [
-		'status',
-		'main_page',
-		'slack_channel',
-		'created_at',
-		'last_modified',
-	],
+	fields: [ 'status', 'main_page', 'slack_channel', 'last_modified' ],
 	titleField: 'name',
 	descriptionField: 'entry_count',
 };
