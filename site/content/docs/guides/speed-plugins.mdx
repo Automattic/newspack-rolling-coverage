@@ -1,0 +1,27 @@
+---
+title: Speed plugins
+description: What to do when a liveblog banner shows its full text, then snaps to one line.
+---
+
+Some speed plugins load styles late to make pages appear sooner. Until a liveblog's styles arrive, a one-line banner can show the full text of an entry, taking up several lines. Then it snaps to one line, often when the reader first scrolls, taps, or moves the mouse.
+
+## Perfmatters
+
+Rolling Coverage tells Perfmatters to leave its styles out of **Remove Unused CSS**. There is nothing to set.
+
+Pages saved before you updated Rolling Coverage can still load the styles late. After updating:
+
+1. Clear the used CSS in Perfmatters.
+2. Clear the page cache, including any cache your host or CDN keeps.
+
+Then open the page in a private window and check the banner.
+
+## Other optimization plugins
+
+Rolling Coverage can't set this up for you in other plugins. Look for settings that delay or load stylesheets asynchronously, or that remove unused CSS. Add this to their list of exclusions:
+
+```text
+newspack-rolling-coverage
+```
+
+Then clear that plugin's cache and the page cache.

@@ -69,6 +69,7 @@ class Initializer {
 		Update_Timer_Block::init();
 		Scoreboard_Block::init();
 		Push_Notifications::init();
+		Perfmatters::init();
 
 		// Admin interface (only load in admin context).
 		if ( is_admin() ) {

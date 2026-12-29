@@ -145,6 +145,7 @@ includes/
   class-schema.php               LiveBlogPosting JSON-LD
   class-updated-date.php         Newspack's "Updated" date on posts whose coverage hasn't ended
   class-push-notifications.php   OneSignal integration
+  class-perfmatters.php          Keeps the plugin's stylesheets out of Perfmatters' "Remove Unused CSS"
   class-ads.php                  Newspack Ads placement
   class-admin.php                Admin menu, assets, localized config, block-editor bootstrap
   class-slack.php                Slack integration orchestrator
@@ -320,6 +321,7 @@ The `entries-view` endpoint lists the Summary first and flags it `is_summary`, a
 | `newspack_updated_date_override` | `(bool\|null $override, WP_Post $post)` | Consumed to show the updated date in a live post's byline. |
 | `scaip_whether_insert` | `(bool $whether_insert, string $content, mixed $queried_object)` | Consumed to keep Super Cool Ad Inserter's ads out of entries. |
 | `newspack_blocks_display_updated_date` | `(bool $display, WP_Post $post)` | Consumed to show a live post's updated date on its Homepage Posts card. |
+| `perfmatters_rucss_excluded_stylesheets` | `(array $stylesheets)` | Consumed from Perfmatters. Keeps the plugin's stylesheets out of "Remove Unused CSS", so they aren't held back until the reader's first interaction. |
 | `get_coauthors` | `(array $coauthors, int $post_id)` | Consumed from Co-Authors Plus. Drops the Slack bot from an entry's co-authors while an entry renders or its editor author data is built, when someone else is credited. |
 | `newspack_bylines_post_types` | `(array $post_types)` | Consumed from newspack-plugin. Adds entries to the post types that get custom bylines. |
 | `newspack_ads_gam_bounds_selectors` | `(array $selectors, $ad_unit, $sizes)` | GAM bounds selectors for in-feed ad slots. |
