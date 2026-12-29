@@ -3,11 +3,11 @@ import {
 	NEW_STATE_ATTR,
 	NewEntryMarks,
 } from '../../src/blocks/rolling-coverage/new-entry-marks';
+import { EASE_IN_OUT } from 'newspack-motion';
 import {
 	CLEAR_MS,
 	COLLAPSE_DELAY_MS,
 	COLLAPSE_MS,
-	EASE_IN_OUT,
 	HOLD_MS,
 } from '../../src/blocks/shared/motion';
 
@@ -140,7 +140,7 @@ beforeEach( () => {
 
 	reducedMotion = false;
 	window.matchMedia = jest.fn( () => ( {
-		matches: ! reducedMotion,
+		matches: reducedMotion,
 	} ) ) as unknown as typeof window.matchMedia;
 
 	parentStyle = { display: 'block' };

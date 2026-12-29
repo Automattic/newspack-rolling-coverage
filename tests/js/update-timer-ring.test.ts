@@ -46,7 +46,7 @@ function ring() {
 
 function reduceMotion( reduce: boolean ) {
 	window.matchMedia = jest.fn( () => ( {
-		matches: ! reduce,
+		matches: reduce,
 	} ) ) as unknown as typeof window.matchMedia;
 }
 

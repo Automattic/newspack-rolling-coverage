@@ -5,20 +5,21 @@
  */
 
 /**
- * Internal dependencies
+ * External dependencies
  */
 import {
+	DURATION_MODAL,
+	DURATION_REVEAL,
 	EASE_IN_OUT,
 	EASE_OUT,
-	ENTER_MS,
-	LEAVE_MS,
-	OPEN_BASE_PX,
-	OPEN_FADE_DELAY_MS,
-	OPEN_MAX_MS,
-	OPEN_MS,
-	OPEN_PX_PER_MS,
 	prefersReducedMotion,
-} from '../shared/motion';
+	travelDuration,
+} from 'newspack-motion';
+
+/**
+ * Internal dependencies
+ */
+import { LEAVE_MS, OPEN_FADE_DELAY_MS } from '../shared/motion';
 
 type StackStyle = Pick<
 	CSSStyleDeclaration,
@@ -65,30 +66,15 @@ export function arrivalOf( element: Element ): Promise< void > | null {
 }
 
 /**
- * How long an open takes for the height it adds to the page: `OPEN_MS` up to
- * about one entry's share, then longer as the height grows, up to
- * `OPEN_MAX_MS`, so a batch of entries doesn't sweep the list down in the
- * time one entry takes.
- *
- * @param {number} height The height added, in pixels.
- * @return {number} The duration, in milliseconds.
- */
-export function openDuration( height: number ): number {
-	const extra = Math.max( 0, height - OPEN_BASE_PX ) / OPEN_PX_PER_MS;
-
-	return Math.round( Math.min( OPEN_MAX_MS, OPEN_MS + extra ) );
-}
-
-/**
  * How far into an open its entries start to fade in: as far through the open
- * as `OPEN_FADE_DELAY_MS` is through `OPEN_MS`, so a longer open keeps the
- * fade over the space opening.
+ * as `OPEN_FADE_DELAY_MS` is through `DURATION_MODAL`, so a longer open keeps
+ * the fade over the space opening.
  *
  * @param {number} duration The open's duration, in milliseconds.
  * @return {number} The delay, in milliseconds.
  */
 export function openFadeDelay( duration: number ): number {
-	return Math.round( ( OPEN_FADE_DELAY_MS * duration ) / OPEN_MS );
+	return Math.round( ( OPEN_FADE_DELAY_MS * duration ) / DURATION_MODAL );
 }
 
 /**
@@ -263,7 +249,7 @@ function runFade(
 	currentTime = 0
 ): void {
 	const fade = element.animate( [ { opacity: 0 }, { opacity: 1 } ], {
-		duration: ENTER_MS,
+		duration: DURATION_REVEAL,
 		delay: openFadeDelay( duration ),
 		easing: EASE_OUT,
 		fill: 'backwards',
@@ -282,7 +268,7 @@ function runFade(
  * element alone in a group inside the list, as the first entry of an empty
  * Pinned group, opens the group, which appeared with it. The entries given
  * to fade fade in as their space opens. They all open together, over a
- * duration set by the height they add between them (see openDuration()).
+ * duration set by the height they add between them (see travelDuration()).
  * Entries leaving to make room, as a capped feed drops its oldest, close
  * their space over the same duration (see closeSpace()), so the list's
  * height moves one way only, and are removed once closed.
@@ -331,7 +317,7 @@ export function openSpace(
 				space.marginStart + space.height + space.gap + space.marginEnd;
 		}
 	} );
-	const duration = openDuration( added );
+	const duration = travelDuration( added );
 
 	spaces.forEach( ( space, target ) => {
 		if ( space ) {
@@ -382,7 +368,7 @@ export function carryArrival( from: HTMLElement, to: HTMLElement ): boolean {
 		return false;
 	}
 
-	const duration = paces.get( from ) ?? OPEN_MS;
+	const duration = paces.get( from ) ?? DURATION_MODAL;
 	const groupArrival = open ? null : arrivals.get( from );
 
 	if ( groupArrival ) {
@@ -446,7 +432,7 @@ export function stopArrivalFade( element: HTMLElement ): number | null {
 export function closeSpace(
 	element: HTMLElement,
 	done: () => void,
-	duration = OPEN_MS
+	duration = DURATION_MODAL
 ): boolean {
 	if ( ! canMove( element ) ) {
 		return false;

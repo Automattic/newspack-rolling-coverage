@@ -1,7 +1,12 @@
 /**
+ * External dependencies
+ */
+import { prefersReducedMotion } from 'newspack-motion';
+
+/**
  * Internal dependencies
  */
-import { SPIN_MS, prefersReducedMotion } from '../shared/motion';
+import { SPIN_MS } from '../shared/motion';
 import type { CheckState } from '../shared/check-event';
 
 export interface RingMotion {

@@ -9,15 +9,18 @@
 import { __ } from '@wordpress/i18n';
 
 /**
+ * External dependencies
+ */
+import { EASE_IN_OUT, prefersReducedMotion } from 'newspack-motion';
+
+/**
  * Internal dependencies
  */
 import {
 	CLEAR_MS,
 	COLLAPSE_DELAY_MS,
 	COLLAPSE_MS,
-	EASE_IN_OUT,
 	HOLD_MS,
-	prefersReducedMotion,
 } from '../shared/motion';
 import { arrivalOf } from './entry-arrival';
 
