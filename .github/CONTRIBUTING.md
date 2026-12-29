@@ -156,7 +156,7 @@ includes/
     class-key-takeaways-feature.php  AI plugin per-feature model config
   class-page-patterns.php        The "Rolling Coverage - Pages" block pattern category and its nine page patterns
   patterns/                      One file per page pattern: the block markup `Page_Patterns` registers by `filePath`
-  blocks/                        Server render callbacks for the ten blocks, entry bindings, shared layouts and their server copies (`layouts/`), breakout cards, status labels, entry name, Jump to Latest and Full story label settings, Lite Site feed support
+  blocks/                        Server render callbacks for the ten blocks, the core button the three button blocks render (`Button_Block`), entry bindings, shared layouts and their server copies (`layouts/`), breakout cards, status labels, entry name, Jump to Latest and Full story label settings, Lite Site feed support
   slack/                         Slack config, API client, content processor, media importer, author resolver, ingestion service, verifier, webhook controller, monitor
   sources/
     class-entry-ingestion-service.php  Generic ingestion + dedup/mutex
