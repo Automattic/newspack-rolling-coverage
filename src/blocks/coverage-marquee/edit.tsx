@@ -1,7 +1,6 @@
 /**
  * WordPress dependencies
  */
-import apiFetch from '@wordpress/api-fetch';
 import {
 	InspectorControls,
 	RichText,
@@ -21,16 +20,9 @@ import {
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from '@wordpress/components';
-import { useDebounce } from '@wordpress/compose';
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
-import {
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-} from '@wordpress/element';
+import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { __, _x, isRTL, sprintf } from '@wordpress/i18n';
 import { Icon, pause } from '@wordpress/icons';
 
@@ -44,7 +36,7 @@ import { useBlockCoverage } from '../shared/block-coverage';
 import { blockGapCss } from '../rolling-coverage/spacing';
 import { marquee as marqueeIcon } from './icon';
 import { createMarquee, type Marquee } from './marquee';
-import { isMarqueeReply, marqueeUrl } from './request';
+import { useItems } from './use-items';
 import { sampleItems } from './samples';
 import type {
 	CoverageMarqueeAttributes,
@@ -57,7 +49,6 @@ import type {
 const COVERAGE_ID_CONTEXT = 'newspack-rolling-coverage/coverageId';
 const VIEW_CONTEXT = { context: 'view' };
 const PREFIX = 'newspack-rolling-coverage-marquee';
-const REQUEST_DELAY_MS = 300;
 
 // How long a selected marquee rolls to show a new speed or direction.
 const MOTION_PREVIEW_MS = 5000;
@@ -70,67 +61,10 @@ const config: CoverageMarqueeConfig = window.newspackCoverageMarqueeBlock ?? {
 	taxonomySlug: 'rolling_coverage',
 };
 
-/**
- * The entries of a coverage as the site renders them, asked again shortly
- * after a setting they depend on changes. The last ones stay meanwhile.
- *
- * @param {number}  coverageId               Coverage ID, or 0 for none.
- * @param {Object}  attributes               The block's settings.
- * @param {number}  attributes.latestCount   How many entries to show.
- * @param {string}  attributes.entryText     What to show of each entry.
- * @param {number}  attributes.excerptLength How many words an excerpt keeps.
- * @param {boolean} attributes.showTime      Whether each starts with its time.
- * @return {string|null} List items, or null until the first reply.
- */
-function useItems(
-	coverageId: number,
-	{
-		latestCount,
-		entryText,
-		excerptLength,
-		showTime,
-	}: CoverageMarqueeAttributes
-): string | null {
-	const [ items, setItems ] = useState< {
-		coverageId: number;
-		html: string;
-	} | null >( null );
-	const latestUrl = useRef( '' );
-	const url =
-		coverageId && config.restUrl
-			? marqueeUrl( config.restUrl, coverageId, {
-					latest: latestCount,
-					text: entryText,
-					words: excerptLength,
-					time: showTime ? 1 : 0,
-				} )
-			: '';
-
-	const load = useCallback( async ( from: string, id: number ) => {
-		try {
-			const reply: unknown = await apiFetch( { url: from } );
-
-			if ( latestUrl.current === from && isMarqueeReply( reply ) ) {
-				setItems( { coverageId: id, html: reply.html } );
-			}
-		} catch {
-			if ( latestUrl.current === from ) {
-				setItems( { coverageId: id, html: '' } );
-			}
-		}
-	}, [] );
-	const loadSoon = useDebounce( load, REQUEST_DELAY_MS );
-
-	useEffect( () => {
-		latestUrl.current = url;
-
-		if ( url ) {
-			loadSoon( url, coverageId );
-		}
-	}, [ url, coverageId, loadSoon ] );
-
-	return items?.coverageId === coverageId ? items.html : null;
-}
+const LOAD_FAILED = __(
+	'Couldn’t load the latest entries. Trying again…',
+	'newspack-rolling-coverage'
+);
 
 /**
  * Editor for the Coverage Marquee block: the strip as the site shows it, or
@@ -234,7 +168,11 @@ export default function Edit( {
 		! isPreviewMode &&
 		( ! isTemplate || customCoverageChosen );
 
-	const fetched = useItems( followed, attributes );
+	const { items: fetched, hasFailed } = useItems(
+		config.restUrl,
+		followed,
+		attributes
+	);
 	const items = useMemo(
 		() =>
 			followed
@@ -321,6 +259,8 @@ export default function Edit( {
 				'newspack-rolling-coverage'
 			)
 		);
+	} else if ( hasFailed ) {
+		notices.push( LOAD_FAILED );
 	} else if ( isEmpty ) {
 		notices.push(
 			__(
@@ -374,6 +314,10 @@ export default function Edit( {
 					/>
 				</Placeholder>
 			);
+		}
+
+		if ( items === null && hasFailed ) {
+			return <span>{ LOAD_FAILED }</span>;
 		}
 
 		if ( items === null ) {
