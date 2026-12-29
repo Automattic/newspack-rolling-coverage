@@ -69,7 +69,7 @@ import { getEntryFields, defaultEntryView } from '../fields/entries';
  * snackbar. Matches the spec §4.3 "group >5 changes into one notice" rule.
  */
 const GROUP_NOTICE_THRESHOLD = 5;
-const FIT_COLUMNS = [ 'status', 'breakout', 'modified', 'date' ];
+const FIT_COLUMNS = [ 'breakout', 'modified', 'date' ];
 
 const countEntries = ( count: number, formatted: string ) =>
 	sprintf(

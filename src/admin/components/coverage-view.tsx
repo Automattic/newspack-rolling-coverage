@@ -33,7 +33,7 @@ import { liveStreaming } from '../../shared/icons/live-streaming';
 import { useHeader } from '../hooks/useHeader';
 import type { Context, ContextExports, Coverage } from '../types';
 
-const FIT_COLUMNS = [ 'count', 'status', 'created_at', 'last_modified' ];
+const FIT_COLUMNS = [ 'count', 'created_at', 'last_modified' ];
 
 const countLiveblogs = ( count: number, formatted: string ) =>
 	sprintf(
