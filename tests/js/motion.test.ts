@@ -1,11 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import {
-	DURATION_COLOR,
-	DURATION_MODAL,
-	DURATION_REVEAL,
-} from 'newspack-motion';
+import { DURATION_MODAL, DURATION_REVEAL } from 'newspack-motion';
 
 import {
 	CLEAR_MS,
@@ -30,7 +26,7 @@ function scssMs( name: string ): number {
 describe( 'motion values', () => {
 	it( 'keeps the fade cleanup past the fades that rely on it', () => {
 		expect( FADE_CLEANUP_MS ).toBeGreaterThan(
-			Math.max( DURATION_REVEAL, DURATION_COLOR, LEAVE_MS )
+			Math.max( DURATION_REVEAL, scssMs( 'refresh' ), LEAVE_MS )
 		);
 	} );
 

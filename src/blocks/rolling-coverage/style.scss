@@ -197,7 +197,7 @@ $accent: var(--newspack-rolling-coverage-accent, var(--wp--preset--color--accent
 	}
 
 	.newspack-rolling-coverage-entry.is-updated {
-		animation: newspack-rolling-coverage-refresh motion.$duration-color motion.$ease-out;
+		animation: newspack-rolling-coverage-refresh rc-motion.$refresh motion.$ease-out;
 	}
 
 	.newspack-rolling-coverage-entry.is-leaving {
