@@ -44,7 +44,7 @@ Each coverage can hold one Summary: an entry flagged with `_rolling_coverage_sum
 
 ### Blocks
 
-Ten blocks ship with the plugin (namespace `newspack-rolling-coverage`). Each block's attributes are in its `block.json`.
+Eleven blocks ship with the plugin (namespace `newspack-rolling-coverage`). Each block's attributes are in its `block.json`.
 
 | Block | Name | Purpose | Docs |
 | :--- | :--- | :--- | :--- |
@@ -56,10 +56,11 @@ Ten blocks ship with the plugin (namespace `newspack-rolling-coverage`). Each bl
 | Check for Updates | `check-updates` | A button readers press to load new entries. A feed whose layout holds it stops checking for new entries on its own. | [README](../src/blocks/check-updates/README.md), [DEVELOPMENT](../src/blocks/check-updates/DEVELOPMENT.md) |
 | Update Timer | `update-timer` | Shows readers when the feed next checks for new entries, and what each check found. | [README](../src/blocks/update-timer/README.md), [DEVELOPMENT](../src/blocks/update-timer/DEVELOPMENT.md) |
 | Scoreboard | `scoreboard` | Shows a coverage's score, two teams and a status line, which can show as a Coverage Status badge, and keeps it current on open pages. Built from paragraphs bound to the `newspack-rolling-coverage/score` source. | [README](../src/blocks/scoreboard/README.md), [DEVELOPMENT](../src/blocks/scoreboard/DEVELOPMENT.md) |
+| Coverage Marquee | `coverage-marquee` | Rolls a coverage's latest entries past in a strip, with a pause button and a link to the coverage page. Keeps itself current with or without a feed on the page. | [README](../src/blocks/coverage-marquee/README.md), [DEVELOPMENT](../src/blocks/coverage-marquee/DEVELOPMENT.md) |
 | Load More | `load-more` | The button that loads older entries, shown when the feed's Older entries setting is "Load more" button. | [README](../src/blocks/load-more/README.md), [DEVELOPMENT](../src/blocks/load-more/DEVELOPMENT.md) |
 | New Label | `new-label` | Marks an entry that arrives while the reader has the page open, until they've seen it. | [README](../src/blocks/new-label/README.md), [DEVELOPMENT](../src/blocks/new-label/DEVELOPMENT.md) |
 
-Nine page patterns in the `rolling-coverage-pages` block pattern category are registered by `Page_Patterns`. Each holds its Rolling Coverage blocks' layouts as inner blocks, with no liveblog, and none is offered in the new-page "Choose a pattern" window. See [Page patterns](../src/blocks/rolling-coverage/DEVELOPMENT.md#layouts).
+Ten page patterns in the `rolling-coverage-pages` block pattern category are registered by `Page_Patterns`. Each holds its Rolling Coverage blocks' layouts as inner blocks, with no liveblog, and none is offered in the new-page "Choose a pattern" window. See [Page patterns](../src/blocks/rolling-coverage/DEVELOPMENT.md#layouts).
 
 Once a site turns on Settings > General > Reader Analytics (`Reader_Analytics`, off by default), the feed also sends analytics events as readers see entries and when a poll fails (`coverage_entry_seen`, `coverage_poll_error`, in `src/blocks/rolling-coverage/analytics.ts`). It pushes them to `dataLayer`, and to Site Kit's GA4 tag when Site Kit places one. Users who can edit posts are never tracked. The page carries the choice as `readerAnalyticsEnabled`; pages cached by versions up to 0.3.0 carry the old `readerTrackingEnabled`, which the view script ignores, so they send nothing. Turning the setting off reaches cached pages once the page cache refreshes, like any other setting.
 
@@ -154,9 +155,9 @@ includes/
     class-ai-settings.php        Prompt settings + REST route
     class-abilities.php          WordPress Abilities API registration
     class-key-takeaways-feature.php  AI plugin per-feature model config
-  class-page-patterns.php        The "Rolling Coverage - Pages" block pattern category and its nine page patterns
+  class-page-patterns.php        The "Rolling Coverage - Pages" block pattern category and its ten page patterns
   patterns/                      One file per page pattern: the block markup `Page_Patterns` registers by `filePath`
-  blocks/                        Server render callbacks for the ten blocks, entry bindings, shared layouts and their server copies (`layouts/`), breakout cards, status labels, entry name, Jump to Latest and Full story label settings, Lite Site feed support
+  blocks/                        Server render callbacks for the eleven blocks, entry bindings, shared layouts and their server copies (`layouts/`), breakout cards, status labels, entry name, Jump to Latest and Full story label settings, Lite Site feed support
   slack/                         Slack config, API client, content processor, media importer, author resolver, ingestion service, verifier, webhook controller, monitor
   sources/
     class-entry-ingestion-service.php  Generic ingestion + dedup/mutex
@@ -239,6 +240,7 @@ Namespace: **`rolling-coverage/v1`** (constant `NEWSPACK_ROLLING_COVERAGE_REST_N
 | GET | `/coverages/{term_id}/entries` | public | Frontend poll/load-more feed. Polls of a feed whose layout shows the summary card carry `summary` (`{ id, modified, updated, html }`, or null). |
 | GET | `/coverages/{term_id}/entries-preview` | `edit_posts` | Entry IDs for editor previews, led by the published Summary (`summary: true`) unless `latest_only`. |
 | GET | `/coverages/{term_id}/score` | public | The coverage's score (or null), status and the minimum poll interval, cached like a poll reply, for pages with a Scoreboard block and no feed of the coverage. |
+| GET | `/coverages/{term_id}/marquee` | public | The items of a Coverage Marquee block, as it renders them, with the change marker, status and minimum poll interval, cached like a poll reply. Takes `latest`, `text`, `words` and `time`. |
 | POST | `/coverages/{coverage_id}/entries` | `create_posts` on the entry type; `edit_others_posts` with `summary` | Start a new entry in the coverage, for Quick Edit. Answers with its `id` and `preload`, the entry as the core entries route returns it in the `edit` context, keyed for api-fetch's preloading middleware. With `summary`, start a new auto-draft of the coverage's Summary; 409 (`rolling_coverage_summary_exists`) while it has a saved one outside the trash. |
 | POST | `/coverages/{coverage_id}/generate-key-takeaways` | `edit_posts` | AI summary generation. |
 | POST | `/coverages/{coverage_id}/trash` | `manage_categories` | Soft-delete a coverage. |

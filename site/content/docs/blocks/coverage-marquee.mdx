@@ -1,0 +1,85 @@
+---
+title: Coverage Marquee block
+description: A strip that rolls the latest entries of a liveblog past, like a news channel does.
+---
+
+The Coverage Marquee block rolls the latest entries of a liveblog past in a strip, like a news channel does. Use it on big news days, when many short updates come in.
+
+For one latest entry in a bar, use the Flash layout. For a row of entries that stays in place, use the Ticker layout. See [Choose a layout](/docs/guides/layouts/).
+
+## Where to use it
+
+- **In the site's header.** The strip shows on every page until the liveblog ends.
+- **On the homepage, or at the top of a story.** It works at any width, on its own or beside other blocks in a Row.
+
+The **Marquee bar** pattern is the quickest start. It's a full-width bar in the site's accent color with the Live badge and the marquee. See [Page patterns](/docs/guides/page-patterns/#marquee-bar).
+
+## Add the block
+
+<Steps>
+<Step>
+
+### Insert the block
+
+Open the page, post, or template. Add a block and search for "Coverage Marquee".
+
+</Step>
+<Step>
+
+### Choose the liveblog
+
+On a page without a liveblog, the block asks which one to show. Search for it and select it.
+
+To change it later, or in a template, open the **Liveblog** panel in the block settings. Choose **Custom** and pick the liveblog from the list.
+
+</Step>
+</Steps>
+
+## Settings
+
+### Liveblog panel
+
+The panel appears only when the block is outside a Rolling Coverage block.
+
+| Setting | What it does |
+| --- | --- |
+| **Automatic** | Shows the liveblog on this page, or a breakout post's liveblog, as the [Coverage Status](/docs/blocks/coverage-status/) block does. |
+| **Custom** | Always shows the liveblog you pick. |
+
+Automatic works on single posts and pages only. In a header that shows on every page, choose **Custom**.
+
+### Settings panel
+
+| Setting | Options | What it does |
+| --- | --- | --- |
+| **Number of entries** | 1 to 20 | How many of the latest entries roll past. The default is 5. |
+| **Text** | Title only, Excerpt, Title and excerpt | What each entry shows. The default is **Title only**. An entry without a title shows the start of its text. |
+| **Excerpt length** | 5 to 40 | How many words an excerpt keeps. The default is 15. It appears when **Text** includes the excerpt. |
+| **Time** | Show, Hide | Starts each entry with the time it was published. The default is **Hide**. |
+| **Separator** | None, Dot, Slash, Line | What sits between entries. The default is **Dot**. |
+| **Link to all updates** | Show, Hide | A link to the liveblog's main page that stays in place at the end of the strip. It's hidden on that page, and while the liveblog has no main page. The default is **Show**. |
+| **Link text** | Any text | Leave it empty to use "See all entries", or the site's own word for entries. You can also type on the link itself. |
+
+### Motion panel
+
+| Setting | Options | What it does |
+| --- | --- | --- |
+| **Speed** | 1 to 10 | How fast the text travels. More text takes longer to come around, it never moves faster. The default is 4. |
+| **Direction** | Left, Right | Which way the text moves. |
+
+The strip stands still while the block is selected. It rolls for a few seconds after you change its speed or direction.
+
+### Styles
+
+The block takes the text color and font around it. In the **Styles** tab, set its colors, typography, padding, margin and borders. **Block spacing** sets the gap between entries.
+
+## What readers see
+
+The entries roll past without a break, and each one links to its entry. New entries join as the strip starts over, without a page reload.
+
+- **Pausing.** A pause button is always there while the text moves. The text also pauses under the mouse, and when a reader reaches one of its links with the keyboard.
+- **Standing still.** When all the entries fit, the strip stands still. Readers who ask their device for less motion get a still strip they can scroll.
+- **On a phone**, the link to all updates moves under the text.
+- **Protected entries.** Password-protected entries, and entries behind a paywall or membership, show their title only. Without a title, they are left out.
+
+The block shows nothing once the liveblog ends, or while it has no entries.

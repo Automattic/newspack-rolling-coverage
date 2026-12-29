@@ -7,6 +7,7 @@
 		"follow-coverage",
 		"update-timer",
 		"scoreboard",
+		"coverage-marquee",
 		"check-for-updates",
 		"load-more",
 		"new-label"
