@@ -286,6 +286,32 @@ describe( 'createMarquee', () => {
 		expect( strip.running().playState ).toBe( 'paused' );
 	} );
 
+	it( 'brings a focused link out from under a button over the text', () => {
+		const strip = start( items( 'Fire', 'Tugs', 'Ferry back in service' ) );
+		const list = strip.root.querySelector( 'ul' )!;
+		const viewport = strip.root.querySelector( '[class$=__viewport]' )!;
+		const link = strip.root.querySelectorAll( 'a' )[ 1 ];
+		const place = ( element: Element, left: number, right: number ) => {
+			element.getBoundingClientRect = () =>
+				( { left, right, width: right - left } ) as DOMRect;
+		};
+
+		// Whole in the strip's hundred pixels, but its end is under the button.
+		place( viewport, 0, VIEWPORT );
+		place( strip.button, VIEWPORT - 30, VIEWPORT );
+		place( list, 0, 290 );
+		place( link, 40, 80 );
+		showsFocus( link );
+
+		strip.button.classList.add( 'is-focus-only' );
+		strip.button.click();
+		link.focus();
+
+		const { currentTime, timing } = strip.running();
+
+		expect( ( currentTime / timing.duration ) * 290 ).toBeCloseTo( 32 );
+	} );
+
 	it( 'rolls on from where the reader scrolled it', () => {
 		reducesMotion = true;
 		const strip = start( long );
