@@ -163,6 +163,17 @@ describe( 'replies', () => {
 		}
 	);
 
+	it( 'ignores one from before the last one it took', async () => {
+		answers( reply( { rendered: RENDERED + 5 } ) );
+		open();
+		await flush();
+
+		answers( reply( { version: 'old', rendered: RENDERED + 2 } ) );
+		await flush( 30000 );
+		expect( fetchMock ).toHaveBeenCalledTimes( 2 );
+		expect( mockSetItems ).toHaveBeenCalledTimes( 1 );
+	} );
+
 	it( 'removes the block and its bar once the liveblog ended', async () => {
 		answers( reply( { status: 'archived' } ) );
 		open();

@@ -61,7 +61,7 @@ A reply that says the coverage ended removes the block, as does a 404 with the r
 
 Marquees with the same settings share a request (`shareRequests()`). The route's address comes with the script (`newspackCoverageMarquee.restUrl`) rather than from the markup, because the script prints the reply as HTML and an author can write markup of their own.
 
-`view.ts` starts the marquees on the page, and those that arrive later, such as with a feed the reader jumps to. A block that leaves the page stops.
+`view.ts` starts the marquees on the page, and those that arrive later, such as in a feed nested in an entry that polling adds, if the page already loaded the script. A marquee in a feed's layout sits outside the list of entries, so it keeps running when the reader jumps from a shared entry to the live feed. A block that leaves the page stops.
 
 Until the script runs, which a speed plugin can put off until the reader interacts, the strip scrolls by hand, without a scrollbar, and leaves room for the pause button, so nothing moves when it starts. It then rolls on from where the reader scrolled it.
 

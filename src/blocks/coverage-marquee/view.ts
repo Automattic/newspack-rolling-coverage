@@ -22,8 +22,8 @@ function startAll(): void {
 
 startAll();
 
-// A marquee in a feed's layout comes back with the feed when the reader jumps
-// from a shared entry to the live feed.
+// A marquee can arrive after the page loads, such as in a feed nested in an
+// entry that polling adds.
 new MutationObserver( ( records ) => {
 	if (
 		records.some( ( { addedNodes } ) =>
