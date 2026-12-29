@@ -76,10 +76,13 @@ function getChannelFields(
 			enableSorting: true,
 			filterBy: false,
 			getValue: ( { item } ) => item.last_sync_ts,
-			render: ( { item } ) =>
-				item.last_sync_ts
-					? safeFormatSlackTimestamp( item.last_sync_ts )
-					: __( 'Never', 'newspack-rolling-coverage' ),
+			render: ( { item } ) => (
+				<span className="newspack-dataviews__date">
+					{ item.last_sync_ts
+						? safeFormatSlackTimestamp( item.last_sync_ts )
+						: __( 'Never', 'newspack-rolling-coverage' ) }
+				</span>
+			),
 		},
 		{
 			id: 'publish_mode',
@@ -167,7 +170,6 @@ const defaultChannelView: ViewState = {
 	filters: [],
 	fields: [ 'term_name', 'last_sync_ts', 'publish_mode', 'disconnect' ],
 	titleField: 'channel_name',
-	layout: { styles: { disconnect: { align: 'end' } } },
 };
 
 export { getChannelFields, defaultChannelView, orderChannelFields };

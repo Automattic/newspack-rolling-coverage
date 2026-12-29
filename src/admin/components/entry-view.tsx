@@ -11,7 +11,7 @@ import {
 } from '@wordpress/element';
 import { Button, DropdownMenu, VisuallyHidden } from '@wordpress/components';
 import { moreVertical, postContent } from '@wordpress/icons';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useDispatch, useRegistry } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
 import apiFetch from '@wordpress/api-fetch';
@@ -69,7 +69,14 @@ import { getEntryFields, defaultEntryView } from '../fields/entries';
  * snackbar. Matches the spec §4.3 "group >5 changes into one notice" rule.
  */
 const GROUP_NOTICE_THRESHOLD = 5;
-const FIT_COLUMNS = [ 'modified', 'date' ];
+const FIT_COLUMNS = [ 'status', 'breakout', 'modified', 'date' ];
+
+const countEntries = ( count: number, formatted: string ) =>
+	sprintf(
+		/* translators: %s: number of entries. */
+		_n( '%s entry', '%s entries', count, 'newspack-rolling-coverage' ),
+		formatted
+	);
 
 /**
  * Renders the entry list DataViews for a single coverage, backed by the
@@ -441,8 +448,15 @@ function EntryView() {
 		return Array.from( options, ( [ slug, name ] ) => ( { slug, name } ) );
 	}, [ authors, rows ] );
 
+	const expandedCells = useRef( new Set< string >() );
 	const entryFields = useMemo(
-		() => getEntryFields( config, authorOptions, filterByAuthor ),
+		() =>
+			getEntryFields(
+				config,
+				authorOptions,
+				filterByAuthor,
+				expandedCells.current
+			),
 		[ config, authorOptions, filterByAuthor ]
 	);
 
@@ -1017,6 +1031,7 @@ function EntryView() {
 					onClickItem={ handleClickEntry }
 					isItemClickable={ canClickEntry }
 					fitColumns={ FIT_COLUMNS }
+					countLabel={ countEntries }
 				/>
 			) }
 			{ quickEditEntry && (

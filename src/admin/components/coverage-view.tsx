@@ -4,7 +4,7 @@
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router';
 import { useState, useCallback, useEffect, useMemo } from '@wordpress/element';
 import { Button } from '@wordpress/components';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import type { View } from '@wordpress/dataviews';
 import { filterSortAndPaginate } from '@wordpress/dataviews/wp';
 
@@ -32,6 +32,15 @@ import { LoadingState } from '../shared/loading-state';
 import { liveStreaming } from '../../shared/icons/live-streaming';
 import { useHeader } from '../hooks/useHeader';
 import type { Context, ContextExports, Coverage } from '../types';
+
+const FIT_COLUMNS = [ 'count', 'status', 'created_at', 'last_modified' ];
+
+const countLiveblogs = ( count: number, formatted: string ) =>
+	sprintf(
+		/* translators: %s: number of liveblogs. */
+		_n( '%s liveblog', '%s liveblogs', count, 'newspack-rolling-coverage' ),
+		formatted
+	);
 
 /**
  * Renders the coverage list DataViews with create/edit drawer, Slack connection
@@ -366,6 +375,8 @@ function CoverageView() {
 						handleNavigateToEntries( item as Coverage )
 					}
 					header={ trashToggle ?? undefined }
+					countLabel={ countLiveblogs }
+					fitColumns={ FIT_COLUMNS }
 				/>
 			) }
 

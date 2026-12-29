@@ -13,6 +13,54 @@ declare module 'newspack-components/dist/esm/page' {
 	export default Page;
 }
 
+declare module 'newspack-components/dist/esm/dataviews' {
+	import type { ComponentProps, JSX } from 'react';
+	import type { DataViews as BaseDataViews } from '@wordpress/dataviews/wp';
+
+	type Props< Item > = ComponentProps< typeof BaseDataViews< Item > > & {
+		className?: string;
+		inlineFilters?: boolean;
+		viewOptions?: boolean;
+		countLabel?: ( count: number, formattedCount: string ) => string;
+		fitColumns?: string[];
+	};
+
+	const DataViews: ( < Item >( props: Props< Item > ) => JSX.Element ) & {
+		Footer: () => JSX.Element;
+	};
+	export default DataViews;
+}
+
+declare module 'newspack-components/dist/esm/dataviews/format-date' {
+	type DateValue = string | number | Date | null | undefined;
+
+	export function formatSiteDate( value: DateValue ): string;
+	export function formatSiteDateTime( value: DateValue ): string;
+}
+
+declare module 'newspack-components/dist/esm/cell-list' {
+	import type { ComponentType, ReactNode } from 'react';
+
+	const CellList: ComponentType< {
+		children?: ReactNode;
+		limit?: number;
+		defaultExpanded?: boolean;
+		onToggle?: ( isExpanded: boolean ) => void;
+	} >;
+	export default CellList;
+}
+
+declare module 'newspack-components/dist/esm/status-badge' {
+	import type { ComponentType, ReactNode } from 'react';
+
+	const StatusBadge: ComponentType< {
+		tone?: 'success' | 'info' | 'warning' | 'error' | 'neutral';
+		className?: string;
+		children?: ReactNode;
+	} >;
+	export default StatusBadge;
+}
+
 declare module 'newspack-components/dist/esm/status-indicator' {
 	import type { ComponentType, ReactNode } from 'react';
 	import type { StatusName } from './admin/types';

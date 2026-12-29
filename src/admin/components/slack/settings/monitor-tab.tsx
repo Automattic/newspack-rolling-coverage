@@ -2,7 +2,7 @@
  * WordPress dependencies
  */
 import { useState, useEffect, useCallback, useMemo } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { seen } from '@wordpress/icons';
 import type { View } from '@wordpress/dataviews';
 import { filterSortAndPaginate } from '@wordpress/dataviews/wp';
@@ -29,6 +29,13 @@ import type {
 } from '../../../types';
 
 const POLL_INTERVAL = 5000;
+
+const countEvents = ( count: number, formatted: string ) =>
+	sprintf(
+		/* translators: %s: number of monitor events. */
+		_n( '%s event', '%s events', count, 'newspack-rolling-coverage' ),
+		formatted
+	);
 
 /**
  * The events and read position survive the tab unmounting, so returning to
@@ -242,6 +249,7 @@ function MonitorTab( {
 					isLoading={ false }
 					onClickItem={ openEvent }
 					config={ { perPageSizes: [] } }
+					countLabel={ countEvents }
 				/>
 			) }
 			<MonitorEventDrawer

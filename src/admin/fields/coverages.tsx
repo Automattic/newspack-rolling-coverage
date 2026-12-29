@@ -15,7 +15,7 @@ import {
 	getSlackChannelLabel,
 	COVERAGE_STATUS_INDICATORS,
 } from '../utils/fields';
-import { formatSiteDateTime } from '../utils/site-date';
+import { formatSiteDateTime } from 'newspack-components/dist/esm/dataviews/format-date';
 import type { View } from '@wordpress/dataviews';
 import type {
 	Field,
@@ -219,8 +219,11 @@ function getCoverageFields(
 			getValue: ( { item } ) => toISODate( item.meta?.created_at ),
 			getValueFormatted: ( { item, field } ) =>
 				formatSiteDateTime( field.getValue( { item } ) ),
-			render: ( { item, field } ) =>
-				field.getValueFormatted( { item, field } ) || '—',
+			render: ( { item, field } ) => (
+				<span className="newspack-dataviews__date">
+					{ field.getValueFormatted( { item, field } ) || '—' }
+				</span>
+			),
 		},
 		{
 			id: 'last_modified',
@@ -233,8 +236,11 @@ function getCoverageFields(
 				),
 			getValueFormatted: ( { item, field } ) =>
 				formatSiteDateTime( field.getValue( { item } ) ),
-			render: ( { item, field } ) =>
-				field.getValueFormatted( { item, field } ) || '—',
+			render: ( { item, field } ) => (
+				<span className="newspack-dataviews__date">
+					{ field.getValueFormatted( { item, field } ) || '—' }
+				</span>
+			),
 		},
 	];
 }
@@ -260,7 +266,6 @@ const defaultCoverageView: ViewState = {
 	],
 	titleField: 'name',
 	descriptionField: 'entry_count',
-	layout: { styles: { count: { align: 'start' } } },
 };
 
 /**

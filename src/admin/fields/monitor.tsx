@@ -1,14 +1,14 @@
 /**
  * External dependencies.
  */
-import { Badge } from '@wordpress/ui';
 import { __ } from '@wordpress/i18n';
+import StatusBadge from 'newspack-components/dist/esm/status-badge';
 
 /**
  * Internal dependencies.
  */
 import { formatSlackChannel } from '../utils/fields';
-import { formatSiteDateTime } from '../utils/site-date';
+import { formatSiteDateTimeWithSeconds } from '../utils/site-date';
 import type {
 	Field,
 	ViewState,
@@ -18,22 +18,23 @@ import type {
 
 const MAX_MONITOR_EVENTS = 1000;
 
-type BadgeIntent = 'high' | 'medium' | 'stable' | 'draft';
-
-const LEVELS: Record< string, { label: string; intent: BadgeIntent } > = {
+const LEVELS: Record<
+	string,
+	{ label: string; tone: 'success' | 'warning' | 'error' | 'neutral' }
+> = {
 	error: {
 		label: __( 'Error', 'newspack-rolling-coverage' ),
-		intent: 'high',
+		tone: 'error',
 	},
 	warning: {
 		label: __( 'Warning', 'newspack-rolling-coverage' ),
-		intent: 'medium',
+		tone: 'warning',
 	},
 	success: {
 		label: __( 'Success', 'newspack-rolling-coverage' ),
-		intent: 'stable',
+		tone: 'success',
 	},
-	info: { label: __( 'Info', 'newspack-rolling-coverage' ), intent: 'draft' },
+	info: { label: __( 'Info', 'newspack-rolling-coverage' ), tone: 'neutral' },
 };
 
 /**
@@ -98,9 +99,7 @@ function EventChannel( {
  * @return {string} Formatted date and time.
  */
 function formatEventTime( event: SlackMonitorEvent ): string {
-	return formatSiteDateTime( new Date( event.timestamp ), {
-		seconds: true,
-	} );
+	return formatSiteDateTimeWithSeconds( new Date( event.timestamp ) );
 }
 
 /**
@@ -112,9 +111,9 @@ function formatEventTime( event: SlackMonitorEvent ): string {
 function LevelBadge( { level }: { level: string } ) {
 	const known = LEVELS[ level ];
 	return (
-		<Badge intent={ known?.intent ?? 'draft' }>
+		<StatusBadge tone={ known?.tone ?? 'neutral' }>
 			{ known?.label ?? level }
-		</Badge>
+		</StatusBadge>
 	);
 }
 
@@ -167,11 +166,14 @@ function getMonitorFields(
 		},
 		{
 			id: 'time',
-			type: 'integer',
 			label: __( 'Time', 'newspack-rolling-coverage' ),
 			filterBy: false,
 			getValue: ( { item } ) => item.id,
-			render: ( { item } ) => formatEventTime( item ),
+			render: ( { item } ) => (
+				<span className="newspack-dataviews__date">
+					{ formatEventTime( item ) }
+				</span>
+			),
 		},
 	];
 }
@@ -185,7 +187,6 @@ const defaultMonitorView: ViewState = {
 	filters: [],
 	fields: [ 'level', 'channel', 'time' ],
 	titleField: 'message',
-	layout: { styles: { time: { align: 'start' } } },
 };
 
 export {

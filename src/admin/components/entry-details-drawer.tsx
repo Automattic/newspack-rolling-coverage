@@ -28,7 +28,7 @@ import { Drawer } from 'newspack-components/dist/esm/drawer';
 import { useAdminContext } from '../hooks/useAdminContext';
 import { editEntriesDetails } from '../utils/entries-api';
 import { notifyError, notifySuccess } from '../utils/notices';
-import { formatSiteDateTime } from '../utils/site-date';
+import { formatSiteDateTime } from 'newspack-components/dist/esm/dataviews/format-date';
 import { TermTokenField } from './term-token-field';
 import type {
 	Entry,

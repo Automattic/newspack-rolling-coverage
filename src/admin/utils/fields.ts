@@ -6,13 +6,13 @@
  * External dependencies
  */
 import { decodeEntities } from '@wordpress/html-entities';
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
 import type { Entry, EntryAuthor, Coverage, StatusName } from '../types';
-import { formatSiteDateTime } from './site-date';
+import { formatSiteDateTime } from 'newspack-components/dist/esm/dataviews/format-date';
 
 /** Machine value for entries sourced from Slack. */
 const SOURCE_SLACK = 'slack';
@@ -132,29 +132,6 @@ function getCategoryNames( item: Entry ): string {
  */
 function getTagNames( item: Entry ): string {
 	return getTermNames( item, 'post_tag' ).join( ', ' );
-}
-
-/**
- * Shortens a term list for a table cell: the first two names, then a count
- * of the rest.
- *
- * @param {string[]} names Term names.
- * @return {string} Summary, or a dash when there are none.
- */
-function summarizeTermNames( names: string[] ): string {
-	if ( ! names.length ) {
-		return '—';
-	}
-	const shown = names.slice( 0, 2 ).join( ', ' );
-	if ( names.length <= 2 ) {
-		return shown;
-	}
-	return sprintf(
-		/* translators: 1: the first two term names, 2: how many more terms there are. */
-		__( '%1$s +%2$d', 'newspack-rolling-coverage' ),
-		shown,
-		names.length - 2
-	);
 }
 
 /**
@@ -499,7 +476,6 @@ export {
 	toISODate,
 	safeFormatSlackTimestamp,
 	getTermNames,
-	summarizeTermNames,
 	getEntrySource,
 	formatSlackChannel,
 	getSlackChannelLabel,
