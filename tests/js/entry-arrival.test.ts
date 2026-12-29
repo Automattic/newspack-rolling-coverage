@@ -2,7 +2,6 @@ import {
 	arrivalOf,
 	carryArrival,
 	closeSpace,
-	openDuration,
 	openFadeDelay,
 	openKeyframes,
 	openSpace,
@@ -10,14 +9,13 @@ import {
 	stopArrivalFade,
 } from '../../src/blocks/rolling-coverage/entry-arrival';
 import {
+	DURATION_MODAL,
+	DURATION_REVEAL,
 	EASE_IN_OUT,
-	ENTER_MS,
-	OPEN_BASE_PX,
-	OPEN_FADE_DELAY_MS,
-	OPEN_MAX_MS,
-	OPEN_MS,
-	OPEN_PX_PER_MS,
-} from '../../src/blocks/shared/motion';
+	DURATION_TRAVEL_MAX,
+	travelDuration,
+} from 'newspack-motion';
+import { OPEN_FADE_DELAY_MS } from '../../src/blocks/shared/motion';
 
 type FakeAnimation = {
 	keyframes: Keyframe[];
@@ -51,7 +49,7 @@ const column = { display: 'flex', flexDirection: 'column', rowGap: '32px' };
 beforeEach( () => {
 	reducedMotion = false;
 	window.matchMedia = jest.fn( () => ( {
-		matches: ! reducedMotion,
+		matches: reducedMotion,
 	} ) ) as unknown as typeof window.matchMedia;
 
 	styles = new Map();
@@ -129,35 +127,18 @@ describe( 'openKeyframes', () => {
 	} );
 } );
 
-describe( 'openDuration', () => {
-	it( 'takes OPEN_MS for up to one entry’s share', () => {
-		expect( openDuration( 0 ) ).toBe( OPEN_MS );
-		expect( openDuration( 200 + 32 ) ).toBe( OPEN_MS );
-		expect( openDuration( OPEN_BASE_PX ) ).toBe( OPEN_MS );
-	} );
-
-	it( 'grows with the height past that, up to OPEN_MAX_MS', () => {
-		expect( openDuration( OPEN_BASE_PX + 100 * OPEN_PX_PER_MS ) ).toBe(
-			OPEN_MS + 100
-		);
-		expect( openDuration( 5 * ( 200 + 32 ) ) ).toBe( OPEN_MAX_MS );
-		expect( openDuration( 10000 ) ).toBe( OPEN_MAX_MS );
-	} );
-} );
-
 describe( 'openFadeDelay', () => {
 	it( 'starts the fade as far through any open as through the shortest', () => {
-		expect( openFadeDelay( OPEN_MS ) ).toBe( OPEN_FADE_DELAY_MS );
-		expect( openFadeDelay( OPEN_MS * 1.5 ) ).toBe(
+		expect( openFadeDelay( DURATION_MODAL ) ).toBe( OPEN_FADE_DELAY_MS );
+		expect( openFadeDelay( DURATION_MODAL * 1.5 ) ).toBe(
 			OPEN_FADE_DELAY_MS * 1.5
 		);
 	} );
 
 	it( 'waits as far into the longest open as into one entry’s', () => {
-		expect( openFadeDelay( OPEN_MAX_MS ) / OPEN_MAX_MS ).toBeCloseTo(
-			OPEN_FADE_DELAY_MS / OPEN_MS,
-			2
-		);
+		expect(
+			openFadeDelay( DURATION_TRAVEL_MAX ) / DURATION_TRAVEL_MAX
+		).toBeCloseTo( OPEN_FADE_DELAY_MS / DURATION_MODAL, 2 );
 	} );
 } );
 
@@ -175,18 +156,18 @@ describe( 'openSpace', () => {
 		expect( openEntry.target ).toBe( entry );
 		expect( openEntry.keyframes[ 0 ].marginBlockEnd ).toBe( '-232px' );
 		expect( openEntry.options ).toEqual( {
-			duration: openDuration( 232 + 82 ),
+			duration: travelDuration( 232 + 82 ),
 			easing: EASE_IN_OUT,
 		} );
-		expect( openAd.options.duration ).toBe( openDuration( 232 + 82 ) );
+		expect( openAd.options.duration ).toBe( travelDuration( 232 + 82 ) );
 		expect( openAd.target ).toBe( ad );
 		expect( openAd.keyframes[ 0 ].marginBlockEnd ).toBe( '-82px' );
 		expect( fade.target ).toBe( entry );
 		expect( fade.keyframes ).toEqual( [ { opacity: 0 }, { opacity: 1 } ] );
 		expect( fade.options ).toEqual(
 			expect.objectContaining( {
-				duration: ENTER_MS,
-				delay: openFadeDelay( openDuration( 232 + 82 ) ),
+				duration: DURATION_REVEAL,
+				delay: openFadeDelay( travelDuration( 232 + 82 ) ),
 				fill: 'backwards',
 			} )
 		);
@@ -207,10 +188,12 @@ describe( 'openSpace', () => {
 		);
 		expect( opens ).toHaveLength( 5 );
 		opens.forEach( ( open ) =>
-			expect( open.options.duration ).toBe( OPEN_MAX_MS )
+			expect( open.options.duration ).toBe( DURATION_TRAVEL_MAX )
 		);
 		fades.forEach( ( fade ) =>
-			expect( fade.options.delay ).toBe( openFadeDelay( OPEN_MAX_MS ) )
+			expect( fade.options.delay ).toBe(
+				openFadeDelay( DURATION_TRAVEL_MAX )
+			)
 		);
 	} );
 
@@ -229,7 +212,7 @@ describe( 'openSpace', () => {
 		);
 		expect( closes ).toHaveLength( 5 );
 		closes.forEach( ( close ) =>
-			expect( close.options.duration ).toBe( OPEN_MAX_MS )
+			expect( close.options.duration ).toBe( DURATION_TRAVEL_MAX )
 		);
 
 		await Promise.resolve();
@@ -253,7 +236,7 @@ describe( 'openSpace', () => {
 				target === leaving &&
 				keyframes[ 0 ].hasOwnProperty( 'marginBlockEnd' )
 		);
-		expect( close?.options.duration ).toBe( OPEN_MS );
+		expect( close?.options.duration ).toBe( DURATION_MODAL );
 	} );
 
 	it( 'removes the entries leaving at once where nothing can open', () => {
@@ -353,8 +336,10 @@ describe( 'carryArrival', () => {
 		carryArrival( entries[ 0 ], replacement );
 
 		const [ open, fade ] = animations.slice( count );
-		expect( open.options.duration ).toBe( OPEN_MAX_MS );
-		expect( fade.options.delay ).toBe( openFadeDelay( OPEN_MAX_MS ) );
+		expect( open.options.duration ).toBe( DURATION_TRAVEL_MAX );
+		expect( fade.options.delay ).toBe(
+			openFadeDelay( DURATION_TRAVEL_MAX )
+		);
 	} );
 
 	it( 'does nothing for an element that is not arriving', () => {
@@ -429,7 +414,7 @@ describe( 'closeSpace', () => {
 			'-232px'
 		);
 		expect( animations[ 0 ].options.fill ).toBe( 'forwards' );
-		expect( animations[ 0 ].options.duration ).toBe( OPEN_MS );
+		expect( animations[ 0 ].options.duration ).toBe( DURATION_MODAL );
 
 		await Promise.resolve();
 		await Promise.resolve();
@@ -442,9 +427,9 @@ describe( 'closeSpace', () => {
 		const entry = makeItem( 200 );
 		list.append( makeItem( 100 ), entry );
 
-		closeSpace( entry, jest.fn(), OPEN_MAX_MS );
+		closeSpace( entry, jest.fn(), DURATION_TRAVEL_MAX );
 
-		expect( animations[ 0 ].options.duration ).toBe( OPEN_MAX_MS );
+		expect( animations[ 0 ].options.duration ).toBe( DURATION_TRAVEL_MAX );
 	} );
 
 	it( 'leaves removal to the caller where the space can’t close smoothly', () => {
