@@ -1,0 +1,249 @@
+@use "../shared/motion";
+
+$block: ".wp-block-newspack-rolling-coverage-coverage-marquee";
+$part: ".newspack-rolling-coverage-marquee";
+
+@mixin scrolls-by-hand {
+	overflow: auto hidden;
+	scrollbar-width: thin;
+	scrollbar-color: currentcolor transparent;
+	mask-image: none;
+}
+
+#{$block} {
+	box-sizing: border-box;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25em 1em;
+
+	&[hidden] {
+		display: none;
+	}
+
+	.is-layout-flex > & {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	#{$part}__strip {
+		display: flex;
+		flex: 1 1 14em;
+		align-items: center;
+		gap: 0.75em;
+		min-width: 0;
+	}
+
+	#{$part}__viewport {
+		flex: 1 1 0;
+		min-width: 0;
+		margin-block: -4px;
+		padding-block: 4px;
+
+		@include scrolls-by-hand;
+	}
+
+	#{$part}__track {
+		display: flex;
+		width: max-content;
+	}
+
+	#{$part}__list {
+		display: flex;
+		flex: none;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	#{$part}__item {
+		position: relative;
+		flex: none;
+		margin: 0;
+		padding: 0;
+		padding-inline-end: var(--newspack-rolling-coverage-marquee-gap, 2.5em);
+		white-space: nowrap;
+
+		&::before,
+		&::marker {
+			content: none;
+		}
+	}
+
+	&:not(.has-no-separator) #{$part}__item {
+		padding-inline-end: max(var(--newspack-rolling-coverage-marquee-gap, 2.5em), 1em);
+
+		&::after {
+			position: absolute;
+			inset-block-start: 50%;
+			inset-inline-end: calc((max(var(--newspack-rolling-coverage-marquee-gap, 2.5em), 1em) - var(--newspack-rolling-coverage-marquee-separator, 1px)) / 2);
+			box-sizing: border-box;
+			border: 0 solid currentcolor;
+			content: "";
+			transform: translateY(-50%);
+		}
+	}
+
+	&.has-dot-separator #{$part}__item::after {
+		--newspack-rolling-coverage-marquee-separator: 0.25em;
+
+		width: 0;
+		height: 0;
+		border-width: 0.125em;
+		border-radius: 50%;
+	}
+
+	&.has-line-separator #{$part}__item::after {
+		height: 1em;
+		border-inline-start-width: 1px;
+	}
+
+	&.has-slash-separator #{$part}__item::after {
+		--newspack-rolling-coverage-marquee-separator: 1em;
+
+		width: 1em;
+		border: 0;
+		text-align: center;
+		content: "/";
+		content: "/" / "";
+	}
+
+	&:not(.has-no-separator)[data-still] #{$part}__item:last-child {
+		padding-inline-end: 0;
+
+		&::after {
+			content: none;
+		}
+	}
+
+	#{$part}__title:not(:last-child) {
+		font-weight: 700;
+	}
+
+	#{$part}__time {
+		margin-inline-end: 0.5em;
+		font-variant-numeric: tabular-nums;
+	}
+
+	#{$part}__pause {
+		display: none;
+		flex: none;
+		place-items: center;
+		box-sizing: border-box;
+		width: 32px;
+		min-width: 0;
+		height: 32px;
+		min-height: 0;
+		margin: 0;
+		margin-block: -4px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: none;
+		box-shadow: none;
+		color: inherit;
+		line-height: 0;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid currentcolor;
+			outline-offset: -2px;
+		}
+
+		@media (hover: hover) and (pointer: fine) {
+
+			&:hover {
+				background: color-mix(in oklab, currentcolor 12%, transparent);
+			}
+		}
+
+		svg {
+			display: block;
+			width: 24px;
+			height: 24px;
+			fill: none;
+		}
+	}
+
+	&:not([data-paused]) #{$part}__resume-icon,
+	&[data-paused] #{$part}__pause-icon {
+		display: none;
+	}
+
+	&[data-rolling] {
+
+		#{$part}__viewport {
+			overflow: clip visible;
+			mask-image: linear-gradient(var(--newspack-rolling-coverage-marquee-end, to right), transparent, #000 var(--newspack-rolling-coverage-marquee-start-fade), #000 calc(100% - 2em), transparent);
+			transition: --newspack-rolling-coverage-marquee-start-fade 400ms motion.$ease;
+			--newspack-rolling-coverage-marquee-start-fade: 2em;
+		}
+
+		&[data-at-start] #{$part}__viewport {
+			--newspack-rolling-coverage-marquee-start-fade: 0;
+		}
+
+		&:dir(rtl) #{$part}__viewport {
+			--newspack-rolling-coverage-marquee-end: to left;
+		}
+
+		&[data-focused] #{$part}__viewport {
+			mask-image: none;
+		}
+
+		#{$part}__pause {
+			display: grid;
+		}
+	}
+
+	@media print {
+
+		#{$part}__pause {
+			display: none;
+		}
+	}
+}
+
+:where(#{$block}) #{$part}__link,
+:where(#{$block}) #{$part}__all-updates {
+	color: inherit;
+}
+
+#{$block} #{$part}__link {
+	text-decoration: none;
+
+	&:hover,
+	&:focus-visible {
+		text-decoration: underline;
+	}
+}
+
+#{$block} :is(#{$part}__link, #{$part}__all-updates):focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: 2px;
+}
+
+#{$block} #{$part}__all-updates {
+	white-space: nowrap;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+
+	#{$block}:not([data-rolling], [data-still]) #{$part} {
+
+		&__viewport {
+			overflow: hidden;
+		}
+
+		&__pause {
+			display: grid;
+			visibility: hidden;
+		}
+	}
+}
+
+@property --newspack-rolling-coverage-marquee-start-fade {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}

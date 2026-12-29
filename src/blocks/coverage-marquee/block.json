@@ -1,0 +1,111 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "newspack-rolling-coverage/coverage-marquee",
+	"title": "Coverage Marquee",
+	"category": "newspack",
+	"description": "Rolls the latest entries of a liveblog past in a strip, like a news channel does. Hides when the liveblog ends.",
+	"keywords": [ "liveblog", "live", "ticker", "breaking", "scroll" ],
+	"textdomain": "newspack-rolling-coverage",
+	"usesContext": [
+		"postId",
+		"postType",
+		"newspack-rolling-coverage/coverageId"
+	],
+	"attributes": {
+		"coverageId": {
+			"type": "number",
+			"default": 0
+		},
+		"latestCount": {
+			"type": "number",
+			"default": 5
+		},
+		"entryText": {
+			"type": "string",
+			"default": "title"
+		},
+		"excerptLength": {
+			"type": "number",
+			"default": 15
+		},
+		"showTime": {
+			"type": "boolean",
+			"default": false
+		},
+		"separator": {
+			"type": "string",
+			"default": "dot"
+		},
+		"allUpdatesLink": {
+			"type": "boolean",
+			"default": true
+		},
+		"allUpdatesLinkText": {
+			"type": "string",
+			"default": ""
+		},
+		"speed": {
+			"type": "number",
+			"default": 4
+		},
+		"direction": {
+			"type": "string",
+			"default": "forward"
+		}
+	},
+	"example": {
+		"attributes": {
+			"showTime": true
+		},
+		"viewportWidth": 700
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"color": {
+			"text": true,
+			"background": true,
+			"link": true,
+			"__experimentalDefaultControls": {
+				"text": true,
+				"background": true,
+				"link": true
+			}
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true,
+			"__experimentalFontFamily": true,
+			"__experimentalFontWeight": true,
+			"__experimentalFontStyle": true,
+			"__experimentalTextTransform": true,
+			"__experimentalLetterSpacing": true,
+			"__experimentalDefaultControls": {
+				"fontSize": true
+			}
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true,
+			"blockGap": true,
+			"__experimentalDefaultControls": {
+				"blockGap": true,
+				"padding": true
+			}
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true,
+			"__experimentalDefaultControls": {
+				"color": true,
+				"width": true
+			}
+		}
+	},
+	"editorScript": "file:./index.js",
+	"viewScript": "file:./view.js",
+	"style": "file:./view.css"
+}

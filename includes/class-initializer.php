@@ -68,6 +68,7 @@ class Initializer {
 		Coverage_Status_Block::init();
 		Update_Timer_Block::init();
 		Scoreboard_Block::init();
+		Coverage_Marquee_Block::init();
 		Push_Notifications::init();
 		Perfmatters::init();
 
