@@ -227,12 +227,16 @@ $part: ".newspack-rolling-coverage-marquee";
 	white-space: nowrap;
 }
 
+.newspack-rolling-coverage-marquee-bar[hidden] {
+	display: none;
+}
+
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
 
 	#{$block}:not([data-rolling], [data-still]) #{$part} {
 
 		&__viewport {
-			overflow: hidden;
+			scrollbar-width: none;
 		}
 
 		&__pause {

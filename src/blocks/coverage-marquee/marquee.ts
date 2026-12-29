@@ -120,6 +120,8 @@ export function createMarquee(
 	const listeners = new view.AbortController();
 	const { signal } = listeners;
 
+	const observer = new view.ResizeObserver( () => refresh() );
+
 	let hasMoved = false;
 	let copy: HTMLElement | null = null;
 	let animation: Animation | null = null;
@@ -250,6 +252,11 @@ export function createMarquee(
 	 * view: the copy when the strip moves forward, the list in reverse.
 	 */
 	function startOver(): void {
+		if ( ! root.isConnected ) {
+			destroy();
+			return;
+		}
+
 		if ( arriving !== null ) {
 			if ( isReverse ) {
 				fillCopy( arriving );
@@ -301,12 +308,31 @@ export function createMarquee(
 	}
 
 	/**
+	 * Stops for good, leaving the markup as it was.
+	 */
+	function destroy(): void {
+		listeners.abort();
+		observer.disconnect();
+		waiting = null;
+		arriving = null;
+		standStill();
+		[ STILL, PAUSED, FOCUSED ].forEach( ( name ) =>
+			root.removeAttribute( name )
+		);
+	}
+
+	/**
 	 * Measures the strip, then rolls it or leaves it still. A strip that
 	 * already rolls carries on from where it is.
 	 *
 	 * @param {boolean} [isStart] Whether the strip is at the start of a loop.
 	 */
 	function refresh( isStart = false ): void {
+		if ( ! root.isConnected ) {
+			destroy();
+			return;
+		}
+
 		const last = ( list as HTMLElement ).lastElementChild;
 		const gap = last
 			? parseFloat( view!.getComputedStyle( last ).paddingInlineEnd ) || 0
@@ -340,8 +366,16 @@ export function createMarquee(
 			return;
 		}
 
-		const from =
-			animation && ! isStart ? Math.min( position(), newLength ) : null;
+		const isStarting = ! animation;
+		const scrolled = Math.abs( ( viewport as HTMLElement ).scrollLeft );
+		let from: number | null = null;
+
+		if ( animation && ! isStart ) {
+			from = Math.min( position(), newLength );
+		} else if ( isStarting && scrolled ) {
+			// The reader scrolled the strip by hand before it rolled.
+			from = Math.min( scrolled, newLength );
+		}
 
 		length = newLength;
 		speed = newSpeed;
@@ -357,10 +391,51 @@ export function createMarquee(
 			( track as HTMLElement ).append( copy );
 		}
 
-		root.toggleAttribute( AT_START, ! hasMoved );
+		root.toggleAttribute( AT_START, ! hasMoved && ! from );
 		// Gives the fade at the start its first frame, to open from.
 		void ( viewport as HTMLElement ).offsetWidth;
 		roll( from ?? startPosition() );
+
+		const focused = root.ownerDocument.activeElement;
+
+		if ( isStarting && ( list as HTMLElement ).contains( focused ) ) {
+			holdAt( focused as HTMLElement );
+		}
+	}
+
+	/**
+	 * Holds a rolling strip while a link has keyboard focus, and brings the
+	 * link into view.
+	 *
+	 * @param {HTMLElement} link The focused link.
+	 */
+	function holdAt( link: HTMLElement ): void {
+		if ( ! animation || ! link.matches( ':focus-visible' ) ) {
+			return;
+		}
+
+		setHold( 'focus', true );
+		root.toggleAttribute( FOCUSED, true );
+
+		const listBox = ( list as HTMLElement ).getBoundingClientRect();
+		const box = link.getBoundingClientRect();
+		const start =
+			( isRtl ? listBox.right - box.right : box.left - listBox.left ) /
+			scale();
+		const target = positionShowing( {
+			position: position(),
+			visible,
+			length,
+			start,
+			width: box.width / scale(),
+		} );
+		const timing = animation.effect!.getComputedTiming();
+		const done = length ? target / length : 0;
+
+		animation.currentTime =
+			( ( timing.currentIteration ?? 0 ) +
+				Math.min( isReverse ? 1 - done : done, 0.9999 ) ) *
+			Number( timing.duration );
 	}
 
 	/**
@@ -403,37 +478,7 @@ export function createMarquee(
 
 	list.addEventListener(
 		'focusin',
-		( event ) => {
-			const link = event.target as HTMLElement;
-
-			if ( ! animation || ! link.matches( ':focus-visible' ) ) {
-				return;
-			}
-
-			setHold( 'focus', true );
-			root.toggleAttribute( FOCUSED, true );
-
-			const listBox = list.getBoundingClientRect();
-			const box = link.getBoundingClientRect();
-			const start =
-				( isRtl
-					? listBox.right - box.right
-					: box.left - listBox.left ) / scale();
-			const target = positionShowing( {
-				position: position(),
-				visible,
-				length,
-				start,
-				width: box.width / scale(),
-			} );
-			const timing = animation.effect!.getComputedTiming();
-			const done = length ? target / length : 0;
-
-			animation.currentTime =
-				( ( timing.currentIteration ?? 0 ) +
-					Math.min( isReverse ? 1 - done : done, 0.9999 ) ) *
-				Number( timing.duration );
-		},
+		( event ) => holdAt( event.target as HTMLElement ),
 		{ signal }
 	);
 
@@ -505,8 +550,6 @@ export function createMarquee(
 
 	reducedMotion.addEventListener( 'change', () => refresh(), { signal } );
 
-	const observer = new view.ResizeObserver( () => refresh() );
-
 	observer.observe( viewport );
 	observer.observe( list );
 	refresh();
@@ -514,15 +557,6 @@ export function createMarquee(
 	return {
 		setItems,
 		hold: ( on ) => setHold( 'editor', on ),
-		destroy: () => {
-			listeners.abort();
-			observer.disconnect();
-			waiting = null;
-			arriving = null;
-			standStill();
-			[ STILL, PAUSED, FOCUSED ].forEach( ( name ) =>
-				root.removeAttribute( name )
-			);
-		},
+		destroy,
 	};
 }

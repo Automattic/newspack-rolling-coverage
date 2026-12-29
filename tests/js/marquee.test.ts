@@ -20,6 +20,7 @@ const VIEWPORT = 100;
 const PX_PER_CHARACTER = 10;
 
 let reducesMotion = false;
+let motionChanged = () => {};
 
 /**
  * A stand-in for the browser's animation, ended by the test.
@@ -69,6 +70,15 @@ const items = ( ...titles: string[] ) =>
 				`<li class="newspack-rolling-coverage-marquee__item"><a href="#">${ title }</a></li>`
 		)
 		.join( '' );
+
+/**
+ * Makes a link match `:focus-visible`, which the test page never does.
+ *
+ * @param {HTMLElement} link The link.
+ */
+function showsFocus( link: HTMLElement ) {
+	link.matches = ( selector ) => selector === ':focus-visible';
+}
 
 /**
  * A marquee as the server renders it, in a page without layout: each
@@ -121,7 +131,9 @@ beforeAll( () => {
 		get matches() {
 			return reducesMotion;
 		},
-		addEventListener: () => {},
+		addEventListener: ( _: string, onChange: () => void ) => {
+			motionChanged = onChange;
+		},
 	} ) ) as never;
 	window.ResizeObserver = class {
 		observe() {}
@@ -248,6 +260,55 @@ describe( 'createMarquee', () => {
 		expect( strip.lists() ).toEqual( [ 'Second reply' ] );
 	} );
 
+	it( 'holds a rolling strip under a focused link, and lets go after', () => {
+		const strip = start( long );
+		const link = strip.root.querySelector( 'a' )!;
+
+		showsFocus( link );
+		link.focus();
+		expect( strip.running().playState ).toBe( 'paused' );
+
+		link.blur();
+		expect( strip.running().playState ).toBe( 'running' );
+	} );
+
+	it( 'starts held when a link already has focus', () => {
+		reducesMotion = true;
+		const strip = start( long );
+		const link = strip.root.querySelector( 'a' )!;
+
+		showsFocus( link );
+		link.focus();
+		reducesMotion = false;
+		motionChanged();
+
+		expect( strip.root.hasAttribute( 'data-rolling' ) ).toBe( true );
+		expect( strip.running().playState ).toBe( 'paused' );
+	} );
+
+	it( 'rolls on from where the reader scrolled it', () => {
+		reducesMotion = true;
+		const strip = start( long );
+		const viewport = strip.root.querySelector( '[class$=__viewport]' )!;
+
+		viewport.scrollLeft = 80;
+		reducesMotion = false;
+		motionChanged();
+
+		expect(
+			strip.running().currentTime / strip.running().timing.duration
+		).toBeCloseTo( 80 / ( strip.lists()[ 0 ]!.length * PX_PER_CHARACTER ) );
+	} );
+
+	it( 'stops once it is off the page', () => {
+		const strip = start( long );
+
+		strip.root.remove();
+		strip.finish();
+		expect( strip.lists() ).toHaveLength( 1 );
+		expect( strip.running().playState ).toBe( 'idle' );
+	} );
+
 	it( 'leaves the markup as it was once destroyed', () => {
 		const strip = start( long );
 
@@ -317,7 +378,13 @@ describe( 'marqueeUrl', () => {
 
 describe( 'isMarqueeReply', () => {
 	it( 'takes only what the route sends', () => {
-		const reply = { html: '', version: 'a', marker: '', status: 'active' };
+		const reply = {
+			html: '',
+			version: 'a',
+			rendered: 1,
+			marker: '',
+			status: 'active',
+		};
 
 		expect( isMarqueeReply( reply ) ).toBe( true );
 		expect( isMarqueeReply( { ...reply, html: undefined } ) ).toBe( false );
