@@ -1,6 +1,7 @@
 /**
  * External dependencies
  */
+import type { ReactNode } from 'react';
 import { Tooltip } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import { Badge, Link, Stack, VisuallyHidden } from '@wordpress/ui';
@@ -19,7 +20,8 @@ import type {
 } from '../types';
 import { SlackIcon } from '../shared/icons/slack-icon';
 import { UserRow } from '../shared/user-row';
-import { formatSiteDateTime } from '../utils/site-date';
+import CellList from 'newspack-components/dist/esm/cell-list';
+import { formatSiteDateTime } from 'newspack-components/dist/esm/dataviews/format-date';
 import StatusIndicator from 'newspack-components/dist/esm/status-indicator';
 import {
 	getEntrySource,
@@ -30,8 +32,7 @@ import {
 	getEntryAuthors,
 	getRawAuthor,
 	getCategoryNames,
-	getTermNames,
-	summarizeTermNames,
+	getTerms,
 	getTagNames,
 	getBreakoutStatus,
 	getArchivedStatus,
@@ -51,6 +52,43 @@ const BREAKOUT_ELEMENTS = [
 ];
 
 /**
+ * A cell's list of names, which stays open across the refreshes that remount
+ * it.
+ *
+ * @param {Object}      props          Component props.
+ * @param {string}      props.cell     The cell's ID.
+ * @param {Set<string>} props.expanded IDs of the cells the reader has opened.
+ * @param {ReactNode[]} props.children The names.
+ */
+function EntryCellList( {
+	cell,
+	expanded,
+	children,
+}: {
+	cell: string;
+	expanded: Set< string >;
+	children: ReactNode[];
+} ) {
+	if ( ! children.length ) {
+		return <span>—</span>;
+	}
+	return (
+		<CellList
+			defaultExpanded={ expanded.has( cell ) }
+			onToggle={ ( isExpanded ) => {
+				if ( isExpanded ) {
+					expanded.add( cell );
+				} else {
+					expanded.delete( cell );
+				}
+			} }
+		>
+			{ children }
+		</CellList>
+	);
+}
+
+/**
  * Field definitions for the entry DataViews table.
  *
  * @param {AdminConfig} config Admin config containing edit URLs.
@@ -59,7 +97,8 @@ const BREAKOUT_ELEMENTS = [
 function getEntryFields(
 	config: AdminConfig,
 	authorOptions: CoverageAuthor[] = [],
-	onFilterByAuthor?: ( author: EntryAuthor ) => void
+	onFilterByAuthor?: ( author: EntryAuthor ) => void,
+	expandedCells: Set< string > = new Set()
 ): Field< Entry >[] {
 	return [
 		{
@@ -178,8 +217,11 @@ function getEntryFields(
 			enableSorting: true,
 			getValueFormatted: ( { item, field } ) =>
 				formatSiteDateTime( field.getValue( { item } ) ),
-			render: ( { item, field } ) =>
-				field.getValueFormatted( { item, field } ) || '—',
+			render: ( { item, field } ) => (
+				<span className="newspack-dataviews__date">
+					{ field.getValueFormatted( { item, field } ) || '—' }
+				</span>
+			),
 		},
 		{
 			id: 'modified',
@@ -188,8 +230,11 @@ function getEntryFields(
 			enableSorting: true,
 			getValueFormatted: ( { item, field } ) =>
 				formatSiteDateTime( field.getValue( { item } ) ),
-			render: ( { item, field } ) =>
-				field.getValueFormatted( { item, field } ) || '—',
+			render: ( { item, field } ) => (
+				<span className="newspack-dataviews__date">
+					{ field.getValueFormatted( { item, field } ) || '—' }
+				</span>
+			),
 		},
 		{
 			id: 'author',
@@ -203,13 +248,12 @@ function getEntryFields(
 			} ) ),
 			getValue: ( { item } ) => getRawAuthor( item ),
 			render: ( { item } ) => {
-				const authors = getEntryAuthors( item );
-				if ( ! authors.length ) {
-					return <span>—</span>;
-				}
 				return (
-					<Stack render={ <span /> } direction="column" gap="xs">
-						{ authors.map( ( author ) => {
+					<EntryCellList
+						cell={ `author-${ item.id }` }
+						expanded={ expandedCells }
+					>
+						{ getEntryAuthors( item ).map( ( author ) => {
 							const row = (
 								<UserRow
 									key={ author.slug }
@@ -242,7 +286,7 @@ function getEntryFields(
 								</button>
 							);
 						} ) }
-					</Stack>
+					</EntryCellList>
 				);
 			},
 			filterBy: {
@@ -282,6 +326,7 @@ function getEntryFields(
 			// All roles may see trash; the server scopes results to the user's own entries.
 			elements: STATUS_ELEMENTS,
 			filterBy: {
+				isPrimary: true,
 				operators: [ 'is', 'isNot' ],
 			},
 			render: ( { item } ) => {
@@ -345,8 +390,16 @@ function getEntryFields(
 			label: __( 'Categories', 'newspack-rolling-coverage' ),
 			enableSorting: false,
 			getValue: ( { item } ) => getCategoryNames( item ),
-			render: ( { item } ) =>
-				summarizeTermNames( getTermNames( item, 'category' ) ),
+			render: ( { item } ) => (
+				<EntryCellList
+					cell={ `categories-${ item.id }` }
+					expanded={ expandedCells }
+				>
+					{ getTerms( item, 'category' ).map( ( term ) => (
+						<span key={ term.id }>{ term.name }</span>
+					) ) }
+				</EntryCellList>
+			),
 			filterBy: {
 				isPrimary: false,
 				operators: [ 'contains' ],
@@ -358,8 +411,16 @@ function getEntryFields(
 			label: __( 'Tags', 'newspack-rolling-coverage' ),
 			enableSorting: false,
 			getValue: ( { item } ) => getTagNames( item ),
-			render: ( { item } ) =>
-				summarizeTermNames( getTermNames( item, 'post_tag' ) ),
+			render: ( { item } ) => (
+				<EntryCellList
+					cell={ `tags-${ item.id }` }
+					expanded={ expandedCells }
+				>
+					{ getTerms( item, 'post_tag' ).map( ( term ) => (
+						<span key={ term.id }>{ term.name }</span>
+					) ) }
+				</EntryCellList>
+			),
 			filterBy: {
 				isPrimary: false,
 				operators: [ 'contains' ],

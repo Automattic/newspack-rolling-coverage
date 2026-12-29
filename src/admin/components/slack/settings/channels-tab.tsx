@@ -29,7 +29,7 @@ import {
 } from '../../../fields/channels';
 import { ConfirmModal } from '../../confirm-modal';
 
-const FIT_COLUMNS = [ 'disconnect' ];
+const FIT_COLUMNS = [ 'last_sync_ts', 'publish_mode', 'disconnect' ];
 
 /**
  * Renders the Channel Mappings tab: a DataViews list of the Slack channels

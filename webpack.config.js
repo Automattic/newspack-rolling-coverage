@@ -11,6 +11,14 @@ const config = getWebpackConfig( {
 	},
 } );
 
+// The shared list component imports the package's root entry, which would put a
+// second copy of DataViews in the bundle, one that expects a newer
+// wp.components than the site may run.
+config.resolve.alias = {
+	...config.resolve.alias,
+	'@wordpress/dataviews$': '@wordpress/dataviews/wp',
+};
+
 // newspack-icons publishes untranspiled JSX.
 config.module.rules.push( {
 	test: /\.js$/,

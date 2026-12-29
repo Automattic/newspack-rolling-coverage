@@ -2,35 +2,31 @@
  * External dependencies.
  */
 import type { ComponentType, ReactNode } from 'react';
-import { DataViews } from '@wordpress/dataviews/wp';
-import { useEffect, useMemo, useRef } from '@wordpress/element';
+import { DataViews as CoreDataViews } from '@wordpress/dataviews/wp';
+import { useEffect, useRef } from '@wordpress/element';
 import { Stack } from '@wordpress/ui';
+import SharedDataViews from 'newspack-components/dist/esm/dataviews';
 
 /**
  * Internal dependencies.
  */
 import type { DataViewsWrapperProps } from '../types';
-import {
-	evenColumns,
-	titleColumnWidth,
-	withoutColumnWidths,
-} from '../utils/even-columns';
 
 // DataViews has complex conditional prop types that don't cast directly.
 // Double-assert through unknown to bridge the type gap (per TS2352 suggestion).
-const TypedDataViews = DataViews as unknown as ComponentType<
+const TypedDataViews = SharedDataViews as unknown as ComponentType<
 	Record< string, unknown >
 >;
 
 /**
- * The list toolbar: filter chips beside the search, view options and any
- * `header` content on the right. Replaces the default funnel toggle, which
- * hid the filters behind a button and listed them on a row of their own.
+ * The shared toolbar with its filter chips, for a list that keeps some filters
+ * under "Add filter": the shared `inlineFilters` makes every field with a
+ * `filterBy` a chip, so such a list composes the same toolbar itself.
  *
  * @param {Object}    props        Component props.
  * @param {ReactNode} props.header Content shown after the view options.
  */
-function InlineFiltersLayout( { header }: { header?: ReactNode } ) {
+function ChosenFiltersLayout( { header }: { header?: ReactNode } ) {
 	return (
 		<>
 			<Stack
@@ -47,30 +43,29 @@ function InlineFiltersLayout( { header }: { header?: ReactNode } ) {
 					wrap="wrap"
 					className="dataviews__search"
 				>
-					<DataViews.Search />
-					<DataViews.Filters />
+					<CoreDataViews.Search />
+					<CoreDataViews.Filters />
 				</Stack>
 				<Stack
 					direction="row"
 					align="center"
 					gap="xs"
-					style={ { flexShrink: 0 } }
+					className="newspack-dataviews__view-config"
 				>
-					<DataViews.LayoutSwitcher />
-					<DataViews.ViewConfig />
+					<CoreDataViews.LayoutSwitcher />
+					<CoreDataViews.ViewConfig />
 					{ header }
 				</Stack>
 			</Stack>
-			<DataViews.Layout />
-			<DataViews.Footer />
+			<CoreDataViews.Layout />
+			<SharedDataViews.Footer />
 		</>
 	);
 }
 
 /**
- * Type-safe wrapper around WordPress DataViews that fills in default props
- * (getItemId, defaultLayouts, isItemClickable) so consumers don't have to, and
- * lays out the shared list toolbar with declared filters as chips.
+ * The shared DataViews with this plugin's defaults (getItemId, defaultLayouts,
+ * isItemClickable) and its filters as chips beside the search.
  *
  * DataViews makes the list inert while it loads, which drops focus to the
  * page, so once loading ends the wrapper gives focus back to the element in
@@ -90,25 +85,10 @@ function DataViewsWrapper< T extends { id: number | string } >( {
 	defaultLayouts,
 	config,
 	fitColumns,
+	countLabel,
 }: DataViewsWrapperProps< T > ) {
-	// "Add filter" only renders beside a visible chip, so a declared filter is
-	// made primary unless it opts out with `isPrimary: false`. A list with no
-	// chip at all would show no filter UI.
-	const shownFields = useMemo(
-		() =>
-			fields.map( ( field ) =>
-				field.filterBy && field.filterBy.isPrimary !== false
-					? {
-							...field,
-							filterBy: { ...field.filterBy, isPrimary: true },
-						}
-					: field
-			),
-		[ fields ]
-	);
-	const evenView = useMemo(
-		() => evenColumns( view, fitColumns ),
-		[ view, fitColumns ]
+	const keepsFiltersUnderAdd = fields.some(
+		( field ) => field.filterBy && field.filterBy.isPrimary === false
 	);
 
 	const lastFocusedRef = useRef< HTMLElement | null >( null );
@@ -129,33 +109,18 @@ function DataViewsWrapper< T extends { id: number | string } >( {
 		wasLoadingRef.current = isLoading;
 	}, [ isLoading ] );
 
-	const titleWidth = useMemo(
-		() => titleColumnWidth( view, fitColumns ),
-		[ view, fitColumns ]
-	);
-
 	return (
 		<div
 			className="newspack-rolling-coverage-dataviews"
 			onFocus={ ( event ) => {
 				lastFocusedRef.current = event.target;
 			} }
-			style={
-				titleWidth
-					? ( {
-							'--newspack-rolling-coverage-title-width':
-								titleWidth,
-						} as React.CSSProperties )
-					: undefined
-			}
 		>
 			<TypedDataViews
 				data={ data }
-				fields={ shownFields }
-				view={ evenView }
-				onChangeView={ ( next: typeof view ) =>
-					onChangeView( withoutColumnWidths( next ) )
-				}
+				fields={ fields }
+				view={ view }
+				onChangeView={ onChangeView }
 				actions={ actions }
 				paginationInfo={ paginationInfo }
 				isLoading={ isLoading }
@@ -168,8 +133,14 @@ function DataViewsWrapper< T extends { id: number | string } >( {
 				onClickItem={ onClickItem }
 				config={ config }
 				getItemId={ ( item: T ) => String( item.id ) }
+				header={ header }
+				inlineFilters={ ! keepsFiltersUnderAdd }
+				fitColumns={ fitColumns }
+				countLabel={ countLabel }
 			>
-				<InlineFiltersLayout header={ header } />
+				{ keepsFiltersUnderAdd ? (
+					<ChosenFiltersLayout header={ header } />
+				) : undefined }
 			</TypedDataViews>
 		</div>
 	);

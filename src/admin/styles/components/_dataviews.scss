@@ -5,90 +5,7 @@
 	display: contents;
 }
 
-body.newspack-rolling-coverage-admin-screen {
-
-	.dataviews-filters__summary-chip-container .dataviews-filters__summary-chip {
-		background: none;
-	}
-
-	.dataviews-filters__summary-chip-container .dataviews-filters__summary-chip:focus-visible,
-	.dataviews-filters__summary-chip-container .dataviews-filters__summary-chip-remove:focus-visible {
-		box-shadow: none;
-	}
-
-	.dataviews-filters__summary-operators-container .dataviews-filters__summary-operators-filter-select {
-		overflow: visible;
-		white-space: normal;
-		width: fit-content;
-	}
-
-	.dataviews-bulk-actions-footer__item-count {
-		font-size: inherit;
-		font-weight: inherit;
-		text-transform: none;
-	}
-
-	.dataviews-view-table tr th:first-child .dataviews-view-table-header-button {
-		margin-inline: 0;
-	}
-}
-
 body.newspack-rolling-coverage-admin-screen .newspack-rolling-coverage-admin {
-
-	.dataviews-wrapper {
-		overflow: visible;
-	}
-
-	@container dataviews-wrapper (min-width: 431px) {
-
-		.dataviews__view-actions,
-		.dataviews-filters__container,
-		.dataviews-bulk-actions,
-		.dataviews-footer,
-		.dataviews-loading,
-		.dataviews-no-results {
-			padding-inline: wp-vars.$grid-unit-60;
-		}
-
-		.dataviews-view-table tr td:first-child,
-		.dataviews-view-table tr th:first-child {
-			padding-left: wp-vars.$grid-unit-60;
-		}
-
-		.dataviews-view-table tr td:last-child,
-		.dataviews-view-table tr th:last-child {
-			padding-right: wp-vars.$grid-unit-60;
-		}
-
-		.dataviews-view-table thead th:has(.dataviews-view-table-header-button) {
-
-			&:first-child {
-				padding-left: wp-vars.$grid-unit-60 - wp-vars.$grid-unit-10;
-			}
-
-			&:last-child {
-				padding-right: wp-vars.$grid-unit-60 - wp-vars.$grid-unit-10;
-			}
-		}
-	}
-
-	.dataviews-view-table__primary-column-content:not(.dataviews-column-primary__media) {
-		max-width: none;
-		min-width: wp-vars.$grid-unit * 30;
-
-		@container dataviews-wrapper (max-width: 1200px) {
-			min-width: wp-vars.$grid-unit * 20;
-		}
-	}
-
-	.dataviews-view-table__cell-content-wrapper.dataviews-title-field,
-	.dataviews-title-field {
-		white-space: normal;
-		overflow: visible;
-		overflow-wrap: anywhere;
-		text-overflow: clip;
-		height: auto;
-	}
 
 	.newspack-rolling-coverage-entry-title__source {
 		display: grid;
@@ -104,7 +21,14 @@ body.newspack-rolling-coverage-admin-screen .newspack-rolling-coverage-admin {
 	}
 
 	.newspack-rolling-coverage-slack-channel {
+		line-height: inherit;
 		white-space: nowrap;
+	}
+
+	.newspack-rolling-coverage-row-control {
+		display: flex;
+		align-items: center;
+		height: 1lh;
 	}
 
 	.newspack-rolling-coverage-status-archived {
@@ -143,14 +67,6 @@ body.newspack-rolling-coverage-admin-screen .newspack-rolling-coverage-admin {
 			border-radius: wp-vars.$radius-round;
 			display: block;
 		}
-	}
-
-	.dataviews-view-table col.dataviews-view-table__col-first-data {
-		width: var(--newspack-rolling-coverage-title-width, auto) !important;
-	}
-
-	.dataviews-view-table td[style*="width"] .dataviews-view-table__cell-content-wrapper {
-		min-width: 0;
 	}
 }
 
