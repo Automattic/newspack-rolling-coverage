@@ -75,7 +75,7 @@ A group with the class `newspack-rolling-coverage-marquee-bar` (`BAR_CLASS`) goe
 
 ## Editor
 
-Outside a template, a block with no coverage to show gets a Placeholder with the coverage picker. In a template, on Automatic, it shows sample entries (`samples.ts`), as it does in the inserter's preview. Otherwise the preview is the route's reply (`use-items.ts`, which keeps the last entries while requests fail and repeats them), in core's `Disabled`, so a click selects the block and never follows a link. The link's text is a `RichText` on the canvas and a field in the sidebar.
+Outside a template, a block with no coverage to show gets a Placeholder with the coverage picker. In a template, on Automatic, it shows sample entries (`samples.ts`), as it does in the inserter's preview. Otherwise the preview is the route's reply (`use-items.ts`, which keeps the last entries while requests fail and repeats them), in core's `Disabled`, so a click selects the block and never follows a link. The link's text is a `RichText` on the canvas and a field in the sidebar. While it is empty, `editor.scss` shows its placeholder at full strength, so the canvas matches the site.
 
 The icon (`icon.tsx`) is drawn for this block, as neither `@wordpress/icons` nor `newspack-icons` has one for moving text. It uses their grid: a 24px box with 1.5px strokes.
 

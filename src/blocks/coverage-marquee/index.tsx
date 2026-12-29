@@ -12,6 +12,7 @@ import metadata from './block.json';
 import Edit from './edit';
 import { marquee } from './icon';
 import type { CoverageMarqueeAttributes } from './types';
+import './editor.scss';
 
 registerBlockType< CoverageMarqueeAttributes >(
 	metadata as unknown as BlockConfiguration< CoverageMarqueeAttributes >,
