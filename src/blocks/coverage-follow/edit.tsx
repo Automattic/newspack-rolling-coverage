@@ -1,11 +1,7 @@
 /**
  * WordPress dependencies
  */
-import {
-	InspectorControls,
-	useBlockProps,
-	useInnerBlocksProps,
-} from '@wordpress/block-editor';
+import { InspectorControls } from '@wordpress/block-editor';
 import { Notice, PanelBody } from '@wordpress/components';
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
@@ -15,14 +11,12 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import CoverageChoice from '../shared/coverage-choice';
-import { FOLLOW_BUTTONS_TEMPLATE } from '../shared/follow-buttons';
 import { useBlockCoverage } from '../shared/block-coverage';
+import ButtonBlockEdit from '../shared/button-block-edit';
+import CoverageChoice from '../shared/coverage-choice';
 import type { CoverageFollowAttributes, CoverageFollowConfig } from './types';
 
 const COVERAGE_ID_CONTEXT = 'newspack-rolling-coverage/coverageId';
-const ALLOWED_BLOCKS = [ 'core/buttons' ];
-const TEMPLATE = [ FOLLOW_BUTTONS_TEMPLATE ];
 const VIEW_CONTEXT = { context: 'view' };
 
 const config: CoverageFollowConfig = window.newspackCoverageFollowBlock ?? {
@@ -33,21 +27,24 @@ const config: CoverageFollowConfig = window.newspackCoverageFollowBlock ?? {
 };
 
 /**
- * Editor for the Follow Coverage block: the locked "Follow" button, with a
+ * Editor for the Follow Coverage block: the button, with a
  * choice of coverage when the block isn't inside a Rolling Coverage block.
  *
- * @param {Object}   props               Block props.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @param {Object}   props.context       Block context.
+ * @param {Object}   props                   Block props.
+ * @param {Object}   props.attributes        Block attributes.
+ * @param {Function} props.setAttributes     Attribute setter.
+ * @param {Function} props.insertBlocksAfter Inserts blocks after this one.
+ * @param {Object}   props.context           Block context.
  */
 export default function Edit( {
 	attributes,
 	setAttributes,
+	insertBlocksAfter,
 	context,
 }: {
 	attributes: CoverageFollowAttributes;
 	setAttributes: ( attrs: Partial< CoverageFollowAttributes > ) => void;
+	insertBlocksAfter?: ( blocks: unknown[] ) => void;
 	context?: Record< string, unknown >;
 } ) {
 	const { coverageId } = attributes;
@@ -96,13 +93,6 @@ export default function Edit( {
 	);
 
 	const showsSettings = ! config.onesignalConfigured || status === 'archived';
-
-	const blockProps = useBlockProps();
-	const innerBlocksProps = useInnerBlocksProps( blockProps, {
-		template: TEMPLATE,
-		templateLock: 'all',
-		allowedBlocks: ALLOWED_BLOCKS,
-	} );
 
 	return (
 		<>
@@ -184,7 +174,13 @@ export default function Edit( {
 					) }
 				</InspectorControls>
 			) }
-			<div { ...innerBlocksProps } />
+			<ButtonBlockEdit
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				insertBlocksAfter={ insertBlocksAfter }
+				label={ __( 'Get alerts', 'newspack-rolling-coverage' ) }
+				className="wp-block-newspack-rolling-coverage-coverage-follow"
+			/>
 		</>
 	);
 }

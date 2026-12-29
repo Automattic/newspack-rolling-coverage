@@ -1,21 +1,36 @@
 /**
  * WordPress dependencies
  */
-import { registerBlockType } from '@wordpress/blocks';
-import { InnerBlocks } from '@wordpress/block-editor';
+import { registerBlockType, type BlockConfiguration } from '@wordpress/blocks';
+import { __ } from '@wordpress/i18n';
 import { update } from '@wordpress/icons';
 
 /**
  * Internal dependencies
  */
+import type { ButtonBlockAttributes } from '../shared/button-block-edit';
+import { buttonBlockMigration } from '../shared/button-block-migration';
+import { addButtonSettings } from '../shared/button-block-settings';
 import { getBlockCategory } from '../shared/category';
 import { blockIcon } from '../shared/icon';
 import metadata from './block.json';
 import Edit from './edit';
 
-registerBlockType( metadata, {
-	category: getBlockCategory(),
-	icon: blockIcon( update ),
-	edit: Edit,
-	save: () => <InnerBlocks.Content />,
-} );
+addButtonSettings( metadata.name );
+
+registerBlockType(
+	metadata as unknown as BlockConfiguration< ButtonBlockAttributes >,
+	{
+		category: getBlockCategory(),
+		icon: blockIcon( update ),
+		edit: Edit,
+		save: () => null,
+		deprecated: [
+			buttonBlockMigration(
+				metadata.name,
+				{},
+				__( 'Check for Updates', 'newspack-rolling-coverage' )
+			),
+		],
+	}
+);

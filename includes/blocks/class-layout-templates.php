@@ -169,8 +169,6 @@ class Layout_Templates {
 			'Links'             => __( 'Links', 'newspack-rolling-coverage' ),
 			'Live coverage'     => __( 'Live coverage', 'newspack-rolling-coverage' ),
 			'Liveblog Name'     => __( 'Liveblog Name', 'newspack-rolling-coverage' ),
-			'Load More'         => __( 'Load More', 'newspack-rolling-coverage' ),
-			'Load more'         => __( 'Load more', 'newspack-rolling-coverage' ),
 			'Marks'             => __( 'Marks', 'newspack-rolling-coverage' ),
 			'Meta'              => __( 'Meta', 'newspack-rolling-coverage' ),
 			'Pinned'            => __( 'Pinned', 'newspack-rolling-coverage' ),

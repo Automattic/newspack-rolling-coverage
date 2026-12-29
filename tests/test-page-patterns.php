@@ -760,16 +760,15 @@ class Test_Page_Patterns extends Rolling_Coverage_TestCase {
 	}
 
 	/**
-	 * The Follow button is the markup the block builds for its own.
+	 * The Follow button is a Follow Coverage block with nothing set, so it
+	 * takes the page's liveblog and the block's default text and style.
 	 */
 	public function test_follow_markup_is_the_blocks_own() {
 		$blocks = parse_blocks( Page_Patterns::follow() );
 
+		$this->assertCount( 1, $blocks );
 		$this->assertSame( 'newspack-rolling-coverage/coverage-follow', $blocks[0]['blockName'] );
-		$this->assertSame( 'Follow', $blocks[0]['innerBlocks'][0]['attrs']['metadata']['name'] );
-		$button = $blocks[0]['innerBlocks'][0]['innerBlocks'][0];
-		$this->assertSame( 'followTag', $button['attrs']['metadata']['bindings']['url']['args']['key'] );
-		$this->assertStringContainsString( '>Get alerts</button>', $button['innerHTML'] );
-		$this->assertArrayNotHasKey( 'style', $button['attrs'] );
+		$this->assertSame( [], $blocks[0]['attrs'] );
+		$this->assertSame( [], $blocks[0]['innerBlocks'] );
 	}
 }

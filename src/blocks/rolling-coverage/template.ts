@@ -12,7 +12,6 @@ import { ENTRY_PLURAL } from './config';
 import { ENTRY_BINDINGS_SOURCE } from '../shared/entry-bindings';
 import { POST_DATE_ATTRIBUTES } from '../shared/post-date';
 import { blockGapCss } from './spacing';
-import { loadMoreButtonsTemplate } from '../shared/load-more-buttons';
 import { mutedTextColor } from '../shared/muted-color';
 import { themeFontSize } from '../shared/theme-font-size';
 import { newspackAuthorBlock } from './newspack-author-blocks';
@@ -4153,14 +4152,13 @@ function emptiedGroupIds(
  * The Load More block, which shows the feed's Load more button where the
  * layout places it.
  *
- * @param {Object} buttons Settings for its Buttons block, such as its
- *                         justification or margin.
+ * @param {Object} attributes Its settings, such as its justification or margin.
  * @return {Array} The template item.
  */
 function loadMoreBlock(
-	buttons: Record< string, unknown > = {}
+	attributes: Record< string, unknown > = {}
 ): TemplateItem {
-	return [ LOAD_MORE_BLOCK_NAME, {}, [ loadMoreButtonsTemplate( buttons ) ] ];
+	return [ LOAD_MORE_BLOCK_NAME, attributes ];
 }
 
 /**
@@ -4852,13 +4850,10 @@ function loadMoreInsetStyle(
  * Rolling_Coverage_Block::starts_at_inline_start().
  *
  * @param {Object} block The Load More block.
- * @return {boolean} Whether its Buttons block justifies its content left.
+ * @return {boolean} Whether it's justified left, as it is unless set otherwise.
  */
 function startsAtInlineStart( block: InsetBlock ): boolean {
-	const buttons = Array.isArray( block.innerBlocks )
-		? firstBlockNamed( block.innerBlocks as InsetBlock[], 'core/buttons' )
-		: undefined;
-	const layout = buttons?.attributes?.layout as
+	const layout = block.attributes?.layout as
 		{ justifyContent?: string } | undefined;
 
 	return ( layout?.justifyContent ?? 'left' ) === 'left';
