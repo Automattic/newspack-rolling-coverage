@@ -3,11 +3,13 @@ title: Speed plugins
 description: What to do when a liveblog banner shows its full text, then snaps to one line.
 ---
 
-Some speed plugins load styles late to make pages appear sooner. Until a liveblog's styles arrive, a one-line banner can show the full text of an entry, taking up several lines. Then it snaps to one line, often when the reader first scrolls, taps, or moves the mouse.
+Some speed plugins load styles late to make pages appear sooner. Until a liveblog's styles arrive, a one-line banner, such as the [Flash layout](/docs/guides/layouts/), can show the full text of an entry, taking up several lines. Then it snaps to one line, often when the reader first scrolls, taps, or moves the mouse.
 
 ## Perfmatters
 
-Rolling Coverage tells Perfmatters to leave its styles out of **Remove Unused CSS**. There is nothing to set.
+Rolling Coverage tells Perfmatters to leave its styles out of **Remove Unused CSS**. You don't need to add an exclusion yourself.
+
+If another plugin combines your CSS files into one, turn that off. Perfmatters can't tell which styles are in a combined file, so the liveblog's styles can still load late.
 
 Pages saved before you updated Rolling Coverage can still load the styles late. After updating:
 
@@ -25,3 +27,7 @@ newspack-rolling-coverage
 ```
 
 Then clear that plugin's cache and the page cache.
+
+## Next
+
+Back to the [Guides](/docs/guides/), or on to [Layouts](/docs/guides/layouts/).

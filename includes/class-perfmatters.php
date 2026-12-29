@@ -21,15 +21,15 @@ defined( 'ABSPATH' ) || exit;
 class Perfmatters {
 
 	/**
-	 * Matched by Perfmatters anywhere in the `<link>` tag. Both the handle and
-	 * the file URL carry it, so copies served from a CDN match too.
+	 * Part of the URL of every stylesheet the plugin loads, including copies a
+	 * CDN serves from the same path.
 	 */
 	const STYLESHEET_IDENTIFIER = 'newspack-rolling-coverage';
 
 	/**
 	 * Initialize hooks.
 	 */
-	public static function init() {
+	public static function init(): void {
 		add_filter( 'perfmatters_rucss_excluded_stylesheets', [ __CLASS__, 'exclude_stylesheets' ] );
 	}
 
@@ -39,13 +39,7 @@ class Perfmatters {
 	 * @param array $stylesheets Stylesheet identifiers already excluded.
 	 * @return array
 	 */
-	public static function exclude_stylesheets( $stylesheets ) {
-		$stylesheets = (array) $stylesheets;
-
-		if ( ! in_array( self::STYLESHEET_IDENTIFIER, $stylesheets, true ) ) {
-			$stylesheets[] = self::STYLESHEET_IDENTIFIER;
-		}
-
-		return $stylesheets;
+	public static function exclude_stylesheets( $stylesheets ): array {
+		return array_merge( (array) $stylesheets, [ self::STYLESHEET_IDENTIFIER ] );
 	}
 }
