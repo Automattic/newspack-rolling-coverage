@@ -7,7 +7,10 @@
  */
 
 use Newspack_Rolling_Coverage\Button_Block;
+use Newspack_Rolling_Coverage\Check_Updates_Block;
+use Newspack_Rolling_Coverage\Coverage_Follow_Block;
 use Newspack_Rolling_Coverage\Entry_Bindings;
+use Newspack_Rolling_Coverage\Load_More_Block;
 
 /**
  * A button block that saves its attributes renders the HTML the block
@@ -367,5 +370,44 @@ class Test_Button_Block extends Rolling_Coverage_TestCase {
 
 		$this->assertSame( $paragraph, Button_Block::expand( $paragraph ) );
 		$this->assertNull( Button_Block::expand( null ) );
+	}
+
+	/**
+	 * The editor offers bindings and overrides for the text, and expanding a
+	 * block leaves its bindings to the core Button alone, so they apply once.
+	 *
+	 * @dataProvider block_names
+	 *
+	 * @param string $block_name Block name.
+	 */
+	public function test_text_binds_once( string $block_name ) {
+		$this->assertContains( 'text', get_block_bindings_supported_attributes( $block_name ) );
+
+		$bindings = [ 'text' => [ 'source' => 'core/post-meta' ] ];
+		$expanded = Button_Block::expand(
+			[
+				'blockName'    => $block_name,
+				'attrs'        => [ 'metadata' => [ 'bindings' => $bindings ] ],
+				'innerBlocks'  => [],
+				'innerHTML'    => '',
+				'innerContent' => [],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'bindings', $expanded['attrs']['metadata'] ?? [] );
+		$this->assertSame( $bindings['text'], $expanded['innerBlocks'][0]['innerBlocks'][0]['attrs']['metadata']['bindings']['text'] );
+	}
+
+	/**
+	 * The three button blocks.
+	 *
+	 * @return array[]
+	 */
+	public static function block_names(): array {
+		return [
+			[ Coverage_Follow_Block::BLOCK_NAME ],
+			[ Check_Updates_Block::BLOCK_NAME ],
+			[ Load_More_Block::BLOCK_NAME ],
+		];
 	}
 }

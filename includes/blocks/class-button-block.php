@@ -364,8 +364,9 @@ class Button_Block {
 	}
 
 	/**
-	 * The button's text with the markup the editor's text formats write,
-	 * translucent highlight colors included, and simple inline SVG icons.
+	 * The button's text with the markup post content allows, plus the
+	 * translucent highlight colors the editor writes and simple inline SVG
+	 * icons.
 	 *
 	 * @param string $text The text.
 	 * @return string
