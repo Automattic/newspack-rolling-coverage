@@ -25,7 +25,7 @@ module.exports = {
 		),
 	},
 	transformIgnorePatterns: [
-		'/node_modules/(?!(newspack-scripts|@wordpress|is-plain-obj|memize|uuid|marked|parsel-js|colord|change-case)/)',
+		'/node_modules/(?!(newspack-scripts|@wordpress|is-plain-obj|memize|uuid|marked|parsel-js|colord|change-case|newspack-motion)/)',
 	],
 	moduleNameMapper: {
 		'^newspack-colors$': path.join( __dirname, 'stubs/newspack-colors.js' ),

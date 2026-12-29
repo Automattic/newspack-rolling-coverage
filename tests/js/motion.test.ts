@@ -1,20 +1,16 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
+import { DURATION_MODAL, DURATION_REVEAL } from 'newspack-motion';
+
 import {
 	CLEAR_MS,
 	COLLAPSE_DELAY_MS,
 	COLLAPSE_MS,
-	ENTER_MS,
-	EXIT_MS,
 	FADE_CLEANUP_MS,
 	isAnimating,
 	LEAVE_MS,
-	MOTION_QUERY,
 	OPEN_FADE_DELAY_MS,
-	OPEN_MAX_MS,
-	OPEN_MS,
-	prefersReducedMotion,
 } from '../../src/blocks/shared/motion';
 
 const scss = fs.readFileSync(
@@ -27,27 +23,16 @@ function scssMs( name: string ): number {
 	return match ? Number( match[ 1 ] ) : NaN;
 }
 
-function mockMatchMedia( matches: boolean ) {
-	const matchMedia = jest.fn( () => ( { matches } ) );
-	window.matchMedia = matchMedia as unknown as typeof window.matchMedia;
-	return matchMedia;
-}
-
 describe( 'motion values', () => {
 	it( 'keeps the fade cleanup past the fades that rely on it', () => {
 		expect( FADE_CLEANUP_MS ).toBeGreaterThan(
-			Math.max( ENTER_MS, scssMs( 'refresh' ), LEAVE_MS )
+			Math.max( DURATION_REVEAL, scssMs( 'refresh' ), LEAVE_MS )
 		);
 	} );
 
 	it( 'fades an arriving entry in while its space opens, not after', () => {
 		expect( OPEN_FADE_DELAY_MS ).toBeGreaterThan( 0 );
-		expect( OPEN_FADE_DELAY_MS ).toBeLessThan( OPEN_MS );
-	} );
-
-	it( 'gives a batch’s open more time than one entry’s, within a drawer’s', () => {
-		expect( OPEN_MAX_MS ).toBeGreaterThan( OPEN_MS );
-		expect( OPEN_MAX_MS ).toBeLessThanOrEqual( 500 );
+		expect( OPEN_FADE_DELAY_MS ).toBeLessThan( DURATION_MODAL );
 	} );
 
 	it( 'closes the New label’s line while its fade still runs, within today’s length', () => {
@@ -57,24 +42,9 @@ describe( 'motion values', () => {
 	} );
 
 	it( 'declares the same durations in SCSS and TypeScript', () => {
-		expect( scssMs( 'enter' ) ).toBe( ENTER_MS );
 		expect( scssMs( 'clear' ) ).toBe( CLEAR_MS );
-		expect( scssMs( 'exit' ) ).toBe( EXIT_MS );
 		expect( scssMs( 'collapse' ) ).toBe( COLLAPSE_MS );
 		expect( scssMs( 'leave' ) ).toBe( LEAVE_MS );
-	} );
-} );
-
-describe( 'prefersReducedMotion', () => {
-	it( 'is false when movement is allowed', () => {
-		const matchMedia = mockMatchMedia( true );
-		expect( prefersReducedMotion() ).toBe( false );
-		expect( matchMedia ).toHaveBeenCalledWith( MOTION_QUERY );
-	} );
-
-	it( 'is true when movement is not allowed', () => {
-		mockMatchMedia( false );
-		expect( prefersReducedMotion() ).toBe( true );
 	} );
 } );
 

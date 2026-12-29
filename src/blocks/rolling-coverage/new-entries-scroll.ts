@@ -5,9 +5,13 @@
  */
 
 /**
- * Internal dependencies
+ * External dependencies
  */
-import { EASE_IN_OUT, OPEN_MS, prefersReducedMotion } from '../shared/motion';
+import {
+	DURATION_MODAL,
+	EASE_IN_OUT,
+	prefersReducedMotion,
+} from 'newspack-motion';
 
 const STOP_EVENTS = [ 'wheel', 'touchmove', 'keydown', 'pointerdown' ];
 
@@ -144,7 +148,7 @@ export function holdAnimations(
 
 /**
  * Scrolls the window to a position, moving like an entry's space opening
- * (`OPEN_MS` on `EASE_IN_OUT`), then calls back. Under reduced motion, or
+ * (`DURATION_MODAL` on `EASE_IN_OUT`), then calls back. Under reduced motion, or
  * where the browser can't time it, it jumps there at once. A reader who
  * scrolls on the way, with the wheel, a touch, a key or the scrollbar, stops
  * it where it is, which also calls back.
@@ -192,7 +196,7 @@ export function glideScrollTo( top: number, done: () => void ): () => void {
 	// copy of it.
 	const curve = new Animation(
 		new KeyframeEffect( null, null, {
-			duration: OPEN_MS,
+			duration: DURATION_MODAL,
 			easing: EASE_IN_OUT,
 			fill: 'forwards',
 		} )

@@ -3,7 +3,7 @@ import {
 	holdAnimations,
 	newEntriesTarget,
 } from '../../src/blocks/rolling-coverage/new-entries-scroll';
-import { EASE_IN_OUT, OPEN_MS } from '../../src/blocks/shared/motion';
+import { DURATION_MODAL, EASE_IN_OUT } from 'newspack-motion';
 
 let reducedMotion = false;
 let frames: FrameRequestCallback[];
@@ -26,7 +26,7 @@ beforeEach( () => {
 	document.body.innerHTML = '';
 	reducedMotion = false;
 	window.matchMedia = jest.fn( () => ( {
-		matches: ! reducedMotion,
+		matches: reducedMotion,
 	} ) ) as unknown as typeof window.matchMedia;
 
 	frames = [];
@@ -120,7 +120,7 @@ describe( 'glideScrollTo', () => {
 
 		expect( timings ).toEqual( [
 			expect.objectContaining( {
-				duration: OPEN_MS,
+				duration: DURATION_MODAL,
 				easing: EASE_IN_OUT,
 			} ),
 		] );
