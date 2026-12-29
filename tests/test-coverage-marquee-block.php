@@ -506,6 +506,23 @@ class Test_Coverage_Marquee_Block extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * The pause button is there for the keyboard whatever the setting, and
+	 * for everyone only when it's on.
+	 */
+	public function test_pause_button_setting() {
+		$coverage_id = self::coverage_with( [ 'Update' ] );
+		$classes     = static function ( array $attributes ) use ( $coverage_id ): array {
+			preg_match( '#<button type="button" class="([^"]*)"#', self::render( $coverage_id, $attributes ), $found );
+
+			return explode( ' ', $found[1] );
+		};
+
+		$this->assertContains( 'is-focus-only', $classes( [] ), 'Off by default.' );
+		$this->assertContains( 'is-focus-only', $classes( [ 'showPauseButton' => false ] ) );
+		$this->assertNotContains( 'is-focus-only', $classes( [ 'showPauseButton' => true ] ) );
+	}
+
+	/**
 	 * The route gives the entries the page shows, and tells an unchanged
 	 * reply apart from a changed one.
 	 */

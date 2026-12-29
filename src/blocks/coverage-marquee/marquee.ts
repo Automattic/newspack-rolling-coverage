@@ -404,6 +404,28 @@ export function createMarquee(
 	}
 
 	/**
+	 * How much of the strip a pause button that shows only at times covers
+	 * now: it stays over the text while the strip is paused.
+	 *
+	 * @return {number} Pixels at the end of the strip.
+	 */
+	function covered(): number {
+		if (
+			! root.hasAttribute( PAUSED ) ||
+			! button?.classList.contains( 'is-focus-only' )
+		) {
+			return 0;
+		}
+
+		const end = ( viewport as HTMLElement ).getBoundingClientRect();
+		const box = button.getBoundingClientRect();
+
+		return (
+			( isRtl ? box.right - end.left : end.right - box.left ) / scale()
+		);
+	}
+
+	/**
 	 * Holds a rolling strip while a link has keyboard focus, and brings the
 	 * link into view.
 	 *
@@ -424,7 +446,7 @@ export function createMarquee(
 			scale();
 		const target = positionShowing( {
 			position: position(),
-			visible,
+			visible: visible - covered(),
 			length,
 			start,
 			width: box.width / scale(),

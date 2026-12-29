@@ -15,6 +15,7 @@ import {
 	RangeControl,
 	SelectControl,
 	TextControl,
+	ToggleControl,
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
@@ -100,6 +101,7 @@ export default function Edit( {
 		allUpdatesLinkText,
 		speed,
 		direction,
+		showPauseButton,
 		style,
 	} = attributes;
 	const [ customCoverageChosen, setCustomCoverageChosen ] = useState( false );
@@ -350,9 +352,11 @@ export default function Edit( {
 							/>
 						</div>
 					</div>
-					<span className={ `${ PREFIX }__pause` }>
-						<Icon icon={ pause } />
-					</span>
+					{ showPauseButton && (
+						<span className={ `${ PREFIX }__pause` }>
+							<Icon icon={ pause } />
+						</span>
+					) }
 				</Disabled>
 				{ showsLink && (
 					<a
@@ -708,6 +712,21 @@ export default function Edit( {
 							/>
 						) ) }
 					</ToggleGroupControl>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'Show pause button',
+							'newspack-rolling-coverage'
+						) }
+						help={ __(
+							'Some people find it hard to read while something moves. The button lets them stop the text. Without it, readers on touch screens can’t.',
+							'newspack-rolling-coverage'
+						) }
+						checked={ showPauseButton }
+						onChange={ ( value ) =>
+							setAttributes( { showPauseButton: value } )
+						}
+					/>
 				</PanelBody>
 			</InspectorControls>
 			<div { ...blockProps }>{ renderCanvas() }</div>

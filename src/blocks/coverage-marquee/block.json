@@ -52,6 +52,10 @@
 		"direction": {
 			"type": "string",
 			"default": "forward"
+		},
+		"showPauseButton": {
+			"type": "boolean",
+			"default": false
 		}
 	},
 	"example": {

@@ -42,6 +42,9 @@ The Motion panel sets how the text moves:
 | --- | --- | --- |
 | Speed | 1 to 10 | How fast the text travels. More text takes longer to come around, it never moves faster. 4 is the default. |
 | Direction | Left, Right | Which way the text moves. The default is the way the site's language reads: left, or right on a right-to-left site. |
+| Show pause button | On, Off | "Some people find it hard to read while something moves. The button lets them stop the text. Without it, readers on touch screens can’t." Off is the default. |
+
+Turn on Show pause button when the strip stays on a page people read, such as a story or a site-wide header. The accessibility guidelines most newsrooms follow (WCAG 2.2.2) ask for a way to stop text that keeps moving, and on a phone the button is the only one.
 
 The strip stands still while the block is selected, and rolls for a few seconds after you change its speed or direction.
 
@@ -52,9 +55,9 @@ The block has no look of its own: it takes the text color and font around it. Ev
 ## What readers see
 
 - The entries roll past without a break. Each links to its entry on the liveblog's page, or to its full story once that is published.
-- A pause button is always there while the text moves. The text also pauses under the mouse, and when a reader reaches one of its links with the keyboard.
+- The text pauses under the mouse, and when a reader reaches one of its links with the keyboard. With Show pause button on, everyone gets a button that stops it. With it off, the button appears only when a reader reaches it with the Tab key, and stays while the text is stopped.
 - New entries join as the strip starts over, so the text a reader is on never changes. Edited and unpublished entries update the same way. While a reader has paused the strip, changes wait until they resume it.
-- When all the entries fit, the strip stands still, without a pause button. A single entry stands still too, unless it's longer than the strip.
+- When all the entries fit, the strip stands still, and there is no pause button. A single entry stands still too, unless it's longer than the strip.
 - Readers who ask their device for less motion get a still strip they can scroll. So does everyone without JavaScript.
 - On a phone, the link to all updates moves under the text.
 

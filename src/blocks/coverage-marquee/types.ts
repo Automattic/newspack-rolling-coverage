@@ -16,6 +16,7 @@ export type CoverageMarqueeAttributes = {
 	allUpdatesLinkText: string;
 	speed: number;
 	direction: Direction;
+	showPauseButton: boolean;
 	style?: {
 		spacing?: {
 			blockGap?: string | { top?: string; left?: string };

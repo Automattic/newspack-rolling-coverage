@@ -231,7 +231,7 @@ class Coverage_Marquee_Block {
 		];
 
 		// Feed readers and Lite Site pages run no script, so there is nothing to pause.
-		$pause = is_feed() || Lite_Feed::is_lite_render() ? '' : self::render_pause_button();
+		$pause = is_feed() || Lite_Feed::is_lite_render() ? '' : self::render_pause_button( ! empty( $attributes['showPauseButton'] ) );
 
 		return sprintf(
 			'<div %1$s><div class="%2$s__strip"><div class="%2$s__viewport"><div class="%2$s__track"><ul class="%2$s__list" role="list" aria-label="%3$s">%4$s</ul></div></div>%5$s</div>%6$s</div>',
@@ -570,19 +570,24 @@ class Coverage_Marquee_Block {
 	 * The button that pauses the strip, shown only while the view script
 	 * rolls it. The icons are the pause and play icons of `@wordpress/icons`.
 	 *
+	 * @param bool $is_visible Whether everyone sees it. Otherwise it shows only
+	 *                         while it has keyboard focus and while the strip
+	 *                         is paused, so keyboard and screen reader users
+	 *                         can always stop the text.
 	 * @return string
 	 */
-	private static function render_pause_button(): string {
+	private static function render_pause_button( bool $is_visible ): string {
 		$pause = __( 'Pause latest updates', 'newspack-rolling-coverage' );
 		$icon  = '<svg class="%1$s__%2$s-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="%3$s"%4$s/></svg>';
 
 		return sprintf(
-			'<button type="button" class="%1$s__pause" aria-label="%2$s" data-label-pause="%2$s" data-label-resume="%3$s">%4$s%5$s</button>',
+			'<button type="button" class="%1$s__pause%6$s" aria-label="%2$s" data-label-pause="%2$s" data-label-resume="%3$s">%4$s%5$s</button>',
 			self::PREFIX,
 			esc_attr( $pause ),
 			esc_attr__( 'Resume latest updates', 'newspack-rolling-coverage' ),
 			sprintf( $icon, self::PREFIX, 'pause', 'M7.75 7.25V16.75H9.25V7.25H7.75ZM14.75 7.25V16.75H16.25V7.25H14.75Z', '' ),
-			sprintf( $icon, self::PREFIX, 'resume', 'M8.25 16.75L15.25 12L8.25 7.25L8.25 16.75Z', ' fill="currentColor"' )
+			sprintf( $icon, self::PREFIX, 'resume', 'M8.25 16.75L15.25 12L8.25 7.25L8.25 16.75Z', ' fill="currentColor"' ),
+			$is_visible ? '' : ' is-focus-only'
 		);
 	}
 

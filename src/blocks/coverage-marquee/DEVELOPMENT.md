@@ -12,6 +12,7 @@ For how publishers use the block, see `README.md` in this directory.
 - `excerptLength`: words an excerpt keeps, 5 to 40 (`WORDS_MIN`, `WORDS_MAX`).
 - `showTime`, `separator` (`none`, `dot`, `slash`, `line`).
 - `allUpdatesLink`, `allUpdatesLinkText`: as on the Rolling Coverage block. The default text is `Layout_Templates::all_updates_text()`.
+- `showPauseButton`: whether everyone sees the pause button. Off by default.
 - `speed`: 1 to 10, in em a second. `direction`: `forward` or `reverse`, relative to the reading direction, so one value works on both left-to-right and right-to-left sites. The editor labels them Left and Right.
 
 `Coverage_Marquee_Block::settings()` holds numbers to their range and replaces anything else with the default. It leaves the excerpt length at its default when no excerpt shows, so blocks that look the same share a cached reply.
@@ -41,6 +42,7 @@ The server prints one list, a pause button and the link to all updates. Without 
 - **Speed.** The duration is the list's width over the speed, so more text takes longer.
 - **New entries.** `setItems()` lets the loop end, then fills whichever list comes into view next: the copy when the strip moves forward, the list in reverse. The other one follows a loop later. The text in view is never replaced, so nothing jumps. The strip holds its last frame between loops, which looks the same as the first.
 - **Pausing.** The button, the mouse, keyboard focus and a selected block each hold the strip, and it moves only when none does. A focused link that is out of view is brought in by moving the animation to it (`positionShowing()`).
+- **The pause button** is in the markup whatever `showPauseButton` says, since keyboard and screen reader users need it. When the setting is off it carries `is-focus-only`: it sits over the end of the strip, taking no room, and shows only while it has keyboard focus or the strip is paused. The text then fades out before it, so showing it moves nothing.
 - **State** is on the wrapper as `data-rolling`, `data-still`, `data-paused`, `data-focused` and `data-at-start`. They aren't classes because React writes the wrapper's whole `class` in the editor.
 
 The edge fades are a mask on the part that moves, so they never cover the button or the link. The strip and the link wrap onto two lines when the strip would get narrower than 14em.
@@ -63,7 +65,7 @@ Marquees with the same settings share a request (`shareRequests()`). The route's
 
 `view.ts` starts the marquees on the page, and those that arrive later, such as in a feed nested in an entry that polling adds, if the page already loaded the script. A marquee in a feed's layout sits outside the list of entries, so it keeps running when the reader jumps from a shared entry to the live feed. A block that leaves the page stops.
 
-Until the script runs, which a speed plugin can put off until the reader interacts, the strip scrolls by hand, without a scrollbar, and leaves room for the pause button, so nothing moves when it starts. It then rolls on from where the reader scrolled it.
+Until the script runs, which a speed plugin can put off until the reader interacts, the strip scrolls by hand, without a scrollbar, and leaves room for the pause button when that shows, so nothing moves when it starts. It then rolls on from where the reader scrolled it.
 
 ## Inside a Rolling Coverage block
 
