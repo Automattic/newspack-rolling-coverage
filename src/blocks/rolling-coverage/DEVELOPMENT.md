@@ -153,7 +153,7 @@ Once an entry's breakout post is published (`Breakout::get_published_breakout_ur
 ## Adding a built-in layout
 
 1. `src/blocks/rolling-coverage/template.ts`: add the per-entry template and any coverage-level parts the layout needs, and export them. Build the entry groups with the shared classes; `rowEntryTemplate()` builds the pinned card and entry group pair.
-2. `src/blocks/rolling-coverage/layout.ts`: add `<name>InnerTemplate()`, wrapping the items in `feedTemplate()`. A layout that lists the full feed ends its items with `loadMoreBlock()`, passing the Buttons block's justification, or `loadMoreTopUp()` when the Feed's Block spacing is under spacing-50.
+2. `src/blocks/rolling-coverage/layout.ts`: add `<name>InnerTemplate()`, wrapping the items in `feedTemplate()`. A layout that lists the full feed ends its items with `loadMoreBlock()`, passing its justification, or `loadMoreTopUp()` when the Feed's Block spacing is under spacing-50.
 3. `src/blocks/rolling-coverage/layouts.ts`: add the slug to `BuiltInLayoutSlug` and an entry to `getBuiltInLayouts()`, whose order is the picker's order. Optional fields:
    - `latest`: makes the layout a capped feed showing that many entries.
    - `hidesWhenEnded`: sets `hideWhenEnded`; only applies with `latest`.

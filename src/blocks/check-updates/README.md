@@ -17,7 +17,7 @@ It doesn't appear:
 
 ## The button
 
-The block holds a standard Button block. Style it, change its text, and set its colors and size like any other button. The button is part of the block and rebuilds itself when the editor reloads, so leave it in place.
+The block is the button. Change its text in place, and set its colors, size and style in the block settings like any other button. **Change items justification** in the toolbar moves it left, center or right, and Margin in the Dimensions panel sets the space above and below it.
 
 ## What readers see
 
