@@ -32,11 +32,11 @@ The Settings panel shows up only when something stops the button from appearing:
 
 ## The button
 
-The block holds a standard Button block. Style it, change its text, and set its colors and size like any other button. The button's text replaces "Get alerts". Once alerts are on, it reads "Alerts on" with a check, and "Stop alerts" when a reader hovers over it or moves keyboard focus to it. Those two labels can't be changed.
+The block is the button. Change its text in place, and set its colors, size and style in the block settings like any other button. **Change items justification** in the toolbar moves it left, center or right, and Margin in the Dimensions panel sets the space above and below it. Your text replaces "Get alerts". Once alerts are on, it reads "Alerts on" with a check, and "Stop alerts" when a reader hovers over it or moves keyboard focus to it. Those two labels can't be changed.
 
 The button keeps the width of its longest label, so a heading or text beside it doesn't move when the label changes.
 
-The button is part of the block and rebuilds itself when the editor reloads, so leave it in place.
+To show it beside other buttons, put them together in a Row block.
 
 ## What readers see
 

@@ -2986,14 +2986,14 @@ class Rolling_Coverage_Block {
 
 	/**
 	 * Whether a Load More block's button sits at the inline start, where the
-	 * entries' text starts: its Buttons block justifies its content left, as
-	 * it does unless set otherwise.
+	 * entries' text starts: it's justified left, as it is unless set
+	 * otherwise.
 	 *
 	 * @param array $block Parsed Load More block.
 	 * @return bool
 	 */
 	private static function starts_at_inline_start( array $block ): bool {
-		$buttons = self::first_block_named( $block['innerBlocks'] ?? [], 'core/buttons' );
+		$buttons = self::first_block_named( Button_Block::expand( $block )['innerBlocks'] ?? [], 'core/buttons' );
 
 		return 'left' === ( $buttons['attrs']['layout']['justifyContent'] ?? 'left' );
 	}

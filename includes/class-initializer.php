@@ -61,6 +61,7 @@ class Initializer {
 		Abilities::init();
 		Schema::init();
 		Updated_Date::init();
+		Button_Block::init();
 		Coverage_Follow_Block::init();
 		Check_Updates_Block::init();
 		Load_More_Block::init();

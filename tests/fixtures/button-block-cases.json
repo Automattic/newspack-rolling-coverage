@@ -1,0 +1,177 @@
+[
+	{
+		"name": "untouched Follow Coverage",
+		"saved": "<!-- wp:newspack-rolling-coverage/coverage-follow -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Follow\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Follow\",\"bindings\":{\"url\":{\"source\":\"newspack-rolling-coverage/entry\",\"args\":{\"key\":\"followTag\"}}}}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Get alerts</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/coverage-follow -->",
+		"current": "<!-- wp:newspack-rolling-coverage/coverage-follow {\"text\":\"Get alerts\"} /-->"
+	},
+	{
+		"name": "untouched Check for Updates",
+		"saved": "<!-- wp:newspack-rolling-coverage/check-updates -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Check for updates</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/check-updates -->",
+		"current": "<!-- wp:newspack-rolling-coverage/check-updates {\"text\":\"Check for updates\"} /-->"
+	},
+	{
+		"name": "untouched Load More",
+		"saved": "<!-- wp:newspack-rolling-coverage/load-more -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Load more</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/load-more -->",
+		"current": "<!-- wp:newspack-rolling-coverage/load-more {\"text\":\"Load more\"} /-->"
+	},
+	{
+		"name": "reworded with formatting",
+		"saved": "<!-- wp:newspack-rolling-coverage/coverage-follow -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Follow\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Follow\",\"bindings\":{\"url\":{\"source\":\"newspack-rolling-coverage/entry\",\"args\":{\"key\":\"followTag\"}}}}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Tell <strong>me</strong> &amp; <em>friends</em> “now” é</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/coverage-follow -->",
+		"current": "<!-- wp:newspack-rolling-coverage/coverage-follow {\"text\":\"Tell \\u003cstrong\\u003eme\\u003c/strong\\u003e \\u0026amp; \\u003cem\\u003efriends\\u003c/em\\u003e “now” é\"} /-->"
+	},
+	{
+		"name": "left without text",
+		"saved": "<!-- wp:newspack-rolling-coverage/check-updates -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\"></button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/check-updates -->",
+		"current": "<!-- wp:newspack-rolling-coverage/check-updates {\"text\":\"\"} /-->"
+	},
+	{
+		"name": "left without text, centered",
+		"saved": "<!-- wp:newspack-rolling-coverage/load-more -->\n<!-- wp:buttons {\"layout\":{\"type\":\"flex\",\"justifyContent\":\"center\"},\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\"></button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/load-more -->",
+		"current": "<!-- wp:newspack-rolling-coverage/load-more {\"text\":\"\",\"layout\":{\"type\":\"flex\",\"justifyContent\":\"center\"}} /-->"
+	},
+	{
+		"name": "outline with a class and an anchor",
+		"saved": "<!-- wp:newspack-rolling-coverage/coverage-follow -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Follow\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"anchor\":\"alerts\",\"className\":\"is-style-outline my-class\",\"metadata\":{\"name\":\"Follow\",\"bindings\":{\"url\":{\"source\":\"newspack-rolling-coverage/entry\",\"args\":{\"key\":\"followTag\"}}}}} -->\n<div id=\"alerts\" class=\"wp-block-button is-style-outline my-class\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Get alerts</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/coverage-follow -->",
+		"current": "<!-- wp:newspack-rolling-coverage/coverage-follow {\"text\":\"Get alerts\",\"anchor\":\"alerts\",\"className\":\"is-style-outline my-class\"} /-->"
+	},
+	{
+		"name": "preset colors",
+		"saved": "<!-- wp:newspack-rolling-coverage/load-more -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"backgroundColor\":\"vivid-red\",\"textColor\":\"white\",\"borderColor\":\"black\",\"style\":{\"border\":{\"width\":\"2px\"}},\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link has-white-color has-vivid-red-background-color has-text-color has-background has-border-color has-black-border-color wp-element-button\" style=\"border-width:2px\">Load more</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/load-more -->",
+		"current": "<!-- wp:newspack-rolling-coverage/load-more {\"text\":\"Load more\",\"backgroundColor\":\"vivid-red\",\"textColor\":\"white\",\"borderColor\":\"black\",\"style\":{\"border\":{\"width\":\"2px\"}}} /-->"
+	},
+	{
+		"name": "custom colors",
+		"saved": "<!-- wp:newspack-rolling-coverage/check-updates -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"style\":{\"color\":{\"background\":\"#123456\",\"text\":\"#fefefe\"},\"border\":{\"width\":\"3px\",\"style\":\"dashed\",\"color\":\"#ff0000\"}},\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link has-text-color has-background has-border-color wp-element-button\" style=\"border-color:#ff0000;border-style:dashed;border-width:3px;color:#fefefe;background-color:#123456\">Check for updates</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/check-updates -->",
+		"current": "<!-- wp:newspack-rolling-coverage/check-updates {\"text\":\"Check for updates\",\"style\":{\"color\":{\"background\":\"#123456\",\"text\":\"#fefefe\"},\"border\":{\"width\":\"3px\",\"style\":\"dashed\",\"color\":\"#ff0000\"}}} /-->"
+	},
+	{
+		"name": "preset gradient",
+		"saved": "<!-- wp:newspack-rolling-coverage/coverage-follow -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Follow\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"backgroundColor\":\"vivid-red\",\"gradient\":\"vivid-cyan-blue-to-vivid-purple\",\"metadata\":{\"name\":\"Follow\",\"bindings\":{\"url\":{\"source\":\"newspack-rolling-coverage/entry\",\"args\":{\"key\":\"followTag\"}}}}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link has-vivid-cyan-blue-to-vivid-purple-gradient-background has-background wp-element-button\">Get alerts</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/coverage-follow -->",
+		"current": "<!-- wp:newspack-rolling-coverage/coverage-follow {\"text\":\"Get alerts\",\"backgroundColor\":\"vivid-red\",\"gradient\":\"vivid-cyan-blue-to-vivid-purple\"} /-->"
+	},
+	{
+		"name": "custom gradient",
+		"saved": "<!-- wp:newspack-rolling-coverage/load-more -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"style\":{\"color\":{\"gradient\":\"linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%)\"}},\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link has-background wp-element-button\" style=\"background:linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%)\">Load more</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/load-more -->",
+		"current": "<!-- wp:newspack-rolling-coverage/load-more {\"text\":\"Load more\",\"style\":{\"color\":{\"gradient\":\"linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%)\"}}} /-->"
+	},
+	{
+		"name": "background image",
+		"saved": "<!-- wp:newspack-rolling-coverage/check-updates -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"style\":{\"background\":{\"backgroundImage\":{\"url\":\"https://example.com/a.jpg\",\"id\":1,\"source\":\"file\"},\"backgroundPosition\":\"10% 20%\"}},\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Check for updates</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/check-updates -->",
+		"current": "<!-- wp:newspack-rolling-coverage/check-updates {\"text\":\"Check for updates\",\"style\":{\"background\":{\"backgroundImage\":{\"url\":\"https://example.com/a.jpg\",\"id\":1,\"source\":\"file\"},\"backgroundPosition\":\"10% 20%\"}}} /-->"
+	},
+	{
+		"name": "background gradient",
+		"saved": "<!-- wp:newspack-rolling-coverage/load-more -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"style\":{\"background\":{\"gradient\":\"linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%)\"}},\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Load more</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/load-more -->",
+		"current": "<!-- wp:newspack-rolling-coverage/load-more {\"text\":\"Load more\",\"style\":{\"background\":{\"gradient\":\"linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%)\"}}} /-->"
+	},
+	{
+		"name": "typography",
+		"saved": "<!-- wp:newspack-rolling-coverage/coverage-follow -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Follow\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"fontFamily\":\"heading\",\"fontSize\":\"large\",\"style\":{\"typography\":{\"fontStyle\":\"italic\",\"fontWeight\":\"700\",\"lineHeight\":\"1.6\",\"letterSpacing\":\"2px\",\"textDecoration\":\"underline\",\"textTransform\":\"uppercase\",\"textAlign\":\"right\"}},\"metadata\":{\"name\":\"Follow\",\"bindings\":{\"url\":{\"source\":\"newspack-rolling-coverage/entry\",\"args\":{\"key\":\"followTag\"}}}}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link has-heading-font-family has-text-align-right has-large-font-size has-custom-font-size wp-element-button\" style=\"font-style:italic;font-weight:700;letter-spacing:2px;line-height:1.6;text-decoration:underline;text-transform:uppercase\">Get alerts</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/coverage-follow -->",
+		"current": "<!-- wp:newspack-rolling-coverage/coverage-follow {\"text\":\"Get alerts\",\"fontFamily\":\"heading\",\"fontSize\":\"large\",\"style\":{\"typography\":{\"fontStyle\":\"italic\",\"fontWeight\":\"700\",\"lineHeight\":\"1.6\",\"letterSpacing\":\"2px\",\"textDecoration\":\"underline\",\"textTransform\":\"uppercase\",\"textAlign\":\"right\"}}} /-->"
+	},
+	{
+		"name": "custom font size and vertical text",
+		"saved": "<!-- wp:newspack-rolling-coverage/load-more -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"style\":{\"typography\":{\"fontSize\":\"30px\",\"writingMode\":\"vertical-rl\"}},\"metadata\":{\"name\":\"Load More\"}} -->\n<div style=\"writing-mode:vertical-rl\" class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link has-custom-font-size wp-element-button\" style=\"font-size:30px\">Load more</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/load-more -->",
+		"current": "<!-- wp:newspack-rolling-coverage/load-more {\"text\":\"Load more\",\"style\":{\"typography\":{\"fontSize\":\"30px\",\"writingMode\":\"vertical-rl\"}}} /-->"
+	},
+	{
+		"name": "padding, shadow and corner radii",
+		"saved": "<!-- wp:newspack-rolling-coverage/check-updates -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"style\":{\"spacing\":{\"padding\":{\"top\":\"var:preset|spacing|30\",\"bottom\":\"var:preset|spacing|30\",\"left\":\"40px\",\"right\":\"40px\"}},\"shadow\":\"var:preset|shadow|natural\",\"border\":{\"radius\":{\"topLeft\":\"9px\",\"topRight\":\"1px\",\"bottomLeft\":\"2px\",\"bottomRight\":\"9px\"}}},\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\" style=\"border-top-left-radius:9px;border-top-right-radius:1px;border-bottom-left-radius:2px;border-bottom-right-radius:9px;padding-top:var(--wp--preset--spacing--30);padding-right:40px;padding-bottom:var(--wp--preset--spacing--30);padding-left:40px;box-shadow:var(--wp--preset--shadow--natural)\">Check for updates</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/check-updates -->",
+		"current": "<!-- wp:newspack-rolling-coverage/check-updates {\"text\":\"Check for updates\",\"style\":{\"spacing\":{\"padding\":{\"top\":\"var:preset|spacing|30\",\"bottom\":\"var:preset|spacing|30\",\"left\":\"40px\",\"right\":\"40px\"}},\"shadow\":\"var:preset|shadow|natural\",\"border\":{\"radius\":{\"topLeft\":\"9px\",\"topRight\":\"1px\",\"bottomLeft\":\"2px\",\"bottomRight\":\"9px\"}}}} /-->"
+	},
+	{
+		"name": "square corners",
+		"saved": "<!-- wp:newspack-rolling-coverage/coverage-follow -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Follow\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"style\":{\"border\":{\"radius\":0}},\"metadata\":{\"name\":\"Follow\",\"bindings\":{\"url\":{\"source\":\"newspack-rolling-coverage/entry\",\"args\":{\"key\":\"followTag\"}}}}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link no-border-radius wp-element-button\">Get alerts</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/coverage-follow -->",
+		"current": "<!-- wp:newspack-rolling-coverage/coverage-follow {\"text\":\"Get alerts\",\"style\":{\"border\":{\"radius\":0}}} /-->"
+	},
+	{
+		"name": "unitless radius",
+		"saved": "<!-- wp:newspack-rolling-coverage/load-more -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"style\":{\"border\":{\"radius\":12}},\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Load more</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/load-more -->",
+		"current": "<!-- wp:newspack-rolling-coverage/load-more {\"text\":\"Load more\",\"style\":{\"border\":{\"radius\":12}}} /-->"
+	},
+	{
+		"name": "side borders",
+		"saved": "<!-- wp:newspack-rolling-coverage/coverage-follow -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Follow\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"style\":{\"border\":{\"top\":{\"color\":\"var:preset|color|vivid-red\",\"width\":\"4px\",\"style\":\"solid\"},\"left\":{\"width\":\"1px\"}}},\"metadata\":{\"name\":\"Follow\",\"bindings\":{\"url\":{\"source\":\"newspack-rolling-coverage/entry\",\"args\":{\"key\":\"followTag\"}}}}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\" style=\"border-top-color:var(--wp--preset--color--vivid-red);border-top-style:solid;border-top-width:4px;border-left-width:1px\">Get alerts</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/coverage-follow -->",
+		"current": "<!-- wp:newspack-rolling-coverage/coverage-follow {\"text\":\"Get alerts\",\"style\":{\"border\":{\"top\":{\"color\":\"var:preset|color|vivid-red\",\"width\":\"4px\",\"style\":\"solid\"},\"left\":{\"width\":\"1px\"}}}} /-->"
+	},
+	{
+		"name": "half width",
+		"saved": "<!-- wp:newspack-rolling-coverage/load-more -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"style\":{\"dimensions\":{\"width\":\"50%\"}},\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Load more</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/load-more -->",
+		"current": "<!-- wp:newspack-rolling-coverage/load-more {\"text\":\"Load more\",\"style\":{\"dimensions\":{\"width\":\"50%\"}}} /-->"
+	},
+	{
+		"name": "fixed width",
+		"saved": "<!-- wp:newspack-rolling-coverage/check-updates -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"style\":{\"dimensions\":{\"width\":\"240px\"}},\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Check for updates</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/check-updates -->",
+		"current": "<!-- wp:newspack-rolling-coverage/check-updates {\"text\":\"Check for updates\",\"style\":{\"dimensions\":{\"width\":\"240px\"}}} /-->"
+	},
+	{
+		"name": "hover, focus and active states",
+		"saved": "<!-- wp:newspack-rolling-coverage/coverage-follow -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Follow\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"style\":{\":hover\":{\"color\":{\"background\":\"#00aa00\"}},\":focus\":{\"border\":{\"color\":\"#0000ff\"}},\":active\":{\"color\":{\"text\":\"#ffffff\"}}},\"metadata\":{\"name\":\"Follow\",\"bindings\":{\"url\":{\"source\":\"newspack-rolling-coverage/entry\",\"args\":{\"key\":\"followTag\"}}}}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Get alerts</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/coverage-follow -->",
+		"current": "<!-- wp:newspack-rolling-coverage/coverage-follow {\"text\":\"Get alerts\",\"style\":{\":hover\":{\"color\":{\"background\":\"#00aa00\"}},\":focus\":{\"border\":{\"color\":\"#0000ff\"}},\":active\":{\"color\":{\"text\":\"#ffffff\"}}}} /-->"
+	},
+	{
+		"name": "styles per screen size",
+		"saved": "<!-- wp:newspack-rolling-coverage/load-more -->\n<!-- wp:buttons {\"style\":{\"@mobile\":{\"spacing\":{\"margin\":{\"top\":\"5px\"}}},\"spacing\":{\"margin\":{\"top\":\"20px\"}}},\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-buttons\" style=\"margin-top:20px\"><!-- wp:button {\"tagName\":\"button\",\"style\":{\"@mobile\":{\"typography\":{\"fontSize\":\"12px\"},\":hover\":{\"color\":{\"background\":\"#111111\"}}}},\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Load more</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/load-more -->",
+		"current": "<!-- wp:newspack-rolling-coverage/load-more {\"text\":\"Load more\",\"style\":{\"@mobile\":{\"typography\":{\"fontSize\":\"12px\"},\":hover\":{\"color\":{\"background\":\"#111111\"}},\"spacing\":{\"margin\":{\"top\":\"5px\"}}},\"spacing\":{\"margin\":{\"top\":\"20px\"}}}} /-->"
+	},
+	{
+		"name": "custom CSS",
+		"saved": "<!-- wp:newspack-rolling-coverage/check-updates -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"style\":{\"css\":\"letter-spacing: 1px;\"},\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-button has-custom-css\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Check for updates</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/check-updates -->",
+		"current": "<!-- wp:newspack-rolling-coverage/check-updates {\"text\":\"Check for updates\",\"style\":{\"css\":\"letter-spacing: 1px;\"}} /-->"
+	},
+	{
+		"name": "text bound to a source",
+		"saved": "<!-- wp:newspack-rolling-coverage/load-more -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Load More\",\"bindings\":{\"text\":{\"source\":\"core/post-data\",\"args\":{\"field\":\"date\"}}}}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Load more</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/load-more -->",
+		"current": "<!-- wp:newspack-rolling-coverage/load-more {\"text\":\"Load more\",\"metadata\":{\"bindings\":{\"text\":{\"source\":\"core/post-data\",\"args\":{\"field\":\"date\"}}}}} /-->"
+	},
+	{
+		"name": "justified right with margins",
+		"saved": "<!-- wp:newspack-rolling-coverage/coverage-follow -->\n<!-- wp:buttons {\"style\":{\"spacing\":{\"margin\":{\"top\":\"calc(var(\\u002d\\u002dwp\\u002d\\u002dpreset\\u002d\\u002dspacing\\u002d\\u002d50) - 1rem)\",\"bottom\":\"10px\"}}},\"layout\":{\"type\":\"flex\",\"justifyContent\":\"right\"},\"metadata\":{\"name\":\"Follow\"}} -->\n<div class=\"wp-block-buttons\" style=\"margin-top:calc(var(--wp--preset--spacing--50) - 1rem);margin-bottom:10px\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Follow\",\"bindings\":{\"url\":{\"source\":\"newspack-rolling-coverage/entry\",\"args\":{\"key\":\"followTag\"}}}}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Get alerts</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/coverage-follow -->",
+		"current": "<!-- wp:newspack-rolling-coverage/coverage-follow {\"text\":\"Get alerts\",\"layout\":{\"type\":\"flex\",\"justifyContent\":\"right\"},\"style\":{\"spacing\":{\"margin\":{\"top\":\"calc(var(\\u002d\\u002dwp\\u002d\\u002dpreset\\u002d\\u002dspacing\\u002d\\u002d50) - 1rem)\",\"bottom\":\"10px\"}}}} /-->"
+	},
+	{
+		"name": "vertical Buttons layout",
+		"saved": "<!-- wp:newspack-rolling-coverage/check-updates -->\n<!-- wp:buttons {\"layout\":{\"type\":\"flex\",\"orientation\":\"vertical\",\"justifyContent\":\"center\",\"verticalAlignment\":\"bottom\"},\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Check for updates</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/check-updates -->",
+		"current": "<!-- wp:newspack-rolling-coverage/check-updates {\"text\":\"Check for updates\",\"layout\":{\"type\":\"flex\",\"orientation\":\"vertical\",\"justifyContent\":\"center\",\"verticalAlignment\":\"bottom\"}} /-->"
+	},
+	{
+		"name": "styled Buttons block",
+		"saved": "<!-- wp:newspack-rolling-coverage/load-more -->\n<!-- wp:buttons {\"backgroundColor\":\"pale-pink\",\"fontSize\":\"small\",\"align\":\"wide\",\"anchor\":\"more\",\"className\":\"my-buttons\",\"style\":{\"spacing\":{\"padding\":{\"top\":\"10px\",\"left\":\"20px\"},\"blockGap\":\"3px\",\"margin\":{\"top\":\"7px\"}},\"border\":{\"width\":\"3px\",\"style\":\"dashed\",\"color\":\"#ff0000\"},\"typography\":{\"letterSpacing\":\"3px\"},\"shadow\":\"1px 1px 2px #000000\",\"dimensions\":{\"minHeight\":\"90px\"}},\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-buttons alignwide has-custom-font-size my-buttons has-border-color has-pale-pink-background-color has-background has-small-font-size\" id=\"more\" style=\"border-color:#ff0000;border-style:dashed;border-width:3px;min-height:90px;margin-top:7px;padding-top:10px;padding-left:20px;letter-spacing:3px;box-shadow:1px 1px 2px #000000\"><!-- wp:button {\"tagName\":\"button\",\"backgroundColor\":\"black\",\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link has-black-background-color has-background wp-element-button\">Load more</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/load-more -->",
+		"current": "<!-- wp:newspack-rolling-coverage/load-more {\"text\":\"Load more\",\"buttonsAttributes\":{\"backgroundColor\":\"pale-pink\",\"fontSize\":\"small\",\"align\":\"wide\",\"anchor\":\"more\",\"className\":\"my-buttons\",\"style\":{\"spacing\":{\"padding\":{\"top\":\"10px\",\"left\":\"20px\"},\"blockGap\":\"3px\"},\"border\":{\"width\":\"3px\",\"style\":\"dashed\",\"color\":\"#ff0000\"},\"typography\":{\"letterSpacing\":\"3px\"},\"shadow\":\"1px 1px 2px #000000\",\"dimensions\":{\"minHeight\":\"90px\"}}},\"backgroundColor\":\"black\",\"style\":{\"spacing\":{\"margin\":{\"top\":\"7px\"}}}} /-->"
+	},
+	{
+		"name": "sized in a Row",
+		"saved": "<!-- wp:newspack-rolling-coverage/coverage-follow {\"style\":{\"layout\":{\"selfStretch\":\"fixed\",\"flexSize\":\"200px\"},\"@mobile\":{\"layout\":{\"selfStretch\":\"fill\"}}}} -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Follow\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Follow\",\"bindings\":{\"url\":{\"source\":\"newspack-rolling-coverage/entry\",\"args\":{\"key\":\"followTag\"}}}}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Get alerts</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/coverage-follow -->",
+		"current": "<!-- wp:newspack-rolling-coverage/coverage-follow {\"text\":\"Get alerts\",\"style\":{\"layout\":{\"selfStretch\":\"fixed\",\"flexSize\":\"200px\"},\"@mobile\":{\"layout\":{\"selfStretch\":\"fill\"}}}} /-->"
+	},
+	{
+		"name": "placed in a Grid",
+		"saved": "<!-- wp:newspack-rolling-coverage/check-updates {\"style\":{\"layout\":{\"columnStart\":2,\"columnSpan\":2,\"rowStart\":1}}} -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Check for updates</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/check-updates -->",
+		"current": "<!-- wp:newspack-rolling-coverage/check-updates {\"text\":\"Check for updates\",\"style\":{\"layout\":{\"columnStart\":2,\"columnSpan\":2,\"rowStart\":1}}} /-->"
+	},
+	{
+		"name": "sized in a Row, on phones",
+		"saved": "<!-- wp:newspack-rolling-coverage/load-more {\"style\":{\"layout\":{\"selfStretch\":\"fixed\",\"flexSize\":\"200px\"},\"@mobile\":{\"layout\":{\"selfStretch\":\"fill\"}}}} -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Load more</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/load-more -->",
+		"current": "<!-- wp:newspack-rolling-coverage/load-more {\"text\":\"Load more\",\"style\":{\"layout\":{\"selfStretch\":\"fixed\",\"flexSize\":\"200px\"},\"@mobile\":{\"layout\":{\"selfStretch\":\"fill\"}}}} /-->"
+	},
+	{
+		"name": "highlighted text",
+		"saved": "<!-- wp:newspack-rolling-coverage/coverage-follow -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Follow\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Follow\",\"bindings\":{\"url\":{\"source\":\"newspack-rolling-coverage/entry\",\"args\":{\"key\":\"followTag\"}}}}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Get <mark style=\"background-color:rgba(0, 0, 0, 0);color:#a30000\" class=\"has-inline-color\">live</mark> <mark style=\"background-color:#ffee00\" class=\"has-inline-color has-black-color\">alerts</mark></button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/coverage-follow -->",
+		"current": "<!-- wp:newspack-rolling-coverage/coverage-follow {\"text\":\"Get \\u003cmark style=\\u0022background-color:rgba(0, 0, 0, 0);color:#a30000\\u0022 class=\\u0022has-inline-color\\u0022\\u003elive\\u003c/mark\\u003e \\u003cmark style=\\u0022background-color:#ffee00\\u0022 class=\\u0022has-inline-color has-black-color\\u0022\\u003ealerts\\u003c/mark\\u003e\"} /-->"
+	},
+	{
+		"name": "text with every simple format",
+		"saved": "<!-- wp:newspack-rolling-coverage/check-updates -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Check for Updates\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\"><strong>a</strong><em>b</em><code>c</code><s>d</s><sub>e</sub><sup>f</sup><kbd>g</kbd><span style=\"text-decoration: underline\">h</span><bdo lang=\"ar\" dir=\"rtl\">i</bdo></button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/check-updates -->",
+		"current": "<!-- wp:newspack-rolling-coverage/check-updates {\"text\":\"\\u003cstrong\\u003ea\\u003c/strong\\u003e\\u003cem\\u003eb\\u003c/em\\u003e\\u003ccode\\u003ec\\u003c/code\\u003e\\u003cs\\u003ed\\u003c/s\\u003e\\u003csub\\u003ee\\u003c/sub\\u003e\\u003csup\\u003ef\\u003c/sup\\u003e\\u003ckbd\\u003eg\\u003c/kbd\\u003e\\u003cspan style=\\u0022text-decoration: underline\\u0022\\u003eh\\u003c/span\\u003e\\u003cbdo lang=\\u0022ar\\u0022 dir=\\u0022rtl\\u0022\\u003ei\\u003c/bdo\\u003e\"} /-->"
+	},
+	{
+		"name": "inline image and icon",
+		"saved": "<!-- wp:newspack-rolling-coverage/load-more -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Load More\"}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\"><img class=\"wp-image-7\" style=\"width: 20px\" src=\"https://example.com/a.png\" alt=\"Arrow\"> <svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M7 12L10 15L17 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"></path></svg> More</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/load-more -->",
+		"current": "<!-- wp:newspack-rolling-coverage/load-more {\"text\":\"\\u003cimg class=\\u0022wp-image-7\\u0022 style=\\u0022width: 20px\\u0022 src=\\u0022https://example.com/a.png\\u0022 alt=\\u0022Arrow\\u0022\\u003e \\u003csvg xmlns=\\u0022http://www.w3.org/2000/svg\\u0022 viewBox=\\u00220 0 24 24\\u0022 width=\\u002216\\u0022 height=\\u002216\\u0022 aria-hidden=\\u0022true\\u0022\\u003e\\u003cpath d=\\u0022M7 12L10 15L17 8\\u0022 fill=\\u0022none\\u0022 stroke=\\u0022currentColor\\u0022 stroke-width=\\u00221.5\\u0022\\u003e\\u003c/path\\u003e\\u003c/svg\\u003e More\"} /-->"
+	},
+	{
+		"name": "text overridden per page",
+		"saved": "<!-- wp:newspack-rolling-coverage/coverage-follow -->\n<!-- wp:buttons {\"metadata\":{\"name\":\"Follow\"}} -->\n<div class=\"wp-block-buttons\"><!-- wp:button {\"tagName\":\"button\",\"metadata\":{\"name\":\"Follow\",\"bindings\":{\"url\":{\"source\":\"newspack-rolling-coverage/entry\",\"args\":{\"key\":\"followTag\"}},\"__default\":{\"source\":\"core/pattern-overrides\"}}}} -->\n<div class=\"wp-block-button\"><button type=\"button\" class=\"wp-block-button__link wp-element-button\">Get alerts</button></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n<!-- /wp:newspack-rolling-coverage/coverage-follow -->",
+		"current": "<!-- wp:newspack-rolling-coverage/coverage-follow {\"text\":\"Get alerts\",\"metadata\":{\"name\":\"Follow\",\"bindings\":{\"__default\":{\"source\":\"core/pattern-overrides\"}}}} /-->"
+	}
+]

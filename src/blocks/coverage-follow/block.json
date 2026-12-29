@@ -13,13 +13,120 @@
 		"newspack-rolling-coverage/coverageStatus"
 	],
 	"attributes": {
-		"coverageId": { "type": "number", "default": 0 }
+		"coverageId": {
+			"type": "number",
+			"default": 0
+		},
+		"text": {
+			"type": "string",
+			"role": "content"
+		},
+		"layout": {
+			"type": "object"
+		},
+		"newspackDark": {
+			"type": "object"
+		},
+		"buttonsAttributes": {
+			"type": "object"
+		},
+		"buttonAttributes": {
+			"type": "object"
+		}
 	},
 	"supports": {
+		"anchor": true,
 		"html": false,
 		"className": false,
-		"customClassName": false,
-		"reusable": false
+		"reusable": false,
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"gradient": true,
+			"__experimentalSkipSerialization": true
+		},
+		"color": {
+			"__experimentalSkipSerialization": true,
+			"gradients": true,
+			"__experimentalDefaultControls": {
+				"background": true,
+				"text": true
+			}
+		},
+		"dimensions": {
+			"width": true,
+			"__experimentalSkipSerialization": true,
+			"__experimentalDefaultControls": {
+				"width": true
+			}
+		},
+		"typography": {
+			"__experimentalSkipSerialization": true,
+			"fontSize": true,
+			"lineHeight": true,
+			"textAlign": true,
+			"__experimentalFontFamily": true,
+			"__experimentalFontWeight": true,
+			"__experimentalFontStyle": true,
+			"__experimentalTextTransform": true,
+			"__experimentalTextDecoration": true,
+			"__experimentalLetterSpacing": true,
+			"__experimentalWritingMode": true,
+			"__experimentalDefaultControls": {
+				"fontSize": true
+			}
+		},
+		"shadow": {
+			"__experimentalSkipSerialization": true
+		},
+		"spacing": {
+			"__experimentalSkipSerialization": true,
+			"margin": [ "top", "bottom" ],
+			"padding": [ "horizontal", "vertical" ],
+			"__experimentalDefaultControls": {
+				"padding": true
+			}
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true,
+			"__experimentalSkipSerialization": true,
+			"__experimentalDefaultControls": {
+				"color": true,
+				"radius": true,
+				"style": true,
+				"width": true
+			}
+		},
+		"newspackDarkColors": "button"
+	},
+	"styles": [
+		{
+			"name": "fill",
+			"label": "Fill",
+			"isDefault": true
+		},
+		{
+			"name": "outline",
+			"label": "Outline"
+		}
+	],
+	"selectors": {
+		"root": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-button__link, .wp-block-button__link[data-rc-follow]",
+		"dimensions": {
+			"root": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-button, .wp-block-button:has(> [data-rc-follow])",
+			"width": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-button, .wp-block-button:has(> [data-rc-follow])"
+		},
+		"spacing": {
+			"root": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-button__link, .wp-block-button__link[data-rc-follow]",
+			"margin": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-buttons, .wp-block-buttons:has(> .wp-block-button > [data-rc-follow])"
+		},
+		"typography": {
+			"root": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-button__link, .wp-block-button__link[data-rc-follow]",
+			"writingMode": ".wp-block-newspack-rolling-coverage-coverage-follow .wp-block-button, .wp-block-button:has(> [data-rc-follow])"
+		}
 	},
 	"editorScript": "file:./index.js",
 	"viewScript": "file:./view.js",

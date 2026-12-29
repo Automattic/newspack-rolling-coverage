@@ -137,16 +137,32 @@ declare module '@wordpress/block-editor' {
 		props: Record< string, unknown >
 	) => Record< string, unknown >;
 
-	type ClassesAndStyles = (
-		attributes: Record< string, unknown >
-	) => { className?: string; style?: Record< string, unknown > };
+	type ClassesAndStyles = ( attributes: Record< string, unknown > ) => {
+		className?: string;
+		style?: Record< string, unknown >;
+	};
 
 	export const __experimentalGetBorderClassesAndStyles: ClassesAndStyles;
 	export const __experimentalGetColorClassesAndStyles: ClassesAndStyles;
 	export const __experimentalGetDimensionsClassesAndStyles: ClassesAndStyles;
 	export const __experimentalGetShadowClassesAndStyles: ClassesAndStyles;
 	export const __experimentalGetSpacingClassesAndStyles: ClassesAndStyles;
-	export const getTypographyClassesAndStyles: ClassesAndStyles;
+	export const __experimentalUseBorderProps: ClassesAndStyles;
+	export const __experimentalUseColorProps: ClassesAndStyles;
+	export function getTypographyClassesAndStyles(
+		attributes: Record< string, unknown >,
+		settings?: Record< string, unknown >
+	): ReturnType< ClassesAndStyles >;
+
+	export function useBlockEditingMode(): string;
+	export function useSettings( ...paths: string[] ): unknown[];
+
+	export const JustifyContentControl: ComponentType< {
+		allowedControls?: string[];
+		value?: string;
+		onChange: ( value?: string ) => void;
+		popoverProps?: Record< string, unknown >;
+	} >;
 
 	export const store: {
 		name: string;

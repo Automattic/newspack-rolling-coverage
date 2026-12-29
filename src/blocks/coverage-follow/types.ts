@@ -3,6 +3,11 @@
  */
 
 /**
+ * Internal dependencies
+ */
+import type { ButtonBlockAttributes } from '../shared/button-block-edit';
+
+/**
  * Minimal shape of the OneSignal Web SDK surface used by view.ts, passed
  * into each OneSignalDeferred callback.
  */
@@ -37,7 +42,7 @@ declare global {
 /**
  * Attributes saved on the Follow Coverage block.
  */
-type CoverageFollowAttributes = {
+type CoverageFollowAttributes = ButtonBlockAttributes & {
 	coverageId: number;
 };
 

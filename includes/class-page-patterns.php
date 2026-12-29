@@ -123,51 +123,14 @@ class Page_Patterns {
 	}
 
 	/**
-	 * A Follow Coverage block with its button, as the block builds it. It has
-	 * no `coverageId`, so it follows the liveblog of the page, or the one it
-	 * is set to once someone picks Custom.
+	 * A Follow Coverage block. It has no `coverageId`, so it follows the
+	 * liveblog of the page, or the one it is set to once someone picks
+	 * Custom.
 	 *
 	 * @return string Block markup.
 	 */
 	public static function follow(): string {
-		$text        = __( 'Follow', 'newspack-rolling-coverage' );
-		$label       = esc_html__( 'Get alerts', 'newspack-rolling-coverage' );
-		$button_html = "\n" . '<div class="wp-block-button"><button type="button" class="wp-block-button__link wp-element-button">' . $label . '</button></div>' . "\n";
-		$button      = [
-			'blockName'    => 'core/button',
-			'attrs'        => [
-				'tagName'  => 'button',
-				'metadata' => [
-					'name'     => $text,
-					'bindings' => [
-						'url' => [
-							'source' => 'newspack-rolling-coverage/entry',
-							'args'   => [ 'key' => 'followTag' ],
-						],
-					],
-				],
-			],
-			'innerBlocks'  => [],
-			'innerHTML'    => $button_html,
-			'innerContent' => [ $button_html ],
-		];
-		$buttons = [
-			'blockName'    => 'core/buttons',
-			'attrs'        => [ 'metadata' => [ 'name' => $text ] ],
-			'innerBlocks'  => [ $button ],
-			'innerHTML'    => "\n" . '<div class="wp-block-buttons"></div>' . "\n",
-			'innerContent' => [ "\n" . '<div class="wp-block-buttons">', null, '</div>' . "\n" ],
-		];
-
-		return serialize_block(
-			[
-				'blockName'    => 'newspack-rolling-coverage/coverage-follow',
-				'attrs'        => [],
-				'innerBlocks'  => [ $buttons ],
-				'innerHTML'    => "\n\n",
-				'innerContent' => [ "\n", null, "\n" ],
-			]
-		);
+		return '<!-- wp:newspack-rolling-coverage/coverage-follow /-->';
 	}
 
 	/**

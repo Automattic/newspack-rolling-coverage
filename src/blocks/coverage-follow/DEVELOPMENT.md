@@ -1,27 +1,25 @@
 # Follow Coverage block: development notes
 
-The Follow Coverage block (`newspack-rolling-coverage/coverage-follow`) lets readers follow a coverage and get a push notification for each new entry, through OneSignal. Editor code lives in `src/blocks/coverage-follow/`, with its button template in `src/blocks/shared/follow-buttons.ts`. Server rendering lives in `includes/blocks/class-coverage-follow-block.php`, and sending in `includes/class-push-notifications.php`.
+The Follow Coverage block (`newspack-rolling-coverage/coverage-follow`) lets readers follow a coverage and get a push notification for each new entry, through OneSignal. Editor code lives in `src/blocks/coverage-follow/`, with the button's editor in `src/blocks/shared/button-block-edit.tsx`. Server rendering lives in `includes/blocks/class-coverage-follow-block.php`, and sending in `includes/class-push-notifications.php`.
 
 For how publishers use the block, see `README.md` in this directory.
 
 ## Attributes
 
 - `coverageId`: 0 for Automatic, or a chosen coverage (Custom).
+- The button's text and style. See "The button" below.
 
-The block adds no markup of its own and has no class name support (`className` and `customClassName` are off, as is `reusable`). Everything readers see is its inner button.
+The block adds no markup of its own, so it has no class name of its own (`className` is off, as is `reusable`). Additional CSS classes go on the button.
 
-## Inner blocks
+## The button
 
-`FOLLOW_BUTTONS_TEMPLATE` in `src/blocks/shared/follow-buttons.ts` is a `core/buttons` block holding one `core/button` with:
+The block is a single button that saves only its attributes. It shares its editor, its attributes and its server rendering with the Check for Updates and Load More blocks: see "Button blocks" in [`src/blocks/load-more/DEVELOPMENT.md`](../load-more/DEVELOPMENT.md#button-blocks).
 
-- `tagName: 'button'`, so the bound value never renders as a link. It only carries the follow tag to the view script.
-- Its `url` bound to the `newspack-rolling-coverage/entry` source with the key `followTag`.
-
-`edit.tsx` locks the template with `templateLock: 'all'`. Publishers can restyle the button and change its text, but not remove it or add blocks. Administrators can unlock the template and delete the button; the template rebuilds it on the next editor load. `save` returns the inner blocks' content.
+On the server, the core Button it renders has its `url` bound to the `newspack-rolling-coverage/entry` source with the key `followTag`. It is a `<button>`, so the bound value never shows as a link; it only carries the follow tag to the view script.
 
 ## Server rendering
 
-`Coverage_Follow_Block::render_block()` returns the inner button only when there is a coverage to follow and `should_render()` passes:
+`Button_Block::expand()` gives the block its core Buttons > Button, and `Coverage_Follow_Block::render_block()` returns it only when there is a coverage to follow and `should_render()` passes:
 
 - **Which coverage.** `coverage_context()` asks `Page_Coverages::coverage_for_block()`, the same rules as the Coverage Status block: the surrounding Rolling Coverage block's coverage; else a chosen coverage that exists and isn't trashed; else, on single views, the first full feed on the page, else a breakout post's source entry's coverage, else the first capped feed.
 - **`should_render( $status )`.** The request isn't a feed, OneSignal is configured (`Push_Notifications::is_onesignal_configured()`) and the coverage is not archived.
@@ -73,6 +71,7 @@ The PHPUnit suite meets both conditions with `tests/mocks/onesignal.php`, which 
 ## Tests
 
 - `tests/test-coverage-follow-block.php`: coverage resolution, rendering inside a feed (once, above the entries, with its script enqueued), archived coverages, rendering nothing without OneSignal or in a syndication feed, no markup of its own, context not leaking to later bound buttons, and the button's labels and messages.
+- `tests/test-button-block.php` and `tests/js/button-block-migration.test.ts`: what the button blocks share.
 - `tests/js/follow-button.test.ts`: the spinner's minimum time, buttons sharing a tag, the snackbar and live-region confirmations, `data-rc-fresh`, a closed permission prompt, and failures.
 - `tests/test-push-notifications.php`: opt-in, follower-only audience, notification text, duplicate guards, REST and cron scheduling, the send lock, and Slack-sourced entries.
 

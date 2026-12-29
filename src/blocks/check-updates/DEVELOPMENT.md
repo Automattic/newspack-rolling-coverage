@@ -1,16 +1,16 @@
 # Check for Updates block: development notes
 
-The Check for Updates block (`newspack-rolling-coverage/check-updates`) switches a Rolling Coverage feed to checking for new entries only when a reader presses its button. Editor code lives in `src/blocks/check-updates/`, with its button template in `src/blocks/shared/check-updates-buttons.ts`. Server rendering lives in `includes/blocks/class-check-updates-block.php`; the feed's side lives in `includes/blocks/class-rolling-coverage-block.php` and `src/blocks/rolling-coverage/view.ts`.
+The Check for Updates block (`newspack-rolling-coverage/check-updates`) switches a Rolling Coverage feed to checking for new entries only when a reader presses its button. Editor code lives in `src/blocks/check-updates/`, with the button's editor in `src/blocks/shared/button-block-edit.tsx`. Server rendering lives in `includes/blocks/class-check-updates-block.php`; the feed's side lives in `includes/blocks/class-rolling-coverage-block.php` and `src/blocks/rolling-coverage/view.ts`.
 
 For how publishers use the block, see `README.md` in this directory.
 
 ## Attributes and supports
 
-The block has no attributes. `customClassName` and `reusable` are off. `ancestor` limits it to a Rolling Coverage block, which also wraps a layout in the layout pattern editor. `render_block()` adds `newspack-rolling-coverage-check-updates` (`CONTROL_CLASS`) to the wrapper, and the view script finds the block by that class, whatever classes its supports add. `usesContext` lives in `block.json` only; tests that register the block without the build read it from there.
+The block's attributes are its button's text and style. `reusable` is off. `ancestor` limits it to a Rolling Coverage block, which also wraps a layout in the layout pattern editor. `render_block()` adds `newspack-rolling-coverage-check-updates` (`CONTROL_CLASS`) to the wrapper, and the view script finds the block by that class, whatever classes its supports add. `usesContext` lives in `block.json` only; tests that register the block without the build read it from there.
 
-## Inner blocks
+## The button
 
-`CHECK_UPDATES_BUTTONS_TEMPLATE` is a `core/buttons` block holding one `core/button` with `tagName: 'button'`, so it never navigates. `edit.tsx` locks the template with `templateLock: 'all'`: publishers can restyle the button and change its text, but not remove it or add blocks. `save` returns the inner blocks' content.
+The block is a single button that saves only its attributes. It shares its editor, its attributes and its server rendering with the Follow Coverage and Load More blocks: see "Button blocks" in [`src/blocks/load-more/DEVELOPMENT.md`](../load-more/DEVELOPMENT.md#button-blocks).
 
 ## The block is the switch
 
@@ -41,4 +41,4 @@ With no polls, Coverage Status blocks (`POLL_EVENT`), the ended notice and `hide
 
 ## Tests
 
-`tests/test-check-updates.php` covers the switch: a feed without the block, a feed with it (attribute, hidden wrapper before the entries), a paused coverage (kept), a capped feed and an ended coverage (no attribute, block dropped), a copy in a footer group alongside one in the header, a synced layout, and the block outside a feed. The plugin has no JS tests.
+`tests/test-check-updates.php` covers the switch: a feed without the block, a feed with it (attribute, hidden wrapper before the entries), a paused coverage (kept), a capped feed and an ended coverage (no attribute, block dropped), a copy in a footer group alongside one in the header, a synced layout, and the block outside a feed. What the button blocks share is covered by `tests/test-button-block.php` and `tests/js/button-block-migration.test.ts`.

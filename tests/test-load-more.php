@@ -148,6 +148,22 @@ class Test_Load_More extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * A feed whose layout hid only the button inside the block showed a plain
+	 * one in its place, so readers always had one. The single block the
+	 * editor makes of it, which isn't hidden, gives them one too.
+	 */
+	public function test_hidden_inner_button_leaves_readers_a_button() {
+		$hidden = str_replace( '{"tagName":"button"}', '{"tagName":"button","metadata":{"blockVisibility":false}}', self::load_more_markup() );
+
+		foreach ( [ $hidden, '<!-- wp:newspack-rolling-coverage/load-more {"text":"Load more"} /-->' ] as $markup ) {
+			$html = self::render_layout( [ 'olderEntries' => 'button' ], self::feed_markup( '<!-- wp:post-title /-->', $markup ) );
+
+			$this->assertCount( 1, self::load_more_tags( $html ) );
+			$this->assertStringContainsString( '>Load more</button>', $html );
+		}
+	}
+
+	/**
 	 * Outside a Rolling Coverage block, no coverage reaches the block, so it
 	 * renders nothing.
 	 */
@@ -204,6 +220,26 @@ class Test_Load_More extends Rolling_Coverage_TestCase {
 		$gap  = 'var(--wp--preset--spacing--50)';
 
 		$this->assertStringContainsString( '--newspack-rolling-coverage-load-more-inset:calc(25% + ' . $gap . ' - max(0px, 100% - 100% + 1 * ' . $gap . ') * 0.25)', $tag );
+	}
+
+	/**
+	 * A block that saves only its attributes lines up the same way: with the
+	 * entries' text, unless the layout centers it or sets it at the end.
+	 */
+	public function test_single_block_lines_up_like_a_nested_button() {
+		$row = self::row_markup( [], [ 'width' => '9.5rem' ], [] );
+
+		foreach ( [ '', 'left', 'center', 'right' ] as $justify ) {
+			$attributes = '' !== $justify ? '{"layout":{"type":"flex","justifyContent":"' . $justify . '"}} ' : '';
+			$single     = '<!-- wp:newspack-rolling-coverage/load-more ' . $attributes . '/-->';
+			$tags       = array_map(
+				static fn( $markup ) => self::load_more_tags( self::render_layout( [ 'olderEntries' => 'button' ], self::feed_markup( $row, $markup ) ) ),
+				[ self::load_more_markup( $justify ), $single ]
+			);
+
+			$this->assertCount( 1, $tags[1], $justify );
+			$this->assertSame( $tags[0], $tags[1], $justify );
+		}
 	}
 
 	/**
