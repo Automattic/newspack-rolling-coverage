@@ -46,6 +46,7 @@ class Placements {
 		Rolling_Coverage_Block::BLOCK_NAME,
 		Coverage_Status_Block::BLOCK_NAME,
 		Coverage_Follow_Block::BLOCK_NAME,
+		Coverage_Marquee_Block::BLOCK_NAME,
 	];
 
 	// Template slugs a breakout post can use, in the order WordPress looks for them.
@@ -69,9 +70,17 @@ class Placements {
 	// detached, or empty when it has neither, and its count how many entries
 	// it shows, 0 for all of them. A block without a usable layout renders
 	// the built-in Bulletin template, so it is labeled with that.
-	const TAG_FEED   = 'feed';
-	const TAG_STATUS = 'status';
-	const TAG_FOLLOW = 'follow';
+	const TAG_FEED    = 'feed';
+	const TAG_STATUS  = 'status';
+	const TAG_FOLLOW  = 'follow';
+	const TAG_MARQUEE = 'marquee';
+
+	// The tag of each block that shows a chosen coverage or the page's.
+	const BLOCK_TAGS = [
+		Coverage_Status_Block::BLOCK_NAME  => self::TAG_STATUS,
+		Coverage_Follow_Block::BLOCK_NAME  => self::TAG_FOLLOW,
+		Coverage_Marquee_Block::BLOCK_NAME => self::TAG_MARQUEE,
+	];
 
 	// A feed's layout when the block has its own copy of a layout.
 	const LAYOUT_DETACHED = 'detached';
@@ -498,7 +507,7 @@ class Placements {
 	 * The label shown for a block tag: the block's name, and for a Rolling
 	 * Coverage block its layout and, when capped, how many entries it shows.
 	 *
-	 * @param string $tag Stored tag: feed:<layout>:<count>, status or follow.
+	 * @param string $tag Stored tag: feed:<layout>:<count>, status, follow or marquee.
 	 * @return string
 	 */
 	private static function tag_label( string $tag ): string {
@@ -508,6 +517,10 @@ class Placements {
 
 		if ( self::TAG_FOLLOW === $tag ) {
 			return __( 'Follow Coverage', 'newspack-rolling-coverage' );
+		}
+
+		if ( self::TAG_MARQUEE === $tag ) {
+			return __( 'Coverage Marquee', 'newspack-rolling-coverage' );
 		}
 
 		[ $layout, $count ] = self::parse_feed_tag( $tag );
@@ -1326,7 +1339,7 @@ class Placements {
 
 	/**
 	 * Orders tags as the row shows them: feeds that show every entry, capped
-	 * feeds, then Status and Follow.
+	 * feeds, then Status, Follow and Marquee.
 	 *
 	 * @param string[] $tags Tags.
 	 * @return string[]
@@ -1339,6 +1352,10 @@ class Placements {
 
 			if ( self::TAG_FOLLOW === $tag ) {
 				return 3;
+			}
+
+			if ( self::TAG_MARQUEE === $tag ) {
+				return 4;
 			}
 
 			return self::has_uncapped_feed( [ $tag ] ) ? 0 : 1;
@@ -1700,8 +1717,8 @@ class Placements {
 
 	/**
 	 * Walks parsed blocks, recording the coverages the place's own blocks
-	 * show, its Automatic Status and Follow Coverage blocks, the synced
-	 * patterns it uses, the template parts it holds, and its full and capped
+	 * show, its Automatic Status, Follow Coverage and Marquee blocks, the
+	 * synced patterns it uses, the template parts it holds, and its full and capped
 	 * feeds in page order, patterns included, for Automatic blocks to pick from.
 	 *
 	 * Blocks inside a Rolling Coverage block are part of its layout and show
@@ -1736,8 +1753,8 @@ class Placements {
 				continue;
 			}
 
-			if ( Coverage_Status_Block::BLOCK_NAME === $name || Coverage_Follow_Block::BLOCK_NAME === $name ) {
-				$tag    = Coverage_Status_Block::BLOCK_NAME === $name ? self::TAG_STATUS : self::TAG_FOLLOW;
+			if ( isset( self::BLOCK_TAGS[ $name ] ) ) {
+				$tag    = self::BLOCK_TAGS[ $name ];
 				$chosen = (int) ( $attrs['coverageId'] ?? 0 );
 
 				if ( Page_Coverages::is_followable( $chosen ) ) {

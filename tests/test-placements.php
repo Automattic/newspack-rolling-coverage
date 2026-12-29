@@ -546,6 +546,38 @@ class Test_Placements extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * A marquee in a widget area and in a page counts as a place of each.
+	 */
+	public function test_marquees_tag_the_places_they_show() {
+		$coverage_id = self::create_coverage();
+		$marquee     = '<!-- wp:newspack-rolling-coverage/coverage-marquee {"coverageId":' . $coverage_id . '} /-->';
+		$page_id     = self::publish( $marquee );
+
+		register_sidebar(
+			[
+				'id'   => self::SIDEBAR_ID,
+				'name' => 'Right Sidebar',
+			]
+		);
+		update_option(
+			'widget_block',
+			[
+				2              => [ 'content' => $marquee ],
+				'_multiwidget' => 1,
+			]
+		);
+		update_option( 'sidebars_widgets', [ self::SIDEBAR_ID => [ 'block-2' ] ] );
+
+		$this->assertSame(
+			[
+				'post:' . $page_id                => [ 'Coverage Marquee' ],
+				'widget_area:' . self::SIDEBAR_ID => [ 'Coverage Marquee' ],
+			],
+			self::blocks( $coverage_id )
+		);
+	}
+
+	/**
 	 * An Automatic block in the single post template, or a template part it
 	 * holds, shows a coverage on each of its breakout posts. The template is
 	 * listed once, for coverages with a published breakout post, and views
