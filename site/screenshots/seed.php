@@ -791,6 +791,7 @@ function newspack_rc_screenshots_seed_posts( $posts, $users, $media, $tokens, $c
  * Coverage Status and Follow Coverage pair, in order) with their names and
  * descriptions (`row_text`), which replace the pattern's placeholder text, as
  * does `copy`, a list of [placeholder, text] pairs for the pattern's paragraphs.
+ * `after` is markup that follows the pattern on the page.
  *
  * @param array $post   The page from content.json.
  * @param array $tokens Placeholders in content.json and their values.
@@ -842,6 +843,10 @@ function newspack_rc_screenshots_pattern_content( $post, $tokens ) {
 				$content = substr_replace( $content, esc_html( $row[ $index ] ), $at, strlen( $placeholder ) );
 			}
 		}
+	}
+
+	if ( ! empty( $post['after'] ) ) {
+		$content .= "\n\n" . strtr( $post['after'], $tokens );
 	}
 
 	return $content;
