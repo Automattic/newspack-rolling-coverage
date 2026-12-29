@@ -207,6 +207,26 @@ class Test_Load_More extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * A block that saves only its attributes lines up the same way: with the
+	 * entries' text, unless the layout centers it or sets it at the end.
+	 */
+	public function test_single_block_lines_up_like_a_nested_button() {
+		$row = self::row_markup( [], [ 'width' => '9.5rem' ], [] );
+
+		foreach ( [ '', 'left', 'center', 'right' ] as $justify ) {
+			$attributes = '' !== $justify ? '{"layout":{"type":"flex","justifyContent":"' . $justify . '"}} ' : '';
+			$single     = '<!-- wp:newspack-rolling-coverage/load-more ' . $attributes . '/-->';
+			$tags       = array_map(
+				static fn( $markup ) => self::load_more_tags( self::render_layout( [ 'olderEntries' => 'button' ], self::feed_markup( $row, $markup ) ) ),
+				[ self::load_more_markup( $justify ), $single ]
+			);
+
+			$this->assertCount( 1, $tags[1], $justify );
+			$this->assertSame( $tags[0], $tags[1], $justify );
+		}
+	}
+
+	/**
 	 * A button the layout centers, or sets at the end, keeps its place
 	 * rather than starting at the entries' text.
 	 */
