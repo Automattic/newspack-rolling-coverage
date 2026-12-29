@@ -1682,6 +1682,23 @@
 					"Door counts and what is worth the wait."
 				]
 			]
+		},
+		{
+			"type": "page",
+			"slug": "kettle-river-flood-headlines",
+			"title": "Kettle River flood: headlines",
+			"content": "<!-- wp:paragraph -->\n<p>The river crested at 21.3 feet at Bridge Street and is falling. The latest from our reporters rolls past below.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:newspack-rolling-coverage/coverage-marquee {\"coverageId\":\"{{coverage:live-kettle-river-flood}}\",\"showPauseButton\":true,\"align\":\"wide\"} /-->\n\n<!-- wp:paragraph -->\n<p>Water Street, Fell Street and the Kettle Greenway were closed as the river rose. The fairgrounds shelter on Route 9 is open, and pets go in a separate barn.</p>\n<!-- /wp:paragraph -->",
+			"author": "ethorne",
+			"age": 3400900
+		},
+		{
+			"type": "page",
+			"slug": "kettle-river-flood-rolling-headlines",
+			"title": "Kettle River flood: what is happening now",
+			"pattern": "marquee-bar",
+			"after": "<!-- wp:paragraph -->\n<p>The Kettle River is above flood stage in Riverbend. We are posting road closures, shelter openings and river readings as they come in.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:newspack-rolling-coverage/rolling-coverage {\"coverageId\":\"{{coverage:live-kettle-river-flood}}\",\"layoutId\":\"{{layout:clock}}\"} /-->",
+			"author": "ethorne",
+			"age": 3401000
 		}
 	],
 	"parts": [
