@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T18:25:28+00:00\n"
+"POT-Creation-Date: 2026-12-31T13:29:25+00:00\n"
 "Project-Id-Version: Newspack Rolling Coverage 0.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/newspack-rolling-coverage\n"
 "X-Domain: newspack-rolling-coverage\n"
@@ -87,9 +87,9 @@ msgstr ""
 
 #: includes/ai/class-ai-service.php:488
 #: includes/blocks/class-coverage-marquee-block.php:265
-#: includes/blocks/class-rolling-coverage-block.php:5934
-#: includes/blocks/class-rolling-coverage-block.php:6172
-#: includes/blocks/class-rolling-coverage-block.php:6183
+#: includes/blocks/class-rolling-coverage-block.php:5970
+#: includes/blocks/class-rolling-coverage-block.php:6208
+#: includes/blocks/class-rolling-coverage-block.php:6219
 #: includes/class-post-type.php:1679
 #: includes/class-score.php:208
 #: includes/class-taxonomy.php:352
@@ -150,7 +150,7 @@ msgstr ""
 
 #: includes/blocks/class-breakout-post-link-block.php:66
 #: includes/blocks/class-layout-templates.php:189
-#: includes/blocks/class-rolling-coverage-block.php:3776
+#: includes/blocks/class-rolling-coverage-block.php:3809
 #: dist/blocks/breakout-post-link/index.js:1
 #: dist/blocks/rolling-coverage/index.js:3
 #: dist/blocks/rolling-coverage/index.js:31
@@ -490,7 +490,7 @@ msgstr ""
 
 #: includes/blocks/class-layout-templates.php:185
 #: includes/blocks/class-lite-feed.php:303
-#: includes/blocks/class-rolling-coverage-block.php:5552
+#: includes/blocks/class-rolling-coverage-block.php:5588
 #: dist/blocks/rolling-coverage/index.js:2
 #: dist/blocks/rolling-coverage/index.js:3
 msgid "Pinned"
@@ -704,49 +704,49 @@ msgstr ""
 msgid "No entries yet."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:3791
+#: includes/blocks/class-rolling-coverage-block.php:3824
 #: dist/blocks/rolling-coverage/index.js:29
 msgid "Coverage of this news event has concluded and this feed is now archived."
 msgstr ""
 
 #. translators: %s: Liveblog name.
-#: includes/blocks/class-rolling-coverage-block.php:3795
+#: includes/blocks/class-rolling-coverage-block.php:3828
 #: dist/blocks/rolling-coverage/index.js:29
 #, js-format,php-format
 msgid "Coverage of “%s” has concluded and this feed is now archived."
 msgstr ""
 
 #. translators: 1: the site's own name for one liveblog entry, as it reads mid-sentence; its grammatical gender is unknown. 2: the same name for several entries.
-#: includes/blocks/class-rolling-coverage-block.php:5586
+#: includes/blocks/class-rolling-coverage-block.php:5622
 #, php-format
 msgid "This %1$s is now out of date compared to newer %2$s, but is preserved as it originally appeared."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5592
+#: includes/blocks/class-rolling-coverage-block.php:5628
 msgid "This entry is now out of date compared to newer entries, but is preserved as it originally appeared."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5843
+#: includes/blocks/class-rolling-coverage-block.php:5879
 msgid "Whether the feed is on the page of the post in host_post_id, so that post's ad settings apply."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5848
+#: includes/blocks/class-rolling-coverage-block.php:5884
 msgid "The key the page of the post in host_post_id carries, so ads can send that post's targeting."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5864
+#: includes/blocks/class-rolling-coverage-block.php:5900
 msgid "How many entries a capped feed shows, so a Lite or empty-key request stays capped without a stored config."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5869
+#: includes/blocks/class-rolling-coverage-block.php:5905
 msgid "Whether a Lite Site page asks, so entries come as text, as that page renders them."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:5874
+#: includes/blocks/class-rolling-coverage-block.php:5910
 msgid "Whether a page asks for the coverage's recent changes rather than those after its own cursor, so every reader of the page asks the same URL."
 msgstr ""
 
-#: includes/blocks/class-rolling-coverage-block.php:6191
+#: includes/blocks/class-rolling-coverage-block.php:6227
 msgid "One of cursor, before or recent must be provided."
 msgstr ""
 
