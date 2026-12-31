@@ -508,4 +508,46 @@ class Test_Ticker extends Rolling_Coverage_TestCase {
 		$this->assertMatchesRegularExpression( '#@media \(width <= 480px\)\{' . $selector . '\{grid-template-columns:repeat\(1, minmax\(0, 1fr\)\);\}\}#', $css );
 		$this->assertGreaterThan( strpos( $css, $class_name[0] . '{' ), strpos( $css, '@media (480px < width <= 782px){.newspack-rolling-coverage-feed.' . $class_name[0] ), 'The overrides should follow the base rule they override.' );
 	}
+
+	/**
+	 * An entry that arrives after the site's Block spacing changed still
+	 * stacks its time over its headline: the page it lands on printed the
+	 * styles for a class that depends only on the entry group's own settings.
+	 *
+	 * @dataProvider data_themes
+	 *
+	 * @param string $theme Theme to switch to, or '' for the test theme.
+	 */
+	public function test_an_entry_stays_stacked_after_the_site_spacing_changes( string $theme ) {
+		if ( $theme ) {
+			switch_theme( $theme );
+		}
+		wp_clean_theme_json_cache();
+		WP_Style_Engine_CSS_Rules_Store::remove_all_stores();
+
+		$coverage_id = self::create_coverage();
+		self::create_entries( $coverage_id );
+		self::render_ticker( $coverage_id );
+		$css = wp_style_engine_get_stylesheet_from_context( 'block-supports', [ 'prettify' => false ] );
+
+		add_filter(
+			'wp_theme_json_data_user',
+			static fn( $theme_json ) => $theme_json->update_with(
+				[
+					'version'  => 3,
+					'settings' => [ 'spacing' => [ 'blockGap' => true ] ],
+					'styles'   => [ 'spacing' => [ 'blockGap' => '3rem' ] ],
+				]
+			)
+		);
+		wp_clean_theme_json_cache();
+
+		$polled = Rolling_Coverage_Block::render_entry( get_post( self::create_entry( $coverage_id ) ), parse_blocks( self::entries_markup() ), 'poll', is_capped: true );
+
+		$this->assertSame( 1, preg_match( '#<div [^>]*class="([^"]*newspack-rolling-coverage-regular-entry[^"]*)"#', $polled, $classes ) );
+		preg_match( '#wp-container-core-group-is-layout-[0-9a-f]+#', $classes[1], $core_class );
+		$this->assertStringNotContainsString( $core_class[0], $css, "The page shouldn't hold core's class for the new spacing." );
+		$this->assertSame( 1, preg_match( '#newspack-rolling-coverage-entry-layout-[0-9a-f]{8}#', $classes[1], $layout_class ) );
+		$this->assertStringContainsString( '.' . $layout_class[0] . '{gap:0.25em;flex-direction:column;align-items:stretch;}', $css );
+	}
 }
