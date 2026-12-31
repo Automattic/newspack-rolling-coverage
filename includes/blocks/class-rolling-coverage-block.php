@@ -3544,12 +3544,12 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
-	 * Lays an entry group or pinned card set as a stack out by its own
-	 * settings, and returns the class that carries the layout. Core's
-	 * container class also depends on the theme and the site's Block spacing,
-	 * so an entry that arrives by polling after either changed carries one the
-	 * page printed no styles for, and its blocks would sit side by side. This
-	 * class depends only on the group's layout and Block spacing.
+	 * Stores the layout styles of an entry group or pinned card laid out as a
+	 * stack, and returns the class that carries them. Core's container class
+	 * also depends on the theme and the site's Block spacing, so an entry that
+	 * arrives by polling after either changed carries one the page printed no
+	 * styles for, and its blocks would sit side by side. This class depends
+	 * only on the group's layout and Block spacing.
 	 *
 	 * @param array $group Parsed entry group or pinned card.
 	 * @return string Layout class.
