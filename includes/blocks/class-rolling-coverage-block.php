@@ -3532,6 +3532,39 @@ class Rolling_Coverage_Block {
 	}
 
 	/**
+	 * Whether an entry group or pinned card is laid out as a stack.
+	 *
+	 * @param array $group Parsed entry group or pinned card.
+	 * @return bool
+	 */
+	private static function is_stack( array $group ): bool {
+		$layout = $group['attrs']['layout'] ?? [];
+
+		return 'flex' === ( $layout['type'] ?? '' ) && 'vertical' === ( $layout['orientation'] ?? '' );
+	}
+
+	/**
+	 * Lays an entry group or pinned card set as a stack out by its own
+	 * settings, and returns the class that carries the layout. Core's
+	 * container class also depends on the theme and the site's Block spacing,
+	 * so an entry that arrives by polling after either changed carries one the
+	 * page printed no styles for, and its blocks would sit side by side. This
+	 * class depends only on the group's layout and Block spacing.
+	 *
+	 * @param array $group Parsed entry group or pinned card.
+	 * @return string Layout class.
+	 */
+	private static function entry_stack_class( array $group ): string {
+		$layout = $group['attrs']['layout'];
+		$gap    = wp_sanitize_block_gap_value( $group['attrs']['style']['spacing']['blockGap'] ?? null );
+		$class  = self::MARKUP_PREFIX . '-entry-layout-' . substr( md5( (string) wp_json_encode( [ $layout, $gap ] ) ), 0, 8 );
+
+		wp_get_layout_style( '.' . $class, $layout, true, $gap );
+
+		return $class;
+	}
+
+	/**
 	 * Renders coverage-level blocks once, with the coverage in their context
 	 * so the Follow Coverage block follows it. A Follow Coverage block that
 	 * can't render, e.g. on an archived coverage, leaves nothing behind, as
@@ -4569,14 +4602,17 @@ class Rolling_Coverage_Block {
 	 * spacing, with its layout class (see entry_layout_class()) on the
 	 * element that holds them. On a theme without theme.json that's the
 	 * inner container core would otherwise add without it (see
-	 * wp_restore_group_inner_container()). A group laid out as a row or grid
-	 * keeps core's spacing.
+	 * wp_restore_group_inner_container()). A group laid out as a stack has no
+	 * inner container, so the class always goes on the group, beside core's.
+	 * A group laid out as a row or grid keeps core's spacing.
 	 *
 	 * @param array $block Parsed pinned card or entry group.
 	 * @return array
 	 */
 	private static function with_entry_layout( array $block ): array {
-		if ( ! in_array( $block['attrs']['layout']['type'] ?? 'default', [ 'default', 'constrained' ], true ) ) {
+		$is_stack = self::is_stack( $block );
+
+		if ( ! $is_stack && ! in_array( $block['attrs']['layout']['type'] ?? 'default', [ 'default', 'constrained' ], true ) ) {
 			return $block;
 		}
 
@@ -4588,9 +4624,9 @@ class Rolling_Coverage_Block {
 			return $block;
 		}
 
-		$layout_class = self::entry_layout_class( $block );
+		$layout_class = $is_stack ? self::entry_stack_class( $block ) : self::entry_layout_class( $block );
 
-		if ( wp_theme_has_theme_json() ) {
+		if ( $is_stack || wp_theme_has_theme_json() ) {
 			$opening = new WP_HTML_Tag_Processor( $content[ $first ] );
 
 			if ( ! $opening->next_tag() ) {
