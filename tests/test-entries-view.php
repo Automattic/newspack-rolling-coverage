@@ -458,6 +458,30 @@ class Test_Entries_View extends Rolling_Coverage_TestCase {
 	}
 
 	/**
+	 * Both ends of the 25-hour day belong to the selected date.
+	 */
+	public function test_date_filter_covers_the_fall_back_day() {
+		update_option( 'timezone_string', 'America/New_York' );
+		$early = $this->create_entry_at(
+			'2026-11-01 00:30:00',
+			[ 'post_date_gmt' => '2026-11-01 04:30:00' ]
+		);
+		$late  = $this->create_entry_at(
+			'2026-11-01 23:30:00',
+			[ 'post_date_gmt' => '2026-11-02 04:30:00' ]
+		);
+
+		$filter = [
+			'operator' => 'on',
+			'value'    => '2026-11-01T12:00:00-05:00',
+		];
+		$this->assertEqualsCanonicalizing( [ $early, $late ], $this->get_listed_entry_ids( [ 'date_filter' => wp_json_encode( $filter ) ] ) );
+
+		$filter['operator'] = 'notOn';
+		$this->assertSame( [], $this->get_listed_entry_ids( [ 'date_filter' => wp_json_encode( $filter ) ] ) );
+	}
+
+	/**
 	 * Cursor values the sync mode accepts and refuses.
 	 *
 	 * @return array[]
